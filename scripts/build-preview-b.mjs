@@ -153,6 +153,54 @@ html = html.replace(/<section class="intro" aria-labelledby="pageTitle">[\s\S]*?
           </article>
         </section>`);
 
+// Bússola Náutica Estilizada Maré Certa no Card de Vento
+html = replace(
+  html,
+  `<article class="condition-card card">
+              <div class="condition-icon compass" aria-hidden="true"><span id="windArrow">↑</span></div>
+              <div><p class="eyebrow">VENTO</p><h3><span id="windSpeed">—</span> km/h</h3><p id="windDirection">Direção —</p></div>
+            </article>`,
+  `<article class="condition-card card condition-card-wind">
+              <div class="condition-icon compass nautical-compass" aria-label="Bússola de direção do vento">
+                <div class="compass-dial" aria-hidden="true">
+                  <span class="compass-cardinal compass-n">N</span>
+                  <span class="compass-cardinal compass-e">L</span>
+                  <span class="compass-cardinal compass-s">S</span>
+                  <span class="compass-cardinal compass-w">O</span>
+                  <span class="compass-tick compass-tick-ne"></span>
+                  <span class="compass-tick compass-tick-se"></span>
+                  <span class="compass-tick compass-tick-sw"></span>
+                  <span class="compass-tick compass-tick-nw"></span>
+                  <div class="compass-ring"></div>
+                </div>
+                <div id="windArrow" class="compass-needle-wrap" aria-hidden="true">
+                  <svg class="compass-needle-svg" viewBox="0 0 54 54" width="54" height="54" fill="none">
+                    <!-- Agulha Norte: Direção ativa do vento (Verde Menta / Aqua Náutico) -->
+                    <polygon points="27,4 32,24 27,27 22,24" fill="url(#needleNorthGrad)" stroke="#4de1c1" stroke-width="0.8"/>
+                    <polygon points="27,4 27,27 22,24" fill="#75ffd6"/>
+                    <!-- Agulha Sul: Contrapeso / Cauda Náutica (Coral Escuro / Alerta) -->
+                    <polygon points="27,50 31,30 27,27 23,30" fill="url(#needleSouthGrad)" stroke="rgba(255, 99, 99, 0.75)" stroke-width="0.8"/>
+                    <polygon points="27,50 27,27 23,30" fill="#ff7a7a"/>
+                    <!-- Pivô Central Náutico -->
+                    <circle cx="27" cy="27" r="5.5" fill="#041620" stroke="#4de1c1" stroke-width="1.8"/>
+                    <circle cx="27" cy="27" r="2.2" fill="#4de1c1"/>
+                    <defs>
+                      <linearGradient id="needleNorthGrad" x1="27" y1="4" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#4de1c1"/>
+                        <stop offset="1" stop-color="#0a4b41"/>
+                      </linearGradient>
+                      <linearGradient id="needleSouthGrad" x1="27" y1="27" x2="27" y2="50" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#4a1515"/>
+                        <stop offset="1" stop-color="#ff4d4d"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </div>
+              </div>
+              <div><p class="eyebrow">VENTO</p><h3><span id="windSpeed">—</span> km/h</h3><p id="windDirection">Direção —</p></div>
+            </article>`
+);
+
 const summary = html.match(/<section class="daily-summary card"[\s\S]*?<\/section>/)?.[0];
 const windows = html.match(/<section class="window-section"[\s\S]*?<\/section>/)?.[0];
 if (!summary || !windows) throw new Error('Seções de previsão não encontradas.');

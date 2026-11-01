@@ -6087,3 +6087,218 @@ a.profile-social-pill:hover {
 
 
 
+
+
+/* ========================================================
+   BÚSSOLA NÁUTICA MARÉ CERTA (INSTRUMENTO DE VENTO)
+   ======================================================== */
+.condition-card-wind {
+  position: relative;
+  overflow: hidden;
+}
+
+.condition-card .condition-icon.compass,
+.nautical-compass {
+  width: 78px;
+  height: 78px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #0e3745 0%, #061e27 70%, #031016 100%) !important;
+  border: 2px solid rgba(77, 225, 193, 0.45) !important;
+  box-shadow:
+    inset 0 0 14px rgba(0, 0, 0, 0.8),
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(77, 225, 193, 0.22);
+  font-size: 0 !important;
+  user-select: none;
+}
+
+/* Anel externo graduado (Bezel de bússola marítima) */
+.nautical-compass::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px dashed rgba(157, 185, 194, 0.35);
+  pointer-events: none;
+}
+
+.nautical-compass::after {
+  display: none !important; /* Desativa o N antigo de texto */
+}
+
+/* Mostrador dos Pontos Cardeais gravados */
+.compass-dial {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.compass-cardinal {
+  position: absolute;
+  font: 800 0.64rem/1 Manrope, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.compass-cardinal.compass-n {
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #4de1c1;
+  text-shadow: 0 0 8px rgba(77, 225, 193, 0.85);
+}
+
+.compass-cardinal.compass-e {
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(157, 185, 194, 0.8);
+}
+
+.compass-cardinal.compass-s {
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(157, 185, 194, 0.8);
+}
+
+.compass-cardinal.compass-w {
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(157, 185, 194, 0.8);
+}
+
+.compass-tick {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(157, 185, 194, 0.45);
+}
+
+.compass-tick-ne { top: 11px; right: 11px; }
+.compass-tick-se { bottom: 11px; right: 11px; }
+.compass-tick-sw { bottom: 11px; left: 11px; }
+.compass-tick-nw { top: 11px; left: 11px; }
+
+.compass-ring {
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  border: 1px solid rgba(77, 225, 193, 0.15);
+}
+
+/* Agulha Náutica Estilizada */
+.compass-needle-wrap,
+#windArrow {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+  z-index: 2;
+}
+
+.compass-needle-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ========================================================
+   ALERTA DE PERIGO DE TROVOADA NAS JANELAS DE PESCA
+   ======================================================== */
+.is-danger-thunderstorm {
+  background: linear-gradient(145deg, rgba(88, 11, 11, 0.95), rgba(46, 6, 6, 0.96)) !important;
+  border: 2px solid #ff4d4d !important;
+  box-shadow: 0 0 28px rgba(255, 77, 77, 0.42), inset 0 0 16px rgba(255, 77, 77, 0.18) !important;
+  animation: thunderAlertPulse 2.8s infinite ease-in-out;
+}
+
+@keyframes thunderAlertPulse {
+  0%, 100% {
+    border-color: #ff4d4d;
+    box-shadow: 0 0 26px rgba(255, 77, 77, 0.4), inset 0 0 16px rgba(255, 77, 77, 0.18);
+  }
+  50% {
+    border-color: #ff8080;
+    box-shadow: 0 0 38px rgba(255, 77, 77, 0.6), inset 0 0 24px rgba(255, 77, 77, 0.28);
+  }
+}
+
+.window-danger-banner,
+.window-danger-alert-box {
+  margin-top: 13px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: rgba(255, 60, 60, 0.16);
+  border: 1px solid rgba(255, 77, 77, 0.52);
+  color: #ffe5e5;
+  text-align: left;
+}
+
+.danger-header,
+.danger-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ff6b6b;
+  font: 800 0.88rem/1.2 Manrope, sans-serif;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.danger-icon,
+.thunder-bolt-icon {
+  color: #ffd24d;
+  font-size: 1.15rem;
+  display: inline-block;
+  animation: dangerFlash 1.2s infinite ease-in-out;
+}
+
+@keyframes dangerFlash {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.18); }
+}
+
+.danger-body,
+.danger-alert-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: #ffd8d8;
+}
+
+.danger-body b,
+.danger-alert-desc b {
+  color: #ffffff;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: #ff6b6b;
+}
+
+.window-danger-pill,
+.b-sync-badge.is-danger,
+.window-solunar-chip.is-danger {
+  background: rgba(220, 38, 38, 0.35) !important;
+  border: 1px solid #ff4d4d !important;
+  color: #ffb3b3 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+}
+
+.window-wind-danger {
+  color: #ff9999 !important;
+}
+
+.window-wind-danger b {
+  color: #ffffff !important;
+}

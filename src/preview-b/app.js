@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation } from './preview-b.js';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation } from './preview-b.js';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -454,12 +454,33 @@ function renderWindows(events, moon, date) {
   const solunar = solunarPeriods(date, moon.phase, state.location?.longitude ?? -34.8631);
   els.fishingWindows.innerHTML = highs.map((event, i) => {
     const window = fishingWindow(event);
-    const wind = windowMarineSummary(window, state.weather.hourly, state.marine.hourly).values.wind_speed_10m;
+    const summary = windowMarineSummary(window, state.weather.hourly, state.marine.hourly);
+    const wind = summary.values.wind_speed_10m;
     const windMean = Number.isFinite(wind) ? wind.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km/h' : 'Indisponível';
     const sync = checkSolunarSync(window, solunar);
-    const syncHtml = sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : `<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>`;
+    const hasThunder = checkWindowThunderstorm(window, state.weather);
+
+    const syncHtml = hasThunder
+      ? '<span class="window-solunar-chip is-danger">⚡ Risco de Raios</span>'
+      : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>');
+
     const peakNote = Number.isFinite(event.level) ? `<small class="window-peak-note">Preamar prevista: ${event.level.toFixed(2).replace('.', ',')} m às ${event.hour}</small>` : '';
-    return `<div class="window-card ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SUGERIDA</span><strong>${window.startHour} — ${window.endHour}</strong>${peakNote}<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p><span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+
+    const labelHtml = hasThunder
+      ? '<span class="window-label window-danger-pill">⚡ ALERTA DE PERIGO · TROVOADA PREVISTA</span>'
+      : `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SUGERIDA</span>`;
+
+    const dangerAlert = hasThunder ? `
+      <div class="window-danger-alert-box" role="alert">
+        <strong class="danger-alert-title"><span class="danger-icon" aria-hidden="true">⚡</span> AVISO DE PERIGO: NUNCA USE VARAS DE CARBONO</strong>
+        <p class="danger-alert-desc">Previsão de tempestade e descargas elétricas! <b>Varas de carbono ou grafite agem como para-raios</b> e atraem raios fatais na praia. Não permaneça na areia empunhando a vara; recolha o equipamento e procure abrigo seguro imediatamente.</p>
+      </div>` : '';
+
+    const windHtml = hasThunder
+      ? '<p class="window-wind window-wind-danger"><span aria-hidden="true">⚠️</span> Risco de tempestade · <b>Interrompa a pescaria</b></p>'
+      : `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
+
+    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
 }
 

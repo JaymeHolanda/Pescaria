@@ -1370,6 +1370,73 @@ test('Espaçamento em Minhas capturas e proxy autenticado de visualização para
   assert.match(phpCode, /header\("Content-Type: {\$contentType}"\)/);
 });
 
+test('Bússola Náutica e Alerta Crítico de Perigo de Trovoada com Varas de Carbono na Janela de Pesca', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { checkWindowThunderstorm } = await import('../src/preview-b/model.js');
+
+  // 1. Testa a função checkWindowThunderstorm
+  const dummyWindow = {
+    start: '2026-11-02T14:00',
+    end: '2026-11-02T18:00',
+    date: '2026-11-02'
+  };
+
+  const weatherWithoutThunder = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [1, 2, 3, 0]
+    }
+  };
+
+  const weatherWithThunder95 = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [1, 95, 3, 0] // 95 = Trovoada leve/moderada
+    }
+  };
+
+  const weatherWithThunder99 = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [0, 0, 99, 0] // 99 = Trovoada com granizo
+    }
+  };
+
+  assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithoutThunder), false);
+  assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithThunder95), true);
+  assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithThunder99), true);
+
+  // 2. Verifica a estrutura da Bússola Náutica no HTML compilado (dist/index.html e dist/versao-b.html)
+  const indexHtml = readFileSync('dist/index.html', 'utf8');
+  const versaoBHtml = readFileSync('dist/versao-b.html', 'utf8');
+
+  for (const html of [indexHtml, versaoBHtml]) {
+    assert.match(html, /nautical-compass/);
+    assert.match(html, /compass-dial/);
+    assert.match(html, /compass-cardinal compass-n/);
+    assert.match(html, /compass-cardinal compass-e">L<\/span>/);
+    assert.match(html, /compass-cardinal compass-s">S<\/span>/);
+    assert.match(html, /compass-cardinal compass-w">O<\/span>/);
+    assert.match(html, /compass-needle-wrap/);
+    assert.match(html, /id="windArrow"/);
+  }
+
+  // 3. Verifica estilização e avisos de risco de varas de carbono em CSS e nos scripts
+  const css = readFileSync('src/preview-b/styles.css', 'utf8');
+  assert.match(css, /\.nautical-compass/);
+  assert.match(css, /\.compass-dial/);
+  assert.match(css, /\.is-danger-thunderstorm/);
+  assert.match(css, /thunderAlertPulse/);
+
+  const enhancementsJs = readFileSync('src/preview-b/enhancements.js', 'utf8');
+  assert.match(enhancementsJs, /varas de carbono ou grafite/);
+  assert.match(enhancementsJs, /ALERTA DE PERIGO · TROVOADA PREVISTA/);
+
+  const appJs = readFileSync('src/preview-b/app.js', 'utf8');
+  assert.match(appJs, /checkWindowThunderstorm/);
+  assert.match(appJs, /varas de carbono ou grafite/i);
+});
+
 
 
 

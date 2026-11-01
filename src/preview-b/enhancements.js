@@ -6,6 +6,7 @@ import {
   PRESET_SPOTS,
   solunarPeriods,
   checkSolunarSync,
+  checkWindowThunderstorm,
   recommendTackle,
   tideAmplitudeInfo,
   SPECIES_CATALOG,
@@ -27,6 +28,7 @@ export {
   PRESET_SPOTS,
   solunarPeriods,
   checkSolunarSync,
+  checkWindowThunderstorm,
   recommendTackle,
   tideAmplitudeInfo,
   SPECIES_CATALOG,
@@ -100,13 +102,37 @@ function renderCountdown(allDays, weather, selectDate, currentSolunar) {
       $('#nextWindowLink').onclick = null;
       return;
     }
-    $('#nextWindowTitle').textContent = next.active ? 'Janela de pesca em andamento!' : 'Sua próxima janela ideal';
+    const hasThunder = checkWindowThunderstorm(next, weather);
+    nw.classList.toggle('is-danger-thunderstorm', hasThunder);
+
+    if (hasThunder) {
+      $('#nextWindowTitle').innerHTML = '<span class="thunder-bolt-icon" aria-hidden="true">⚡</span> ALERTA DE PERIGO · TROVOADA PREVISTA';
+      $('#nextWindowCountdown').textContent = '⚠️ NÃO PESQUE NA PRAIA · RISCO DE RAIOS';
+      let dangerBanner = $('#nextWindowDangerAlert');
+      if (!dangerBanner) {
+        dangerBanner = document.createElement('div');
+        dangerBanner.id = 'nextWindowDangerAlert';
+        dangerBanner.className = 'window-danger-banner';
+        dangerBanner.setAttribute('role', 'alert');
+        dangerBanner.innerHTML = '<div class="danger-header"><span class="danger-icon" aria-hidden="true">⚡</span><strong>AVISO DE PERIGO: RISCO EXTREMO DE DESCARGAS ELÉTRICAS</strong></div><p class="danger-body">Previsão de tempestade com raios! <b>NUNCA pesque na praia com varas de carbono ou grafite</b>. Por serem condutoras, elas funcionam como para-raios na areia e atraem descargas fatais. Saia da beira d\'água e procure abrigo seguro imediatamente.</p>';
+        const targetHours = $('#nextWindowHours');
+        if (targetHours) targetHours.after(dangerBanner);
+      }
+      dangerBanner.hidden = false;
+    } else {
+      $('#nextWindowTitle').textContent = next.active ? 'Janela de pesca em andamento!' : 'Sua próxima janela ideal';
+      const dangerBanner = $('#nextWindowDangerAlert');
+      if (dangerBanner) dangerBanner.remove();
+    }
+
     $('#nextWindowHours').textContent = `${next.startHour} — ${next.endHour}`;
     const label = date => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
     const dateLabel = next.previousDay ? `${label(next.startDate)} → ${label(next.endDate)}` : next.startDate === forecastNow(now, offset).slice(0, 10) ? 'Hoje' : label(next.startDate);
     const peakText = Number.isFinite(next.peakLevel) ? ` · Preamar ${decimal(next.peakLevel)} m` : '';
     $('#nextWindowDate').textContent = `${dateLabel} · horário local${peakText}`;
-    $('#nextWindowCountdown').textContent = `${next.active ? 'Encerra' : 'Começa'} em ${countdownText((next.active ? next.end : next.start) - now)}`;
+    if (!hasThunder) {
+      $('#nextWindowCountdown').textContent = `${next.active ? 'Encerra' : 'Começa'} em ${countdownText((next.active ? next.end : next.start) - now)}`;
+    }
     nw.dataset.active = String(next.active);
 
     const progWrap = $('#nextWindowProgressWrap');
@@ -127,13 +153,24 @@ function renderCountdown(allDays, weather, selectDate, currentSolunar) {
     }
 
     const syncBadge = $('#nextWindowSyncBadge');
-    if (syncBadge && currentSolunar) {
-      const sync = checkSolunarSync(next, currentSolunar);
-      if (sync) {
+    if (syncBadge) {
+      if (hasThunder) {
         syncBadge.hidden = false;
-        syncBadge.textContent = `⚡ ${sync.badge} (${sync.period})`;
+        syncBadge.className = 'b-sync-badge is-danger';
+        syncBadge.textContent = '⚡ PERIGO: RISCO DE RAIOS';
       } else {
-        syncBadge.hidden = true;
+        syncBadge.className = 'b-sync-badge';
+        if (currentSolunar) {
+          const sync = checkSolunarSync(next, currentSolunar);
+          if (sync) {
+            syncBadge.hidden = false;
+            syncBadge.textContent = `⚡ ${sync.badge} (${sync.period})`;
+          } else {
+            syncBadge.hidden = true;
+          }
+        } else {
+          syncBadge.hidden = true;
+        }
       }
     }
 

@@ -136,6 +136,54 @@ export function checkSolunarSync(windowObj, solunar) {
   return null;
 }
 
+/**
+ * Detecta se uma janela de pesca possui alerta ou previsão de trovoada (WMO codes 95, 96, 99)
+ * ou se há simulação de trovoada ativa na query string (?trovoada).
+ */
+export function checkWindowThunderstorm(window, weather) {
+  if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
+    try {
+      if (new URLSearchParams(globalThis.location.search).has('trovoada')) return true;
+    } catch {}
+  }
+  if (!window || !weather) return false;
+
+  const start = (window.startDate && window.startHour)
+    ? `${window.startDate}T${window.startHour}`
+    : (typeof window.start === 'string' ? window.start : '');
+  const end = (window.endDate && window.endHour)
+    ? `${window.endDate}T${window.endHour}`
+    : (typeof window.end === 'string' ? window.end : '');
+  const startDate = window.startDate || (start ? start.slice(0, 10) : '');
+  const endDate = window.endDate || (end ? end.slice(0, 10) : '');
+
+  // 1. Amostras horárias dentro do intervalo da janela
+  const times = weather.hourly?.time || [];
+  const codes = weather.hourly?.weather_code || [];
+  for (let i = 0; i < times.length; i++) {
+    const t = times[i];
+    if (start && end && t >= start && t <= end) {
+      if ([95, 96, 99].includes(codes[i])) return true;
+    }
+  }
+
+  // 2. Previsão diária para a data da janela
+  const dailyDates = weather.daily?.time || [];
+  const dailyCodes = weather.daily?.weather_code || [];
+  if (startDate) {
+    const dIdx = dailyDates.indexOf(startDate);
+    if (dIdx >= 0 && [95, 96, 99].includes(dailyCodes[dIdx])) return true;
+  }
+
+  // 3. Se a janela cruza meia-noite, verifica também a data final
+  if (endDate && (window.previousDay || endDate !== startDate)) {
+    const endIdx = dailyDates.indexOf(endDate);
+    if (endIdx >= 0 && [95, 96, 99].includes(dailyCodes[endIdx])) return true;
+  }
+
+  return false;
+}
+
 export function recommendTackle({ waveHeight = null, wavePeriod = null, windSpeed = null } = {}) {
   const waves = Number.isFinite(waveHeight) ? waveHeight : 1.0;
   const wind = Number.isFinite(windSpeed) ? windSpeed : 16;
