@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=b51d6bc911fb';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=f155a29720da';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation } from './preview-b.js?v=bf3f6ec83c42';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation } from './preview-b.js?v=1b35368f0d92';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -218,7 +218,7 @@ async function loadForecast() {
   const currentAborter = state.aborter;
   const { latitude, longitude } = state.location;
   const common = `latitude=${latitude}&longitude=${longitude}&timezone=auto&forecast_days=7`;
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code&current=wind_speed_10m,wind_direction_10m&daily=moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code&current=wind_speed_10m,wind_direction_10m&daily=weather_code,moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
   const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${latitude}&longitude=${longitude}&timezone=auto&past_days=1&forecast_days=8&hourly=sea_level_height_msl,wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature&cell_selection=sea`;
 
   setLoading(true);
@@ -371,9 +371,17 @@ function renderSelectedDay() {
         ? `Hoje · ${shortHarbor}`
         : "Hoje, no seu ponto"
     : formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+
+  const sargassum = calculateSargassumIndex({
+    date,
+    location: state.location,
+    windSpeed: wind,
+    windDirection: windDeg
+  });
+
   renderChart(points, events);
   renderEvents(events);
-  renderWindows(events, moon, date);
+  renderWindows(events, moon, date, sargassum);
   renderMarinePanel({ date, events, weather: state.weather, marine: state.marine });
   els.windSpeed.textContent = windSpeed;
   els.windDirection.textContent = Number.isFinite(windDeg) ? `Vento de ${degreesToCompass(windDeg)} · ${Math.round(windDeg)}°` : 'Direção indisponível';
@@ -390,7 +398,7 @@ function renderSelectedDay() {
   els.moonName.textContent = moon.name;
   els.moonPercent.textContent = `${moon.illumination}%`;
   els.moonVisual.querySelector("span").style.opacity = Math.max(.28, moon.illumination / 100);
-  renderSummary(conditionsSummary({ wind, windHours: hourlyDay(state.weather.hourly, 'wind_speed_10m', date), waves: hourlyDay(state.marine.hourly, 'wave_height', date), levels: (official || brazilApi) ? events.map(e => e.level) : points.map(p => p.level), events, rain: state.weather.daily.precipitation_probability_max?.[index], rainHours: hourlyDay(state.weather.hourly, 'precipitation_probability', date), moon: moon.illumination }), date);
+  renderSummary(sargassum, date);
   renderPreview({
     date,
     points,
@@ -441,7 +449,13 @@ function renderEvents(events) {
   els.tideEvents.innerHTML = events.slice(0, 4).map(event => `<div class="tide-event ${event.type}"><span>${event.type === "high" ? "▲ MARÉ ALTA" : "▼ MARÉ BAIXA"}</span><strong>${event.hour}</strong><small>${event.level.toFixed(2)} m</small></div>`).join("");
 }
 
-function renderWindows(events, moon, date) {
+function renderWindows(events, moon, date, daySargassum = null) {
+  const currentSargassum = daySargassum || calculateSargassumIndex({
+    date,
+    location: state.location,
+    windSpeed: state.weather?.daily?.wind_speed_10m_max?.[state.selectedDay],
+    windDirection: state.weather?.daily?.wind_direction_10m_dominant?.[state.selectedDay]
+  });
   const springTide = moon.name === 'Lua nova' || moon.name === 'Lua cheia';
   const neapTide = moon.name === 'Quarto crescente' || moon.name === 'Quarto minguante';
   const tideBadge = springTide
@@ -476,24 +490,101 @@ function renderWindows(events, moon, date) {
         <p class="danger-alert-desc">Previsão de tempestade e descargas elétricas! <b>Varas de carbono ou grafite agem como para-raios</b> e atraem raios fatais na praia. Não permaneça na areia empunhando a vara; recolha o equipamento e procure abrigo seguro imediatamente.</p>
       </div>` : '';
 
+    const isPro = checkIsPro();
     const windHtml = hasThunder
       ? '<p class="window-wind window-wind-danger"><span aria-hidden="true">⚠️</span> Risco de tempestade · <b>Interrompa a pescaria</b></p>'
       : `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
 
-    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+    const sargassumHtml = isPro
+      ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <b class="sargassum-window-pill is-${currentSargassum.tone}">${currentSargassum.level}</b></p>`
+      : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`;
+
+    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
 }
 
-function renderSummary(summary, date) {
-  els.summaryTitle.textContent = summary.headline;
-  els.summaryDate.textContent = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
-  els.summaryCards.replaceChildren();
-  for (const item of summary.cards) {
-    const card = document.createElement('article'); card.className = `summary-item${item.warning ? ' summary-warning' : ''}`;
-    const title = document.createElement('h3'); title.textContent = `${item.title}${item.warning ? ' · Atenção' : ''}`;
-    const text = document.createElement('p'); text.textContent = item.text;
-    card.append(title, text); els.summaryCards.append(card);
+export function checkIsPro() {
+  if (typeof window !== 'undefined' && typeof window.isUserPro === 'function') {
+    return window.isUserPro();
   }
+  try {
+    const raw = localStorage.getItem('mare-certa-pro-subscription-v1');
+    if (raw) {
+      const sub = JSON.parse(raw);
+      if (sub && sub.active === true && (!sub.expiresAt || sub.expiresAt > Date.now())) return true;
+    }
+    const rawVip = localStorage.getItem('mare-certa-admin-vip-grants-v1');
+    if (rawVip) {
+      const grants = JSON.parse(rawVip);
+      if (grants && Object.values(grants).some(g => g && g.active !== false && (!g.expiresAt || g.expiresAt > Date.now()))) return true;
+    }
+  } catch {}
+  return false;
+}
+
+function renderSummary(sargassum, date) {
+  const isPro = checkIsPro();
+  els.summaryDate.textContent = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+  const levelBadge = document.getElementById('sargassumLevelBadge');
+
+  if (isPro) {
+    els.summaryTitle.textContent = sargassum.headline;
+    if (levelBadge) {
+      levelBadge.textContent = `ÍNDICE: ${String(sargassum.level || 'MODERADO').toUpperCase()}`;
+      levelBadge.dataset.tone = sargassum.tone || 'moderate';
+    }
+    els.summaryCards.replaceChildren();
+    for (const item of sargassum.cards) {
+      const card = document.createElement('article');
+      card.className = `summary-item sargassum-card${item.warning ? ' summary-warning' : ''}`;
+      if (item.step) {
+        const stepEl = document.createElement('span');
+        stepEl.className = 'sargassum-step-tag';
+        stepEl.textContent = item.step;
+        card.append(stepEl);
+      }
+      const title = document.createElement('h3');
+      title.textContent = item.title;
+      const text = document.createElement('p');
+      text.textContent = item.text;
+      card.append(title, text);
+      els.summaryCards.append(card);
+    }
+  } else {
+    els.summaryTitle.textContent = 'Previsão de Sargaço na Costa';
+    if (levelBadge) {
+      levelBadge.textContent = '🔒 EXCLUSIVO PRO';
+      levelBadge.dataset.tone = 'pro';
+    }
+    els.summaryCards.replaceChildren();
+
+    const paywallCard = document.createElement('article');
+    paywallCard.className = 'summary-item sargassum-card sargassum-paywall-card';
+    paywallCard.innerHTML = `
+      <div class="sargassum-paywall-header">
+        <span class="sargassum-pro-badge">👑 EXCLUSIVO CLUBE PESCADOR PRO</span>
+        <h3>Desbloqueie o Índice de Sargaço em Tempo Real</h3>
+      </div>
+      <p class="sargassum-paywall-desc">Nossa tecnologia cruza a <b>sazonalidade biológica de floração</b>, a <b>orientação da praia</b> e o <b>vetor do vento (maral vs terral)</b> para prever se a praia estará limpa ou com acúmulo de algas.</p>
+      <div class="sargassum-paywall-features">
+        <span>✓ Previsão diária para todas as praias e pontos costeiros</span>
+        <span>✓ Alerta de vento maral e efeito vassoura na areia</span>
+        <span>✓ Recomendações práticas para chicotes e montagens</span>
+      </div>
+      <button type="button" class="primary-button sargassum-unlock-cta-btn" data-pro-action="sargaco">
+        👑 Desbloquear no Clube PRO (a partir de R$ 8,33/mês)
+      </button>
+    `;
+    els.summaryCards.append(paywallCard);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('mare-certa:pro-changed', () => {
+    if (state.weather && state.weather.daily) {
+      renderSelectedDay();
+    }
+  });
 }
 
 function renderUnavailable() {

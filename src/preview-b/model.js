@@ -184,6 +184,286 @@ export function checkWindowThunderstorm(window, weather) {
   return false;
 }
 
+const MONTH_NAMES_PT = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
+
+function compassDirPt(deg) {
+  if (!Number.isFinite(deg)) return '—';
+  const dirs = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+  return dirs[Math.round(((deg % 360 + 360) % 360) / 45) % 8];
+}
+
+function compassFullNamePt(deg) {
+  if (!Number.isFinite(deg)) return 'Indefinida';
+  const dirs = ['Norte', 'Nordeste', 'Leste', 'Sudeste', 'Sul', 'Sudoeste', 'Oeste', 'Noroeste'];
+  return dirs[Math.round(((deg % 360 + 360) % 360) / 45) % 8];
+}
+
+/**
+ * Determina para qual direção geográfica a costa da praia "olha" (exposição ao mar aberto).
+ */
+export function resolveCoastOrientation(location = {}) {
+  const lat = Number(location?.latitude);
+  const lon = Number(location?.longitude);
+  const name = String(location?.name || 'Praia selecionada');
+  const admin = String(location?.admin1 || '');
+  const fullText = `${name} ${admin}`.toLowerCase();
+
+  // 1. Costa Norte / Equatorial (AP, PA, MA, PI, CE e Costa Branca RN)
+  if ((Number.isFinite(lat) && lat > -5.15 && Number.isFinite(lon) && lon < -35.35) ||
+      /\b(cear[aá]|fortaleza|jericoacoara|maranh[aã]o|s[aã]o lu[ií]s|piau[ií]|parna[ií]ba|par[aá]|bel[eé]m|amap[aá])\b/.test(fullText)) {
+    return {
+      facingDeg: 35,
+      facingShort: 'Norte / Nordeste',
+      facingCard: 'NNE (35°)',
+      coastTitle: 'Costa voltada para o Norte / Nordeste',
+      coastDesc: `${name} possui faixa de areia aberta para o quadrante Norte/Nordeste (35°). Ventos de N, NE e L sopram do mar para a praia (maral).`
+    };
+  }
+
+  // 2. Costa Sudeste Meridional (RJ capital/Região dos Lagos e Litoral de SP — face Sul/Sudeste)
+  if ((Number.isFinite(lat) && lat <= -22.75 && lat >= -24.55 && Number.isFinite(lon) && lon <= -41.9 && lon >= -47.2) ||
+      /\b(santos|guaruj[aá]|ubatuba|ilhabela|s[aã]o sebasti[aã]o|praia grande|s[aã]o vicente|copacabana|rio de janeiro|arraial do cabo)\b/.test(fullText)) {
+    return {
+      facingDeg: 145,
+      facingShort: 'Sul / Sudeste',
+      facingCard: 'SE/S (145°)',
+      coastTitle: 'Costa voltada para o Sul / Sudeste',
+      coastDesc: `${name} está orientada para o quadrante Sul/Sudeste (145°). Ventos de L, SE e S empurram águas superficiais para a areia (maral).`
+    };
+  }
+
+  // 3. Costa Sul do Brasil (PR, SC, RS — face Leste/Sudeste)
+  if ((Number.isFinite(lat) && lat < -24.55) ||
+      /\b(santa catarina|florian[oó]polis|s[aã]o francisco do sul|paran[aá]|rio grande do sul)\b/.test(fullText)) {
+    return {
+      facingDeg: 110,
+      facingShort: 'Leste / Sudeste',
+      facingCard: 'ESE (110°)',
+      coastTitle: 'Costa voltada para o Leste / Sudeste',
+      coastDesc: `${name} possui exposição para o quadrante Leste/Sudeste (110°). Ventos de L e SE sopram diretamente do oceano para a costa.`
+    };
+  }
+
+  // 4. Costa Oriental Brasileira (RN Leste, PB - João Pessoa/Tambaú, PE, AL, SE, BA, ES — face Leste/Nascente)
+  return {
+    facingDeg: 90,
+    facingShort: 'Leste / Nascente',
+    facingCard: 'Leste (90°)',
+    coastTitle: 'Costa voltada para o Leste / Nascente',
+    coastDesc: `${name} possui costa virada para o Leste/Nascente (90°). Ventos de Leste sopram do mar para a areia (maral) e ventos de Oeste afastam algas (terral).`
+  };
+}
+
+/**
+ * Calcula o Índice de Sargaço Dinâmico cruzando:
+ * 1. Sazonalidade (época do ano / histórico de floração de algas)
+ * 2. Geografia do Local (exposição e orientação da praia)
+ * 3. Condições de Vento e Correnteza (Vento Maral vs Vento Terral vs Lateral)
+ */
+export function calculateSargassumIndex({ date, location, windSpeed, windDirection } = {}) {
+  const monthNum = date ? Number(String(date).slice(5, 7)) : (new Date().getMonth() + 1);
+  const monthName = MONTH_NAMES_PT[(monthNum - 1 + 12) % 12] || 'Novembro';
+  const lat = Number(location?.latitude ?? -7.115);
+  const isSubtropical = Number.isFinite(lat) && lat <= -21.5;
+
+  // 1. Sazonalidade Histórica
+  let seasonScore = 2.6;
+  let seasonLabel = 'Histórico Moderado / Alto';
+  let seasonWarning = false;
+  let seasonText = '';
+
+  if (!isSubtropical) {
+    if ([10, 11, 12, 1, 2, 3, 4].includes(monthNum)) {
+      seasonScore = [11, 12, 1, 2, 3].includes(monthNum) ? 3.0 : 2.5;
+      seasonLabel = `${monthName} · Proliferação Alta`;
+      seasonWarning = true;
+      seasonText = `Mês de ${monthName} (águas aquecendo): histórico moderado a alto de floração e proliferação de sargaço nesta região costeira.`;
+    } else if ([5, 8, 9].includes(monthNum)) {
+      seasonScore = 1.7;
+      seasonLabel = `${monthName} · Transição Moderada`;
+      seasonText = `Mês de ${monthName}: período de transição térmica com presença moderada de macroalgas em correntes oceânicas.`;
+    } else {
+      seasonScore = 0.9;
+      seasonLabel = `${monthName} · Baixa Floração`;
+      seasonText = `Mês de ${monthName} (águas mais amenas): menor taxa histórica de proliferação biológica de sargaço na superfície.`;
+    }
+  } else {
+    if ([11, 12, 1, 2, 3].includes(monthNum)) {
+      seasonScore = 2.2;
+      seasonLabel = `${monthName} · Proliferação Moderada`;
+      seasonWarning = true;
+      seasonText = `Mês de ${monthName}: aquecimento das águas acelera o desprendimento sazonal de algas costeiras e sargaço.`;
+    } else if ([4, 5, 9, 10].includes(monthNum)) {
+      seasonScore = 1.1;
+      seasonLabel = `${monthName} · Baixa Floração`;
+      seasonText = `Mês de ${monthName}: baixa concentração histórica de bancos de algas em deriva nesta latitude.`;
+    } else {
+      seasonScore = 0.4;
+      seasonLabel = `${monthName} · Floração Mínima`;
+      seasonText = `Mês de ${monthName}: águas frias de inverno inibem a proliferação de sargaço nesta região.`;
+    }
+  }
+
+  // 2. Geografia do Local
+  const geo = resolveCoastOrientation(location);
+
+  // 3. Vento e Correnteza (Maral vs Terral vs Costeiro)
+  const speed = Number.isFinite(windSpeed) ? windSpeed : 14;
+  const deg = Number.isFinite(windDirection) ? ((windDirection % 360) + 360) % 360 : geo.facingDeg;
+  const windCard = compassDirPt(deg);
+  const windFull = compassFullNamePt(deg);
+
+  const angleDiff = Math.abs(((deg - geo.facingDeg + 540) % 360) - 180);
+
+  let windRegime = 'maral';
+  let windRegimeTitle = '';
+  let windRegimeText = '';
+
+  if (angleDiff <= 68) {
+    windRegime = 'maral';
+    windRegimeTitle = `Vento Maral · ${windCard} (${Math.round(deg)}°)`;
+    windRegimeText = `Soprando do ${windFull} a ${speed.toFixed(1).replace('.', ',')} km/h (do mar para a terra). Atua como uma vassoura, empurrando as algas da superfície do oceano diretamente para a faixa de areia.`;
+  } else if (angleDiff >= 112) {
+    windRegime = 'terral';
+    windRegimeTitle = `Vento Terral · ${windCard} (${Math.round(deg)}°)`;
+    windRegimeText = `Soprando do ${windFull} a ${speed.toFixed(1).replace('.', ',')} km/h (da terra para o mar). Afasta as algas em suspensão da costa, mantendo a água limpa na beira da praia.`;
+  } else {
+    windRegime = 'lateral';
+    windRegimeTitle = `Vento Costeiro · ${windCard} (${Math.round(deg)}°)`;
+    windRegimeText = `Soprando paralelo à costa (${windFull}, ${speed.toFixed(1).replace('.', ',')} km/h). Desloca as algas lateralmente pelo canal sem empurrá-las diretamente para a areia.`;
+  }
+
+  // 4. Cruzamento Final da Equação: [Sazonalidade] + [Geografia] + [Vento]
+  let level = 'Moderado'; // 'Alto' | 'Moderado' | 'Baixo' | 'Inexistente'
+  let tone = 'moderate';  // 'high' | 'moderate' | 'low' | 'none'
+
+  if (windRegime === 'terral') {
+    if (seasonScore >= 2.2) {
+      level = speed >= 22 ? 'Inexistente' : 'Baixo';
+      tone = level === 'Inexistente' ? 'none' : 'low';
+    } else {
+      level = 'Inexistente';
+      tone = 'none';
+    }
+  } else if (windRegime === 'maral') {
+    if (seasonScore >= 2.5) {
+      if (speed >= 14) {
+        level = 'Alto';
+        tone = 'high';
+      } else if (speed >= 6) {
+        level = 'Moderado';
+        tone = 'moderate';
+      } else {
+        level = 'Baixo';
+        tone = 'low';
+      }
+    } else if (seasonScore >= 1.5) {
+      if (speed >= 20) {
+        level = 'Alto';
+        tone = 'high';
+      } else if (speed >= 10) {
+        level = 'Moderado';
+        tone = 'moderate';
+      } else {
+        level = 'Baixo';
+        tone = 'low';
+      }
+    } else {
+      if (speed >= 22 && seasonScore >= 0.8) {
+        level = 'Moderado';
+        tone = 'moderate';
+      } else if (speed >= 11 && seasonScore >= 0.8) {
+        level = 'Baixo';
+        tone = 'low';
+      } else {
+        level = 'Inexistente';
+        tone = 'none';
+      }
+    }
+  } else {
+    if (seasonScore >= 2.5) {
+      if (speed >= 15) {
+        level = 'Moderado';
+        tone = 'moderate';
+      } else {
+        level = 'Baixo';
+        tone = 'low';
+      }
+    } else if (seasonScore >= 1.5) {
+      level = speed >= 18 ? 'Moderado' : 'Baixo';
+      tone = level === 'Moderado' ? 'moderate' : 'low';
+    } else {
+      level = speed >= 16 && seasonScore >= 0.8 ? 'Baixo' : 'Inexistente';
+      tone = level === 'Baixo' ? 'low' : 'none';
+    }
+  }
+
+  let headline = '';
+  let conclusionTitle = '';
+  let conclusionText = '';
+
+  if (level === 'Alto') {
+    headline = 'Probabilidade Alta de Sargaço na Costa.';
+    conclusionTitle = 'Probabilidade Alta · Efeito Vassoura';
+    conclusionText = 'Vento maral alinhado com época de floração empurra sargaço para a beira. Evite chicotes com muitos anzóis para não acumular peso e limpe o nó do arranque.';
+  } else if (level === 'Moderado') {
+    headline = 'Probabilidade Moderada de Sargaço.';
+    conclusionTitle = 'Probabilidade Moderada · Deriva Parcial';
+    conclusionText = 'Podem ocorrer manchas espaçadas de algas na arrebentação durante a enchente. Arremessos após o primeiro quebra-mar mantêm a linha mais limpa.';
+  } else if (level === 'Baixo') {
+    headline = 'Probabilidade Baixa · Água Limpa na Beira.';
+    conclusionTitle = 'Probabilidade Baixa · Beira Limpa';
+    conclusionText = windRegime === 'terral'
+      ? 'Mesmo na época de proliferação, o vento terral sopra da terra para o oceano aberto e afasta as algas em suspensão da beira da praia.'
+      : 'Baixo transporte superficial de algas em direção à faixa de areia. Excelente condição para manter a isca trabalhando limpa no fundo.';
+  } else {
+    headline = 'Sargaço Inexistente · Costa Livre de Algas.';
+    conclusionTitle = 'Inexistente · Linha 100% Livre';
+    conclusionText = 'Sazonalidade baixa ou correnteza afastando detritos. Nenhuma interferência de algas esperada nos chicotes e chumbadas neste período.';
+  }
+
+  const cards = [
+    {
+      step: '1. SAZONALIDADE (ÉPOCA)',
+      title: seasonLabel,
+      text: seasonText,
+      warning: seasonWarning && level === 'Alto'
+    },
+    {
+      step: '2. GEOGRAFIA (EXPOSIÇÃO)',
+      title: `Face ${geo.facingShort}`,
+      text: geo.coastDesc,
+      warning: false
+    },
+    {
+      step: '3. VENTO & CORRENTES (GATILHO)',
+      title: windRegimeTitle,
+      text: windRegimeText,
+      warning: windRegime === 'maral' && speed >= 14
+    },
+    {
+      step: '4. RESULTADO NA PESCARIA',
+      title: conclusionTitle,
+      text: conclusionText,
+      warning: level === 'Alto'
+    }
+  ];
+
+  return {
+    level,
+    tone,
+    headline,
+    windRegime,
+    facingShort: geo.facingShort,
+    facingDeg: geo.facingDeg,
+    seasonLabel,
+    cards
+  };
+}
+
 export function recommendTackle({ waveHeight = null, wavePeriod = null, windSpeed = null } = {}) {
   const waves = Number.isFinite(waveHeight) ? waveHeight : 1.0;
   const wind = Number.isFinite(windSpeed) ? windSpeed : 16;

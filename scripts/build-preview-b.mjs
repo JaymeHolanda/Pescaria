@@ -331,7 +331,22 @@ html = replace(
     solunarTackleHtml +
     '\n\n        <section class="dashboard"'
 );
-html = replace(html, '<section id="marinePanel"', summary + '\n\n        <section id="marinePanel"');
+const sargassumSummaryHtml = `<section id="sargassumSection" class="daily-summary sargassum-section card" aria-labelledby="summaryTitle" aria-live="polite">
+          <div class="summary-heading sargassum-heading">
+            <div>
+              <p class="eyebrow">ÍNDICE DE SARGAÇO DINÂMICO · MONITORAMENTO COSTEIRO</p>
+              <div class="sargassum-title-wrap">
+                <h2 id="summaryTitle">Calculando índice de sargaço…</h2>
+                <span id="sargassumLevelBadge" class="sargassum-level-badge" data-tone="moderate">CALCULANDO</span>
+              </div>
+              <p class="sargassum-formula-note"><span>Equação:</span> [Sazonalidade Histórica] + [Geografia / Exposição da Praia] + [Direção do Vento &amp; Correntes] = <b>Probabilidade Final</b></p>
+            </div>
+            <p id="summaryDate"></p>
+          </div>
+          <div id="summaryCards" class="summary-grid sargassum-grid"></div>
+        </section>`;
+
+html = replace(html, '<section id="marinePanel"', sargassumSummaryHtml + '\n\n        <section id="marinePanel"');
 html = replace(
   html,
   '<section id="errorBox" class="error-box" hidden>',

@@ -1437,6 +1437,74 @@ test('Bússola Náutica e Alerta Crítico de Perigo de Trovoada com Varas de Car
   assert.match(appJs, /varas de carbono ou grafite/i);
 });
 
+test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Vento Maral vs Terral', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { resolveCoastOrientation, calculateSargassumIndex } = await import('../src/preview-b/model.js');
 
+  // 1. Orientação geográfica da costa da praia
+  const tambau = { name: 'Praia de Tambaú', admin1: 'João Pessoa, PB', latitude: -7.115, longitude: -34.8631 };
+  const geoTambau = resolveCoastOrientation(tambau);
+  assert.equal(geoTambau.facingDeg, 90);
+  assert.match(geoTambau.facingShort, /Leste/i);
 
+  const fortaleza = { name: 'Praia de Iracema', admin1: 'Fortaleza, CE', latitude: -3.7172, longitude: -38.5434 };
+  const geoFortaleza = resolveCoastOrientation(fortaleza);
+  assert.equal(geoFortaleza.facingDeg, 35);
+  assert.match(geoFortaleza.facingShort, /Norte/i);
 
+  const santos = { name: 'Santos (Praias)', admin1: 'São Paulo, SP', latitude: -23.9619, longitude: -46.3042 };
+  const geoSantos = resolveCoastOrientation(santos);
+  assert.equal(geoSantos.facingDeg, 145);
+  assert.match(geoSantos.facingShort, /Sul/i);
+
+  // 2. Cruzamento da Equação: Cenário 1 - Probabilidade ALTA (Vento Maral na Época de Floração)
+  const resAlta = calculateSargassumIndex({
+    date: '2026-11-01',
+    location: tambau,
+    windSpeed: 20,
+    windDirection: 90 // Leste puro soprando contra costa face Leste (Maral)
+  });
+  assert.equal(resAlta.level, 'Alto');
+  assert.equal(resAlta.windRegime, 'maral');
+  assert.match(resAlta.cards[2].title, /Vento Maral/i);
+  assert.match(resAlta.cards[3].title, /Efeito Vassoura/i);
+
+  // 3. Cruzamento da Equação: Cenário 2 - Probabilidade BAIXA (Vento Terral mesmo em mês de alta floração)
+  const resBaixa = calculateSargassumIndex({
+    date: '2026-11-01',
+    location: tambau,
+    windSpeed: 16,
+    windDirection: 270 // Oeste soprando da terra para o mar aberto (Terral)
+  });
+  assert.ok(['Baixo', 'Inexistente'].includes(resBaixa.level));
+  assert.equal(resBaixa.windRegime, 'terral');
+  assert.match(resBaixa.cards[2].title, /Vento Terral/i);
+  assert.match(resBaixa.cards[3].text, /sopra da terra para o oceano/i);
+
+  // 4. Estrutura no HTML compilado
+  const indexHtml = readFileSync('dist/index.html', 'utf8');
+  assert.match(indexHtml, /sargassum-section/);
+  assert.match(indexHtml, /ÍNDICE DE SARGAÇO DINÂMICO/);
+  assert.match(indexHtml, /sargassumLevelBadge/);
+  assert.match(indexHtml, /sargassum-formula-note/);
+
+  // 5. CSS e Regras de Estilo
+  const css = readFileSync('src/preview-b/styles.css', 'utf8');
+  assert.match(css, /.sargassum-level-badge/);
+  assert.match(css, /.window-sargassum/);
+  assert.match(css, /.sargassum-window-pill/);
+
+  // 6. Bloqueio e Exclusividade Clube PRO
+  assert.match(css, /\.sargassum-level-badge\[data-tone="pro"\]/);
+  assert.match(css, /\.sargassum-window-pill\.is-pro-locked/);
+  assert.match(css, /\.sargassum-paywall-card/);
+
+  const appJsCode = readFileSync('src/preview-b/app.js', 'utf8');
+  assert.match(appJsCode, /checkIsPro/);
+  assert.match(appJsCode, /data-pro-action="sargaco"/);
+  assert.match(appJsCode, /is-pro-locked/);
+
+  const commJsCode = readFileSync('src/preview-b/community-enhancements.js', 'utf8');
+  assert.match(commJsCode, /sargaco:/);
+  assert.match(commJsCode, /data-pro-action="sargaco"/);
+});

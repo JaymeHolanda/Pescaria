@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./versao-b.css?v=df689f90274e" />
+    <link rel="stylesheet" href="./versao-b.css?v=88671cdbbd8b" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -295,9 +295,19 @@
 
 
 
-        <section class="daily-summary card" aria-labelledby="summaryTitle" aria-live="polite">
-          <div class="summary-heading"><div><p class="eyebrow">RESUMO DAS CONDIÇÕES</p><h2 id="summaryTitle">Preparando o resumo…</h2></div><p id="summaryDate"></p></div>
-          <div id="summaryCards" class="summary-grid"></div>
+        <section id="sargassumSection" class="daily-summary sargassum-section card" aria-labelledby="summaryTitle" aria-live="polite">
+          <div class="summary-heading sargassum-heading">
+            <div>
+              <p class="eyebrow">ÍNDICE DE SARGAÇO DINÂMICO · MONITORAMENTO COSTEIRO</p>
+              <div class="sargassum-title-wrap">
+                <h2 id="summaryTitle">Calculando índice de sargaço…</h2>
+                <span id="sargassumLevelBadge" class="sargassum-level-badge" data-tone="moderate">CALCULANDO</span>
+              </div>
+              <p class="sargassum-formula-note"><span>Equação:</span> [Sazonalidade Histórica] + [Geografia / Exposição da Praia] + [Direção do Vento &amp; Correntes] = <b>Probabilidade Final</b></p>
+            </div>
+            <p id="summaryDate"></p>
+          </div>
+          <div id="summaryCards" class="summary-grid sargassum-grid"></div>
         </section>
 
         <section id="marinePanel" class="marine-panel card" aria-labelledby="marineTitle" aria-busy="true">
@@ -1270,8 +1280,8 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./app-b.js?v=c06223b6be12"></script>
+    <script type="module" src="./app-b.js?v=a01f0454b3f8"></script>
     <script type="module" src="./tabs.js?v=7304aae89695"></script>
-    <script type="module" src="./ranking-b.js?v=9014c608df7a"></script>
+    <script type="module" src="./ranking-b.js?v=cf0c571f0684"></script>
   </body>
 </html>

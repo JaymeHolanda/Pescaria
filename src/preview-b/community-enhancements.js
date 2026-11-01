@@ -2619,6 +2619,7 @@ export function openProPaywallModal(reason = 'social') {
       comentar: '💬 Para comentar, perguntar iscas e responder outros pescadores no feed, ative o Clube Pescador PRO.',
       seguir: '➕ Para seguir pescadores, receber alertas de capturas e montar sua rede, ative o Clube Pescador PRO.',
       feed_blur: '🔒 O plano gratuito permite visualizar até 3 publicações no Feed. Desbloqueie todas as fotos e troféus ilimitados com o Clube Pescador PRO.',
+      sargaco: '🌿 A previsão dinâmica de sargaço (histórico de floração, vento maral vs terral e orientação da praia) é exclusiva do Clube Pescador PRO. Desbloqueie agora!',
       social: '👑 Desbloqueie fotos de troféus, comentários no feed, seguidores e o selo Pescador PRO.'
     };
     reasonBanner.textContent = messages[reason] || messages.social;
@@ -3936,6 +3937,15 @@ export function initProSocialFeatures() {
     });
   });
 
+  // Abertura do modal PRO ao clicar no Índice de Sargaço bloqueado
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-pro-action="sargaco"]');
+    if (btn) {
+      e.preventDefault();
+      openProPaywallModal('sargaco');
+    }
+  });
+
   // Autocomplete do filtro de local no feed (estilo do perfil, sem interferência de autofill do Google)
   const filterLocInput = $('filterLocation');
   const filterLocDropdown = $('filterLocationResults');
@@ -5066,4 +5076,9 @@ export function setupAdminAutoRefresh() {
       }
     });
   }
+}
+
+if (typeof window !== 'undefined') {
+  window.isUserPro = isUserPro;
+  window.openProPaywallModal = openProPaywallModal;
 }
