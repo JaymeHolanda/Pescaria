@@ -227,13 +227,17 @@ const solunarTackleHtml = `<section id="solunarTackleSection" class="b-intel-gri
 // Transforma a seção de janelas em cabeçalho no topo (removendo a sidebar lateral esquerda interna)
 const upgradedWindowsHtml = `<section id="windowsB" class="window-section card" aria-labelledby="windowTitle">
           <div class="card-heading window-head">
-            <div>
+            <div class="window-head-left">
               <p class="eyebrow">JANELAS DE PESCA</p>
-              <h2 id="windowTitle">Janelas sugeridas pela maré.</h2>
+              <div class="window-title-row">
+                <h2 id="windowTitle">Janelas sugeridas pela maré.</h2>
+                <span class="window-rule-pill">3h antes da maré alta</span>
+              </div>
             </div>
-            <span class="window-rule-pill">3h antes da maré alta</span>
+            <div id="windowDayContext" class="window-day-context"></div>
           </div>
-          <p class="window-subnote">Cada janela começa três horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
+          <p id="windowSubnote" class="window-subnote">Cada janela começa três horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
+          <div id="windowCompletedBanner" class="windows-completed-banner" hidden></div>
           <div id="fishingWindows" class="window-list">
             <div class="window-card skeleton"></div><div class="window-card skeleton"></div>
           </div>

@@ -1667,21 +1667,184 @@ body::before { opacity: .1; background-size: 36px 36px; }
   border-radius: 20px !important;
 }
 .window-head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin: 0 0 4px !important;
+}
+
+.window-head-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+.window-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+}
+
+.window-title-row h2 {
+  margin: 0 !important;
+  line-height: 1.15 !important;
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem) !important;
+}
+
+.window-rule-pill {
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(77, 225, 193, 0.12) !important;
+  border: 1px solid rgba(77, 225, 193, 0.32) !important;
+  color: var(--aqua-soft) !important;
+  font: 700 0.74rem/1.2 Manrope, sans-serif !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.window-day-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 0.78rem Manrope, sans-serif;
+  color: #a7e6d2;
+  background: rgba(77, 225, 193, 0.08);
+  border: 1px solid rgba(77, 225, 193, 0.22);
+  padding: 5px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+/* Banner inteligente de janelas de hoje encerradas */
+.windows-completed-banner {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(14, 45, 58, 0.85);
+  border: 1px solid rgba(77, 225, 193, 0.3);
+  margin: 4px 0 14px;
+}
+
+.windows-completed-banner.has-thunder-next {
+  background: linear-gradient(135deg, rgba(65, 14, 14, 0.92), rgba(42, 8, 8, 0.96));
+  border-color: rgba(255, 77, 77, 0.65);
+  box-shadow: 0 0 18px rgba(255, 77, 77, 0.25);
+}
+
+.windows-completed-left {
+  display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.windows-completed-left .completed-icon {
+  font-size: 1.5rem;
+}
+
+.windows-completed-text strong {
+  display: block;
+  font: 800 0.88rem Manrope, sans-serif;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.windows-completed-text p {
   margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.4;
 }
-.window-rule-pill {
-  padding: 4px 11px;
+
+.windows-completed-text p b {
+  color: #ffffff;
+}
+
+.windows-completed-banner.has-thunder-next .windows-completed-text strong {
+  color: #ff8585;
+}
+
+.windows-completed-banner.has-thunder-next .windows-completed-text p b {
+  color: #ffcccc;
+}
+
+.windows-jump-btn {
+  background: var(--aqua);
+  color: #04181f;
+  font: 800 0.82rem Manrope, sans-serif;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(77, 225, 193, 0.12);
-  border: 1px solid rgba(77, 225, 193, 0.32);
-  color: var(--aqua-soft);
-  font: 700 0.72rem Manrope, sans-serif;
+  border: none;
+  cursor: pointer;
   white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
+
+.windows-jump-btn:hover {
+  transform: translateY(-1px);
+  background: #75ffd6;
+}
+
+.windows-jump-btn.is-danger-jump {
+  background: linear-gradient(135deg, #ff4d4d, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 77, 77, 0.4);
+}
+
+.windows-jump-btn.is-danger-jump:hover {
+  background: #ff6666;
+}
+
+/* Status das janelas: encerrada vs em andamento */
+.window-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 0.72rem Manrope, sans-serif;
+  padding: 3px 9px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.window-status-pill.is-ended {
+  background: rgba(15, 23, 42, 0.75);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.window-status-pill.is-live {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  animation: dangerFlash 1.6s infinite ease-in-out;
+}
+
+.window-card.is-window-ended {
+  opacity: 0.78;
+}
+
+.window-card.is-window-ended:hover {
+  opacity: 1;
+}
+
+/* Ícone de trovoada no seletor de dias */
+.day-thunder-chip {
+  color: #ff6b6b;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  animation: dangerFlash 1.4s infinite ease-in-out;
+}
+
 .window-subnote {
   margin: -4px 0 6px;
   color: #92b4be;

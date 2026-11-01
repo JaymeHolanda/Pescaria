@@ -12,7 +12,9 @@ const els = {
   searchForm: $("#searchForm"), locationSearch: $("#locationSearch"), searchResults: $("#searchResults"), useGps: $("#useGps"),
   spotQuickBar: $("#spotQuickBar"), favLocationBtn: $("#favLocationBtn"), livePill: $(".live-pill"),
   dayStrip: $("#dayStrip"), dashboard: $("#dashboard"), selectedDate: $("#selectedDate"), tideChart: $("#tideChart"),
-  tideEvents: $("#tideEvents"), fishingWindows: $("#fishingWindows"), moonName: $("#moonName"), moonPercent: $("#moonPercent"),
+  tideEvents: $("#tideEvents"), fishingWindows: $("#fishingWindows"), windowSubnote: $("#windowSubnote"),
+  windowDayContext: $("#windowDayContext"), windowCompletedBanner: $("#windowCompletedBanner"),
+  moonName: $("#moonName"), moonPercent: $("#moonPercent"),
   moonVisual: $("#moonVisual"), windSpeed: $("#windSpeed"), windDirection: $("#windDirection"), windArrow: $("#windArrow"),
   uvStrip: $(".uv-strip"), uvContext: $("#uvContext"), uvIndex: $("#uvIndex"), uvLevel: $("#uvLevel"), dayTemperature: $("#dayTemperature"),
   summaryTitle: $("#summaryTitle"), summaryDate: $("#summaryDate"), summaryCards: $("#summaryCards"),
@@ -336,10 +338,15 @@ function renderDays() {
     const moon = moonInfo(date, state.weather.daily.moon_phase?.[index]);
     const tMax = state.weather.daily.temperature_2m_max?.[index];
     const tempBadge = Number.isFinite(tMax) ? ` · ${Math.round(tMax)}°` : '';
-    return `<button class="day-card ${index === state.selectedDay ? "active" : ""}" data-day="${index}" type="button" aria-pressed="${index === state.selectedDay}">
+    const wCode = state.weather.daily.weather_code?.[index];
+    const isThunder = [95, 96, 99].includes(wCode);
+    const metaHtml = isThunder
+      ? `<small class="day-thunder-chip" title="Alerta de trovoada e raios">⚡ Trovoada</small>`
+      : `<small>🌙 ${moon.illumination}% lua</small>`;
+    return `<button class="day-card ${index === state.selectedDay ? "active" : ""}${isThunder ? " has-thunder-day" : ""}" data-day="${index}" type="button" aria-pressed="${index === state.selectedDay}">
       <span>${index === 0 ? "Hoje" : formatDate(date, { weekday: "short" }).replace(".", "")}</span>
       <b>${formatDate(date, { day: "2-digit", month: "short" }).replace(" de ", " ")}${tempBadge}</b>
-      <small>🌙 ${moon.illumination}% lua</small>
+      ${metaHtml}
     </button>`;
   }).join("");
   els.dayStrip.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
@@ -464,15 +471,51 @@ function renderWindows(events, moon, date, daySargassum = null) {
       ? '<span class="spring-tide-badge neap-tide-badge">' + moon.name + ' · Marés de quadratura</span><p class="spring-tide-note">Período associado a menor amplitude entre maré alta e baixa.</p>'
       : '<span class="spring-tide-badge normal-tide-badge">' + moon.name + ' · Ciclo Lunar</span><p class="spring-tide-note">Amplitude de maré intermediária para pesca costeira.</p>';
   const highs = events.filter(e => e.type === "high").slice(0, 2);
-  if (!highs.length) { els.fishingWindows.innerHTML = `<div class="window-card"><span class="window-label">SEM JANELA CALCULADA</span><strong>Dados insuficientes</strong><small>Tente outro dia ou um ponto mais próximo da costa.</small></div>`; return; }
+
+  if (els.windowDayContext) {
+    const isToday = state.selectedDay === 0;
+    const formattedDate = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+    els.windowDayContext.textContent = isToday ? '📅 Exibindo janelas de Hoje' : `📅 Exibindo: ${formattedDate}`;
+  }
+
+  if (els.windowCompletedBanner) {
+    els.windowCompletedBanner.hidden = true;
+    els.windowCompletedBanner.innerHTML = '';
+  }
+
+  if (!highs.length) {
+    els.fishingWindows.innerHTML = `<div class="window-card"><span class="window-label">SEM JANELA CALCULADA</span><strong>Dados insuficientes</strong><small>Tente outro dia ou um ponto mais próximo da costa.</small></div>`;
+    return;
+  }
+
+  const offset = state.weather?.utc_offset_seconds || 0;
+  const now = Date.now();
   const solunar = solunarPeriods(date, moon.phase, state.location?.longitude ?? -34.8631);
-  els.fishingWindows.innerHTML = highs.map((event, i) => {
+
+  let allWindowsEnded = true;
+
+  const windowsHtml = highs.map((event, i) => {
     const window = fishingWindow(event);
     const summary = windowMarineSummary(window, state.weather.hourly, state.marine.hourly);
     const wind = summary.values.wind_speed_10m;
     const windMean = Number.isFinite(wind) ? wind.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km/h' : 'Indisponível';
     const sync = checkSolunarSync(window, solunar);
     const hasThunder = checkWindowThunderstorm(window, state.weather);
+
+    const startEpoch = Date.parse(`${window.startDate}T${window.startHour}:00Z`) - offset * 1000;
+    const endEpoch = Date.parse(`${window.endDate}T${window.endHour}:00Z`) - offset * 1000;
+    const isEnded = endEpoch <= now;
+    const isLive = startEpoch <= now && endEpoch > now;
+
+    if (!isEnded) {
+      allWindowsEnded = false;
+    }
+
+    const statusPill = isEnded
+      ? `<span class="window-status-pill is-ended">⏳ Janela encerrada hoje (${window.endHour})</span>`
+      : isLive
+        ? '<span class="window-status-pill is-live">🟢 Janela em andamento agora</span>'
+        : '';
 
     const syncHtml = hasThunder
       ? '<span class="window-solunar-chip is-danger">⚡ Risco de Raios</span>'
@@ -499,8 +542,56 @@ function renderWindows(events, moon, date, daySargassum = null) {
       ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <b class="sargassum-window-pill is-${currentSargassum.tone}">${currentSargassum.level}</b></p>`
       : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`;
 
-    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''} ${isEnded ? 'is-window-ended' : ''}">${tideBadge}${statusPill}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
+
+  els.fishingWindows.innerHTML = windowsHtml;
+
+  if (state.selectedDay === 0 && allWindowsEnded && highs.length > 0 && els.windowCompletedBanner) {
+    const tomorrowIndex = 1;
+    const tomorrowDate = state.weather?.daily?.time?.[tomorrowIndex];
+    if (tomorrowDate) {
+      const tomorrowWCode = state.weather.daily.weather_code?.[tomorrowIndex];
+      const tomorrowHasThunder = [95, 96, 99].includes(tomorrowWCode);
+      const tomorrowDayName = formatDate(tomorrowDate, { weekday: 'long', day: 'numeric', month: 'short' });
+
+      els.windowCompletedBanner.className = `windows-completed-banner ${tomorrowHasThunder ? 'has-thunder-next' : ''}`;
+      els.windowCompletedBanner.innerHTML = `
+        <div class="windows-completed-left">
+          <span class="completed-icon" aria-hidden="true">${tomorrowHasThunder ? '⚡' : '🌊'}</span>
+          <div class="windows-completed-text">
+            <strong>${tomorrowHasThunder ? 'Janelas de hoje encerradas · Atenção: Trovoada prevista para amanhã!' : 'Janelas de hoje encerradas · Próximas marés amanhã'}</strong>
+            <p>${tomorrowHasThunder
+              ? `As marés de hoje ocorreram pela manhã/tarde e já terminaram. <b>Atenção: amanhã (${tomorrowDayName}) há previsão de raios e trovoada</b>. Nunca use varas de carbono sob tempestade.`
+              : `As janelas de pesca de hoje já se encerraram. Veja as preamares previstas para amanhã (${tomorrowDayName}) para programar sua pescaria.`
+            }</p>
+          </div>
+        </div>
+        <button type="button" class="windows-jump-btn ${tomorrowHasThunder ? 'is-danger-jump' : ''}" id="jumpTomorrowBtn">
+          ${tomorrowHasThunder ? '⚡ Ver janela de amanhã com alerta' : 'Ver marés de amanhã ↗'}
+        </button>
+      `;
+      els.windowCompletedBanner.hidden = false;
+      const jumpBtn = document.getElementById('jumpTomorrowBtn');
+      if (jumpBtn) {
+        jumpBtn.onclick = () => {
+          state.selectedDay = 1;
+          renderDays();
+          renderSelectedDay();
+          const winSec = document.getElementById('windowsB');
+          if (winSec) winSec.scrollIntoView({ behavior: 'smooth' });
+        };
+      }
+    }
+  }
+
+  if (els.windowSubnote) {
+    if (state.selectedDay === 0 && allWindowsEnded && highs.length > 0) {
+      els.windowSubnote.textContent = 'As janelas de pesca de hoje já se encerraram. Acompanhe os horários registrados abaixo ou veja as próximas marés dos próximos dias no seletor acima.';
+    } else {
+      els.windowSubnote.textContent = 'Cada janela começa três horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.';
+    }
+  }
 }
 
 export function checkIsPro() {
