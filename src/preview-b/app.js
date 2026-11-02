@@ -196,7 +196,7 @@ async function fetchJson(url, signal) {
 }
 
 function cacheKey(loc) {
-  return `mare-certa-cache:${Number(loc.latitude).toFixed(2)},${Number(loc.longitude).toFixed(2)}`;
+  return `mare-certa-cache-v2:${Number(loc.latitude).toFixed(2)},${Number(loc.longitude).toFixed(2)}`;
 }
 
 function saveForecastCache(loc, weather, marine, brazilTides = null) {
@@ -218,7 +218,7 @@ async function loadForecast() {
   const currentAborter = state.aborter;
   const { latitude, longitude } = state.location;
   const common = `latitude=${latitude}&longitude=${longitude}&timezone=auto&forecast_days=7`;
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code&current=wind_speed_10m,wind_direction_10m&daily=weather_code,moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code,cape&current=wind_speed_10m,wind_direction_10m&daily=weather_code,moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
   const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${latitude}&longitude=${longitude}&timezone=auto&past_days=1&forecast_days=8&hourly=sea_level_height_msl,wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature&cell_selection=sea`;
 
   setLoading(true);

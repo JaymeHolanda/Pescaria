@@ -1406,6 +1406,22 @@ test('Bússola Náutica e Alerta Crítico de Perigo de Trovoada com Varas de Car
   assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithThunder95), true);
   assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithThunder99), true);
 
+  // Testa detecção por instabilidade convectiva severa (CAPE >= 1400 J/kg + probabilidade de chuva >= 60% + chuva >= 51)
+  const weatherWithConvectiveCape = {
+    daily: {
+      time: ['2026-11-02'],
+      weather_code: [53],
+      precipitation_probability_max: [79]
+    },
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T18:00'],
+      weather_code: [3, 3, 53],
+      cape: [2230, 2670, 2180],
+      precipitation_probability: [16, 27, 75]
+    }
+  };
+  assert.equal(checkWindowThunderstorm(dummyWindow, weatherWithConvectiveCape), true);
+
   // 2. Verifica a estrutura da Bússola Náutica no HTML compilado (dist/index.html e dist/versao-b.html)
   const indexHtml = readFileSync('dist/index.html', 'utf8');
   const versaoBHtml = readFileSync('dist/versao-b.html', 'utf8');

@@ -137,8 +137,49 @@ export function checkSolunarSync(windowObj, solunar) {
 }
 
 /**
- * Detecta se uma janela de pesca possui alerta ou previsão de trovoada (WMO codes 95, 96, 99)
- * ou se há simulação de trovoada ativa na query string (?trovoada).
+ * Verifica se uma data específica possui previsão de trovoada (WMO codes 95, 96, 99)
+ * ou forte instabilidade convectiva de tempestade elétrica (CAPE >= 1400 J/kg + chuva >= 60%).
+ */
+function hasDateThunderstormRisk(dateStr, weather) {
+  if (!dateStr || !weather) return false;
+  const dailyDates = weather.daily?.time || [];
+  const dailyCodes = weather.daily?.weather_code || [];
+  const dailyProbs = weather.daily?.precipitation_probability_max || [];
+  const dIdx = dailyDates.indexOf(dateStr);
+
+  if (dIdx >= 0 && [95, 96, 99].includes(dailyCodes[dIdx])) return true;
+
+  const times = weather.hourly?.time || [];
+  const codes = weather.hourly?.weather_code || [];
+  const capes = weather.hourly?.cape || [];
+  const probs = weather.hourly?.precipitation_probability || [];
+
+  let maxCape = 0;
+  let maxProb = dIdx >= 0 ? (dailyProbs[dIdx] || 0) : 0;
+  let hasRainCode = dIdx >= 0 && (dailyCodes[dIdx] >= 51);
+
+  for (let i = 0; i < times.length; i++) {
+    const t = times[i];
+    if (typeof t === 'string' && t.startsWith(dateStr)) {
+      const c = codes[i];
+      if ([95, 96, 99].includes(c)) return true;
+      if (c >= 51) hasRainCode = true;
+      if (Number.isFinite(capes[i]) && capes[i] > maxCape) maxCape = capes[i];
+      if (Number.isFinite(probs[i]) && probs[i] > maxProb) maxProb = probs[i];
+    }
+  }
+
+  // Alta energia convectiva de tempestade elétrica (CAPE >= 1400 J/kg) + probabilidade alta de chuva (>= 60%) + precipitação
+  if (maxCape >= 1400 && maxProb >= 60 && hasRainCode) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Detecta se uma janela de pesca possui alerta ou previsão de trovoada (WMO codes 95, 96, 99
+ * ou instabilidade convectiva severa de raios) ou simulação ativa (?trovoada).
  */
 export function checkWindowThunderstorm(window, weather) {
   if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
@@ -154,31 +195,40 @@ export function checkWindowThunderstorm(window, weather) {
   const end = (window.endDate && window.endHour)
     ? `${window.endDate}T${window.endHour}`
     : (typeof window.end === 'string' ? window.end : '');
-  const startDate = window.startDate || (start ? start.slice(0, 10) : '');
-  const endDate = window.endDate || (end ? end.slice(0, 10) : '');
+  const startDate = window.startDate || (start ? start.slice(0, 10) : '') || window.date || '';
+  const endDate = window.endDate || (end ? end.slice(0, 10) : '') || startDate;
 
-  // 1. Amostras horárias dentro do intervalo da janela
+  // 1. Amostras horárias dentro do intervalo exato da janela
   const times = weather.hourly?.time || [];
   const codes = weather.hourly?.weather_code || [];
+  const capes = weather.hourly?.cape || [];
+  const probs = weather.hourly?.precipitation_probability || [];
   for (let i = 0; i < times.length; i++) {
     const t = times[i];
     if (start && end && t >= start && t <= end) {
       if ([95, 96, 99].includes(codes[i])) return true;
+      if (Number.isFinite(capes[i]) && capes[i] >= 1400 && (probs[i] || 0) >= 60 && (codes[i] || 0) >= 51) {
+        return true;
+      }
     }
   }
 
-  // 2. Previsão diária para a data da janela
-  const dailyDates = weather.daily?.time || [];
-  const dailyCodes = weather.daily?.weather_code || [];
-  if (startDate) {
-    const dIdx = dailyDates.indexOf(startDate);
-    if (dIdx >= 0 && [95, 96, 99].includes(dailyCodes[dIdx])) return true;
-  }
+  // 2. Previsão diária e convectiva para a data da janela
+  if (startDate && hasDateThunderstormRisk(startDate, weather)) return true;
 
   // 3. Se a janela cruza meia-noite, verifica também a data final
   if (endDate && (window.previousDay || endDate !== startDate)) {
-    const endIdx = dailyDates.indexOf(endDate);
-    if (endIdx >= 0 && [95, 96, 99].includes(dailyCodes[endIdx])) return true;
+    if (hasDateThunderstormRisk(endDate, weather)) return true;
+  }
+
+  // 4. Se a janela é do dia atual (Hoje), já se encerrou no relógio e a próxima janela (amanhã) já está sob alerta de trovoada
+  const dailyDates = weather.daily?.time || [];
+  if (startDate && dailyDates.length >= 2 && startDate === dailyDates[0] && end) {
+    const offset = weather.utc_offset_seconds || 0;
+    const endEpoch = Date.parse(`${end}:00Z`) - offset * 1000;
+    if (Number.isFinite(endEpoch) && endEpoch <= Date.now()) {
+      if (hasDateThunderstormRisk(dailyDates[1], weather)) return true;
+    }
   }
 
   return false;
