@@ -1509,32 +1509,24 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.match(commJsCode, /data-pro-action="sargaco"/);
 });
 
-test('Alinhamento do título das janelas de pesca, contexto de data e banner inteligente de transição temporal com trovoada', async () => {
+test('Layout e alinhamento original limpo das janelas sugeridas pela maré', async () => {
   const { readFileSync } = await import('node:fs');
-  // 1. Estrutura HTML das janelas de pesca
+  // 1. Estrutura HTML original das janelas de pesca
   const html = readFileSync('dist/index.html', 'utf8');
-  assert.match(html, /class="window-title-row"/, 'window-title-row deve existir agrupando o título e a regra');
-  assert.match(html, /<h2 id="windowTitle">Janelas sugeridas pela maré\.<\/h2>\s*<span class="window-rule-pill">3h antes da maré alta<\/span>/, 'Título e pílula devem estar na mesma linha');
-  assert.match(html, /id="windowDayContext"/, 'Elemento de contexto da data selecionada deve existir');
-  assert.match(html, /id="windowCompletedBanner"/, 'Banner de janelas de hoje encerradas deve existir');
+  assert.match(html, /<div class="card-heading window-head">/);
+  assert.match(html, /<h2 id="windowTitle">Janelas sugeridas pela maré\.<\/h2>/);
+  assert.match(html, /<span class="window-rule-pill">3h antes da maré alta<\/span>/);
+  assert.equal(html.includes('windowDayContext'), false, 'Não deve conter selo de contexto de data poluindo o topo');
+  assert.equal(html.includes('windowCompletedBanner'), false, 'Não deve conter banner extra de janelas encerradas');
 
-  // 2. Estilos CSS para alinhamento e badges de status
+  // 2. Estilos CSS limpos com alinhamento na linha de base
   const css = readFileSync('src/preview-b/styles.css', 'utf8');
-  assert.match(css, /\.window-title-row\s*\{[^}]*display:\s*flex/);
-  assert.match(css, /\.window-title-row\s*\{[^}]*align-items:\s*center/);
+  assert.match(css, /\.window-head\s*\{[^}]*display:\s*flex/);
+  assert.match(css, /\.window-head\s*\{[^}]*align-items:\s*flex-end/);
   assert.match(css, /\.window-rule-pill\s*\{[^}]*border-radius:\s*999px/);
-  assert.match(css, /\.window-day-context\s*\{/);
-  assert.match(css, /\.windows-completed-banner\s*\{/);
-  assert.match(css, /\.windows-completed-banner\.has-thunder-next\s*\{/);
-  assert.match(css, /\.windows-jump-btn\s*\{/);
-  assert.match(css, /\.window-status-pill\.is-ended\s*\{/);
-  assert.match(css, /\.day-thunder-chip\s*\{/);
 
-  // 3. Lógica em app-b.js
+  // 3. Script app-b.js mantém os cards limpos
   const appB = readFileSync('dist/app-b.js', 'utf8');
-  assert.match(appB, /windowDayContext/, 'app-b deve atualizar o contexto de data');
-  assert.match(appB, /windowCompletedBanner/, 'app-b deve controlar o banner de conclusão de hoje');
-  assert.match(appB, /day-thunder-chip/, 'app-b deve exibir o chip de trovoada nos dias previstos');
-  assert.match(appB, /window-status-pill is-ended/, 'app-b deve sinalizar janelas já encerradas');
-  assert.match(appB, /jumpTomorrowBtn/, 'app-b deve permitir o salto para as marés do dia seguinte');
+  assert.equal(appB.includes('window-status-pill is-ended'), false, 'Cards não devem ter barras de janela encerrada');
+  assert.equal(appB.includes('Janela em andamento agora'), false, 'Cards não devem ter barras de janela em andamento');
 });
