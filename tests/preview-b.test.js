@@ -1966,3 +1966,21 @@ test('Ranking: Opção 1 (Pódio Top 3 + Tabela 4º/5º) com Banner Temporada N�
   assert.match(mockPodiumContainer.innerHTML, /Pescador 2º lugar/);
   assert.match(mockPodiumContainer.innerHTML, /Pescador 3º lugar/);
 });
+
+test('PWA & App Nativo: Trava de rolagem horizontal (overflow-x, overscroll-behavior-x, touch-action e viewport-fit)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+
+  // 1. Meta Viewport travado contra zoom acidental e com viewport-fit=cover
+  assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1\.0, maximum-scale=1\.0, user-scalable=no, viewport-fit=cover" \/>/);
+
+  // 2. Trava de App Nativo no CSS global para html, body
+  assert.match(css, /html,\s*body\s*\{[^}]*overflow-x:\s*hidden/);
+  assert.match(css, /html,\s*body\s*\{[^}]*overscroll-behavior-x:\s*none/);
+  assert.match(css, /html,\s*body\s*\{[^}]*touch-action:\s*pan-y/);
+
+  // 3. Rolagem horizontal permitida apenas nos containers específicos
+  assert.match(css, /\.spot-quick-bar,\s*\.table-scroll,\s*\.marine-window-tabs/);
+  assert.match(css, /touch-action:\s*pan-x pan-y/);
+});

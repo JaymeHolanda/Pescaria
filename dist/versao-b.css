@@ -11,6 +11,22 @@
   --shadow: 0 20px 50px rgba(0, 8, 16, 0.36);
 }
 
+/* ============================================================
+   TRAVA DE APP NATIVO (PWA): ZERO ARRASTE LATERAL E BOUNCE
+   Bloqueia o balanço lateral, swipe navigation de voltar/avançar
+   e garante sensação de aplicativo nativo rígido e fluido
+   ============================================================ */
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background:
     radial-gradient(ellipse at 90% 0%, rgba(32, 114, 130, 0.38), transparent 45%),
@@ -18,7 +34,23 @@ body {
     linear-gradient(180deg, #071e2b 0%, #04131d 65%, #030e16 100%);
 }
 body::before { opacity: .1; background-size: 36px 36px; }
-.shell { width: min(1440px, calc(100% - 48px)); margin: 0 auto; }
+.shell { width: min(1440px, calc(100% - 48px)); margin: 0 auto; max-width: 100vw; box-sizing: border-box; }
+
+/* Permite rolagem horizontal livre apenas em barras e tabelas específicas */
+.spot-quick-bar,
+.table-scroll,
+.marine-window-tabs,
+.cropper-ratios-bar,
+.quick-species-bar {
+  touch-action: pan-x pan-y !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Evita duplo toque com atraso e zoom acidental em botões e links */
+button, a, input, select, textarea, [role="button"], [role="tab"] {
+  touch-action: manipulation;
+}
 
 /* ============================================================
    ESTILIZAÇÃO DE SCROLLBAR NÁUTICO GLOBAL (MARÉ CERTA)
