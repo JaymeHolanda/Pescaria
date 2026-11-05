@@ -41,5 +41,19 @@
     "expiresAt": 1824968774768,
     "paymentId": "admin-1793432774767",
     "revokedAt": null
+  },
+  "VP6fsuHIN1Twskw08ykWK1bzW5D2": {
+    "uid": "VP6fsuHIN1Twskw08ykWK1bzW5D2",
+    "email": "teste23@gmail.com",
+    "name": "teste23",
+    "active": true,
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
+    "durationDays": 365,
+    "activatedAt": 1793871316119,
+    "expiresAt": 1825407316119,
+    "paymentId": "admin-1793871316117",
+    "revokedAt": null
   }
 }

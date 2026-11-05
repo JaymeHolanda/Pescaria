@@ -138,20 +138,51 @@
           <div id="adminUsersList" class="admin-users-list" role="region" aria-live="polite"></div>
         </div>
 
-        <section class="admin-word-filter-section" aria-labelledby="adminWordFilterTitle">
+        <section class="admin-perspective-section" id="adminPerspectiveSection" aria-labelledby="adminPerspectiveTitle">
           <div class="admin-word-filter-head">
             <div>
-              <h3 id="adminWordFilterTitle">🛡️ Filtro Automático de Palavras Proibidas e Ilícitas</h3>
-              <p class="legal-dialog-meta">Postagens, relatos de captura, perfis e comentários contendo palavrões, pesca predatória (bomba, rede de arrasto, defeso), golpes ou drogas são bloqueados automaticamente.</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                <h3 id="adminPerspectiveTitle" style="margin:0;">🛡️ Google Perspective API · Moderação Inteligente</h3>
+                <span id="perspectiveActiveBadge" class="admin-source-tag" style="background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.45);color:#86efac;font-weight:700;">🟢 Perspective API Ativa</span>
+              </div>
+              <p class="legal-dialog-meta">
+                Moderação automática de linguagem com a <strong>Google Perspective API (Jigsaw)</strong>. Avalia em tempo real a probabilidade de toxicidade, insultos, palavrões, crimes ambientais na pesca e práticas ilícitas em postagens, relatos e comentários.
+              </p>
             </div>
-            <span id="adminBlockedWordsCount" class="admin-source-tag">0 termos bloqueados</span>
+            <span id="perspectiveEngineMode" class="admin-source-tag">Motor Google Perspective (PT-BR)</span>
           </div>
-          <form id="adminWordFilterForm" class="admin-word-filter-form">
-            <input name="blockedWord" type="text" maxlength="40" placeholder="Adicionar palavra ou expressão proibida (ex.: tarrafa ilegal)…" required />
-            <button type="submit" class="primary-button">➕ Bloquear Termo</button>
-            <span id="adminWordFilterFeedback" class="profile-saved-pill" hidden>✓ Termo adicionado!</span>
+
+          <form id="adminPerspectiveConfigForm" class="admin-perspective-config-form">
+            <div class="admin-perspective-grid">
+              <div class="admin-perspective-field">
+                <label for="perspectiveApiKeyInput">Chave da Google Perspective API (Opcional):</label>
+                <input id="perspectiveApiKeyInput" name="perspectiveApiKey" type="password" placeholder="Ex.: AIzaSy... (em branco opera via motor local calibrado)" autocomplete="off" />
+                <small class="admin-field-hint">Caso não insira chave do Google Cloud, a aplicação opera com o modelo calibrado integrado sem custos e com alta disponibilidade.</small>
+              </div>
+              <div class="admin-perspective-field">
+                <label for="perspectiveThresholdInput">Limiar de Bloqueio da Toxicidade (Sensibilidade):</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <input id="perspectiveThresholdInput" name="perspectiveThreshold" type="range" min="0.40" max="0.95" step="0.05" value="0.70" style="flex:1;" />
+                  <span id="perspectiveThresholdValue" style="font-weight:700;min-width:44px;color:#55ecd3;">70%</span>
+                </div>
+                <small class="admin-field-hint">Comentários e textos com probabilidade tóxica igual ou superior a este limiar são bloqueados imediatamente.</small>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+              <button type="submit" class="primary-button">💾 Salvar Configurações da API</button>
+              <span id="adminPerspectiveFeedback" class="profile-saved-pill" hidden>✓ Configurações da Perspective API salvas!</span>
+            </div>
           </form>
-          <div id="adminProhibitedWordsList" class="admin-prohibited-words-list" aria-label="Lista de palavras bloqueadas"></div>
+
+          <div class="admin-perspective-tester">
+            <h4>🧪 Simulador da Perspective API (Teste de Bloqueio em Tempo Real)</h4>
+            <p class="legal-dialog-meta">Simule um usuário digitando comentários para verificar se a API da Google bloqueia palavrões e ofensas ou aprova conteúdos legítimos:</p>
+            <div class="admin-perspective-tester-controls">
+              <input id="perspectiveTestInput" type="text" placeholder="Digite uma frase ou palavrão de teste (ex.: esse lugar é uma porra de praia, seu idiota)..." />
+              <button id="perspectiveTestBtn" type="button" class="primary-button secondary">⚡ Simular Análise da API</button>
+            </div>
+            <div id="perspectiveTestResult" class="perspective-test-result" hidden></div>
+          </div>
         </section>
 
         <section class="admin-reports-section" aria-labelledby="adminReportsTitle">

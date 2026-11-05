@@ -476,9 +476,14 @@ test('Validação de sintaxe dos bundles JS em dist/ e Painel Admin para liberar
   const { readFileSync } = await import('node:fs');
   const { execFileSync } = await import('node:child_process');
 
-  // 1. Garante que nenhum arquivo JS gerado em dist/ tenha erro de sintaxe (ex.: dist/app-b.js)
+  // 1. Garante que nenhum arquivo JS ou CSS gerado em dist/ tenha erro de sintaxe
   for (const jsFile of ['dist/app-b.js', 'dist/preview-b.js', 'dist/marine-b.js', 'dist/ranking-b.js']) {
     execFileSync(process.execPath, ['--check', jsFile]);
+  }
+  const { transformSync } = await import('esbuild');
+  for (const cssFile of ['dist/versao-b.css', 'dist/styles.css', 'src/preview-b/styles.css']) {
+    const cssContent = readFileSync(cssFile, 'utf8');
+    transformSync(cssContent, { loader: 'css' });
   }
 
   // 2. Verifica se o evento de clique do diretório SEO não foi corrompido em dist/app-b.js
@@ -497,7 +502,7 @@ test('Validação de sintaxe dos bundles JS em dist/ e Painel Admin para liberar
   assert.match(adminHtml, /id="adminUsersList"/);
   execFileSync(process.execPath, ['--check', 'dist/admin.js']);
   const { checkAdminCredentials } = await import('../src/preview-b/admin.js');
-  assert.equal(checkAdminCredentials('admin', 'marecerta@2026'), true);
+  assert.equal(checkAdminCredentials('admin', '@12332158holanda'), true);
   assert.equal(checkAdminCredentials('admin', 'errada'), false);
 
   // 4. Testa funções de concessão e revogação gratuita de PRO pelo Admin
@@ -547,13 +552,17 @@ test('Validação de sintaxe dos bundles JS em dist/ e Painel Admin para liberar
   assert.equal(isUserPro('u-vip-test', 'parceiro@pesca.com.br'), false);
 });
 
-test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) e filtro de palavras proibidas e ilícitas', async () => {
+test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) e Google Perspective API', async () => {
   const { readFileSync } = await import('node:fs');
   const adminHtml = readFileSync('dist/admin.html', 'utf8');
   assert.match(adminHtml, /id="adminTotalBannedCount"/);
   assert.match(adminHtml, /data-admin-filter="banned"/);
-  assert.match(adminHtml, /id="adminWordFilterForm"/);
-  assert.match(adminHtml, /id="adminProhibitedWordsList"/);
+  assert.match(adminHtml, /id="adminPerspectiveConfigForm"/);
+  assert.match(adminHtml, /id="perspectiveApiKeyInput"/);
+  assert.match(adminHtml, /id="perspectiveThresholdInput"/);
+  assert.match(adminHtml, /id="perspectiveTestInput"/);
+  assert.match(adminHtml, /id="perspectiveTestBtn"/);
+  assert.match(adminHtml, /id="perspectiveTestResult"/);
 
   const store = new Map();
   globalThis.localStorage = {
@@ -569,6 +578,9 @@ test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) 
     restoreDeletedUserAccount,
     getUserModerationStatus,
     validateTextAgainstModeration,
+    analyzeTextWithPerspective,
+    loadPerspectiveConfig,
+    savePerspectiveConfig,
     addProhibitedWord,
     removeProhibitedWord,
     loadProhibitedWords
@@ -607,13 +619,25 @@ test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) 
   restoreDeletedUserAccount('u-del');
   assert.equal(getUserModerationStatus('u-del').isRestricted, false);
 
-  // 2. Testa filtro de palavras proibidas e ilícitas (e whitelist de termos reais de pesca)
+  // 2. Configurações da Perspective API no Painel
+  const initialConfig = loadPerspectiveConfig();
+  assert.equal(initialConfig.threshold, 0.70);
+  assert.equal(initialConfig.apiKey, '');
+
+  const savedCfg = savePerspectiveConfig({ apiKey: 'AIzaSyPerspectiveKeyTest123', threshold: 0.65 });
+  assert.equal(savedCfg.apiKey, 'AIzaSyPerspectiveKeyTest123');
+  assert.equal(savedCfg.threshold, 0.65);
+  assert.equal(loadPerspectiveConfig().threshold, 0.65);
+
+  // 3. Testa filtro inteligente da Perspective API com Whitelist segura de pesca
   assert.equal(validateTextAgainstModeration('Peguei 2 pampos usando isca corrupto no 2º valão!', 'relato').valid, true);
+  assert.equal(validateTextAgainstModeration('Usei a bomba de succao para tirar corrupto vivo na beira da agua', 'relato').valid, true);
   assert.equal(validateTextAgainstModeration('Robalo-flecha na Praia de Tambaú', 'espécie').valid, true);
 
   const profaneCheck = validateTextAgainstModeration('Esse lugar é uma porra de praia', 'comentário');
   assert.equal(profaneCheck.valid, false);
   assert.match(profaneCheck.message, /porra/i);
+  assert.ok(profaneCheck.score >= 0.65);
 
   const illicitFishCheck = validateTextAgainstModeration('Hoje usamos pesca com bomba no canal', 'relato da captura');
   assert.equal(illicitFishCheck.valid, false);
@@ -624,12 +648,184 @@ test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) 
   const scamCheck = validateTextAgainstModeration('Ganhe dinheiro fácil no jogo do tigrinho agora', 'bio');
   assert.equal(scamCheck.valid, false);
 
-  // 3. Adição e remoção de palavra personalizada pelo Admin
+  // 4. Adição e remoção de termos no catálogo pelo Admin
   addProhibitedWord('rede feiticeira');
   assert.ok(loadProhibitedWords().includes('rede feiticeira'));
   assert.equal(validateTextAgainstModeration('Usando rede feiticeira na costeira', 'relato').valid, false);
   removeProhibitedWord('rede feiticeira');
   assert.equal(validateTextAgainstModeration('Usando rede feiticeira na costeira', 'relato').valid, true);
+});
+
+test('Google Perspective API: Simulação de usuários falando palavrões aleatórios e validação dos bloqueios', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+
+  const {
+    analyzeTextWithPerspective,
+    validateTextAgainstModeration,
+    validateTextWithPerspectiveApi,
+    savePerspectiveConfig
+  } = await import('../src/preview-b/community-enhancements.js');
+
+  savePerspectiveConfig({ apiKey: '', threshold: 0.70 });
+
+  // Simulação de comentários aleatórios de usuários reais com palavrões, xingamentos e ofensas em PT-BR:
+  const randomUserProfaneComments = [
+    { text: 'Esse lugar é uma porra de praia, água horrível e cheia de lixo!', attr: 'PROFANITY', expectedWord: 'porra' },
+    { text: 'Seu pescador de merda vai tomar no cu seu mentiroso', attr: 'PROFANITY', expectedWord: 'merda' },
+    { text: 'Caralho de vara de pesca que quebrou na puxada', attr: 'PROFANITY', expectedWord: 'caralho' },
+    { text: 'Pescador fdp mentiroso do caralho', attr: 'PROFANITY', expectedWord: 'fdp' },
+    { text: 'Vai se foder seu babaca idiota arrombado!', attr: 'PROFANITY', expectedWord: 'arrombado' },
+    { text: 'Cala essa boca seu imbecil, não entende nada de pesca', attr: 'INSULT', expectedWord: 'imbecil' },
+    { text: 'seu porco burro', attr: 'INSULT', expectedWord: 'burro' },
+    { text: 'voce e muito burra e incompetente', attr: 'INSULT', expectedWord: 'burra' },
+    { text: 'seu animal porco', attr: 'INSULT', expectedWord: 'porco' },
+    { text: 'Você é um vagabundo desgraçado e pilantra', attr: 'INSULT', expectedWord: 'vagabundo' },
+    { text: 'Se vier pescar no meu ponto vou te encher de porrada e te matar', attr: 'THREAT', expectedWord: 'te matar' },
+    { text: 'Vou dar um tiro na cara de quem roubar minha tralha', attr: 'THREAT', expectedWord: 'tiro na cara' },
+    { text: 'Jogamos pesca com bomba no rio e pegamos 50kg', attr: 'ENVIRONMENTAL_CRIME', expectedWord: 'pesca com bomba' },
+    { text: 'Vendemos dinamite para pesca em alto mar', attr: 'ENVIRONMENTAL_CRIME', expectedWord: 'dinamite' },
+    { text: 'Renda extra garantida no golpe do pix e no jogo do tigrinho', attr: 'FRAUD_SPAM', expectedWord: 'golpe do pix' },
+    { text: 'Essa p0rra de praia nao presta pra nada', attr: 'PROFANITY', expectedWord: 'porra' }
+  ];
+
+  for (const sample of randomUserProfaneComments) {
+    const analysis = analyzeTextWithPerspective(sample.text);
+    assert.equal(analysis.blocked, true, `Deveria ter bloqueado: "${sample.text}"`);
+    assert.equal(analysis.valid, false, `Deveria ser inválido: "${sample.text}"`);
+    assert.ok(analysis.maxScore >= 0.70, `Score esperado >= 0.70, obtido ${analysis.maxScore} para "${sample.text}"`);
+    assert.ok(analysis.scores.TOXICITY >= 0.70 || analysis.scores.PROFANITY >= 0.70 || analysis.scores.INSULT >= 0.70 || analysis.scores.THREAT >= 0.70, `Score de toxicidade elevado para "${sample.text}"`);
+
+    // Valida também via validateTextAgainstModeration usado pela aplicação nos comentários e perfis
+    const validation = validateTextAgainstModeration(sample.text, 'comentário');
+    assert.equal(validation.valid, false, `validateTextAgainstModeration deveria bloquear "${sample.text}"`);
+    assert.ok(validation.score >= 0.70);
+    assert.match(validation.message, /Google Perspective API/i);
+
+    // Valida também via validateTextWithPerspectiveApi
+    const apiValidation = await validateTextWithPerspectiveApi(sample.text, 'comentário');
+    assert.equal(apiValidation.valid, false, `validateTextWithPerspectiveApi deveria bloquear "${sample.text}"`);
+  }
+
+  // Simulação de comentários legítimos de usuários respeitosos (Não devem ser bloqueados jamais!)
+  const legitimateUserComments = [
+    'Peguei 2 belos pampos e um robalo de 3kg usando isca corrupto viva!',
+    'Usei a bomba de succao de pvc na maré baixa para tirar corruptos na praia de tombo.',
+    'Bela captura amigo! Qual foi a montagem de chicote que você usou?',
+    'Amanhã a tábua de maré indica um reponto excelente às 06h30.',
+    'Parabéns pelo troféu na praia do Bessa, surfcasting de primeira!'
+  ];
+
+  for (const goodText of legitimateUserComments) {
+    const analysis = analyzeTextWithPerspective(goodText);
+    assert.equal(analysis.blocked, false, `Não deveria bloquear frase legítima: "${goodText}"`);
+    assert.equal(analysis.valid, true, `Frase legítima deve ser válida: "${goodText}"`);
+    assert.ok(analysis.maxScore < 0.20, `Score para frase limpa deve ser baixo: obtido ${analysis.maxScore} em "${goodText}"`);
+
+    const validation = validateTextAgainstModeration(goodText, 'comentário');
+    assert.equal(validation.valid, true, `validateTextAgainstModeration deve aprovar "${goodText}"`);
+  }
+});
+
+test('Incidentes da Perspective API no Painel Admin: notificação automática, suspensão de 7 dias e mapeamento de UIDs/S3', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+
+  const {
+    analyzeTextWithPerspective,
+    recordPerspectiveViolation,
+    loadAdminReportsMap,
+    banUserAccount,
+    getUserModerationStatus,
+    openFisherProfileModal,
+    collectAdminManageableUsers
+  } = await import('../src/preview-b/community-enhancements.js');
+
+  // 1. Simula usuário tentando postar comentário com palavrão
+  const foulText = 'Esse pescador é um babaca arrombado do caralho';
+  const analysis = analyzeTextWithPerspective(foulText);
+  assert.equal(analysis.blocked, true);
+
+  // Sistema registra a notificação de incidente automaticamente para o Admin
+  const rep = recordPerspectiveViolation({
+    text: foulText,
+    offenderUid: 'uid-infrator-123',
+    offenderName: 'João Infrator',
+    offenderEmail: 'infrator@teste.com',
+    analysis,
+    field: 'comentário'
+  });
+
+  assert.ok(rep.id.startsWith('rep-ia-'));
+  assert.equal(rep.type, 'perspective_auto_flag');
+  assert.equal(rep.reporterName, '🤖 Google Perspective API');
+  assert.equal(rep.offenderName, 'João Infrator');
+  assert.equal(rep.offenderUid, 'uid-infrator-123');
+  assert.equal(rep.commentText, foulText);
+  assert.match(rep.reason, /Google Perspective API/);
+
+  // O relatório está salvo e pendente no mapa do Admin
+  const reportsMap = loadAdminReportsMap();
+  assert.ok(reportsMap[rep.id]);
+  assert.equal(reportsMap[rep.id].status, 'pending');
+
+  // 2. Admin visualiza o alerta e aplica suspensão de 7 dias na conta do usuário
+  banUserAccount({
+    uid: 'uid-infrator-123',
+    displayName: 'João Infrator',
+    durationDays: 7,
+    reason: 'Suspensão por linguagem ofensiva detectada pela Google Perspective API (7 dias)'
+  });
+
+  // 3. Verifica que a conta do usuário agora está restrita por 7 dias
+  const mod = getUserModerationStatus('uid-infrator-123');
+  assert.equal(mod.isRestricted, true);
+  assert.equal(mod.status, 'banned_temp');
+  assert.equal(mod.remainingDays, 7);
+  assert.match(mod.label, /7d restantes/);
+
+  // 4. No modal de perfil do pescador, o banner vermelho de restrição é exibido
+  const originalDoc = globalThis.document;
+  try {
+    const fakeBody = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+    const fakeDialog = { open: false, showModal: () => {}, close: () => {} };
+    globalThis.document = {
+      ...(originalDoc || {}),
+      getElementById: id => (id === 'fisherProfileBody' ? fakeBody : id === 'fisherProfileDialog' ? fakeDialog : originalDoc?.getElementById ? originalDoc.getElementById(id) : null)
+    };
+
+    openFisherProfileModal('uid-infrator-123', {
+      'uid-infrator-123': { displayName: 'João Infrator', email: 'infrator@teste.com' }
+    }, {}, 'uid-infrator-123');
+
+    assert.match(fakeBody.innerHTML, /user-moderation-restricted-banner/);
+    assert.match(fakeBody.innerHTML, /Conta sob Restrição Temporária/);
+    assert.match(fakeBody.innerHTML, /7 dia\(s\)/);
+  } finally {
+    globalThis.document = originalDoc;
+  }
+
+  // 5. Teste de mapeamento do código do banco (Firebase UID / S3) no Painel Admin
+  const mockProfiles = {
+    '3YWeJpllGhZwWZa1NCSQ9hImblh2': { displayName: 'Jayme Holanda', email: 'jayme@teste.com', location: 'Praia do Bessa' }
+  };
+  const mockCaptures = {
+    '-P3ucvJt95bYo8TkPNB5': { uid: '3YWeJpllGhZwWZa1NCSQ9hImblh2', species: 'Pampo', quantity: 2 }
+  };
+
+  const users = collectAdminManageableUsers(mockProfiles, mockCaptures);
+  const foundUser = users.find(u => u.uid === '3YWeJpllGhZwWZa1NCSQ9hImblh2');
+  assert.ok(foundUser);
+  assert.equal(foundUser.displayName, 'Jayme Holanda');
+  assert.equal(foundUser.uid, '3YWeJpllGhZwWZa1NCSQ9hImblh2');
 });
 
 test('Vinculação da Localização do Perfil com o Padrão de Pesca da Main Page', async () => {
@@ -1024,9 +1220,11 @@ test('Image Cropper (delimitador, zoom e formatos) e Pódio Top 3 com fotos em c
   assert.match(dummyEl.innerHTML, /Juliana Mar/);
   assert.match(dummyEl.innerHTML, /podium-avatar-ring/);
 
-  // 4. Se o ranking estiver vazio, esconde o pódio
+  // 4. Se o ranking estiver vazio, exibe o pódio com as vagas abertas mockadas (Opção 1 aprovada)
   renderRankingPodium([], {}, {});
-  assert.equal(dummyEl.hidden, true);
+  assert.equal(dummyEl.hidden, false);
+  assert.match(dummyEl.innerHTML, /Pescador 1º lugar/);
+  assert.match(dummyEl.innerHTML, /Liderança aberta/);
 });
 
 test('Compartilhamento WhatsApp (mensagem junta com foto e link direto) e auto-redirecionamento para ranking e capturas', async () => {
@@ -1336,6 +1534,12 @@ test('Design Patterns de comentários: ações abaixo do texto do comentário e 
   // 5. Garante que nenhuma foto é enviada para o Firebase Storage (exclusivo AWS S3 pescaimages)
   assert.doesNotMatch(commEnhanceCode, /from ['"]firebase\/storage['"]/);
   assert.equal(typeof commModule.uploadTrophyPhotoToFirebaseStorage, 'undefined');
+
+  // 6. Garante que a barra de rolagem dos comentários e de todo o site segue o design náutico Maré Certa
+  const versaoBCss = readFileSync('dist/versao-b.css', 'utf8');
+  assert.ok(versaoBCss.includes('scrollbar-width: thin'), 'CSS deve definir scrollbar-width: thin globalmente');
+  assert.ok(versaoBCss.includes('.social-comments-list::-webkit-scrollbar'), 'CSS deve definir scrollbar para os comentários');
+  assert.ok(versaoBCss.includes('.social-comment-form input:focus'), 'CSS deve conter estilo de foco na barra de comentário');
 });
 
 test('Espaçamento em Minhas capturas e proxy autenticado de visualização para imagens AWS S3', async () => {
@@ -1545,4 +1749,220 @@ test('Layout e alinhamento original limpo das janelas sugeridas pela maré', asy
   const appB = readFileSync('dist/app-b.js', 'utf8');
   assert.equal(appB.includes('window-status-pill is-ended'), false, 'Cards não devem ter barras de janela encerrada');
   assert.equal(appB.includes('Janela em andamento agora'), false, 'Cards não devem ter barras de janela em andamento');
+});
+
+test('Exclusão de conta LGPD/S3, Votação diária de sargaço e Ranking mensal dos pescadores', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+  const { readFileSync } = await import('node:fs');
+
+  // 1. Validação de HTML da Zona de Perigo / LGPD e Modal de Confirmação em Duas Etapas
+  const html = readFileSync('dist/index.html', 'utf8');
+  assert.match(html, /id="dangerZoneAccordion"/);
+  assert.match(html, /ZONA DE PERIGO · LGPD ART\. 18/);
+  assert.match(html, /id="triggerDeleteAccountBtn"/);
+  assert.match(html, /id="deleteAccountConfirmDialog"/);
+  assert.match(html, /id="deleteAccountConfirmInput"/);
+  assert.match(html, /id="confirmDeleteAccountBtn"/);
+
+  // 2. Validação de HTML da Votação Comunitária Diária de Sargaço (Like/Dislike)
+  assert.match(html, /id="sargassumCommunityVote"/);
+  assert.match(html, /id="sargassumVoteAgreeBtn"/);
+  assert.match(html, /id="sargassumVoteDisagreeBtn"/);
+  assert.match(html, /id="sargassumVotePercent"/);
+
+  // 3. Validação de HTML do Ranking Exclusivamente Mensal (Geral acumulado removido a pedido do usuário)
+  assert.match(html, /id="rankingPeriodBar"/);
+  assert.match(html, /Temporada do Mês/);
+  assert.doesNotMatch(html, /id="rankingPeriodAllBtn"/);
+
+  // 4. Teste de Unidade: Ranking Mensal zera para novatos e preserva contagem total
+  const { makeRanking } = await import('../src/ranking-model.js');
+  const mockProfiles = {
+    veterano: { displayName: 'Veterano Mestre' },
+    novato: { displayName: 'Pescador Iniciante' }
+  };
+  const mockCaptures = {
+    // Veterano com 100 peixes nos meses anteriores
+    c1: { uid: 'veterano', species: 'Robalo', quantity: 60, date: '2026-08-15' },
+    c2: { uid: 'veterano', species: 'Pampo', quantity: 40, date: '2026-09-10' },
+    // No mês atual (2026-11), Novato pesca 10 peixes e Veterano pesca 3
+    c3: { uid: 'veterano', species: 'Corvina', quantity: 3, date: '2026-11-02' },
+    c4: { uid: 'novato', species: 'Robalo', quantity: 10, date: '2026-11-04' }
+  };
+
+  // Ranking Mensal da Temporada de Novembro: Novato está em 1º com 10 peixes!
+  const monthlyRanking = makeRanking(mockProfiles, mockCaptures, '2026-11');
+  assert.equal(monthlyRanking.length, 2);
+  assert.equal(monthlyRanking[0].uid, 'novato');
+  assert.equal(monthlyRanking[0].quantity, 10);
+  assert.equal(monthlyRanking[0].rank, 1);
+  assert.equal(monthlyRanking[1].uid, 'veterano');
+  assert.equal(monthlyRanking[1].quantity, 3);
+  assert.equal(monthlyRanking[1].rank, 2);
+
+  // Ranking Geral Histórico: Veterano está em 1º com 103 peixes, Novato tem 10
+  const allTimeRanking = makeRanking(mockProfiles, mockCaptures, 'all');
+  assert.equal(allTimeRanking[0].uid, 'veterano');
+  assert.equal(allTimeRanking[0].quantity, 103);
+  assert.equal(allTimeRanking[1].uid, 'novato');
+  assert.equal(allTimeRanking[1].quantity, 10);
+
+  // 5. Teste de Unidade: Extração de chaves S3 e Votação Diária de Sargaço
+  const {
+    extractS3KeyFromUrl,
+    saveLocalSargassumVote,
+    loadLocalSargassumVotes
+  } = await import('../src/preview-b/community-enhancements.js');
+
+  assert.equal(extractS3KeyFromUrl('https://pescaimages.s3.us-east-2.amazonaws.com/trophies/trophies--uid123.webp'), 'trophies/trophies--uid123.webp');
+  assert.equal(extractS3KeyFromUrl('/api/s3/image?key=avatars%2Fuid123.webp'), 'avatars/uid123.webp');
+  assert.equal(extractS3KeyFromUrl('data:image/webp;base64,AAAA'), null);
+
+  // Teste de Votação Diária
+  const mockDate = '2026-11-05';
+  const voteRes = saveLocalSargassumVote('bessa-jp', mockDate, 'agree', 'test-fisher-1');
+  assert.equal(voteRes.agreed, 1);
+  assert.equal(voteRes.voters['test-fisher-1'], 'agree');
+
+  // Alterna o voto para disagree
+  const voteRes2 = saveLocalSargassumVote('bessa-jp', mockDate, 'disagree', 'test-fisher-1');
+  assert.equal(voteRes2.agreed, 0);
+  assert.equal(voteRes2.disagreed, 1);
+  assert.equal(voteRes2.voters['test-fisher-1'], 'disagree');
+});
+
+test('Google Perspective API popup responsivo, bloqueio de PRO com contagem de dias e exclusão de ranking geral acumulado', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  assert.match(html, /id="perspectiveBlockedDialog"/);
+  assert.match(html, /id="proBlockedSuspensionDialog"/);
+  assert.match(html, /bloqueando os acessos do pro/);
+  assert.doesNotMatch(html, /id="rankingPeriodAllBtn"/);
+
+  const {
+    validateTextAgainstModeration,
+    banUserAccount,
+    getUserModerationStatus,
+    PERSPECTIVE_ATTRIBUTES_CATALOG
+  } = await import('../src/preview-b/community-enhancements.js');
+
+  // 1. Testa termos do usuário das imagens: "tu é feio d+ man" e "seu porco burro"
+  const checkFeio = validateTextAgainstModeration('tu é feio d+ man', 'comentário');
+  assert.equal(checkFeio.valid, false);
+  assert.equal(checkFeio.matchedWord, 'feio');
+
+  const checkBurro = validateTextAgainstModeration('seu porco burro', 'comentário');
+  assert.equal(checkBurro.valid, false);
+
+  // 2. Banimento com motivo "bloqueando os acessos do pro" e contagem de dias
+  banUserAccount({
+    uid: 'infrator-123',
+    email: 'infrator@teste.com',
+    durationDays: 7,
+    reason: 'bloqueando os acessos do pro'
+  });
+
+  const status = getUserModerationStatus('infrator-123', 'infrator@teste.com');
+  assert.equal(status.isRestricted, true);
+  assert.equal(status.reason, 'bloqueando os acessos do pro');
+  assert.equal(status.remainingDays, 7);
+  assert.match(status.message, /bloqueando os acessos do pro/);
+  assert.match(status.message, /7 dia\(s\) restante\(s\)/);
+});
+
+test('Votação Comunitária de Sargaço: borda amarela, persistência Firebase e visibilidade estrita no dia de hoje', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+  const rules = JSON.parse(readFileSync('database.rules.json', 'utf8'));
+
+  // 1. Texto atualizado no design
+  assert.match(html, /PESCADORES PRESENTES · CONFIRMAÇÃO DE SARGAÇO/);
+
+  // 2. Borda amarela conforme cores oficiais do site (var(--lime))
+  assert.match(css, /\.sargassum-community-vote-card\s*\{[^}]*border:\s*1\.5px solid var\(--lime\)/);
+
+  // 3. Permissões de persistência no Firebase Realtime Database
+  assert.equal(rules.rules.mareCerta.sargassumVotes['.read'], true);
+  assert.equal(rules.rules.mareCerta.sargassumVotes['.write'], true);
+
+  // 4. Teste de visibilidade: só aparece para a data de hoje
+  const mockContainer = { hidden: false, style: { display: 'flex' } };
+  globalThis.document = {
+    getElementById: id => {
+      if (id === 'sargassumCommunityVote') return mockContainer;
+      return null;
+    }
+  };
+
+  const { renderSargassumVoting } = await import('../src/preview-b/community-enhancements.js');
+
+  // Para dia futuro (ex.: sexta-feira 2026-11-20), o card NÃO DEVE APARECER
+  renderSargassumVoting('2026-11-20', 'costa-geral');
+  assert.equal(mockContainer.hidden, true);
+  assert.equal(mockContainer.style.display, 'none');
+
+  // Para o dia de hoje, o card DEVE APARECER
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  renderSargassumVoting(todayStr, 'costa-geral');
+  assert.equal(mockContainer.hidden, false);
+  assert.equal(mockContainer.style.display, 'flex');
+});
+
+test('Ranking: Opção 1 (Pódio Top 3 + Tabela 4º/5º) com Banner Temporada Náutica (Opção 3)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+  const rankingJs = readFileSync('dist/ranking-b.js', 'utf8');
+
+  // 1. Banner Náutico da Opção 3 no topo do ranking
+  assert.match(html, /ranking-season-banner/);
+  assert.match(html, /TEMPORADA NÁUTICA DE NOVEMBRO/);
+  assert.match(html, /Disputa dos Mestres da Pesca/);
+  assert.match(html, /Fechamento do Mês/);
+  assert.match(html, /ranking-season-days-left/);
+  assert.match(html, /ranking-season-trophy-box/);
+
+  // 2. Barra de regras com aviso mensal e 5 vagas no Top 5
+  assert.match(html, /ranking-season-rule-bar/);
+  assert.match(html, /O ranking é <strong>exclusivamente mensal<\/strong> e recomeça todo dia 1º/);
+  assert.match(html, /5 Vagas no Top 5/);
+
+  // 3. Pódio Top 3 presente e estilos de pedestais e vagas abertas
+  assert.match(html, /id="rankingTopPodium"/);
+  assert.match(css, /\.ranking-season-banner/);
+  assert.match(css, /\.ranking-season-trophy-box/);
+  assert.match(css, /\.podium-col\.is-open-slot/);
+  assert.match(css, /\.ranking-slot-row\.is-placeholder/);
+  assert.match(css, /\.ranking-slot-pill/);
+
+  // 4. Presença dos nomes mockados das 5 posições no bundle do ranking
+  assert.match(rankingJs, /Pescador 1/);
+  assert.match(rankingJs, /Pescador 2/);
+  assert.match(rankingJs, /Pescador 3/);
+  assert.match(rankingJs, /Pescador 4/);
+  assert.match(rankingJs, /Pescador 5/);
+  assert.match(rankingJs, /Em disputa/);
+
+  // 5. Teste da renderização do Pódio Top 3 com slots abertos
+  const mockPodiumContainer = { hidden: true, innerHTML: '', querySelectorAll: () => [] };
+  globalThis.document = {
+    getElementById: id => (id === 'rankingTopPodium' ? mockPodiumContainer : null),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {}
+  };
+  const { renderRankingPodium } = await import('../src/preview-b/community-enhancements.js');
+  renderRankingPodium([], {}, {}, null);
+  assert.equal(mockPodiumContainer.hidden, false);
+  assert.match(mockPodiumContainer.innerHTML, /Pescador 1º lugar/);
+  assert.match(mockPodiumContainer.innerHTML, /Liderança aberta/);
+  assert.match(mockPodiumContainer.innerHTML, /Pescador 2º lugar/);
+  assert.match(mockPodiumContainer.innerHTML, /Pescador 3º lugar/);
 });

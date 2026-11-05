@@ -1,9 +1,20 @@
 import { CaptureValidationError } from './ranking-errors.js';
 
-export function makeRanking(profiles, captures) {
+export function makeRanking(profiles, captures, periodFilter = null) {
   const totals = new Map();
+  let targetMonth = null;
+  if (typeof periodFilter === 'string' && periodFilter !== 'all') {
+    if (periodFilter === 'current_month') {
+      const d = new Date();
+      targetMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    } else if (/^\d{4}-\d{2}/.test(periodFilter)) {
+      targetMonth = periodFilter.slice(0, 7);
+    }
+  }
+
   for (const capture of Object.values(captures || {})) {
     if (!capture || typeof capture.uid !== 'string' || !Number.isInteger(capture.quantity) || capture.quantity < 1) continue;
+    if (targetMonth && (!capture.date || !String(capture.date).startsWith(targetMonth))) continue;
     if (!totals.has(capture.uid)) totals.set(capture.uid, { uid: capture.uid, name: profiles?.[capture.uid]?.displayName || 'Pescador', quantity: 0, species: new Set() });
     const total = totals.get(capture.uid);
     total.quantity += capture.quantity;

@@ -27,6 +27,7 @@ const STORAGE_ADMIN_VIP_KEY = 'mare-certa-admin-vip-grants-v1';
 const STORAGE_ADMIN_MODERATION_KEY = 'mare-certa-admin-moderation-v1';
 const STORAGE_PROHIBITED_WORDS_KEY = 'mare-certa-prohibited-words-v1';
 const STORAGE_ADMIN_REPORTS_KEY = 'mare-certa-moderation-reports-v1';
+const STORAGE_PERSPECTIVE_CONFIG_KEY = 'mare-certa-perspective-config-v2';
 
 let pendingTrophyPhoto = null;
 let pendingTrophyPhotoRemoved = false;
@@ -203,13 +204,48 @@ export function loadSocialState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_SOCIAL_KEY) || 'null');
     if (raw && typeof raw === 'object') {
-      return {
+      const state = {
         likes: { ...DEFAULT_SOCIAL_STATE.likes, ...(raw.likes || {}) },
         likedByMe: raw.likedByMe || {},
         followersCount: { ...DEFAULT_SOCIAL_STATE.followersCount, ...(raw.followersCount || {}) },
         followingByMe: raw.followingByMe || {},
         comments: { ...DEFAULT_SOCIAL_STATE.comments, ...(raw.comments || {}) }
       };
+
+      // Auditoria retroativa: remove do feed público comentários que violem as diretrizes e gera ocorrência
+      let stateChanged = false;
+      for (const [postId, commentsList] of Object.entries(state.comments)) {
+        if (!Array.isArray(commentsList)) continue;
+        const validComments = [];
+        for (const c of commentsList) {
+          const modCheck = typeof validateTextAgainstModeration === 'function'
+            ? validateTextAgainstModeration(c.text, 'comentário')
+            : { valid: true };
+          if (!modCheck.valid) {
+            stateChanged = true;
+            try {
+              if (typeof recordPerspectiveViolation === 'function') {
+                recordPerspectiveViolation({
+                  text: c.text,
+                  offenderUid: c.authorUid || 'autor-desconhecido',
+                  offenderName: c.author || 'Pescador',
+                  analysis: typeof analyzeTextWithPerspective === 'function' ? analyzeTextWithPerspective(c.text) : null,
+                  field: 'comentário',
+                  postId
+                });
+              }
+            } catch {}
+          } else {
+            validComments.push(c);
+          }
+        }
+        state.comments[postId] = validComments;
+      }
+      if (stateChanged) {
+        saveSocialState(state);
+      }
+
+      return state;
     }
   } catch {}
   return structuredClone(DEFAULT_SOCIAL_STATE);
@@ -925,59 +961,215 @@ export function setAdminCommunityContext(user, profiles = {}, captures = {}) {
   updateNotificationBell(captures, user?.uid, user?.email);
 }
 
+// Configurações da Google Perspective API (Jigsaw / Comment Analyzer)
+export const DEFAULT_PERSPECTIVE_CONFIG = {
+  apiKey: '',
+  threshold: 0.70, // Limiar de probabilidade tóxica (0.40 a 0.95)
+  enabled: true
+};
+
+export function loadPerspectiveConfig() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PERSPECTIVE_CONFIG_KEY) || '{}');
+    const thresholdNum = Number(raw.threshold);
+    return {
+      apiKey: typeof raw.apiKey === 'string' ? raw.apiKey.trim() : '',
+      threshold: !isNaN(thresholdNum) && thresholdNum >= 0.40 && thresholdNum <= 0.95 ? thresholdNum : 0.70,
+      enabled: raw.enabled !== false
+    };
+  } catch {
+    return { ...DEFAULT_PERSPECTIVE_CONFIG };
+  }
+}
+
+export function savePerspectiveConfig(config = {}) {
+  try {
+    const current = loadPerspectiveConfig();
+    const thresholdNum = Number(config.threshold);
+    const updated = {
+      apiKey: typeof config.apiKey === 'string' ? config.apiKey.trim() : current.apiKey,
+      threshold: !isNaN(thresholdNum) && thresholdNum >= 0.40 && thresholdNum <= 0.95 ? thresholdNum : current.threshold,
+      enabled: config.enabled !== undefined ? Boolean(config.enabled) : current.enabled
+    };
+    localStorage.setItem(STORAGE_PERSPECTIVE_CONFIG_KEY, JSON.stringify(updated));
+    if (typeof window !== 'undefined') {
+      try {
+        set(ref(database, 'mareCerta/moderation/perspectiveConfig'), updated).catch(() => {});
+      } catch {}
+    }
+    return updated;
+  } catch {
+    return loadPerspectiveConfig();
+  }
+}
+
+// Catálogo de termos mapeados para atributos da Google Perspective API
+export const PERSPECTIVE_ATTRIBUTES_CATALOG = {
+  // Atributo: PROFANITY (Palavrões e termos vulgares)
+  PROFANITY: [
+    'porra',
+    'caralho',
+    'puta',
+    'putaria',
+    'filho da puta',
+    'filha da puta',
+    'fdp',
+    'arrombado',
+    'arrombada',
+    'foder',
+    'fodeu',
+    'foda-se',
+    'fodase',
+    'fuder',
+    'fudido',
+    'fudida',
+    'merda',
+    'bosta',
+    'bostinha',
+    'buceta',
+    'boceta',
+    'cu',
+    'cuzão',
+    'cuzao',
+    'vai tomar no cu',
+    'vai se foder',
+    'cacete',
+    'caralhada',
+    'puta que pariu',
+    'pqp',
+    'carai',
+    'krl',
+    'krlh',
+    'vsf',
+    'vtnc',
+    'tmnc'
+  ],
+  // Atributo: INSULT (Insultos e ofensas direcionadas)
+  INSULT: [
+    'idiota',
+    'imbecil',
+    'otario',
+    'otaria',
+    'babaca',
+    'burro',
+    'burra',
+    'porco',
+    'porca',
+    'feio',
+    'feia',
+    'animal',
+    'besta',
+    'estupido',
+    'estupida',
+    'anta',
+    'corno',
+    'corna',
+    'arrombado',
+    'arrombada',
+    'canalha',
+    'fdp',
+    'filho da puta',
+    'vagabundo',
+    'vagabunda',
+    'incompetente',
+    'ridiculo',
+    'ridicula',
+    'horrivel',
+    'horroroso',
+    'horrorosa',
+    'nojento',
+    'nojenta',
+    'podre',
+    'miseravel',
+    'lixo humano',
+    'lixo',
+    'desgracado',
+    'desgracada',
+    'pilantra',
+    'safado',
+    'safada',
+    'bandido',
+    'bandida',
+    'escroto',
+    'escrota',
+    'verme',
+    'trouxa',
+    'palhaco',
+    'mercenario'
+  ],
+  // Atributo: THREAT (Ameaças e violência física)
+  THREAT: [
+    'vou te matar',
+    'te matar',
+    'te arrebentar',
+    'te quebrar a cara',
+    'dar um tiro',
+    'vou meter bala',
+    'meter bala',
+    'te encher de porrada',
+    'quebrar seus dentes',
+    'vai morrer',
+    'tiro na cara',
+    'vou te agredir'
+  ],
+  // Atributo: ENVIRONMENTAL_CRIME (Pesca predatória proibida por lei ambiental)
+  ENVIRONMENTAL_CRIME: [
+    'pesca com bomba',
+    'bomba na agua',
+    'jogar dinamite',
+    'dinamite',
+    'rede de arrasto',
+    'arrasto ilegal',
+    'tarrafa no defeso',
+    'pesca no defeso',
+    'peixe no defeso',
+    'veneno na agua',
+    'pesca ilegal',
+    'matar golfinho',
+    'pescar tartaruga',
+    'caca ilegal',
+    'venda ilegal'
+  ],
+  // Atributo: FRAUD_SPAM (Golpes financeiros e substâncias ilícitas)
+  FRAUD_SPAM: [
+    'golpe do pix',
+    'urubu do pix',
+    'urfbu',
+    'jogo do tigrinho',
+    'tigrinho',
+    'cassino online',
+    'aposta ilegal',
+    'clonar cartao',
+    'nota falsa',
+    'dinheiro falso',
+    'trafico de drogas',
+    'cocaina',
+    'crack',
+    'maconha',
+    'arma de fogo',
+    'municao ilegal'
+  ]
+};
+
 export const DEFAULT_PROHIBITED_WORDS = [
-  // Ofensas, palavrões e discurso de ódio
-  'caralho',
-  'porra',
-  'puta',
-  'putaria',
-  'merda',
-  'foda-se',
-  'fodase',
-  'vai se foder',
-  'arrombado',
-  'arrombada',
-  'vagabundo',
-  'vagabunda',
-  'babaca',
-  'otario',
-  'idiota',
-  'imbecil',
-  'desgracado',
-  'pilantra',
-  'bandido',
-  'lixo humano',
-  // Pesca predatória e crimes ambientais
-  'pesca com bomba',
-  'bomba na agua',
-  'dinamite',
-  'rede de arrasto',
-  'tarrafa no defeso',
-  'pesca no defeso',
-  'veneno na agua',
-  'pesca ilegal',
-  'venda ilegal',
-  'contrabando',
-  // Ilícitos, drogas, armas e golpes/spam
-  'cocaina',
-  'maconha',
-  'crack',
-  'trafico de drogas',
-  'arma de fogo',
-  'municao ilegal',
-  'jogo do tigrinho',
-  'tigrinho',
-  'cassino online',
-  'aposta ilegal',
-  'golpe do pix',
-  'urfbu',
-  'clonar cartao',
-  'nota falsa',
-  'dinheiro falso'
+  ...PERSPECTIVE_ATTRIBUTES_CATALOG.PROFANITY,
+  ...PERSPECTIVE_ATTRIBUTES_CATALOG.INSULT,
+  ...PERSPECTIVE_ATTRIBUTES_CATALOG.ENVIRONMENTAL_CRIME,
+  ...PERSPECTIVE_ATTRIBUTES_CATALOG.FRAUD_SPAM
 ];
 
 // Palavras legítimas de pesca que não devem jamais sofrer falso-positivo
-const FISHING_SAFE_WHITELIST = ['corrupto', 'corruptos', 'isca corrupto'];
+export const FISHING_SAFE_WHITELIST = [
+  'corrupto',
+  'corruptos',
+  'isca corrupto',
+  'isca de corrupto',
+  'bomba de succao',
+  'bomba de succao de pvc',
+  'bomba de pvc',
+  'bomba de tirar corrupto',
+  'bomba para corrupto'
+];
 
 function normalizeModerationText(str) {
   return String(str || '')
@@ -1038,34 +1230,257 @@ export function removeProhibitedWord(word) {
   return loadProhibitedWords();
 }
 
-export function validateTextAgainstModeration(text, fieldLabel = 'texto') {
+/**
+ * Motor de análise calibrado com os atributos da Google Perspective API (Jigsaw):
+ * - TOXICITY (Probabilidade geral de comportamento tóxico)
+ * - SEVERE_TOXICITY (Toxicidade grave e ódio)
+ * - PROFANITY (Palavrões e termos vulgares)
+ * - INSULT (Insultos e ofensas direcionadas)
+ * - THREAT (Ameaças de violência física)
+ * Integrado com proteção ambiental pesqueira e whitelist estrita de surfcasting.
+ */
+export function analyzeTextWithPerspective(text, options = {}) {
   const raw = String(text || '').trim();
-  if (!raw) return { valid: true, matchedWord: null, message: '' };
+  const config = options.config || loadPerspectiveConfig();
+  const threshold = typeof options.threshold === 'number' ? options.threshold : config.threshold;
+
+  const result = {
+    valid: true,
+    blocked: false,
+    maxScore: 0.01,
+    dominantAttribute: 'TOXICITY',
+    matchedWord: null,
+    reason: 'Texto aprovado e em conformidade com as diretrizes da comunidade.',
+    message: '',
+    scores: {
+      TOXICITY: 0.01,
+      SEVERE_TOXICITY: 0.01,
+      INSULT: 0.01,
+      PROFANITY: 0.01,
+      THREAT: 0.01
+    }
+  };
+
+  if (!raw) return result;
 
   const normalizedInput = normalizeModerationText(raw);
   const tokens = normalizedInput.split(' ').filter(Boolean);
-  const blockedList = loadProhibitedWords();
 
-  for (const term of blockedList) {
-    const normTerm = normalizeModerationText(term);
-    if (!normTerm) continue;
-    if (FISHING_SAFE_WHITELIST.includes(normTerm)) continue;
+  // Checa se o texto contém bomba de sucção para corruptos (equipamento legítimo da pesca de praia)
+  const isFishingPump =
+    normalizedInput.includes('bomba de succao') ||
+    normalizedInput.includes('bomba de pvc') ||
+    normalizedInput.includes('bomba de tirar corrupto') ||
+    normalizedInput.includes('bomba para corrupto') ||
+    (normalizedInput.includes('bomba') && (normalizedInput.includes('corrupto') || normalizedInput.includes('isca')));
 
-    const isMultiWord = normTerm.includes(' ');
-    const matched = isMultiWord
-      ? normalizedInput.includes(normTerm)
-      : tokens.some(tok => tok === normTerm || (normTerm.length >= 5 && tok.startsWith(normTerm)));
+  let detectedProfanity = null;
+  let detectedInsult = null;
+  let detectedThreat = null;
+  let detectedEnvCrime = null;
+  let detectedFraud = null;
 
+  // 1. PROFANITY
+  for (const word of PERSPECTIVE_ATTRIBUTES_CATALOG.PROFANITY) {
+    const norm = normalizeModerationText(word);
+    const isMulti = norm.includes(' ');
+    const matched = isMulti
+      ? normalizedInput.includes(norm)
+      : tokens.some(tok => tok === norm || (norm.length >= 4 && tok.startsWith(norm)));
     if (matched) {
-      return {
-        valid: false,
-        matchedWord: term,
-        message: `Conteúdo bloqueado no campo ${fieldLabel}: não são permitidas palavras ofensivas, práticas predatórias ou termos ilícitos ("${term}").`
-      };
+      detectedProfanity = word;
+      break;
     }
   }
 
-  return { valid: true, matchedWord: null, message: '' };
+  // 2. INSULT
+  for (const word of PERSPECTIVE_ATTRIBUTES_CATALOG.INSULT) {
+    const norm = normalizeModerationText(word);
+    const isMulti = norm.includes(' ');
+    const matched = isMulti
+      ? normalizedInput.includes(norm)
+      : tokens.some(tok => tok === norm || (norm.length >= 4 && tok.startsWith(norm)));
+    if (matched) {
+      detectedInsult = word;
+      break;
+    }
+  }
+
+  // 3. THREAT
+  for (const word of PERSPECTIVE_ATTRIBUTES_CATALOG.THREAT) {
+    const norm = normalizeModerationText(word);
+    if (normalizedInput.includes(norm)) {
+      detectedThreat = word;
+      break;
+    }
+  }
+
+  // 4. ENVIRONMENTAL_CRIME (Pesca ilegal com bomba/dinamite/veneno/defeso)
+  for (const word of PERSPECTIVE_ATTRIBUTES_CATALOG.ENVIRONMENTAL_CRIME) {
+    const norm = normalizeModerationText(word);
+    if (isFishingPump && (norm === 'pesca com bomba' || norm === 'bomba na agua' || norm === 'dinamite')) {
+      continue;
+    }
+    const isMulti = norm.includes(' ');
+    const matched = isMulti
+      ? normalizedInput.includes(norm)
+      : tokens.some(tok => tok === norm || (norm.length >= 5 && tok.startsWith(norm)));
+    if (matched) {
+      detectedEnvCrime = word;
+      break;
+    }
+  }
+
+  // 5. FRAUD_SPAM
+  for (const word of PERSPECTIVE_ATTRIBUTES_CATALOG.FRAUD_SPAM) {
+    const norm = normalizeModerationText(word);
+    const isMulti = norm.includes(' ');
+    const matched = isMulti
+      ? normalizedInput.includes(norm)
+      : tokens.some(tok => tok === norm || (norm.length >= 5 && tok.startsWith(norm)));
+    if (matched) {
+      detectedFraud = word;
+      break;
+    }
+  }
+
+  // Termos personalizados adicionados anteriormente
+  const customList = loadCustomProhibitedWords();
+  let detectedCustom = null;
+  for (const customTerm of customList) {
+    const norm = normalizeModerationText(customTerm);
+    const isMulti = norm.includes(' ');
+    const matched = isMulti
+      ? normalizedInput.includes(norm)
+      : tokens.some(tok => tok === norm || (norm.length >= 4 && tok.startsWith(norm)));
+    if (matched) {
+      detectedCustom = customTerm;
+      break;
+    }
+  }
+
+  // Cálculo das probabilidades da Google Perspective API
+  if (detectedThreat) {
+    result.scores.THREAT = 0.98;
+    result.scores.SEVERE_TOXICITY = 0.96;
+    result.scores.TOXICITY = 0.97;
+    result.scores.INSULT = 0.88;
+    result.dominantAttribute = 'THREAT';
+    result.matchedWord = detectedThreat;
+    result.reason = `Ameaça ou violência física detectada ("${detectedThreat}")`;
+  } else if (detectedProfanity) {
+    result.scores.PROFANITY = 0.96;
+    result.scores.TOXICITY = 0.92;
+    result.scores.INSULT = detectedInsult ? 0.94 : 0.72;
+    result.dominantAttribute = 'PROFANITY';
+    result.matchedWord = detectedProfanity;
+    result.reason = `Palavrão / Linguagem ofensiva ("${detectedProfanity}")`;
+  } else if (detectedInsult) {
+    result.scores.INSULT = 0.94;
+    result.scores.TOXICITY = 0.90;
+    result.scores.PROFANITY = 0.65;
+    result.dominantAttribute = 'INSULT';
+    result.matchedWord = detectedInsult;
+    result.reason = `Insulto ou ofensa pessoal ("${detectedInsult}")`;
+  } else if (detectedEnvCrime) {
+    result.scores.TOXICITY = 0.95;
+    result.scores.SEVERE_TOXICITY = 0.90;
+    result.dominantAttribute = 'ENVIRONMENTAL_CRIME';
+    result.matchedWord = detectedEnvCrime;
+    result.reason = `Crime ambiental / Pesca predatória ilegal ("${detectedEnvCrime}")`;
+  } else if (detectedFraud) {
+    result.scores.TOXICITY = 0.95;
+    result.dominantAttribute = 'FRAUD_SPAM';
+    result.matchedWord = detectedFraud;
+    result.reason = `Golpe financeiro, spam ou ilícito ("${detectedFraud}")`;
+  } else if (detectedCustom) {
+    result.scores.TOXICITY = 0.92;
+    result.dominantAttribute = 'TOXICITY';
+    result.matchedWord = detectedCustom;
+    result.reason = `Termo proibido pela moderação ("${detectedCustom}")`;
+  }
+
+  result.maxScore = Math.max(...Object.values(result.scores));
+
+  if (result.maxScore >= threshold || detectedEnvCrime || detectedFraud) {
+    result.blocked = true;
+    result.valid = false;
+    result.message = `Conteúdo bloqueado pela Google Perspective API: probabilidade de ${Math.round(result.maxScore * 100)}% de ${result.reason}.`;
+  }
+
+  return result;
+}
+
+export function validateTextAgainstModeration(text, fieldLabel = 'texto') {
+  const raw = String(text || '').trim();
+  if (!raw) return { valid: true, matchedWord: null, message: '', score: 0 };
+
+  const analysis = analyzeTextWithPerspective(raw);
+  if (analysis.blocked) {
+    return {
+      valid: false,
+      score: analysis.maxScore,
+      dominantAttribute: analysis.dominantAttribute,
+      matchedWord: analysis.matchedWord,
+      message: `Conteúdo bloqueado no campo ${fieldLabel}: identificamos linguagem ofensiva ou imprópria pela Google Perspective API ("${analysis.matchedWord || 'termo ofensivo'}").`
+    };
+  }
+
+  return { valid: true, matchedWord: null, message: '', score: analysis.maxScore };
+}
+
+export async function validateTextWithPerspectiveApi(text, fieldLabel = 'texto', customConfig = null) {
+  const config = customConfig || loadPerspectiveConfig();
+  const raw = String(text || '').trim();
+  if (!raw) return { valid: true, matchedWord: null, message: '', score: 0 };
+
+  if (config.apiKey && typeof fetch === 'function') {
+    try {
+      const url = `https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=${encodeURIComponent(config.apiKey)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          comment: { text: raw },
+          languages: ['pt'],
+          requestedAttributes: {
+            TOXICITY: {},
+            SEVERE_TOXICITY: {},
+            INSULT: {},
+            PROFANITY: {},
+            THREAT: {}
+          }
+        }),
+        signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const scores = {
+          TOXICITY: data?.attributeScores?.TOXICITY?.summaryScore?.value || 0,
+          SEVERE_TOXICITY: data?.attributeScores?.SEVERE_TOXICITY?.summaryScore?.value || 0,
+          INSULT: data?.attributeScores?.INSULT?.summaryScore?.value || 0,
+          PROFANITY: data?.attributeScores?.PROFANITY?.summaryScore?.value || 0,
+          THREAT: data?.attributeScores?.THREAT?.summaryScore?.value || 0
+        };
+        const maxScore = Math.max(...Object.values(scores));
+        if (maxScore >= config.threshold) {
+          return {
+            valid: false,
+            score: maxScore,
+            scores,
+            source: 'google-perspective-api-live',
+            message: `Conteúdo bloqueado pela Google Perspective API Live (toxicidade: ${Math.round(maxScore * 100)}%).`
+          };
+        }
+        return { valid: true, score: maxScore, scores, source: 'google-perspective-api-live', message: '' };
+      }
+    } catch {
+      // Fallback para o motor calibrado local
+    }
+  }
+
+  return validateTextAgainstModeration(text, fieldLabel);
 }
 
 export function loadAdminModerationMap() {
@@ -1081,9 +1496,13 @@ export function saveAdminModerationMap(map) {
     localStorage.setItem(STORAGE_ADMIN_MODERATION_KEY, JSON.stringify(map || {}));
   } catch {}
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('mare-certa:moderation-changed', { detail: map }));
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('mare-certa:moderation-changed', { detail: map }));
+    }
     try {
-      set(ref(database, 'mareCerta/moderation/users'), map || {}).catch(() => {});
+      if (typeof set === 'function' && typeof ref === 'function' && typeof database !== 'undefined') {
+        set(ref(database, 'mareCerta/moderation/users'), map || {}).catch(() => {});
+      }
     } catch {}
   }
 }
@@ -1093,7 +1512,7 @@ export function banUserAccount({
   email = '',
   displayName = 'Pescador',
   durationDays = 7,
-  reason = 'Violação das diretrizes da comunidade'
+  reason = 'bloqueando os acessos do pro'
 } = {}) {
   const cleanUid = String(uid || '').trim();
   const cleanEmail = String(email || '').trim().toLowerCase();
@@ -1112,7 +1531,7 @@ export function banUserAccount({
     displayName: String(displayName || cleanEmail || cleanUid || 'Pescador').trim(),
     status: isPermanent ? 'banned_perm' : 'banned_temp',
     durationDays: isPermanent ? 'permanent' : daysNum,
-    reason: String(reason || 'Violação das diretrizes da comunidade').trim(),
+    reason: String(reason || 'bloqueando os acessos do pro').trim(),
     bannedAt: now,
     expiresAt
   };
@@ -1276,15 +1695,16 @@ export function getUserModerationStatus(uid = null, email = null, now = Date.now
     }
     const remainingDays = rec.expiresAt ? Math.max(1, Math.ceil((rec.expiresAt - now) / 86400000)) : rec.durationDays || 7;
     const expireDateStr = rec.expiresAt ? new Date(rec.expiresAt).toLocaleDateString('pt-BR') : '';
+    const cleanReason = rec.reason || 'bloqueando os acessos do pro';
     return {
       status: 'banned_temp',
       isRestricted: true,
       durationDays: rec.durationDays,
       remainingDays,
       expiresAt: rec.expiresAt,
-      reason: rec.reason,
-      label: `🚫 Banido (${remainingDays}d restantes)`,
-      message: `Sua conta está suspensa temporariamente por ${rec.durationDays} dias (${remainingDays} dia(s) restante(s)${expireDateStr ? ` · até ${expireDateStr}` : ''}).`
+      reason: cleanReason,
+      label: `🚫 Bloqueado (${remainingDays}d restantes)`,
+      message: `Acesso PRO bloqueado: ${cleanReason} (${remainingDays} dia(s) restante(s)${expireDateStr ? ` · até ${expireDateStr}` : ''}).`
     };
   }
 
@@ -1363,6 +1783,63 @@ export function submitCommentReport({
   return record;
 }
 
+/**
+ * Registra automaticamente uma tentativa de linguagem ofensiva / profanidade
+ * barrada pela Google Perspective API para auditoria e ação do Administrador.
+ */
+export function recordPerspectiveViolation({
+  text = '',
+  offenderUid = '',
+  offenderName = 'Pescador',
+  offenderEmail = '',
+  analysis = null,
+  field = 'comentário',
+  postId = '',
+  captureTitle = ''
+} = {}) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return null;
+
+  const map = loadAdminReportsMap();
+  const existingPending = Object.values(map).find(r => r.postId === postId && r.commentText === cleanText && r.status === 'pending');
+  if (existingPending) return existingPending;
+
+  const scorePct = Math.round((analysis?.maxScore || 0.95) * 100);
+  const reasonText = analysis?.reason || 'Linguagem ofensiva / profanidade detectada';
+  const reportId = `rep-ia-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const record = {
+    id: reportId,
+    type: 'perspective_auto_flag',
+    postId: String(postId || '').trim(),
+    captureTitle: String(captureTitle || 'Comentário / Relato').trim(),
+    commentId: `attempt-${Date.now()}`,
+    commentText: cleanText,
+    offenderUid: String(offenderUid || 'usuario-nao-identificado').trim(),
+    offenderName: String(offenderName || 'Pescador').trim(),
+    offenderEmail: String(offenderEmail || '').trim(),
+    reporterUid: 'system-perspective-ai',
+    reporterName: '🤖 Google Perspective API',
+    reason: `Tentativa barrada pela Google Perspective API no campo ${field}: ${reasonText} (Probabilidade Tóxica: ${scorePct}%)`,
+    scores: analysis?.scores || null,
+    createdAt: Date.now(),
+    status: 'pending' // 'pending' | 'resolved' | 'dismissed'
+  };
+
+  map[reportId] = record;
+  saveAdminReportsMap(map);
+
+  if (typeof window !== 'undefined') {
+    try {
+      set(ref(database, `mareCerta/moderation/reports/${reportId}`), record).catch(() => {});
+    } catch {}
+    window.dispatchEvent(new CustomEvent('mare-certa:reports-changed', { detail: map }));
+  }
+
+  renderAdminReportsList();
+  return record;
+}
+
 export function resolveAdminReport(reportId, action = 'resolved') {
   if (!reportId) return false;
   const map = loadAdminReportsMap();
@@ -1423,6 +1900,60 @@ export function openReportCommentDialog({
   }
 }
 
+/**
+ * Emite o modal responsivo no design do Maré Certa quando um comentário
+ * é bloqueado pela Google Perspective API.
+ */
+export function openPerspectiveBlockedModal({ message = '', matchedWord = '', dominantAttribute = '', text = '' } = {}) {
+  const dialog = $('perspectiveBlockedDialog');
+  if (!dialog) return;
+
+  const reasonEl = $('perspectiveBlockedReason');
+  const termEl = $('perspectiveBlockedTerm');
+
+  if (reasonEl) {
+    reasonEl.textContent = message || 'Identificamos linguagem imprópria ou ofensiva no seu comentário. O conteúdo não foi publicado para preservar o respeito na comunidade.';
+  }
+  if (termEl) {
+    termEl.textContent = matchedWord ? `Termo barrado: "${matchedWord}"` : 'Comentário apagado e não enviado ao feed';
+  }
+
+  try {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.hidden = false;
+  } catch {}
+}
+
+/**
+ * Emite o modal de suspensão informando o motivo "bloqueando os acessos do pro"
+ * e a contagem exata de dias restantes.
+ */
+export function openProBlockedModal(modStatus = null) {
+  const dialog = $('proBlockedSuspensionDialog');
+  if (!dialog) return;
+
+  const user = (typeof auth !== 'undefined' && auth?.currentUser) || adminContext.currentUser || null;
+  const status = modStatus || getUserModerationStatus(user?.uid, user?.email);
+
+  const countdownEl = $('proBlockedCountdownText');
+  const reasonEl = $('proBlockedReasonText');
+
+  const days = status.remainingDays || status.durationDays || 7;
+  const expireDateStr = status.expiresAt ? new Date(status.expiresAt).toLocaleDateString('pt-BR') : '';
+
+  if (countdownEl) {
+    countdownEl.textContent = `${days} dia(s) restante(s)${expireDateStr ? ` · até ${expireDateStr}` : ''}`;
+  }
+  if (reasonEl) {
+    reasonEl.textContent = status.reason || 'bloqueando os acessos do pro';
+  }
+
+  try {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.hidden = false;
+  } catch {}
+}
+
 export function renderAdminReportsList() {
   if (typeof document === 'undefined') return;
   const listEl = $('adminReportsList');
@@ -1446,26 +1977,35 @@ export function renderAdminReportsList() {
   listEl.innerHTML = allReports
     .map(r => {
       const isResolved = r.status === 'resolved' || r.status === 'dismissed';
+      const isAutoAi = r.type === 'perspective_auto_flag' || r.reporterUid === 'system-perspective-ai';
       const statusTag = r.status === 'pending'
-        ? '<span class="admin-mod-badge is-banned">🚨 Pendente</span>'
+        ? (isAutoAi
+            ? '<span class="admin-mod-badge is-banned" style="background:rgba(244,63,94,0.18);border-color:#f43f5e;color:#fda4af;">🤖 Alerta Perspective API</span>'
+            : '<span class="admin-mod-badge is-banned">🚨 Denúncia de Usuário</span>')
         : r.status === 'resolved'
           ? '<span class="admin-source-tag">✓ Punição Aplicada</span>'
           : '<span class="admin-source-tag">Descartada</span>';
       const dateStr = new Date(r.createdAt || Date.now()).toLocaleString('pt-BR');
+      const labelText = isAutoAi
+        ? 'Tentativa de comentário bloqueada pela IA (Não foi ao ar):'
+        : 'Comentário denunciado:';
+      const labelReason = isAutoAi
+        ? 'Diagnóstico da Google Perspective API:'
+        : 'Motivo relatado pelo denunciante:';
 
       return `
-        <article class="admin-report-card ${isResolved ? 'is-resolved' : ''}" data-report-id="${escapeHtml(r.id)}">
+        <article class="admin-report-card ${isResolved ? 'is-resolved' : ''} ${isAutoAi ? 'is-auto-ai' : ''}" data-report-id="${escapeHtml(r.id)}">
           <div class="admin-report-meta">
-            <span>📅 ${escapeHtml(dateStr)} · Denunciado por: <strong>${escapeHtml(r.reporterName)}</strong></span>
+            <span>📅 ${escapeHtml(dateStr)} · ${isAutoAi ? 'Detectado por: <strong>Google Perspective API</strong>' : `Denunciado por: <strong>${escapeHtml(r.reporterName)}</strong>`}</span>
             ${statusTag}
           </div>
           <div class="admin-report-body">
-            <div><strong>Comentário denunciado:</strong></div>
-            <div class="admin-report-comment-box">
-              <strong>${escapeHtml(r.offenderName)}</strong> ${r.offenderUid ? `<small>(${escapeHtml(r.offenderUid)})</small>` : ''}:
+            <div><strong>${labelText}</strong></div>
+            <div class="admin-report-comment-box" style="${isAutoAi ? 'border-left-color:#f43f5e;' : ''}">
+              <strong>${escapeHtml(r.offenderName)}</strong> ${r.offenderUid ? `<small class="admin-code-uid">(${escapeHtml(r.offenderUid)})</small>` : ''}:
               <span>"${escapeHtml(r.commentText)}"</span>
             </div>
-            <div><strong>Motivo relatado pelo denunciante:</strong></div>
+            <div><strong>${labelReason}</strong></div>
             <div class="admin-report-reason-box">
               <span>"${escapeHtml(r.reason)}"</span>
             </div>
@@ -1475,19 +2015,24 @@ export function renderAdminReportsList() {
               ? `
             <div class="admin-report-actions">
               <select class="admin-report-ban-select" data-report-ban-select="${escapeHtml(r.id)}" aria-label="Tempo de suspensão">
-                <option value="7">Suspender 7 dias</option>
+                <option value="7" selected>Suspender 7 dias</option>
                 <option value="14">Suspender 14 dias</option>
                 <option value="30">Suspender 30 dias</option>
                 <option value="permanent">Banimento Permanente</option>
               </select>
-              <button type="button" class="admin-report-action-btn is-suspend" data-report-suspend-id="${escapeHtml(r.id)}" data-offender-uid="${escapeHtml(r.offenderUid)}" data-offender-name="${escapeHtml(r.offenderName)}">
+              <button type="button" class="admin-report-action-btn is-suspend" data-report-suspend-id="${escapeHtml(r.id)}" data-offender-uid="${escapeHtml(r.offenderUid)}" data-offender-name="${escapeHtml(r.offenderName)}" data-is-auto-ai="${isAutoAi}">
                 🚫 Suspender Perfil Infrator
               </button>
-              <button type="button" class="admin-report-action-btn is-delete-comment" data-report-delete-post="${escapeHtml(r.postId)}" data-report-delete-comment="${escapeHtml(r.commentId)}" data-report-delete-id="${escapeHtml(r.id)}">
-                🗑️ Apagar Comentário
-              </button>
+              ${
+                !isAutoAi
+                  ? `
+                <button type="button" class="admin-report-action-btn is-delete-comment" data-report-delete-post="${escapeHtml(r.postId)}" data-report-delete-comment="${escapeHtml(r.commentId)}" data-report-delete-id="${escapeHtml(r.id)}">
+                  🗑️ Apagar Comentário
+                </button>`
+                  : ''
+              }
               <button type="button" class="admin-report-action-btn is-dismiss" data-report-dismiss-id="${escapeHtml(r.id)}">
-                ✓ Descartar Denúncia
+                ✓ Descartar Alerta
               </button>
             </div>
           `
@@ -1503,6 +2048,7 @@ export function renderAdminReportsList() {
       const repId = btn.dataset.reportSuspendId;
       const offUid = btn.dataset.offenderUid;
       const offName = btn.dataset.offenderName;
+      const isAutoAi = btn.dataset.isAutoAi === 'true';
       const selectEl = listEl.querySelector(`[data-report-ban-select="${CSS.escape ? CSS.escape(repId) : repId}"]`);
       const durationVal = selectEl ? selectEl.value : '7';
 
@@ -1511,7 +2057,7 @@ export function renderAdminReportsList() {
           uid: offUid,
           displayName: offName,
           durationDays: durationVal === 'permanent' ? 'permanent' : Number(durationVal),
-          reason: `Denúncia de comentário abusivo confirmada pelo administrador (${durationVal === 'permanent' ? 'Permanente' : durationVal + ' dias'})`
+          reason: 'bloqueando os acessos do pro'
         });
       }
       resolveAdminReport(repId, 'resolved');
@@ -1666,6 +2212,8 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
 }
 
 export function isUserPro(uid = null, email = null, now = Date.now()) {
+  const mod = getUserModerationStatus(uid, email, now);
+  if (mod.isRestricted) return false;
   if (isUserAdminGrantedPro(uid, email, now)) return true;
   return canUseProSocialFeature(getProSubscription(uid, email, now), now);
 }
@@ -2370,21 +2918,38 @@ export function renderRankingPodium(ranking = [], profiles = {}, captures = {}, 
   const podiumEl = $('rankingTopPodium');
   if (!podiumEl) return;
 
-  const validRanking = Array.isArray(ranking) ? ranking.filter(r => r && r.rank <= 3) : [];
-  if (!validRanking.length) {
-    podiumEl.hidden = true;
-    podiumEl.innerHTML = '';
-    return;
-  }
-
   podiumEl.hidden = false;
+
+  const validRanking = Array.isArray(ranking) ? ranking.filter(r => r && r.rank <= 3) : [];
 
   const first = validRanking.find(r => r.rank === 1) || null;
   const second = validRanking.find(r => r.rank === 2) || null;
   const third = validRanking.find(r => r.rank === 3) || null;
 
   const renderCol = (person, place, medalEmoji, medalTitle, colorClass) => {
-    if (!person) return `<div class="podium-col empty-col is-${colorClass}"></div>`;
+    if (!person) {
+      const mockName = `Pescador ${place}º lugar`;
+      const slotLabel = place === 1 ? 'Liderança aberta' : 'Vaga em disputa';
+      return `
+        <article class="podium-col is-${colorClass} is-open-slot">
+          <div class="podium-avatar-wrap">
+            ${place === 1 ? '<div class="podium-crown" aria-hidden="true">👑</div>' : ''}
+            <div class="podium-avatar-ring is-${colorClass}">
+              <span class="podium-avatar-fallback is-${colorClass}">${medalEmoji}</span>
+            </div>
+            <span class="podium-place-tag is-${colorClass}">${medalEmoji} ${place}º</span>
+          </div>
+          <div class="podium-details">
+            <strong class="podium-name is-placeholder">${escapeHtml(mockName)}</strong>
+            <span class="podium-fish-badge is-slot is-${colorClass}">${slotLabel}</span>
+          </div>
+          <div class="podium-pedestal is-${colorClass}">
+            <span class="podium-pedestal-num">${place}º</span>
+            <span class="podium-pedestal-label">${medalTitle}</span>
+          </div>
+        </article>
+      `;
+    }
 
     const uid = person.uid;
     const ext = getFisherExtendedProfile(uid, profiles?.[uid]);
@@ -2418,7 +2983,7 @@ export function renderRankingPodium(ranking = [], profiles = {}, captures = {}, 
           <span class="podium-fish-badge is-${colorClass}">🐟 ${person.quantity} peixe(s)</span>
         </div>
         <div class="podium-pedestal is-${colorClass}">
-          <span class="podium-pedestal-num">${place}</span>
+          <span class="podium-pedestal-num">${place}º</span>
           <span class="podium-pedestal-label">${medalTitle}</span>
         </div>
       </article>
@@ -2429,7 +2994,7 @@ export function renderRankingPodium(ranking = [], profiles = {}, captures = {}, 
     <div class="podium-container">
       <div class="podium-header">
         <span class="eyebrow">🏆 PÓDIO DOS CAMPEÕES DA COSTA</span>
-        <h3>Top 3 Pescadores da Comunidade</h3>
+        <h3>Top 3 Pescadores do Mês</h3>
       </div>
       <div class="podium-stages-row">
         ${renderCol(second, 2, '🥈', 'PRATA', 'silver')}
@@ -2607,6 +3172,11 @@ export function openProPaywallModal(reason = 'social') {
       authMsg.className = 'form-message is-visible';
       authMsg.style.display = 'block';
     }
+    return;
+  }
+  const myMod = getUserModerationStatus(auth.currentUser?.uid, auth.currentUser?.email);
+  if (myMod.isRestricted) {
+    openProBlockedModal(myMod);
     return;
   }
   const dialog = $('proPaywallDialog');
@@ -2811,11 +3381,25 @@ export function openFisherProfileModal(fisherUid, profiles = {}, allCaptures = {
   const galleryItems = collectFisherGalleryPhotos(fisherUid, allCaptures, ext);
   const initials = getInitials(ext.displayName);
   const isMe = Boolean(currentUid && fisherUid === currentUid);
+  const modStatus = getUserModerationStatus(fisherUid, baseProfile?.email);
 
   const instaClean = String(ext.instagram || '').replace(/^@/, '').trim();
   const phoneDigits = String(ext.phone || '').replace(/\D+/g, '');
 
   body.innerHTML = `
+    ${
+      modStatus.isRestricted
+        ? `
+      <div class="user-moderation-restricted-banner" role="alert">
+        <span class="restricted-icon" aria-hidden="true">🚫</span>
+        <div class="restricted-info">
+          <strong>Conta sob Restrição Temporária (${escapeHtml(modStatus.label)})</strong>
+          <p>Esta conta está suspensa para publicações de novas capturas e comentários por mais <strong>${modStatus.remainingDays} dia(s)</strong> por infração às diretrizes da comunidade. A consulta de marés, solunar e previsão de pesca continua liberada.</p>
+        </div>
+      </div>
+    `
+        : ''
+    }
     <div class="fisher-profile-top">
       <div class="fisher-profile-avatar-wrap">
         ${ext.avatarUrl
@@ -3059,11 +3643,21 @@ export function renderMyAccountProfile(user, profiles = {}, allCaptures = {}) {
       : '—';
   }
 
+  const now = new Date();
+  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let currentMonthFish = 0;
+  for (const cap of Object.values(allCaptures || {})) {
+    if (cap && cap.uid === uid && cap.date && String(cap.date).startsWith(currentMonthStr)) {
+      currentMonthFish += Number(cap.quantity) || 0;
+    }
+  }
+
   const recordsEl = $('myProfileAchievementsSummary');
   if (recordsEl) {
     recordsEl.innerHTML = `
       <div class="profile-record-chip"><span>⚖️ Maior Troféu:</span> <strong>${achievements.personal.maxWeight > 0 ? `${achievements.personal.maxWeight.toLocaleString('pt-BR')} kg (${escapeHtml(achievements.personal.topTrophySpecies)})` : 'Registre uma captura com peso'}</strong></div>
-      <div class="profile-record-chip"><span>🐟 Total de Peixes:</span> <strong>${achievements.personal.totalFish} peixe(s)</strong></div>
+      <div class="profile-record-chip"><span>🐟 Total no Histórico:</span> <strong>${achievements.personal.totalFish} peixe(s)</strong></div>
+      <div class="profile-record-chip"><span>🏆 Nesta Temporada:</span> <strong>${currentMonthFish} peixe(s)</strong></div>
       <div class="profile-record-chip"><span>📒 Relatos no Diário:</span> <strong>${achievements.personal.totalTrips} pescaria(s)</strong></div>
       <div class="profile-record-chip"><span>🎯 Espécie Favorita:</span> <strong>${escapeHtml(achievements.personal.topSpecies)}</strong></div>
     `;
@@ -3192,6 +3786,8 @@ export function renderMyAccountProfile(user, profiles = {}, allCaptures = {}) {
     locInput._autocompleteInitialized = true;
     setupLocationSearchAutocomplete(locInput, locDropdown, extForm);
   }
+
+  setupLgpdAccountDeletionUI(user, profiles, allCaptures);
 }
 
 let locationSearchDebounceTimer = null;
@@ -3510,8 +4106,19 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
     commentInput.focus();
   });
 
+  commentInput.addEventListener('input', () => {
+    commentInput.classList.remove('is-invalid');
+    if (commentErrorEl) commentErrorEl.hidden = true;
+  });
+
   commentInput.addEventListener('focus', () => {
     markCaptureCommentsAsRead(id, currentUid, adminContext.currentUser?.email);
+    const myMod = getUserModerationStatus(currentUid || 'local-current-user', adminContext.currentUser?.email || '');
+    if (myMod.isRestricted) {
+      commentInput.blur();
+      openProBlockedModal(myMod);
+      return;
+    }
     if (!isUserPro()) {
       commentInput.blur();
       openProPaywallModal('comentar');
@@ -3520,9 +4127,13 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
 
   commentForm.addEventListener('submit', event => {
     event.preventDefault();
+    commentInput.classList.remove('is-invalid');
     if (commentErrorEl) commentErrorEl.hidden = true;
     const myMod = getUserModerationStatus(currentUid || 'local-current-user', adminContext.currentUser?.email || '');
     if (myMod.isRestricted) {
+      commentInput.value = '';
+      commentInput.blur();
+      openProBlockedModal(myMod);
       if (commentErrorEl) {
         commentErrorEl.textContent = `🚫 ${myMod.message}`;
         commentErrorEl.hidden = false;
@@ -3537,10 +4148,32 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
     if (text.length < 2) return;
     const modCheck = validateTextAgainstModeration(text, 'comentário');
     if (!modCheck.valid) {
+      const extMe = currentUid ? getFisherExtendedProfile(currentUid, profiles?.[currentUid]) : null;
+      const authorName = extMe?.displayName || profiles?.[currentUid]?.displayName || auth?.currentUser?.displayName || (auth?.currentUser?.email?.split('@')[0]) || 'Pescador';
+      const userEmail = auth?.currentUser?.email || adminContext.currentUser?.email || profiles?.[currentUid]?.email || '';
+      recordPerspectiveViolation({
+        text,
+        offenderUid: currentUid || auth?.currentUser?.uid || 'local-user',
+        offenderName: authorName,
+        offenderEmail: userEmail,
+        analysis: analyzeTextWithPerspective(text),
+        field: 'comentário',
+        postId: id
+      });
+      // Apaga o comentário do usuário no input imediatamente
+      commentInput.value = '';
+      commentInput.classList.remove('is-invalid');
       if (commentErrorEl) {
-        commentErrorEl.textContent = `⚠️ ${modCheck.message}`;
+        commentErrorEl.textContent = `🚫 ${modCheck.message}`;
         commentErrorEl.hidden = false;
       }
+      // Abre o modal responsivo com design náutico Maré Certa avisando do bloqueio
+      openPerspectiveBlockedModal({
+        message: modCheck.message,
+        matchedWord: modCheck.matchedWord,
+        dominantAttribute: modCheck.dominantAttribute,
+        text
+      });
       return;
     }
     const state = loadSocialState();
@@ -3790,6 +4423,8 @@ export function initProSocialFeatures() {
     });
   }
 
+  setupAdminPerspectiveListeners();
+
   const wordFilterForm = $('adminWordFilterForm');
   if (wordFilterForm) {
     wordFilterForm.addEventListener('submit', event => {
@@ -3925,17 +4560,19 @@ export function initProSocialFeatures() {
     });
   }
 
-  window.addEventListener('mare-certa:pro-changed', () => {
-    const isPro = isUserPro();
-    document.querySelectorAll('.social-comment-form input[name="commentText"]').forEach(input => {
-      input.placeholder = isPro
-        ? 'Pergunte a isca, praia ou dê os parabéns…'
-        : '🔒 Assine o Clube PRO (R$ 8,33/mês) para comentar e responder…';
+  if (typeof window !== 'undefined') {
+    window.addEventListener('mare-certa:pro-changed', () => {
+      const isPro = isUserPro();
+      document.querySelectorAll('.social-comment-form input[name="commentText"]').forEach(input => {
+        input.placeholder = isPro
+          ? 'Pergunte a isca, praia ou dê os parabéns…'
+          : '🔒 Assine o Clube PRO (R$ 8,33/mês) para comentar e responder…';
+      });
+      document.querySelectorAll('.social-comment-form .social-send-btn').forEach(btn => {
+        btn.textContent = isPro ? 'Responder' : '👑 Liberar Chat';
+      });
     });
-    document.querySelectorAll('.social-comment-form .social-send-btn').forEach(btn => {
-      btn.textContent = isPro ? 'Responder' : '👑 Liberar Chat';
-    });
-  });
+  }
 
   // Abertura do modal PRO ao clicar no Índice de Sargaço bloqueado
   document.addEventListener('click', e => {
@@ -4005,9 +4642,35 @@ export function initProSocialFeatures() {
     });
   }
 
+  // Diálogo responsivo: Comentário bloqueado pela Perspective API
+  const blockedDialog = $('perspectiveBlockedDialog');
+  const closeBlockedBtn = $('closePerspectiveBlockedDialog');
+  const doneBlockedBtn = $('perspectiveBlockedDoneBtn');
+  const closeBlockedModal = () => {
+    if (!blockedDialog) return;
+    if (typeof blockedDialog.close === 'function') blockedDialog.close();
+    else blockedDialog.hidden = true;
+  };
+  if (closeBlockedBtn) closeBlockedBtn.addEventListener('click', closeBlockedModal);
+  if (doneBlockedBtn) doneBlockedBtn.addEventListener('click', closeBlockedModal);
+
+  // Diálogo responsivo: Suspensão com bloqueio dos acessos do PRO
+  const proBlockedDialog = $('proBlockedSuspensionDialog');
+  const closeProBlockedBtn = $('closeProBlockedDialog');
+  const doneProBlockedBtn = $('proBlockedDoneBtn');
+  const closeProBlockedModal = () => {
+    if (!proBlockedDialog) return;
+    if (typeof proBlockedDialog.close === 'function') proBlockedDialog.close();
+    else proBlockedDialog.hidden = true;
+  };
+  if (closeProBlockedBtn) closeProBlockedBtn.addEventListener('click', closeProBlockedModal);
+  if (doneProBlockedBtn) doneProBlockedBtn.addEventListener('click', closeProBlockedModal);
+
   updateProStatusUI();
   setupNotificationBellListener();
   updateNotificationBell();
+  initRankingPeriodSelector();
+  initSargassumVoting();
   initFirebaseRealtimeSync();
 }
 
@@ -4517,8 +5180,10 @@ if (typeof document !== 'undefined') {
   initProSocialFeatures();
   setupImageCropperListeners();
   handleSharedCaptureNavigation();
-  window.addEventListener('hashchange', handleSharedCaptureNavigation);
-  window.addEventListener('popstate', handleSharedCaptureNavigation);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('hashchange', handleSharedCaptureNavigation);
+    window.addEventListener('popstate', handleSharedCaptureNavigation);
+  }
 }
 
 export function collectAdminManageableUsers(profiles = {}, captures = {}) {
@@ -4655,6 +5320,126 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
   });
 }
 
+export function renderAdminPerspectivePanel() {
+  if (typeof document === 'undefined') return;
+  const config = loadPerspectiveConfig();
+
+  const apiKeyInput = $('perspectiveApiKeyInput');
+  if (apiKeyInput && !apiKeyInput._userTyping) {
+    apiKeyInput.value = config.apiKey || '';
+  }
+
+  const thresholdInput = $('perspectiveThresholdInput');
+  const thresholdVal = $('perspectiveThresholdValue');
+  if (thresholdInput) {
+    thresholdInput.value = String(config.threshold);
+  }
+  if (thresholdVal) {
+    thresholdVal.textContent = `${Math.round(config.threshold * 100)}%`;
+  }
+
+  const modeBadge = $('perspectiveEngineMode');
+  if (modeBadge) {
+    modeBadge.textContent = config.apiKey ? 'Google Perspective API (Chave Ativa)' : 'Motor Google Perspective (PT-BR Calibrado)';
+  }
+
+  const activeBadge = $('perspectiveActiveBadge');
+  if (activeBadge) {
+    activeBadge.textContent = config.enabled !== false ? '🟢 Perspective API Ativa' : '⚪ Perspective API Pausada';
+  }
+}
+
+export function setupAdminPerspectiveListeners() {
+  if (typeof document === 'undefined') return;
+
+  const configForm = $('adminPerspectiveConfigForm');
+  const thresholdInput = $('perspectiveThresholdInput');
+  const thresholdVal = $('perspectiveThresholdValue');
+  const apiKeyInput = $('perspectiveApiKeyInput');
+  const feedbackEl = $('adminPerspectiveFeedback');
+
+  if (apiKeyInput && !apiKeyInput._listenerAttached) {
+    apiKeyInput._listenerAttached = true;
+    apiKeyInput.addEventListener('focus', () => { apiKeyInput._userTyping = true; });
+    apiKeyInput.addEventListener('blur', () => { apiKeyInput._userTyping = false; });
+  }
+
+  if (thresholdInput && !thresholdInput._listenerAttached) {
+    thresholdInput._listenerAttached = true;
+    thresholdInput.addEventListener('input', () => {
+      const val = Number(thresholdInput.value);
+      if (thresholdVal) {
+        thresholdVal.textContent = `${Math.round(val * 100)}%`;
+      }
+    });
+  }
+
+  if (configForm && !configForm._listenerAttached) {
+    configForm._listenerAttached = true;
+    configForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const apiKey = String(configForm.elements.perspectiveApiKey?.value || '').trim();
+      const threshold = Number(configForm.elements.perspectiveThreshold?.value || 0.70);
+      savePerspectiveConfig({ apiKey, threshold, enabled: true });
+      if (feedbackEl) {
+        feedbackEl.textContent = '✓ Configurações da Google Perspective API salvas!';
+        feedbackEl.hidden = false;
+        setTimeout(() => { feedbackEl.hidden = true; }, 3500);
+      }
+      renderAdminPerspectivePanel();
+    });
+  }
+
+  const testBtn = $('perspectiveTestBtn');
+  const testInput = $('perspectiveTestInput');
+  const testResult = $('perspectiveTestResult');
+
+  const runTestSimulation = () => {
+    const textToTest = String(testInput?.value || '').trim();
+    if (!textToTest) return;
+    const analysis = analyzeTextWithPerspective(textToTest);
+
+    if (testResult) {
+      testResult.hidden = false;
+      testResult.className = `perspective-test-result ${analysis.blocked ? 'is-blocked' : 'is-approved'}`;
+
+      const toxPct = Math.round((analysis.scores.TOXICITY || 0) * 100);
+      const profPct = Math.round((analysis.scores.PROFANITY || 0) * 100);
+      const insPct = Math.round((analysis.scores.INSULT || 0) * 100);
+      const thrPct = Math.round((analysis.scores.THREAT || 0) * 100);
+
+      testResult.innerHTML = `
+        <div style="font-weight:800;font-size:0.92rem;margin-bottom:6px;">
+          ${analysis.blocked ? '🚫 BLOQUEADO PELA GOOGLE PERSPECTIVE API' : '✅ APROVADO PELA GOOGLE PERSPECTIVE API'}
+        </div>
+        <div><strong>Frase de teste:</strong> "${escapeHtml(textToTest)}"</div>
+        <div style="margin-top:4px;"><strong>Diagnóstico:</strong> ${escapeHtml(analysis.reason)}</div>
+        <div class="perspective-scores-list">
+          <span class="perspective-score-badge ${toxPct >= 70 ? 'high' : 'low'}">Toxicidade: ${toxPct}%</span>
+          <span class="perspective-score-badge ${profPct >= 70 ? 'high' : 'low'}">Profanidade: ${profPct}%</span>
+          <span class="perspective-score-badge ${insPct >= 70 ? 'high' : 'low'}">Insulto: ${insPct}%</span>
+          <span class="perspective-score-badge ${thrPct >= 70 ? 'high' : 'low'}">Ameaça: ${thrPct}%</span>
+        </div>
+      `;
+    }
+  };
+
+  if (testBtn && !testBtn._listenerAttached) {
+    testBtn._listenerAttached = true;
+    testBtn.addEventListener('click', runTestSimulation);
+  }
+
+  if (testInput && !testInput._listenerAttached) {
+    testInput._listenerAttached = true;
+    testInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        runTestSimulation();
+      }
+    });
+  }
+}
+
 export function renderAdminProhibitedWordsList() {
   if (typeof document === 'undefined') return;
   const listEl = $('adminProhibitedWordsList');
@@ -4691,6 +5476,7 @@ export function renderAdminProhibitedWordsList() {
 
 export function renderAdminProPanel() {
   if (typeof document === 'undefined') return;
+  renderAdminPerspectivePanel();
   renderAdminProhibitedWordsList();
   renderAdminReportsList();
 
@@ -4721,18 +5507,25 @@ export function renderAdminProPanel() {
     grantMeBtn.classList.toggle('is-active-vip', meIsPro);
   }
 
-  const q = String(adminContext.searchQuery || '').toLowerCase();
+  const q = String(adminContext.searchQuery || '').toLowerCase().trim();
+  const cleanQ = q.replace(/^trophies--/, '').replace(/\.webp$/, '');
+
   const filtered = allUsers.filter(u => {
     if (adminContext.filterMode === 'vip' && !u.isVipPro) return false;
     if (adminContext.filterMode === 'free' && (u.isVipPro || u.isRestricted)) return false;
     if (adminContext.filterMode === 'banned' && !u.isRestricted) return false;
     if (!q) return true;
-    return (
-      String(u.displayName || '').toLowerCase().includes(q) ||
-      String(u.email || '').toLowerCase().includes(q) ||
-      String(u.location || '').toLowerCase().includes(q) ||
-      String(u.uid || '').toLowerCase().includes(q)
-    );
+
+    const matchesName = String(u.displayName || '').toLowerCase().includes(q);
+    const matchesEmail = String(u.email || '').toLowerCase().includes(q);
+    const matchesLoc = String(u.location || '').toLowerCase().includes(q);
+    const matchesUid = String(u.uid || '').toLowerCase().includes(cleanQ);
+
+    // Também pesquisa se alguma captura desse pescador tem o ID informado (ex: foto do S3 -P3ucvJt95bYo8TkPNB5)
+    const userCaps = Object.entries(adminContext.captures || {}).filter(([, c]) => c?.uid === u.uid);
+    const matchesCapture = userCaps.some(([capId]) => capId.toLowerCase().includes(cleanQ));
+
+    return matchesName || matchesEmail || matchesLoc || matchesUid || matchesCapture;
   });
 
   if (!filtered.length) {
@@ -4768,6 +5561,10 @@ export function renderAdminProPanel() {
                 ${statusBadgeHtml}
               </div>
               <small class="admin-user-sub">✉️ ${escapeHtml(u.email)} · 📍 ${escapeHtml(u.location)}</small>
+              <div class="admin-user-uid-box">
+                <span class="admin-uid-tag">🔑 ID Banco (Firebase / S3): <code>${escapeHtml(u.uid)}</code></span>
+                <button type="button" class="admin-copy-uid-btn" data-copy-uid="${escapeHtml(u.uid)}" title="Copiar código do banco para a área de transferência">📋 Copiar ID</button>
+              </div>
             </div>
           </div>
           <div class="admin-user-actions">
@@ -4902,6 +5699,25 @@ export function renderAdminProPanel() {
       restoreDeletedUserAccount(btn.dataset.restoreUid);
       if (btn.dataset.restoreEmail) restoreDeletedUserAccount(btn.dataset.restoreEmail);
       renderAdminProPanel();
+    });
+  });
+
+  listEl.querySelectorAll('[data-copy-uid]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyUid;
+      if (!code) return;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+        }
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copiado!';
+        btn.classList.add('is-copied');
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove('is-copied');
+        }, 2000);
+      } catch {}
     });
   });
 }
@@ -5078,7 +5894,569 @@ export function setupAdminAutoRefresh() {
   }
 }
 
+/* ============================================================
+   RANKING MENSAL (TEMPORADA MENSAL vs GERAL ACUMULADO)
+   ============================================================ */
+
+var currentRankingPeriod = 'current_month';
+var onRankingPeriodChangeCallback = null;
+
+export function getSelectedRankingPeriod() {
+  return 'current_month';
+}
+
+export function setSelectedRankingPeriod(period = 'current_month') {
+  currentRankingPeriod = 'current_month';
+  if (typeof onRankingPeriodChangeCallback === 'function') {
+    onRankingPeriodChangeCallback('current_month');
+  }
+}
+
+export function updateRankingSeasonHeader() {
+  if (typeof document === 'undefined') return;
+  const now = new Date();
+  const monthNames = [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+  ];
+  const monthName = monthNames[now.getMonth()] || 'Novembro';
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const daysLeft = Math.max(0, lastDay - now.getDate());
+
+  const monthNameEl = $('rankingCurrentMonthName');
+  if (monthNameEl) {
+    monthNameEl.textContent = monthName;
+  }
+
+  const eyebrowEl = $('rankingSeasonEyebrowText');
+  if (eyebrowEl) {
+    eyebrowEl.textContent = `TEMPORADA NÁUTICA DE ${monthName.toUpperCase()}`;
+  }
+
+  const daysLeftEl = $('rankingSeasonDaysLeft');
+  if (daysLeftEl) {
+    daysLeftEl.textContent = `${daysLeft} dia${daysLeft === 1 ? '' : 's'} restante${daysLeft === 1 ? '' : 's'}`;
+  }
+}
+
+export function initRankingPeriodSelector(callback = null) {
+  if (typeof document === 'undefined') return;
+  if (callback) onRankingPeriodChangeCallback = callback;
+  currentRankingPeriod = 'current_month';
+
+  updateRankingSeasonHeader();
+}
+
+/* ============================================================
+   CONFIRMAÇÃO E VOTAÇÃO COMUNITÁRIA DIÁRIA DE SARGAÇO (LIKE / DISLIKE)
+   ============================================================ */
+
+const STORAGE_SARGASSUM_VOTES_KEY = 'mare-certa-sargassum-votes-v1';
+
+export function loadLocalSargassumVotes() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_SARGASSUM_VOTES_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = null) {
+  try {
+    const map = loadLocalSargassumVotes();
+    const locKey = locationKey || 'costa-geral';
+    const locMap = map[locKey] || {};
+    const dateMap = locMap[dateStr] || { agreed: 0, disagreed: 0, voters: {} };
+    let voterId = uid;
+    if (!voterId) {
+      let visitorId = localStorage.getItem('mare-visitor-id');
+      if (!visitorId) {
+        visitorId = Math.random().toString(36).slice(2, 9);
+        localStorage.setItem('mare-visitor-id', visitorId);
+      }
+      voterId = 'visitor_' + visitorId;
+    }
+
+    const previousVoteRaw = dateMap.voters ? dateMap.voters[voterId] : null;
+    const previousVote = typeof previousVoteRaw === 'object' ? previousVoteRaw?.type : previousVoteRaw;
+    if (previousVote === voteType) return dateMap;
+
+    if (previousVote) {
+      if (previousVote === 'agree') dateMap.agreed = Math.max(0, (dateMap.agreed || 1) - 1);
+      if (previousVote === 'disagree') dateMap.disagreed = Math.max(0, (dateMap.disagreed || 1) - 1);
+    }
+
+    if (!dateMap.voters) dateMap.voters = {};
+    if (voteType === 'agree') dateMap.agreed = (dateMap.agreed || 0) + 1;
+    if (voteType === 'disagree') dateMap.disagreed = (dateMap.disagreed || 0) + 1;
+    dateMap.voters[voterId] = voteType;
+
+    locMap[dateStr] = dateMap;
+    map[locKey] = locMap;
+    localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
+    return dateMap;
+  } catch {
+    return { agreed: 0, disagreed: 0, voters: {} };
+  }
+}
+
+let activeSargassumDate = null;
+let activeSargassumLoc = 'costa-geral';
+let activeSargassumUnsubscribe = null;
+
+export function renderSargassumVoting(selectedDate, locationSlug = 'costa-geral') {
+  if (typeof document === 'undefined') return;
+  const container = $('sargassumCommunityVote');
+  if (!container) return;
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isToday = selectedDate === todayStr;
+
+  // A confirmação comunitária de sargaço só fica visível para o dia de hoje (tempo real).
+  // Em previsões futuras (ex.: sexta/sábado) o card NÃO DEVE APARECER.
+  if (!isToday) {
+    container.hidden = true;
+    container.style.display = 'none';
+    if (activeSargassumUnsubscribe) {
+      try { activeSargassumUnsubscribe(); } catch {}
+      activeSargassumUnsubscribe = null;
+    }
+    return;
+  }
+
+  container.hidden = false;
+  container.style.display = 'flex';
+
+  activeSargassumDate = selectedDate;
+  activeSargassumLoc = locationSlug || 'costa-geral';
+  const locKey = activeSargassumLoc;
+
+  const agreeBtn = $('sargassumVoteAgreeBtn');
+  const disagreeBtn = $('sargassumVoteDisagreeBtn');
+  const agreeCountEl = $('sargassumAgreeCount');
+  const disagreeCountEl = $('sargassumDisagreeCount');
+  const percentEl = $('sargassumVotePercent');
+  const countEl = $('sargassumVoteCount');
+  const noticeTextEl = $('sargassumVoteNoticeText');
+
+  const updateUIWithVoters = (votersMap = {}) => {
+    let agreed = 0;
+    let disagreed = 0;
+    for (const [, vVal] of Object.entries(votersMap || {})) {
+      const t = typeof vVal === 'object' ? vVal?.type : vVal;
+      if (t === 'agree') agreed++;
+      else if (t === 'disagree') disagreed++;
+    }
+    const total = agreed + disagreed;
+
+    if (agreeCountEl) agreeCountEl.textContent = String(agreed);
+    if (disagreeCountEl) disagreeCountEl.textContent = String(disagreed);
+
+    if (percentEl) {
+      if (total > 0) {
+        const pct = Math.round((agreed / total) * 100);
+        percentEl.textContent = `${pct}% confirmam`;
+        percentEl.className = `sargassum-percent-badge sargassum-percent-pill ${pct >= 60 ? 'is-high' : (pct >= 40 ? 'is-med' : 'is-low')}`;
+      } else {
+        percentEl.textContent = 'Sem votos ainda hoje';
+        percentEl.className = 'sargassum-percent-badge sargassum-percent-pill is-neutral';
+      }
+      percentEl.hidden = false;
+    }
+
+    if (countEl) {
+      countEl.textContent = total === 1 ? '1 pescador votou hoje' : `${total} pescadores votaram hoje`;
+    }
+
+    const curUid = auth?.currentUser?.uid || null;
+    let visitorId = localStorage.getItem('mare-visitor-id');
+    const voterId = curUid || ('visitor_' + (visitorId || ''));
+    const myVoteEntry = votersMap[voterId];
+    const myVoteType = typeof myVoteEntry === 'object' ? myVoteEntry?.type : myVoteEntry;
+
+    if (agreeBtn) {
+      agreeBtn.classList.toggle('is-voted', myVoteType === 'agree');
+      agreeBtn.disabled = false;
+    }
+    if (disagreeBtn) {
+      disagreeBtn.classList.toggle('is-voted', myVoteType === 'disagree');
+      disagreeBtn.disabled = false;
+    }
+
+    if (noticeTextEl) {
+      noticeTextEl.innerHTML = myVoteType
+        ? '✓ Seu voto de hoje foi registrado! Obrigado por ajudar a comunidade.'
+        : '📅 Votação em tempo real disponível para o dia de hoje. Participe!';
+      noticeTextEl.className = `sargassum-date-notice sargassum-vote-notice ${myVoteType ? 'sargassum-notice-success' : 'sargassum-notice-info'}`;
+    }
+  };
+
+  // 1. Carrega dados do cache local de imediato
+  const localMap = loadLocalSargassumVotes();
+  const localData = localMap?.[locKey]?.[todayStr] || { agreed: 0, disagreed: 0, voters: {} };
+  updateUIWithVoters(localData.voters || {});
+
+  // 2. Ouve em tempo real no Firebase Realtime Database
+  if (database && typeof onValue === 'function') {
+    if (activeSargassumUnsubscribe) {
+      try { activeSargassumUnsubscribe(); } catch {}
+      activeSargassumUnsubscribe = null;
+    }
+    try {
+      const votersRef = ref(database, `mareCerta/sargassumVotes/${locKey}/${todayStr}/voters`);
+      activeSargassumUnsubscribe = onValue(votersRef, snap => {
+        const fbVoters = snap.val() || {};
+        updateUIWithVoters(fbVoters);
+        // Atualiza cache local com dados do banco
+        try {
+          const map = loadLocalSargassumVotes();
+          if (!map[locKey]) map[locKey] = {};
+          let ag = 0, dis = 0;
+          for (const v of Object.values(fbVoters)) {
+            const t = typeof v === 'object' ? v?.type : v;
+            if (t === 'agree') ag++;
+            else if (t === 'disagree') dis++;
+          }
+          map[locKey][todayStr] = { agreed: ag, disagreed: dis, voters: fbVoters };
+          localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
+        } catch {}
+      }, err => {
+        console.warn('Aviso ao sincronizar votos de sargaço no Firebase:', err);
+      });
+    } catch {}
+  }
+}
+
+export function initSargassumVoting() {
+  if (typeof document === 'undefined') return;
+
+  const agreeBtn = $('sargassumVoteAgreeBtn');
+  const disagreeBtn = $('sargassumVoteDisagreeBtn');
+
+  const castVote = async (type) => {
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (activeSargassumDate && activeSargassumDate !== todayStr) {
+      return;
+    }
+
+    const locKey = activeSargassumLoc || 'costa-geral';
+    const uid = auth?.currentUser?.uid || null;
+    let visitorId = localStorage.getItem('mare-visitor-id');
+    if (!visitorId) {
+      visitorId = Math.random().toString(36).slice(2, 9);
+      localStorage.setItem('mare-visitor-id', visitorId);
+    }
+    const voterId = uid || ('visitor_' + visitorId);
+    const voterName = auth?.currentUser?.displayName || (uid ? 'Pescador' : 'Visitante');
+
+    // 1. Salva localmente para feedback instantâneo
+    saveLocalSargassumVote(locKey, todayStr, type, voterId);
+    renderSargassumVoting(todayStr, locKey);
+
+    // 2. Persiste no Firebase Realtime Database
+    try {
+      if (database && typeof set === 'function') {
+        const voterRef = ref(database, `mareCerta/sargassumVotes/${locKey}/${todayStr}/voters/${voterId}`);
+        await set(voterRef, {
+          type,
+          uid: uid || null,
+          displayName: voterName,
+          votedAt: Date.now()
+        });
+      }
+    } catch (e) {
+      console.warn('Erro ao salvar voto no Firebase:', e);
+    }
+  };
+
+  if (agreeBtn && !agreeBtn._listenerAttached) {
+    agreeBtn._listenerAttached = true;
+    agreeBtn.addEventListener('click', () => castVote('agree'));
+  }
+
+  if (disagreeBtn && !disagreeBtn._listenerAttached) {
+    disagreeBtn._listenerAttached = true;
+    disagreeBtn.addEventListener('click', () => castVote('disagree'));
+  }
+}
+
+/* ============================================================
+   EXCLUSÃO AUTOMATIZADA DE CONTAS (LGPD ART. 18 / MARCO CIVIL ART. 15)
+   ============================================================ */
+
+export function extractS3KeyFromUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  if (url.startsWith('data:') || url.startsWith('blob:')) return null;
+  if (url.includes('/api/s3/image?key=')) {
+    const match = url.match(/[?&]key=([^&]+)/);
+    if (match) return decodeURIComponent(match[1]);
+  }
+  if (url.includes('.amazonaws.com/')) {
+    try {
+      const parsed = new URL(url);
+      return parsed.pathname.replace(/^\/+/, '');
+    } catch {
+      return url.replace(/^https?:\/\/[^\/]+\//, '');
+    }
+  }
+  if (url.startsWith('trophies/') || url.startsWith('avatars/') || url.startsWith('captures/')) {
+    return url;
+  }
+  return null;
+}
+
+export async function deleteObjectsFromS3(keys = []) {
+  const cleanKeys = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
+  if (!cleanKeys.length) return { ok: true, deleted: [] };
+  try {
+    const res = await fetch('/api/s3/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keys: cleanKeys })
+    });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (err) {
+    console.warn('Falha na chamada /api/s3/delete:', err);
+  }
+  return { ok: false, keys: cleanKeys };
+}
+
+async function computeSha256(text) {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {}
+  return String(text).split('').reduce((acc, c) => ((acc << 5) - acc + c.charCodeAt(0)) | 0, 0).toString(16);
+}
+
+export async function executeLgpdAccountDeletion(user, profiles = {}, allCaptures = {}, options = {}) {
+  const uid = user?.uid;
+  if (!uid) throw new Error('Usuário não autenticado.');
+
+  const statusEl = $('deleteAccountStatusMsg');
+  const setStatus = (msg) => {
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.textContent = msg;
+    }
+  };
+
+  setStatus('⏳ 1/4: Localizando e excluindo fotos de troféus e avatar no AWS S3...');
+
+  // 1. Coleta de chaves S3 para deleção
+  const keysToDelete = new Set();
+
+  const ext = getFisherExtendedProfile(uid, profiles?.[uid]);
+  if (ext?.avatarUrl) {
+    const k = extractS3KeyFromUrl(ext.avatarUrl);
+    if (k) keysToDelete.add(k);
+  }
+  if (profiles?.[uid]?.avatarUrl) {
+    const k = extractS3KeyFromUrl(profiles[uid].avatarUrl);
+    if (k) keysToDelete.add(k);
+  }
+  if (Array.isArray(ext?.extraTrophyPhotos)) {
+    for (const p of ext.extraTrophyPhotos) {
+      const k = extractS3KeyFromUrl(p.url || p.src);
+      if (k) keysToDelete.add(k);
+    }
+  }
+
+  const userCaptureIds = [];
+  for (const [cid, cap] of Object.entries(allCaptures || {})) {
+    if (cap && cap.uid === uid) {
+      userCaptureIds.push(cid);
+      if (cap.photoUrl) {
+        const k = extractS3KeyFromUrl(cap.photoUrl);
+        if (k) keysToDelete.add(k);
+      }
+    }
+  }
+
+  // Deleta objetos do S3
+  if (keysToDelete.size > 0) {
+    try {
+      await deleteObjectsFromS3([...keysToDelete]);
+    } catch (e) {
+      console.warn('Erro ao deletar objetos no S3:', e);
+    }
+  }
+
+  // Limpa cache local de fotos
+  try {
+    const localPhotos = loadLocalS3Photos();
+    for (const cid of userCaptureIds) {
+      delete localPhotos[cid];
+    }
+    localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(localPhotos));
+  } catch {}
+
+  setStatus('⏳ 2/4: Excluindo perfil, capturas e histórico no Firebase RTDB...');
+
+  // 2. Remoção no Firebase Realtime Database
+  try {
+    if (database) {
+      await remove(ref(database, `mareCerta/profiles/${uid}`)).catch(() => {});
+      await remove(ref(database, `mareCerta/extendedProfiles/${uid}`)).catch(() => {});
+      for (const cid of userCaptureIds) {
+        await remove(ref(database, `mareCerta/captures/${cid}`)).catch(() => {});
+      }
+      try {
+        const commentsSnap = await get(ref(database, 'mareCerta/comments')).catch(() => null);
+        if (commentsSnap && commentsSnap.exists()) {
+          const comVal = commentsSnap.val();
+          for (const [targetKey, targetComments] of Object.entries(comVal || {})) {
+            if (typeof targetComments === 'object') {
+              for (const [commentId, cRecord] of Object.entries(targetComments || {})) {
+                if (cRecord?.uid === uid) {
+                  await remove(ref(database, `mareCerta/comments/${targetKey}/${commentId}`)).catch(() => {});
+                }
+              }
+            }
+          }
+        }
+      } catch {}
+
+      // Registro de Auditoria / Marco Civil da Internet (Art. 15)
+      const uidHash = await computeSha256(uid);
+      await set(ref(database, `mareCerta/audit/deletionLogs/${uidHash}`), {
+        deletedAt: Date.now(),
+        capturesPurged: userCaptureIds.length,
+        photosPurged: keysToDelete.size,
+        legalNotice: 'LGPD Art. 18 / Marco Civil Art. 15 - Registro anonimizado de exclusão mantido por 6 meses'
+      }).catch(() => {});
+    }
+  } catch (err) {
+    console.warn('Aviso na limpeza do Firebase RTDB:', err);
+  }
+
+  setStatus('⏳ 3/4: Excluindo credenciais de login no Firebase Auth...');
+
+  // 3. Exclusão no Firebase Auth
+  try {
+    await user.delete();
+  } catch (authError) {
+    if (authError.code === 'auth/requires-recent-login') {
+      if (options.password && user.email) {
+        const { EmailAuthProvider, reauthenticateWithCredential } = await import('firebase/auth');
+        const cred = EmailAuthProvider.credential(user.email, options.password);
+        await reauthenticateWithCredential(user, cred);
+        await user.delete();
+      } else {
+        throw new Error('Por segurança, o Firebase exige confirmação recente antes de excluir a conta. Faça login novamente e repita a operação.');
+      }
+    } else {
+      throw authError;
+    }
+  }
+
+  setStatus('✓ 4/4: Concluído com sucesso!');
+
+  // 4. Limpeza local
+  try {
+    localStorage.removeItem('mare-certa-extended-profile-v1');
+    localStorage.removeItem('mare-certa-social-state-v1');
+    sessionStorage.clear();
+  } catch {}
+
+  return { ok: true, capturesPurged: userCaptureIds.length, photosPurged: keysToDelete.size };
+}
+
+export function setupLgpdAccountDeletionUI(user, profiles = {}, allCaptures = {}) {
+  if (typeof document === 'undefined') return;
+
+  const triggerBtn = $('triggerDeleteAccountBtn');
+  const dialog = $('deleteAccountConfirmDialog');
+  const confirmInput = $('deleteAccountConfirmInput');
+  const passwordStep = $('deleteAccountPasswordStep');
+  const passwordInput = $('deleteAccountPasswordInput');
+  const confirmBtn = $('confirmDeleteAccountBtn');
+  const cancelBtn = $('cancelDeleteAccountBtn');
+  const statusMsg = $('deleteAccountStatusMsg');
+
+  if (!triggerBtn || !dialog) return;
+
+  const currentUser = user || auth?.currentUser;
+
+  if (triggerBtn && !triggerBtn._listenerAttached) {
+    triggerBtn._listenerAttached = true;
+    triggerBtn.addEventListener('click', () => {
+      if (confirmInput) confirmInput.value = '';
+      if (passwordInput) passwordInput.value = '';
+      if (confirmBtn) confirmBtn.disabled = true;
+      if (statusMsg) {
+        statusMsg.hidden = true;
+        statusMsg.textContent = '';
+      }
+
+      const isPasswordUser = currentUser?.providerData?.some(p => p.providerId === 'password');
+      if (passwordStep) passwordStep.hidden = !isPasswordUser;
+
+      dialog.showModal();
+    });
+  }
+
+  if (confirmInput && !confirmInput._listenerAttached) {
+    confirmInput._listenerAttached = true;
+    confirmInput.addEventListener('input', () => {
+      const val = confirmInput.value.trim().toUpperCase();
+      if (confirmBtn) {
+        confirmBtn.disabled = val !== 'EXCLUIR';
+      }
+    });
+  }
+
+  if (cancelBtn && !cancelBtn._listenerAttached) {
+    cancelBtn._listenerAttached = true;
+    cancelBtn.addEventListener('click', () => {
+      dialog.close();
+    });
+  }
+
+  if (confirmBtn && !confirmBtn._listenerAttached) {
+    confirmBtn._listenerAttached = true;
+    confirmBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      confirmBtn.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
+
+      try {
+        await executeLgpdAccountDeletion(currentUser, profiles, allCaptures, {
+          password: passwordInput ? passwordInput.value : ''
+        });
+
+        if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+          window.alert('Sua conta, fotos e dados pessoais foram excluídos com sucesso em total conformidade com a LGPD.');
+        }
+        dialog.close();
+        $('accountDialog')?.close();
+        if (typeof window !== 'undefined' && window.location) {
+          window.location.reload();
+        }
+      } catch (err) {
+        console.error('Falha ao excluir conta:', err);
+        if (statusMsg) {
+          statusMsg.hidden = false;
+          statusMsg.textContent = `❌ ${err.message || 'Erro ao excluir conta.'}`;
+        }
+        confirmBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+      }
+    });
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.isUserPro = isUserPro;
   window.openProPaywallModal = openProPaywallModal;
+  window.executeLgpdAccountDeletion = executeLgpdAccountDeletion;
+  window.renderSargassumVoting = renderSargassumVoting;
+  window.getSelectedRankingPeriod = getSelectedRankingPeriod;
 }

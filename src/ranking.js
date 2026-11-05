@@ -150,6 +150,18 @@ $('captureForm').addEventListener('submit', async event => {
   const user = auth.currentUser;
   if (!user) return openAccount();
   if (savingCapture) return;
+
+  // Checa se o usuário está suspenso temporariamente pela moderação
+  try {
+    const rawMod = JSON.parse(localStorage.getItem('mare-certa-admin-moderation-v1') || '{}');
+    const rec = rawMod[user.uid] || (user.email ? rawMod[user.email.toLowerCase()] : null);
+    if (rec && (rec.status === 'banned_perm' || rec.status === 'deleted' || (rec.status === 'banned_temp' && (!rec.expiresAt || Date.now() < rec.expiresAt)))) {
+      const remainingDays = rec.expiresAt ? Math.max(1, Math.ceil((rec.expiresAt - Date.now()) / 86400000)) : 7;
+      message('captureMessage', `🚫 Sua conta está sob suspensão temporária por mais ${remainingDays} dia(s). O envio de novas capturas está bloqueado.`, true);
+      return;
+    }
+  } catch {}
+
   const edit = editingCapture;
   savingCapture = true; $('cancelCaptureEdit').disabled = true;
   button.disabled = true; message('captureMessage', 'Salvando captura...');

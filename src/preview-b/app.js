@@ -577,6 +577,15 @@ function renderSummary(sargassum, date) {
     `;
     els.summaryCards.append(paywallCard);
   }
+
+  try {
+    const locSlug = (state.location && (state.location.slug || state.location.name)) ? slugifyLocation(state.location.name) : 'costa-geral';
+    if (typeof renderSargassumVoting === 'function') {
+      renderSargassumVoting(date, locSlug);
+    } else if (typeof window !== 'undefined' && typeof window.renderSargassumVoting === 'function') {
+      window.renderSargassumVoting(date, locSlug);
+    }
+  } catch {}
 }
 
 if (typeof window !== 'undefined') {

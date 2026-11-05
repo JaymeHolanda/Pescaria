@@ -6,3 +6,9 @@ node_modules/
 firebase-debug.log
 database-debug.log
 tmp/
+
+.clineignore
+.cursorignore
+mcp-config.json
+.engram/
+__pycache__/

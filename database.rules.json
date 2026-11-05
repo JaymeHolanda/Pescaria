@@ -53,6 +53,10 @@
       "vipGrants": {
         ".read": true,
         ".write": "auth != null"
+      },
+      "sargassumVotes": {
+        ".read": true,
+        ".write": true
       }
     }
   }

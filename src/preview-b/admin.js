@@ -4,10 +4,11 @@ import {
   setAdminCommunityContext,
   initFirebaseRealtimeSync,
   setupAdminAutoRefresh,
-  refreshAdminDataFromFirebase
+  refreshAdminDataFromFirebase,
+  setupAdminPerspectiveListeners
 } from './community-enhancements.js';
 
-export const ADMIN_CREDENTIALS = { user: 'admin', pass: 'marecerta@2026' };
+export const ADMIN_CREDENTIALS = { user: 'admin', pass: '@12332158holanda' };
 const SESSION_KEY = 'mare-certa-admin-session-v1';
 
 export function checkAdminCredentials(user, pass) {
@@ -24,6 +25,7 @@ function showPanel(loggedIn) {
     setAdminCommunityContext({ uid: 'admin-master', email: 'admin@marecerta.com.br', displayName: 'Administrador' }, {}, {});
     renderAdminProPanel();
     setupAdminAutoRefresh();
+    setupAdminPerspectiveListeners();
     refreshAdminDataFromFirebase();
   }
 }

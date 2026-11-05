@@ -344,6 +344,32 @@ const sargassumSummaryHtml = `<section id="sargassumSection" class="daily-summar
             <p id="summaryDate"></p>
           </div>
           <div id="summaryCards" class="summary-grid sargassum-grid"></div>
+
+          <!-- Confirmação e Votação Comunitária Diária dos Pescadores (Like / Dislike) -->
+          <div id="sargassumCommunityVote" class="sargassum-community-vote-card">
+            <div class="sargassum-vote-top-row">
+              <div class="sargassum-vote-copy">
+                <span class="sargassum-vote-eyebrow">PESCADORES PRESENTES · CONFIRMAÇÃO DE SARGAÇO</span>
+                <h4 class="sargassum-vote-title">Esteve no mar nesta praia hoje? A previsão de sargaço confere com a realidade?</h4>
+              </div>
+              <div id="sargassumVoteStats" class="sargassum-vote-stats">
+                <span id="sargassumVotePercent" class="sargassum-percent-badge is-neutral">Sem votos ainda hoje</span>
+                <small id="sargassumVoteCount" class="sargassum-count-text">0 pescadores votaram hoje</small>
+              </div>
+            </div>
+
+            <div class="sargassum-vote-bottom-row">
+              <div class="sargassum-vote-btns-wrap">
+                <button id="sargassumVoteAgreeBtn" type="button" class="sargassum-pill-btn is-agree" title="Confirmar que a previsão confere com o mar hoje">
+                  <span class="pill-emoji">👍</span> <span>Confere com o mar</span> <strong id="sargassumAgreeCount" class="pill-count">0</strong>
+                </button>
+                <button id="sargassumVoteDisagreeBtn" type="button" class="sargassum-pill-btn is-disagree" title="Informar que o mar está diferente da previsão">
+                  <span class="pill-emoji">👎</span> <span>Não confere</span> <strong id="sargassumDisagreeCount" class="pill-count">0</strong>
+                </button>
+              </div>
+              <p id="sargassumVoteNoticeText" class="sargassum-date-notice">📅 Votação em tempo real disponível para o dia de hoje. Participe!</p>
+            </div>
+          </div>
         </section>`;
 
 html = replace(html, '<section id="marinePanel"', sargassumSummaryHtml + '\n\n        <section id="marinePanel"');
@@ -583,7 +609,42 @@ const achievementsHtml = `<section id="proClubBar" class="card pro-club-bar" ari
         </section>`;
 
 html = replace(html, '<div class="ranking-layout">', `${achievementsHtml}\n        <div class="ranking-layout">`);
-html = replace(html, '<div class="table-scroll">', '<div id="rankingTopPodium" class="ranking-top-podium" hidden></div>\n            <div class="table-scroll">');
+
+const rankingSeasonBannerHtml = `<div id="rankingPeriodBar" class="ranking-season-banner" title="Temporada do Mês">
+              <div class="ranking-season-banner-inner">
+                <div class="ranking-season-left">
+                  <div class="ranking-season-eyebrow">
+                    <span class="ranking-season-anchor" aria-hidden="true">⚓</span>
+                    <span id="rankingSeasonEyebrowText" class="ranking-season-tag">TEMPORADA NÁUTICA DE NOVEMBRO</span>
+                    <span id="rankingCurrentMonthName" class="ranking-period-name" hidden>Novembro</span>
+                  </div>
+                  <h2 id="rankingTitle" class="ranking-season-title">Disputa dos Mestres da Pesca</h2>
+                </div>
+                <div class="ranking-season-right">
+                  <div class="ranking-season-countdown-wrap">
+                    <span class="ranking-season-closing-label">Fechamento do Mês</span>
+                    <strong id="rankingSeasonDaysLeft" class="ranking-season-days-left">25 dias restantes</strong>
+                  </div>
+                  <div class="ranking-season-trophy-box" aria-hidden="true" title="Temporada do Mês">
+                    🏆
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ranking-season-rule-bar">
+              <div class="ranking-season-rule-text">
+                <span aria-hidden="true">💡</span>
+                <span>O ranking é <strong>exclusivamente mensal</strong> e recomeça todo dia 1º — novatos e veteranos disputam em igualdade. Suas capturas históricas continuam salvas no seu diário.</span>
+              </div>
+              <span id="rankingCount" class="ranking-season-slots-tag">5 Vagas no Top 5</span>
+            </div>
+            <div id="rankingTopPodium" class="ranking-top-podium"></div>`;
+
+html = replace(
+  html,
+  `<div class="card-heading"><div><p class="eyebrow">TODAS AS CAPTURAS</p><h2 id="rankingTitle">Ranking de pescadores</h2></div><span id="rankingCount" class="ranking-count">0 participantes</span></div>`,
+  rankingSeasonBannerHtml
+);
 
 // Add Quick Species Chips AND Trophy Photo Upload (1 Photo per Capture + WebP Compression for S3) to #captureForm
 html = replace(html, '<label>Peixe / espécie<input name="species" required maxlength="60" placeholder="Ex.: Robalo" /></label>', `<label>Peixe / espécie<input name="species" required maxlength="60" placeholder="Ex.: Robalo" /></label>
@@ -779,6 +840,27 @@ const richAccountProfileHtml = `<div id="accountProfile" class="rich-account-pro
 
           <form id="profileForm" hidden><label>Nome público<input name="displayName" required minlength="2" maxlength="40" autocomplete="nickname" /></label><button class="primary-button" type="submit">Concluir perfil</button></form>
           <p id="profileStatus" class="form-message" role="status"></p>
+
+          <!-- Zona de Perigo / Privacidade & LGPD (Art. 18) -->
+          <details id="dangerZoneAccordion" class="profile-danger-zone-details">
+            <summary class="danger-zone-summary">🛡️ Privacidade, LGPD &amp; Exclusão de Conta</summary>
+            <div class="danger-zone-card">
+              <div class="danger-zone-header">
+                <span class="danger-zone-badge">ZONA DE PERIGO · LGPD ART. 18</span>
+                <h4>Exclusão Definitiva de Conta e Fotos</h4>
+              </div>
+              <p class="danger-zone-desc">
+                Em conformidade com a Lei Geral de Proteção de Dados (LGPD), você pode solicitar a eliminação definitiva de todos os seus dados pessoais, histórico de capturas e fotos armazenadas nos servidores (Firebase e AWS S3).
+              </p>
+              <div class="danger-zone-contract-notice">
+                ⚠️ <strong>Aviso sobre o plano anual:</strong> A exclusão apaga imediatamente seu acesso à plataforma. Por se tratar de um <b>pagamento único anual parcelado no cartão de crédito</b>, a exclusão da conta não cancela nem estorna as parcelas restantes da anuidade junto à sua operadora de cartão de crédito.
+              </div>
+              <button type="button" id="triggerDeleteAccountBtn" class="danger-delete-account-trigger-btn">
+                🗑️ Excluir minha conta e todos os dados
+              </button>
+            </div>
+          </details>
+
           <div class="account-bottom-actions">
             <button id="openAdminFromAccountBtn" class="admin-panel-trigger-btn" type="button">🛡️ Painel Admin: Selecionar Pessoas PRO Sem Pagar</button>
             <button id="logoutButton" class="text-button logout-outline-btn" type="button">Sair da conta</button>
@@ -926,6 +1008,53 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
         <div class="cropper-actions-footer">
           <button type="button" id="cropperCancelBtn" class="text-button">Cancelar</button>
           <button type="button" id="cropperApplyBtn" class="primary-button cropper-apply-btn">✓ Confirmar e Aplicar Foto</button>
+        </div>
+      </dialog>
+
+      <!-- Dialog de Confirmação de Exclusão Definitiva de Conta (LGPD Art. 18 / Design Partners UX) -->
+      <dialog id="deleteAccountConfirmDialog" class="account-dialog danger-confirm-modal" aria-labelledby="deleteAccountModalTitle">
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">⚠️</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">ZONA DE PERIGO · AÇÃO IRREVERSÍVEL</span>
+              <h2 id="deleteAccountModalTitle">Excluir Conta e Dados Permanentemente</h2>
+            </div>
+          </div>
+          <div class="danger-modal-body">
+            <p class="danger-modal-lead">Ao confirmar a exclusão, todos os seus dados serão apagados definitivamente em conformidade com o <strong>Art. 18 da LGPD</strong>:</p>
+            <ul class="danger-impact-list">
+              <li>❌ <strong>Fotos no AWS S3:</strong> Todas as fotos de troféus e foto de perfil serão expurgadas do servidor.</li>
+              <li>❌ <strong>Ranking dos Pescadores:</strong> Suas capturas e participações no ranking serão excluídas.</li>
+              <li>❌ <strong>Perfil e Diário de Pesca:</strong> Biografia, localidade e relatos serão removidos do Firebase.</li>
+              <li>❌ <strong>Credenciais de Login:</strong> Sua conta e senhas serão eliminadas.</li>
+              <li>⚠️ <strong>Contrato da Anuidade:</strong> Por ser um pagamento único anual parcelado no cartão, a exclusão não cancela nem estorna as parcelas restantes junto à sua operadora de cartão de crédito.</li>
+            </ul>
+
+            <div class="danger-confirm-field-box">
+              <label for="deleteAccountConfirmInput">
+                Para confirmar, digite a palavra <strong class="danger-keyword">EXCLUIR</strong> em letras maiúsculas:
+              </label>
+              <input id="deleteAccountConfirmInput" type="text" class="danger-text-input" placeholder="EXCLUIR" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </div>
+
+            <div id="deleteAccountPasswordStep" class="danger-password-step" hidden>
+              <label for="deleteAccountPasswordInput">
+                Sua senha atual (para reautenticação):
+              </label>
+              <input id="deleteAccountPasswordInput" type="password" class="danger-text-input" placeholder="Sua senha de login" autocomplete="current-password" />
+            </div>
+
+            <p id="deleteAccountStatusMsg" class="delete-account-status-msg" hidden></p>
+          </div>
+          <div class="danger-modal-footer">
+            <button type="button" id="confirmDeleteAccountBtn" class="danger-action-btn" disabled>
+              🗑️ Sim, excluir permanentemente
+            </button>
+            <button type="button" id="cancelDeleteAccountBtn" class="text-button danger-cancel-btn">
+              Cancelar e manter minha conta
+            </button>
+          </div>
         </div>
       </dialog>
 
@@ -1193,6 +1322,78 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
         </form>
       </dialog>
 
+      <!-- Diálogo Responsivo: Comentário Bloqueado pela Google Perspective API -->
+      <dialog id="perspectiveBlockedDialog" class="account-dialog danger-confirm-modal perspective-blocked-dialog" aria-labelledby="perspectiveBlockedTitle">
+        <button id="closePerspectiveBlockedDialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">🛡️</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">MODERAÇÃO AUTOMÁTICA · GOOGLE PERSPECTIVE API</span>
+              <h2 id="perspectiveBlockedTitle">Comentário Bloqueado</h2>
+            </div>
+          </div>
+          <p id="perspectiveBlockedReason" class="danger-warning-text">
+            Identificamos linguagem imprópria ou ofensiva no seu comentário. O conteúdo não foi publicado para preservar o respeito na comunidade.
+          </p>
+          <div class="danger-deletion-summary">
+            <div class="danger-summary-item">
+              <span class="danger-bullet">🗑️</span>
+              <div>
+                <strong>Ação da Moderação</strong>
+                <p id="perspectiveBlockedTerm">Comentário apagado e não enviado ao feed</p>
+              </div>
+            </div>
+            <div class="danger-summary-item">
+              <span class="danger-bullet">📋</span>
+              <div>
+                <strong>Registro de Auditoria</strong>
+                <p>Esta ocorrência foi registrada para análise e ação da administração.</p>
+              </div>
+            </div>
+          </div>
+          <div class="danger-modal-actions">
+            <button id="perspectiveBlockedDoneBtn" type="button" class="primary-button">Entendi</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Diálogo Responsivo: Suspensão com Bloqueio de Acessos do PRO -->
+      <dialog id="proBlockedSuspensionDialog" class="account-dialog danger-confirm-modal" aria-labelledby="proBlockedTitle">
+        <button id="closeProBlockedDialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">🚫</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">ACESSO RESTRITO PELA MODERAÇÃO</span>
+              <h2 id="proBlockedTitle">Acesso PRO Bloqueado</h2>
+            </div>
+          </div>
+          <p id="proBlockedMessage" class="danger-warning-text">
+            Sua conta está com restrição temporária: <strong>bloqueando os acessos do pro</strong>.
+          </p>
+          <div class="danger-deletion-summary">
+            <div class="danger-summary-item">
+              <span class="danger-bullet">⏳</span>
+              <div>
+                <strong>Tempo restante de suspensão</strong>
+                <p id="proBlockedCountdownText">Calculando dias restantes...</p>
+              </div>
+            </div>
+            <div class="danger-summary-item">
+              <span class="danger-bullet">🔒</span>
+              <div>
+                <strong>Motivo registrado</strong>
+                <p id="proBlockedReasonText">bloqueando os acessos do pro</p>
+              </div>
+            </div>
+          </div>
+          <div class="danger-modal-actions">
+            <button id="proBlockedDoneBtn" type="button" class="primary-button">Fechar</button>
+          </div>
+        </div>
+      </dialog>
+
       <!-- Painel Administrativo: Gestão de Contas PRO / VIP Sem Custo -->
       <dialog id="adminProDialog" class="account-dialog admin-pro-dialog" aria-labelledby="adminProDialogTitle">
         <button id="closeAdminProDialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
@@ -1300,20 +1501,51 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
           <div id="adminUsersList" class="admin-users-list" role="region" aria-live="polite"></div>
         </div>
 
-        <section class="admin-word-filter-section" aria-labelledby="adminWordFilterTitle">
+        <section class="admin-perspective-section" id="adminPerspectiveSection" aria-labelledby="adminPerspectiveTitle">
           <div class="admin-word-filter-head">
             <div>
-              <h3 id="adminWordFilterTitle">🛡️ Filtro Automático de Palavras Proibidas e Ilícitas</h3>
-              <p class="legal-dialog-meta">Postagens, relatos de captura, perfis e comentários contendo palavrões, pesca predatória (bomba, rede de arrasto, defeso), golpes ou drogas são bloqueados automaticamente.</p>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                <h3 id="adminPerspectiveTitle" style="margin:0;">🛡️ Google Perspective API · Moderação Inteligente</h3>
+                <span id="perspectiveActiveBadge" class="admin-source-tag" style="background:rgba(34,197,94,0.18);border-color:rgba(34,197,94,0.45);color:#86efac;font-weight:700;">🟢 Perspective API Ativa</span>
+              </div>
+              <p class="legal-dialog-meta">
+                Moderação automática de linguagem com a <strong>Google Perspective API (Jigsaw)</strong>. Avalia em tempo real a probabilidade de toxicidade, insultos, palavrões, crimes ambientais na pesca e práticas ilícitas em postagens, relatos e comentários.
+              </p>
             </div>
-            <span id="adminBlockedWordsCount" class="admin-source-tag">0 termos bloqueados</span>
+            <span id="perspectiveEngineMode" class="admin-source-tag">Motor Google Perspective (PT-BR)</span>
           </div>
-          <form id="adminWordFilterForm" class="admin-word-filter-form">
-            <input name="blockedWord" type="text" maxlength="40" placeholder="Adicionar palavra ou expressão proibida (ex.: tarrafa ilegal)…" required />
-            <button type="submit" class="primary-button">➕ Bloquear Termo</button>
-            <span id="adminWordFilterFeedback" class="profile-saved-pill" hidden>✓ Termo adicionado!</span>
+
+          <form id="adminPerspectiveConfigForm" class="admin-perspective-config-form">
+            <div class="admin-perspective-grid">
+              <div class="admin-perspective-field">
+                <label for="perspectiveApiKeyInput">Chave da Google Perspective API (Opcional):</label>
+                <input id="perspectiveApiKeyInput" name="perspectiveApiKey" type="password" placeholder="Ex.: AIzaSy... (em branco opera via motor local calibrado)" autocomplete="off" />
+                <small class="admin-field-hint">Caso não insira chave do Google Cloud, a aplicação opera com o modelo calibrado integrado sem custos e com alta disponibilidade.</small>
+              </div>
+              <div class="admin-perspective-field">
+                <label for="perspectiveThresholdInput">Limiar de Bloqueio da Toxicidade (Sensibilidade):</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <input id="perspectiveThresholdInput" name="perspectiveThreshold" type="range" min="0.40" max="0.95" step="0.05" value="0.70" style="flex:1;" />
+                  <span id="perspectiveThresholdValue" style="font-weight:700;min-width:44px;color:#55ecd3;">70%</span>
+                </div>
+                <small class="admin-field-hint">Comentários e textos com probabilidade tóxica igual ou superior a este limiar são bloqueados imediatamente.</small>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
+              <button type="submit" class="primary-button">💾 Salvar Configurações da API</button>
+              <span id="adminPerspectiveFeedback" class="profile-saved-pill" hidden>✓ Configurações da Perspective API salvas!</span>
+            </div>
           </form>
-          <div id="adminProhibitedWordsList" class="admin-prohibited-words-list" aria-label="Lista de palavras bloqueadas"></div>
+
+          <div class="admin-perspective-tester">
+            <h4>🧪 Simulador da Perspective API (Teste de Bloqueio em Tempo Real)</h4>
+            <p class="legal-dialog-meta">Simule um usuário digitando comentários para verificar se a API da Google bloqueia palavrões e ofensas ou aprova conteúdos legítimos:</p>
+            <div class="admin-perspective-tester-controls">
+              <input id="perspectiveTestInput" type="text" placeholder="Digite uma frase ou palavrão de teste (ex.: esse lugar é uma porra de praia, seu idiota)..." />
+              <button id="perspectiveTestBtn" type="button" class="primary-button secondary">⚡ Simular Análise da API</button>
+            </div>
+            <div id="perspectiveTestResult" class="perspective-test-result" hidden></div>
+          </div>
         </section>
 
         <section class="admin-reports-section" aria-labelledby="adminReportsTitle">
@@ -1620,7 +1852,10 @@ import {
   setupCaptureEditPhoto,
   isPendingTrophyPhotoRemoved,
   setPendingTrophyPhotoRemoved,
-  removeLocalS3Photo
+  removeLocalS3Photo,
+  getSelectedRankingPeriod,
+  initRankingPeriodSelector,
+  updateRankingSeasonHeader
 } from './preview-b/community-enhancements.js';`
 );
 ranking = replace(
@@ -1721,27 +1956,83 @@ ranking = replace(
 );
 ranking = replace(
   ranking,
-  "const ranking = makeRanking(profiles, captures);",
-  `const activeCapturesForRanking = Object.fromEntries(Object.entries(captures).filter(([, cap]) => !getUserModerationStatus(cap?.uid).isRestricted));
-  const ranking = makeRanking(profiles, activeCapturesForRanking);
-  renderRankingPodium(ranking, profiles, captures, auth.currentUser?.uid || null);`
-);
-ranking = replace(
-  ranking,
-  "addCell(row, `${person.name}${person.uid === auth.currentUser?.uid ? ' (você)' : ''}`);",
-  `const extP = getFisherExtendedProfile(person.uid, profiles?.[person.uid]);
-    const av = extP?.avatarUrl || profiles?.[person.uid]?.avatarUrl || '';
-    const inits = (person.name || 'Pescador').trim().split(/\\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || 'P').join('');
-    const mClass = person.rank === 1 ? 'is-gold' : person.rank === 2 ? 'is-silver' : person.rank === 3 ? 'is-bronze' : 'is-default';
-    const isProM = isUserPro(person.uid, profiles?.[person.uid]?.email);
-    const isU = person.uid === auth.currentUser?.uid;
-    const tdFisher = document.createElement('td');
-    tdFisher.className = 'ranking-fisher-td';
-    tdFisher.innerHTML = '<div class="ranking-fisher-cell"><div class="ranking-avatar-wrap ' + mClass + '">' +
-      (av ? '<img src="' + av + '" class="ranking-avatar-img" alt="' + person.name + '" />' : '<span class="ranking-avatar-fallback ' + mClass + '">' + inits + '</span>') +
-      '</div><div class="ranking-fisher-info"><strong class="ranking-name-label">' + person.name + '</strong>' + (isU ? ' <small class="ranking-you-tag">(você)</small>' : '') +
-      (isProM ? '<span class="pro-member-badge mini">👑 PRO</span>' : '') + '</div></div>';
-    row.append(tdFisher);`
+  `  const ranking = makeRanking(profiles, captures);
+  $('rankingCount').textContent = \`\${ranking.length} participante\${ranking.length === 1 ? '' : 's'}\`;
+  $('rankingEmpty').hidden = !!ranking.length || !(readyProfiles && readyCaptures);
+  $('rankingRows').replaceChildren();
+  for (const person of ranking) {
+    const row = document.createElement('tr');
+    if (person.uid === auth.currentUser?.uid) row.className = 'my-ranking';
+    addCell(row, String(person.rank).padStart(2, '0'), 'rank-position');
+    addCell(row, \`\${person.name}\${person.uid === auth.currentUser?.uid ? ' (você)' : ''}\`);
+    addCell(row, person.quantity, 'rank-total'); addCell(row, person.species);
+    $('rankingRows').append(row);
+  }`,
+  `  const activeCapturesForRanking = Object.fromEntries(Object.entries(captures).filter(([, cap]) => !getUserModerationStatus(cap?.uid).isRestricted));
+  const period = typeof getSelectedRankingPeriod === 'function' ? getSelectedRankingPeriod() : 'current_month';
+  const ranking = makeRanking(profiles, activeCapturesForRanking, period);
+  renderRankingPodium(ranking, profiles, captures, auth.currentUser?.uid || null);
+  if (typeof updateRankingSeasonHeader === 'function') updateRankingSeasonHeader();
+
+  $('rankingCount').textContent = ranking.length ? \`\${ranking.length} participante\${ranking.length === 1 ? '' : 's'}\` : '5 Vagas no Top 5';
+  if ($('rankingEmpty')) $('rankingEmpty').hidden = true;
+  $('rankingRows').replaceChildren();
+
+  const displayRanking = [...ranking];
+  const mockNames = [
+    'Pescador 1º lugar',
+    'Pescador 2º lugar',
+    'Pescador 3º lugar',
+    'Pescador 4º lugar',
+    'Pescador 5º lugar'
+  ];
+  for (let pos = displayRanking.length + 1; pos <= 5; pos++) {
+    displayRanking.push({
+      isPlaceholder: true,
+      rank: pos,
+      name: mockNames[pos - 1] || \`Pescador \${pos}º lugar\`,
+      uid: \`placeholder-slot-\${pos}\`,
+      quantity: '—',
+      species: '—'
+    });
+  }
+
+  const tableEntries = displayRanking.slice(3);
+
+  for (const person of tableEntries) {
+    const row = document.createElement('tr');
+    if (person.isPlaceholder) {
+      row.className = 'ranking-slot-row is-placeholder';
+      addCell(row, String(person.rank).padStart(2, '0'), 'rank-position is-placeholder');
+      const tdFisher = document.createElement('td');
+      tdFisher.className = 'ranking-fisher-td is-placeholder';
+      tdFisher.innerHTML = '<div class="ranking-fisher-cell"><div class="ranking-avatar-wrap is-default">' +
+        '<span class="ranking-avatar-fallback is-default">' + person.rank + 'º</span>' +
+        '</div><div class="ranking-fisher-info"><strong class="ranking-name-label is-placeholder">' + person.name + '</strong>' +
+        '<span class="ranking-slot-pill">Em disputa</span></div></div>';
+      row.append(tdFisher);
+      addCell(row, '—', 'rank-total is-empty');
+      addCell(row, '—', 'is-empty');
+    } else {
+      if (person.uid === auth.currentUser?.uid) row.className = 'my-ranking';
+      addCell(row, String(person.rank).padStart(2, '0'), 'rank-position');
+      const extP = getFisherExtendedProfile(person.uid, profiles?.[person.uid]);
+      const av = extP?.avatarUrl || profiles?.[person.uid]?.avatarUrl || '';
+      const inits = (person.name || 'Pescador').trim().split(/\\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || 'P').join('');
+      const isProM = isUserPro(person.uid, profiles?.[person.uid]?.email);
+      const isU = person.uid === auth.currentUser?.uid;
+      const tdFisher = document.createElement('td');
+      tdFisher.className = 'ranking-fisher-td';
+      tdFisher.innerHTML = '<div class="ranking-fisher-cell"><div class="ranking-avatar-wrap is-default">' +
+        (av ? '<img src="' + av + '" class="ranking-avatar-img" alt="' + person.name + '" />' : '<span class="ranking-avatar-fallback is-default">' + inits + '</span>') +
+        '</div><div class="ranking-fisher-info"><strong class="ranking-name-label">' + person.name + '</strong>' + (isU ? ' <small class="ranking-you-tag">(você)</small>' : '') +
+        (isProM ? '<span class="pro-member-badge mini">👑 PRO</span>' : '') + '</div></div>';
+      row.append(tdFisher);
+      addCell(row, person.quantity, 'rank-total');
+      addCell(row, person.species);
+    }
+    $('rankingRows').append(row);
+  }`
 );
 ranking = replace(
   ranking,
@@ -1947,7 +2238,9 @@ const blurredFeedSnippet = `  const isPro = isUserPro();
     teaser.querySelector('.paywall-teaser-cta-btn').addEventListener('click', () => openProPaywallModal('feed_blur'));
     $('recentCatches').append(teaser);
   }
-  handleSharedCaptureNavigation();`;
+  handleSharedCaptureNavigation();
+  if (typeof window !== 'undefined') window.renderCommunity = renderCommunity;
+  if (typeof initRankingPeriodSelector === 'function') initRankingPeriodSelector(() => renderCommunity());`;
 
 ranking = replace(
   ranking,

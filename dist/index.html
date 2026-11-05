@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./versao-b.css?v=aef7f1e6ced9" />
+    <link rel="stylesheet" href="./versao-b.css?v=717cc14f5755" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -308,6 +308,32 @@
             <p id="summaryDate"></p>
           </div>
           <div id="summaryCards" class="summary-grid sargassum-grid"></div>
+
+          <!-- Confirmação e Votação Comunitária Diária dos Pescadores (Like / Dislike) -->
+          <div id="sargassumCommunityVote" class="sargassum-community-vote-card">
+            <div class="sargassum-vote-top-row">
+              <div class="sargassum-vote-copy">
+                <span class="sargassum-vote-eyebrow">PESCADORES PRESENTES · CONFIRMAÇÃO DE SARGAÇO</span>
+                <h4 class="sargassum-vote-title">Esteve no mar nesta praia hoje? A previsão de sargaço confere com a realidade?</h4>
+              </div>
+              <div id="sargassumVoteStats" class="sargassum-vote-stats">
+                <span id="sargassumVotePercent" class="sargassum-percent-badge is-neutral">Sem votos ainda hoje</span>
+                <small id="sargassumVoteCount" class="sargassum-count-text">0 pescadores votaram hoje</small>
+              </div>
+            </div>
+
+            <div class="sargassum-vote-bottom-row">
+              <div class="sargassum-vote-btns-wrap">
+                <button id="sargassumVoteAgreeBtn" type="button" class="sargassum-pill-btn is-agree" title="Confirmar que a previsão confere com o mar hoje">
+                  <span class="pill-emoji">👍</span> <span>Confere com o mar</span> <strong id="sargassumAgreeCount" class="pill-count">0</strong>
+                </button>
+                <button id="sargassumVoteDisagreeBtn" type="button" class="sargassum-pill-btn is-disagree" title="Informar que o mar está diferente da previsão">
+                  <span class="pill-emoji">👎</span> <span>Não confere</span> <strong id="sargassumDisagreeCount" class="pill-count">0</strong>
+                </button>
+              </div>
+              <p id="sargassumVoteNoticeText" class="sargassum-date-notice">📅 Votação em tempo real disponível para o dia de hoje. Participe!</p>
+            </div>
+          </div>
         </section>
 
         <section id="marinePanel" class="marine-panel card" aria-labelledby="marineTitle" aria-busy="true">
@@ -555,8 +581,35 @@
         </section>
         <div class="ranking-layout">
           <section class="card leaderboard" aria-labelledby="rankingTitle">
-            <div class="card-heading"><div><p class="eyebrow">TODAS AS CAPTURAS</p><h2 id="rankingTitle">Ranking de pescadores</h2></div><span id="rankingCount" class="ranking-count">0 participantes</span></div>
-            <div id="rankingTopPodium" class="ranking-top-podium" hidden></div>
+            <div id="rankingPeriodBar" class="ranking-season-banner" title="Temporada do Mês">
+              <div class="ranking-season-banner-inner">
+                <div class="ranking-season-left">
+                  <div class="ranking-season-eyebrow">
+                    <span class="ranking-season-anchor" aria-hidden="true">⚓</span>
+                    <span id="rankingSeasonEyebrowText" class="ranking-season-tag">TEMPORADA NÁUTICA DE NOVEMBRO</span>
+                    <span id="rankingCurrentMonthName" class="ranking-period-name" hidden>Novembro</span>
+                  </div>
+                  <h2 id="rankingTitle" class="ranking-season-title">Disputa dos Mestres da Pesca</h2>
+                </div>
+                <div class="ranking-season-right">
+                  <div class="ranking-season-countdown-wrap">
+                    <span class="ranking-season-closing-label">Fechamento do Mês</span>
+                    <strong id="rankingSeasonDaysLeft" class="ranking-season-days-left">25 dias restantes</strong>
+                  </div>
+                  <div class="ranking-season-trophy-box" aria-hidden="true" title="Temporada do Mês">
+                    🏆
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ranking-season-rule-bar">
+              <div class="ranking-season-rule-text">
+                <span aria-hidden="true">💡</span>
+                <span>O ranking é <strong>exclusivamente mensal</strong> e recomeça todo dia 1º — novatos e veteranos disputam em igualdade. Suas capturas históricas continuam salvas no seu diário.</span>
+              </div>
+              <span id="rankingCount" class="ranking-season-slots-tag">5 Vagas no Top 5</span>
+            </div>
+            <div id="rankingTopPodium" class="ranking-top-podium"></div>
             <div class="table-scroll"><table><thead><tr><th scope="col">Posição</th><th scope="col">Pescador</th><th scope="col">Peixes</th><th scope="col">Espécies</th></tr></thead><tbody id="rankingRows"></tbody></table></div>
             <p id="rankingEmpty" class="empty-note">Nenhuma captura ainda. Seja a primeira pessoa a registrar uma pescaria.</p>
             <p class="chart-note">Capturas informadas pelos participantes. Empates compartilham a mesma posição.</p>
@@ -782,6 +835,27 @@
 
           <form id="profileForm" hidden><label>Nome público<input name="displayName" required minlength="2" maxlength="40" autocomplete="nickname" /></label><button class="primary-button" type="submit">Concluir perfil</button></form>
           <p id="profileStatus" class="form-message" role="status"></p>
+
+          <!-- Zona de Perigo / Privacidade & LGPD (Art. 18) -->
+          <details id="dangerZoneAccordion" class="profile-danger-zone-details">
+            <summary class="danger-zone-summary">🛡️ Privacidade, LGPD &amp; Exclusão de Conta</summary>
+            <div class="danger-zone-card">
+              <div class="danger-zone-header">
+                <span class="danger-zone-badge">ZONA DE PERIGO · LGPD ART. 18</span>
+                <h4>Exclusão Definitiva de Conta e Fotos</h4>
+              </div>
+              <p class="danger-zone-desc">
+                Em conformidade com a Lei Geral de Proteção de Dados (LGPD), você pode solicitar a eliminação definitiva de todos os seus dados pessoais, histórico de capturas e fotos armazenadas nos servidores (Firebase e AWS S3).
+              </p>
+              <div class="danger-zone-contract-notice">
+                ⚠️ <strong>Aviso sobre o plano anual:</strong> A exclusão apaga imediatamente seu acesso à plataforma. Por se tratar de um <b>pagamento único anual parcelado no cartão de crédito</b>, a exclusão da conta não cancela nem estorna as parcelas restantes da anuidade junto à sua operadora de cartão de crédito.
+              </div>
+              <button type="button" id="triggerDeleteAccountBtn" class="danger-delete-account-trigger-btn">
+                🗑️ Excluir minha conta e todos os dados
+              </button>
+            </div>
+          </details>
+
           <div class="account-bottom-actions">
             <button id="logoutButton" class="text-button logout-outline-btn" type="button">Sair da conta</button>
           </div>
@@ -904,6 +978,53 @@
         <div class="cropper-actions-footer">
           <button type="button" id="cropperCancelBtn" class="text-button">Cancelar</button>
           <button type="button" id="cropperApplyBtn" class="primary-button cropper-apply-btn">✓ Confirmar e Aplicar Foto</button>
+        </div>
+      </dialog>
+
+      <!-- Dialog de Confirmação de Exclusão Definitiva de Conta (LGPD Art. 18 / Design Partners UX) -->
+      <dialog id="deleteAccountConfirmDialog" class="account-dialog danger-confirm-modal" aria-labelledby="deleteAccountModalTitle">
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">⚠️</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">ZONA DE PERIGO · AÇÃO IRREVERSÍVEL</span>
+              <h2 id="deleteAccountModalTitle">Excluir Conta e Dados Permanentemente</h2>
+            </div>
+          </div>
+          <div class="danger-modal-body">
+            <p class="danger-modal-lead">Ao confirmar a exclusão, todos os seus dados serão apagados definitivamente em conformidade com o <strong>Art. 18 da LGPD</strong>:</p>
+            <ul class="danger-impact-list">
+              <li>❌ <strong>Fotos no AWS S3:</strong> Todas as fotos de troféus e foto de perfil serão expurgadas do servidor.</li>
+              <li>❌ <strong>Ranking dos Pescadores:</strong> Suas capturas e participações no ranking serão excluídas.</li>
+              <li>❌ <strong>Perfil e Diário de Pesca:</strong> Biografia, localidade e relatos serão removidos do Firebase.</li>
+              <li>❌ <strong>Credenciais de Login:</strong> Sua conta e senhas serão eliminadas.</li>
+              <li>⚠️ <strong>Contrato da Anuidade:</strong> Por ser um pagamento único anual parcelado no cartão, a exclusão não cancela nem estorna as parcelas restantes junto à sua operadora de cartão de crédito.</li>
+            </ul>
+
+            <div class="danger-confirm-field-box">
+              <label for="deleteAccountConfirmInput">
+                Para confirmar, digite a palavra <strong class="danger-keyword">EXCLUIR</strong> em letras maiúsculas:
+              </label>
+              <input id="deleteAccountConfirmInput" type="text" class="danger-text-input" placeholder="EXCLUIR" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </div>
+
+            <div id="deleteAccountPasswordStep" class="danger-password-step" hidden>
+              <label for="deleteAccountPasswordInput">
+                Sua senha atual (para reautenticação):
+              </label>
+              <input id="deleteAccountPasswordInput" type="password" class="danger-text-input" placeholder="Sua senha de login" autocomplete="current-password" />
+            </div>
+
+            <p id="deleteAccountStatusMsg" class="delete-account-status-msg" hidden></p>
+          </div>
+          <div class="danger-modal-footer">
+            <button type="button" id="confirmDeleteAccountBtn" class="danger-action-btn" disabled>
+              🗑️ Sim, excluir permanentemente
+            </button>
+            <button type="button" id="cancelDeleteAccountBtn" class="text-button danger-cancel-btn">
+              Cancelar e manter minha conta
+            </button>
+          </div>
         </div>
       </dialog>
 
@@ -1171,6 +1292,78 @@
         </form>
       </dialog>
 
+      <!-- Diálogo Responsivo: Comentário Bloqueado pela Google Perspective API -->
+      <dialog id="perspectiveBlockedDialog" class="account-dialog danger-confirm-modal perspective-blocked-dialog" aria-labelledby="perspectiveBlockedTitle">
+        <button id="closePerspectiveBlockedDialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">🛡️</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">MODERAÇÃO AUTOMÁTICA · GOOGLE PERSPECTIVE API</span>
+              <h2 id="perspectiveBlockedTitle">Comentário Bloqueado</h2>
+            </div>
+          </div>
+          <p id="perspectiveBlockedReason" class="danger-warning-text">
+            Identificamos linguagem imprópria ou ofensiva no seu comentário. O conteúdo não foi publicado para preservar o respeito na comunidade.
+          </p>
+          <div class="danger-deletion-summary">
+            <div class="danger-summary-item">
+              <span class="danger-bullet">🗑️</span>
+              <div>
+                <strong>Ação da Moderação</strong>
+                <p id="perspectiveBlockedTerm">Comentário apagado e não enviado ao feed</p>
+              </div>
+            </div>
+            <div class="danger-summary-item">
+              <span class="danger-bullet">📋</span>
+              <div>
+                <strong>Registro de Auditoria</strong>
+                <p>Esta ocorrência foi registrada para análise e ação da administração.</p>
+              </div>
+            </div>
+          </div>
+          <div class="danger-modal-actions">
+            <button id="perspectiveBlockedDoneBtn" type="button" class="primary-button">Entendi</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- Diálogo Responsivo: Suspensão com Bloqueio de Acessos do PRO -->
+      <dialog id="proBlockedSuspensionDialog" class="account-dialog danger-confirm-modal" aria-labelledby="proBlockedTitle">
+        <button id="closeProBlockedDialog" class="close-dialog" type="button" aria-label="Fechar">×</button>
+        <div class="danger-modal-box">
+          <div class="danger-modal-header">
+            <span class="danger-modal-icon" aria-hidden="true">🚫</span>
+            <div class="danger-modal-title-group">
+              <span class="compliance-badge danger-badge">ACESSO RESTRITO PELA MODERAÇÃO</span>
+              <h2 id="proBlockedTitle">Acesso PRO Bloqueado</h2>
+            </div>
+          </div>
+          <p id="proBlockedMessage" class="danger-warning-text">
+            Sua conta está com restrição temporária: <strong>bloqueando os acessos do pro</strong>.
+          </p>
+          <div class="danger-deletion-summary">
+            <div class="danger-summary-item">
+              <span class="danger-bullet">⏳</span>
+              <div>
+                <strong>Tempo restante de suspensão</strong>
+                <p id="proBlockedCountdownText">Calculando dias restantes...</p>
+              </div>
+            </div>
+            <div class="danger-summary-item">
+              <span class="danger-bullet">🔒</span>
+              <div>
+                <strong>Motivo registrado</strong>
+                <p id="proBlockedReasonText">bloqueando os acessos do pro</p>
+              </div>
+            </div>
+          </div>
+          <div class="danger-modal-actions">
+            <button id="proBlockedDoneBtn" type="button" class="primary-button">Fechar</button>
+          </div>
+        </div>
+      </dialog>
+
       <div id="locationLoader" class="loc-loader" role="status" aria-live="polite" hidden>
         <div class="loc-loader-card">
           <div class="loc-loader-scene" aria-hidden="true">
@@ -1280,8 +1473,8 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./app-b.js?v=ab262a360609"></script>
+    <script type="module" src="./app-b.js?v=89bfb0b9bb3a"></script>
     <script type="module" src="./tabs.js?v=7304aae89695"></script>
-    <script type="module" src="./ranking-b.js?v=e783dbcfcfe5"></script>
+    <script type="module" src="./ranking-b.js?v=e82d6f691275"></script>
   </body>
 </html>
