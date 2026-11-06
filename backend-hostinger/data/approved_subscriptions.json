@@ -1,85 +1,29 @@
 {
-  "zio1A3KMJqhJsp9LNSvuyYzy2jw2": {
-    "uid": "zio1A3KMJqhJsp9LNSvuyYzy2jw2",
-    "email": "test_user_4665524128243257713@testuser.com",
-    "name": "Assinante PRO",
-    "active": false,
+  "admin-master": {
+    "uid": "admin-master",
+    "email": "admin@marecerta.com.br",
+    "name": "Administrador",
+    "active": true,
     "planId": "annual",
-    "durationDays": 365,
-    "activatedAt": 1793415167252,
-    "expiresAt": 1824951167252,
-    "paymentId": "186992584584",
-    "revokedAt": 1793415320133
+    "isFreeGrant": true,
+    "roleLabel": "Admin / VIP Vitalício (Sem Custo)",
+    "durationDays": 3650,
+    "activatedAt": 1793414226098,
+    "expiresAt": 2108754226098,
+    "paymentId": "admin-master-permanent"
   },
   "8Uf9m9O5AKSSnwqToGTIxGB2BQt1": {
     "uid": "8Uf9m9O5AKSSnwqToGTIxGB2BQt1",
-    "email": "test_user_4665524128243257713@testuser.com",
-    "name": "Assinante PRO",
-    "active": true,
-    "planId": "annual",
-    "durationDays": 365,
-    "activatedAt": 1793416824178,
-    "expiresAt": 1824952824178,
-    "paymentId": "186994779842"
-  },
-  "g2tiAxd8ECNLJioHVplBxEboUk53": {
-    "uid": "g2tiAxd8ECNLJioHVplBxEboUk53",
-    "email": "g2tiaxd8ecnljiohvplbxebouk53",
-    "active": false,
-    "revokedAt": 1793431535034
-  },
-  "e5JYl1VLKubcCPcP2iNc1pl2mwy1": {
-    "uid": "e5JYl1VLKubcCPcP2iNc1pl2mwy1",
-    "email": "e5jyl1vlkubccpcp2inc1pl2mwy1@comunidade.marecerta.com.br",
-    "name": "teste3",
-    "active": false,
-    "planId": "annual",
-    "isFreeGrant": true,
-    "roleLabel": "PRO Cortesia (1 ano)",
-    "durationDays": 365,
-    "activatedAt": 1793432774768,
-    "expiresAt": 1824968774768,
-    "paymentId": "admin-1793432774767",
-    "revokedAt": 1793877461675
-  },
-  "VP6fsuHIN1Twskw08ykWK1bzW5D2": {
-    "uid": "VP6fsuHIN1Twskw08ykWK1bzW5D2",
-    "email": "teste23@gmail.com",
-    "name": "teste23",
-    "active": false,
-    "planId": "annual",
-    "isFreeGrant": true,
-    "roleLabel": "PRO Cortesia (1 ano)",
-    "durationDays": 365,
-    "activatedAt": 1793871316119,
-    "expiresAt": 1825407316119,
-    "paymentId": "admin-1793871316117",
-    "revokedAt": 1793877468393
-  },
-  "AIXU7uzdnTc5Yut7Hk5usFc6eiP2": {
-    "uid": "AIXU7uzdnTc5Yut7Hk5usFc6eiP2",
-    "email": "aixu7uzdntc5yut7hk5usfc6eip2",
-    "active": false,
-    "revokedAt": 1793877453610
-  },
-  "FiFvMxuJoXgH5DkWJycMDzsKH3B3": {
-    "uid": "FiFvMxuJoXgH5DkWJycMDzsKH3B3",
-    "email": "fifvmxujoxgh5dkwjycmdzskh3b3",
-    "active": false,
-    "revokedAt": 1793877457404
-  },
-  "uXw57gcE0YO6vMEvVEQsvxpdIBF2": {
-    "uid": "uXw57gcE0YO6vMEvVEQsvxpdIBF2",
-    "email": "teste44@gmail.com",
-    "name": "teste44@gmail.com",
+    "email": "jaymeholanda.dev@gmail.com",
+    "name": "Jayme Holanda",
     "active": true,
     "planId": "annual",
     "isFreeGrant": true,
     "roleLabel": "PRO Cortesia (1 ano)",
     "durationDays": 365,
-    "activatedAt": 1793877476137,
-    "expiresAt": 1825413476137,
-    "paymentId": "admin-1793877476141",
+    "activatedAt": 1793925036982,
+    "expiresAt": 1825461036982,
+    "paymentId": "admin-1793925036983",
     "revokedAt": null
   }
 }

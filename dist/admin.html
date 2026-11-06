@@ -57,6 +57,9 @@
               <input type="checkbox" id="adminAutoRefreshCheck" checked />
               <span>A cada 15s</span>
             </label>
+            <button id="adminPurgeTestUsersBtn" class="admin-refresh-btn" type="button" title="Limpar dados e pescadores de teste do painel e cache" style="border-color:rgba(244,63,94,0.45);color:#fda4af;">
+              <span aria-hidden="true">🧹</span> <span>Limpar Dados de Teste</span>
+            </button>
           </div>
         </div>
 
@@ -185,13 +188,26 @@
           </div>
         </section>
 
-        <section class="admin-reports-section" aria-labelledby="adminReportsTitle">
+        <section class="admin-reports-section" id="adminReportsSection" aria-labelledby="adminReportsTitle">
           <div class="admin-reports-head">
             <div>
               <h3 id="adminReportsTitle">🚨 Denúncias de Comentários Recebidas</h3>
               <p class="legal-dialog-meta">Comentários denunciados por donos de postagens e pescadores da comunidade. Veja o autor, o comentário, o relato do ocorrido e aplique a punição cabível.</p>
             </div>
-            <span id="adminReportsCountBadge" class="admin-source-tag">0 denúncias</span>
+            <span id="adminReportsCountBadge" class="admin-source-tag">0 pendente(s)</span>
+          </div>
+          <div class="admin-reports-toolbar">
+            <div class="admin-filter-pills" role="group" aria-label="Filtrar denúncias">
+              <button type="button" class="admin-filter-btn is-active" data-reports-filter="pending" aria-pressed="true">
+                🚨 Novas Denúncias (<span id="adminPendingReportsCount">0</span>)
+              </button>
+              <button type="button" class="admin-filter-btn" data-reports-filter="resolved" aria-pressed="false">
+                ✅ Resolvidas / Arquivadas (<span id="adminResolvedReportsCount">0</span>)
+              </button>
+              <button type="button" class="admin-filter-btn" data-reports-filter="all" aria-pressed="false">
+                📋 Todas (<span id="adminAllReportsCount">0</span>)
+              </button>
+            </div>
           </div>
           <div id="adminReportsList" class="admin-reports-list" role="region" aria-live="polite"></div>
         </section>

@@ -18,7 +18,7 @@ export default {
               return;
             }
           }
-          if (urlPath.startsWith('/api/mp/')) {
+          if (urlPath.startsWith('/api/mp/') || urlPath === '/webhook' || urlPath === '/webhook.php' || urlPath === '/api/mercadopago-webhook') {
             const handled = handleMpBackendRoutes(req, res);
             if (handled) return;
           }

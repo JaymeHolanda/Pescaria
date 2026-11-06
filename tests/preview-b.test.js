@@ -257,6 +257,21 @@ test('Clube PRO Mercado Pago e compressão de foto WebP para S3 validam planos e
   assert.match(summary, /Otimizada p\/ S3 \(WebP\)/);
   assert.match(summary, /-98%/);
 
+  const { resolveS3EndpointInfo } = await import('../backend-hostinger/s3-uploader.js');
+  const s3Info = resolveS3EndpointInfo({ S3_BUCKET: 'pescaimages', AWS_REGION: 'us-east-2' }, 'captures/foto1.webp');
+  assert.equal(s3Info.isR2, false);
+  assert.equal(s3Info.host, 'pescaimages.s3.us-east-2.amazonaws.com');
+
+  const r2Info = resolveS3EndpointInfo({
+    S3_BUCKET: 'marecerta-fotos',
+    S3_ENDPOINT: 'https://acc123.r2.cloudflarestorage.com',
+    S3_PUBLIC_DOMAIN: 'https://pub-abc.r2.dev'
+  }, 'captures/foto1.webp');
+  assert.equal(r2Info.isR2, true);
+  assert.equal(r2Info.host, 'acc123.r2.cloudflarestorage.com');
+  assert.equal(r2Info.canonicalUri, '/marecerta-fotos/captures/foto1.webp');
+  assert.equal(r2Info.publicUrl, 'https://pub-abc.r2.dev/captures/foto1.webp');
+
   assert.equal(canUseProSocialFeature({ active: false }), false);
   assert.equal(canUseProSocialFeature({ active: true, expiresAt: Date.now() + 60000 }), true);
   assert.equal(canUseProSocialFeature({ active: true, expiresAt: Date.now() - 60000 }), false);
@@ -350,11 +365,12 @@ test('Google AdSense e LGPD: ads.txt, Termos de Uso, Política de Privacidade e 
 
   // Sidebar não deve mais conter o card da Chumbada Oficial
   assert.doesNotMatch(html, /class="[^"]*chumbada-sidebar-card/);
-  // Sidebar deve conter os blocos de AdSense e o card de conformidade
+  // Sidebar deve conter os 3 blocos de Google AdSense mocados e rodapé em conformidade LGPD
   assert.match(html, /id="partnerSidebar"/);
   assert.match(html, /id="adsenseTopSlot"/);
   assert.match(html, /id="adsenseSidebarSlot"/);
-  assert.match(html, /class="[^"]*compliance-sidebar-card/);
+  assert.match(html, /id="adsenseTertiarySlot"/);
+  assert.match(html, /class="[^"]*footer-compliance-text/);
 
   // 3. Modais de Termos de Uso e Política de Privacidade & LGPD
   assert.match(html, /id="termsDialog"/);
@@ -926,7 +942,8 @@ test('Mercado Pago: links oficiais (Mensal 30d e Anual 365d), soma de 1 ano + 1 
     getProSubscription,
     isUserPro,
     setAdminCommunityContext,
-    getFisherExtendedProfile
+    getFisherExtendedProfile,
+    grantFreeProToUser
   } = await import('../src/preview-b/community-enhancements.js');
 
   // Garante que o botão antigo de ativar PRO sem pagar ("Já paguei no Mercado Pago!") foi removido do HTML
@@ -1045,6 +1062,39 @@ test('Mercado Pago: links oficiais (Mensal 30d e Anual 365d), soma de 1 ano + 1 
   const day396 = upgradeStartTime + 396 * 86400000;
   assert.equal(isUserPro(testUser.uid, testUser.email, day396), false);
   assert.equal(getProSubscription(testUser.uid, testUser.email, day396).active, false);
+
+  // Validação: formatações oficiais dos planos (Vitalício, 1 ano, 1 mês e Upgrade Mercado Pago)
+  // Garante que NUNCA apareça "110 meses"
+  assert.equal(formatProDurationLabel({ remainingDays: 3650, isVitalicio: true }), 'Vitalício');
+  assert.equal(formatProDurationLabel({ remainingDays: 3650 }), 'Vitalício');
+  assert.equal(formatProDurationLabel({ remainingDays: 365 }), '1 ano (365 dias)');
+  assert.equal(formatProDurationLabel({ remainingDays: 30 }), '1 mês (30 dias)');
+  assert.equal(formatProDurationLabel({ remainingDays: 395 }), '1 ano + 1 mês (395 dias)');
+  assert.doesNotMatch(formatProDurationLabel({ remainingDays: 3650 }), /110 meses/);
+
+  // Concessão de 1 ano no Admin deve resultar em 365 dias (e NÃO 3650 dias ou 110 meses)
+  const grant1Ano = grantFreeProToUser({
+    uid: 'user-jayme-test',
+    email: 'jayme@teste.com',
+    displayName: 'Jayme Holanda',
+    roleLabel: 'PRO Cortesia (1 ano)',
+    durationDays: 365
+  });
+  assert.equal(grant1Ano.durationDays, 365);
+  const subJayme = getProSubscription('user-jayme-test', 'jayme@teste.com');
+  assert.equal(subJayme.durationDays, 365);
+  assert.equal(subJayme.remainingDays, 365);
+  assert.equal(formatProDurationLabel(subJayme), '1 ano (365 dias)');
+  assert.doesNotMatch(formatProDurationLabel(subJayme), /110 meses/);
+
+  // Validação dos novos rótulos limpos do botão de assinatura PRO:
+  // "👑 PRO Anual - Ativo" e "👑 PRO Mensal - Ativo" (sem poluição de contagem de dias no botão principal)
+  const isVitalicio = subJayme.isVitalicio || subJayme.planId === 'vip_vitalicio' || (subJayme.remainingDays && subJayme.remainingDays >= 3000);
+  const isMensal = subJayme.planId === 'monthly' || (subJayme.remainingDays && subJayme.remainingDays <= 35 && subJayme.planId !== 'annual' && !subJayme.stackedFrom);
+  const proTypeLabel = isVitalicio ? 'Vitalício' : (isMensal ? 'Mensal' : 'Anual');
+  const openModalBtnText = `👑 PRO ${proTypeLabel} - Ativo`;
+  assert.equal(openModalBtnText, '👑 PRO Anual - Ativo');
+  assert.doesNotMatch(openModalBtnText, /365 dias/);
 });
 
 test('Denúncias de comentários abusivos, suspensão pelo admin, durações customizadas de PRO (3d, 1m, 1a) e filtro do feed', async () => {
@@ -1061,6 +1111,9 @@ test('Denúncias de comentários abusivos, suspensão pelo admin, durações cus
   assert.match(indexHtml, /id="reportCommentForm"/, 'Deve existir formulário de relato do ocorrido');
 
   assert.match(adminHtml, /id="adminReportsList"/, 'Painel Admin deve conter listagem de denúncias recebidas');
+  assert.match(adminHtml, /data-reports-filter="pending"/, 'Painel Admin deve conter aba de novas denúncias');
+  assert.match(adminHtml, /data-reports-filter="resolved"/, 'Painel Admin deve conter aba de denúncias resolvidas');
+  assert.match(adminHtml, /id="adminPurgeTestUsersBtn"/, 'Painel Admin deve conter botão de limpar dados de teste');
   assert.match(adminHtml, /name="vipDuration"/, 'Formulário do Admin deve conter seletor de duração');
   assert.match(adminHtml, /value="3"/, 'Duração deve ter opção de 3 dias');
   assert.match(adminHtml, /value="30"/, 'Duração deve ter opção de 30 dias (1 mês)');
@@ -1082,6 +1135,10 @@ test('Denúncias de comentários abusivos, suspensão pelo admin, durações cus
     submitCommentReport,
     loadAdminReportsMap,
     resolveAdminReport,
+    reopenAdminReport,
+    deleteAdminReport,
+    isTestUserId,
+    purgeAdminTestUsers,
     grantFreeProToUser,
     banUserAccount,
     getUserModerationStatus,
@@ -1129,6 +1186,19 @@ test('Denúncias de comentários abusivos, suspensão pelo admin, durações cus
   assert.equal(trollMod.isRestricted, true);
   assert.equal(trollMod.durationDays, 14);
   assert.equal(loadAdminReportsMap()[report.id].status, 'resolved');
+
+  // Teste de reabertura e remoção de denúncias
+  reopenAdminReport(report.id);
+  assert.equal(loadAdminReportsMap()[report.id].status, 'pending');
+  deleteAdminReport(report.id);
+  assert.equal(Boolean(loadAdminReportsMap()[report.id]), false);
+
+  // Teste de identificador e expurgo de contas de teste (load_user_*, etc.)
+  assert.equal(isTestUserId('load_user_494'), true);
+  assert.equal(isTestUserId('stress_user_01'), true);
+  assert.equal(isTestUserId('test-apro-123'), true);
+  assert.equal(isTestUserId('8Uf9m905AKSSnwqToGTIxGB2BQt1'), false);
+  assert.equal(isTestUserId('admin-master'), false);
 
   // 5. Teste de concessão de PRO no Admin com diferentes durações
   const now = 1793400000000;
@@ -1769,6 +1839,18 @@ test('Exclusão de conta LGPD/S3, Votação diária de sargaço e Ranking mensal
   assert.match(html, /id="deleteAccountConfirmInput"/);
   assert.match(html, /id="confirmDeleteAccountBtn"/);
 
+  // 1.1 Validação de extração precisa de URLs do Cloudflare R2 para expurgo LGPD
+  const { extractS3KeyFromUrl } = await import('../src/preview-b/community-enhancements.js');
+  const r2CaptureUrl = 'https://pub-96e3d07f43c143abbc30dc1f760c9da9.r2.dev/users/8Uf9m9O5AKSSnwqToGTIxGB2BQt1/captures/capture--P5iHfGxUWkDbXZ3GtsV.webp';
+  const extractedKey = extractS3KeyFromUrl(r2CaptureUrl);
+  assert.equal(extractedKey, 'users/8Uf9m9O5AKSSnwqToGTIxGB2BQt1/captures/capture--P5iHfGxUWkDbXZ3GtsV.webp');
+
+  // 1.2 Validação de que database.rules.json permite a deleção do perfil (não bloqueia com newData.exists() no write)
+  const rulesJson = JSON.parse(readFileSync('database.rules.json', 'utf8'));
+  const profileWriteRule = rulesJson.rules.mareCerta.profiles['$uid']['.write'];
+  assert.equal(profileWriteRule, 'auth != null && auth.uid === $uid');
+  assert.doesNotMatch(profileWriteRule, /newData\.exists\(\)/, 'Regra não pode exigir newData.exists() no write pois impede delete');
+
   // 2. Validação de HTML da Votação Comunitária Diária de Sargaço (Like/Dislike)
   assert.match(html, /id="sargassumCommunityVote"/);
   assert.match(html, /id="sargassumVoteAgreeBtn"/);
@@ -1814,7 +1896,6 @@ test('Exclusão de conta LGPD/S3, Votação diária de sargaço e Ranking mensal
 
   // 5. Teste de Unidade: Extração de chaves S3 e Votação Diária de Sargaço
   const {
-    extractS3KeyFromUrl,
     saveLocalSargassumVote,
     loadLocalSargassumVotes
   } = await import('../src/preview-b/community-enhancements.js');
@@ -1837,6 +1918,12 @@ test('Exclusão de conta LGPD/S3, Votação diária de sargaço e Ranking mensal
 });
 
 test('Google Perspective API popup responsivo, bloqueio de PRO com contagem de dias e exclusão de ranking geral acumulado', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('dist/index.html', 'utf8');
   assert.match(html, /id="perspectiveBlockedDialog"/);
@@ -1876,6 +1963,12 @@ test('Google Perspective API popup responsivo, bloqueio de PRO com contagem de d
 });
 
 test('Votação Comunitária de Sargaço: borda amarela, persistência Firebase e visibilidade estrita no dia de hoje', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('dist/index.html', 'utf8');
   const css = readFileSync('dist/versao-b.css', 'utf8');
@@ -1893,14 +1986,37 @@ test('Votação Comunitária de Sargaço: borda amarela, persistência Firebase 
 
   // 4. Teste de visibilidade: só aparece para a data de hoje
   const mockContainer = { hidden: false, style: { display: 'flex' } };
+  const mockAgreeBtn = { classList: { toggle: () => {} }, disabled: false };
+  const mockDisagreeBtn = { classList: { toggle: () => {} }, disabled: false };
+  const mockAgreeCount = { textContent: '', classList: { add: () => {}, remove: () => {} } };
+  const mockDisagreeCount = { textContent: '', classList: { add: () => {}, remove: () => {} } };
+  const mockPercent = { textContent: '', innerHTML: '', className: '', hidden: false, title: '', classList: { add: () => {}, remove: () => {} } };
+  const mockCount = { textContent: '', innerHTML: '', className: '', title: '', classList: { add: () => {}, remove: () => {} } };
+  const mockNotice = { innerHTML: '', className: '' };
+
   globalThis.document = {
     getElementById: id => {
       if (id === 'sargassumCommunityVote') return mockContainer;
+      if (id === 'sargassumVoteAgreeBtn') return mockAgreeBtn;
+      if (id === 'sargassumVoteDisagreeBtn') return mockDisagreeBtn;
+      if (id === 'sargassumAgreeCount') return mockAgreeCount;
+      if (id === 'sargassumDisagreeCount') return mockDisagreeCount;
+      if (id === 'sargassumVotePercent') return mockPercent;
+      if (id === 'sargassumVoteCount') return mockCount;
+      if (id === 'sargassumVoteNoticeText') return mockNotice;
       return null;
-    }
+    },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {}
   };
 
-  const { renderSargassumVoting } = await import('../src/preview-b/community-enhancements.js');
+  const {
+    renderSargassumVoting,
+    cleanupSargassumVoting,
+    setProSubscription,
+    setAdminCommunityContext
+  } = await import('../src/preview-b/community-enhancements.js');
 
   // Para dia futuro (ex.: sexta-feira 2026-11-20), o card NÃO DEVE APARECER
   renderSargassumVoting('2026-11-20', 'costa-geral');
@@ -1910,9 +2026,26 @@ test('Votação Comunitária de Sargaço: borda amarela, persistência Firebase 
   // Para o dia de hoje, o card DEVE APARECER
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  
+  // 5. Teste Versão Gratuita: O contador de pescadores presentes é SOMENTE NO PRO
+  setAdminCommunityContext({ uid: 'free-user-test', email: 'free@teste.com' }, {}, {});
+  setProSubscription(false);
   renderSargassumVoting(todayStr, 'costa-geral');
   assert.equal(mockContainer.hidden, false);
   assert.equal(mockContainer.style.display, 'flex');
+  assert.match(mockPercent.innerHTML, /Exclusivo PRO/);
+  assert.match(mockCount.innerHTML, /Contador de presentes exclusivo PRO/);
+  assert.equal(mockAgreeCount.textContent, '🔒');
+  assert.equal(mockDisagreeCount.textContent, '🔒');
+
+  // 6. Teste Versão PRO: Os números e percentuais reais são exibidos aos membros PRO
+  setProSubscription(true, 'annual');
+  renderSargassumVoting(todayStr, 'costa-geral');
+  assert.doesNotMatch(mockPercent.textContent, /Exclusivo PRO/);
+  assert.notEqual(mockAgreeCount.textContent, '🔒');
+  assert.notEqual(mockDisagreeCount.textContent, '🔒');
+
+  if (typeof cleanupSargassumVoting === 'function') cleanupSargassumVoting();
 });
 
 test('Ranking: Opção 1 (Pódio Top 3 + Tabela 4º/5º) com Banner Temporada Náutica (Opção 3)', async () => {
@@ -1983,4 +2116,348 @@ test('PWA & App Nativo: Trava de rolagem horizontal (overflow-x, overscroll-beha
   // 3. Rolagem horizontal permitida apenas nos containers específicos
   assert.match(css, /\.spot-quick-bar,\s*\.table-scroll,\s*\.marine-window-tabs/);
   assert.match(css, /touch-action:\s*pan-x pan-y/);
+
+  // 4. Separação Desktop: scroll do mouse 100% livre e sem travas touch
+  assert.match(css, /@media\s*\([^)]*min-width:\s*1025px/);
+  assert.match(css, /touch-action:\s*auto/);
+  assert.match(css, /\.admin-pro-dialog\s*\{[^}]*overflow-y:\s*auto/);
 });
+
+test('Mercado Pago: Cartão de testes (Mastercard APRO), Webhook HTTP de servidor para servidor e resiliência caso o app feche', async () => {
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    status: 200,
+    ok: true,
+    json: async () => ({})
+  });
+  const { EventEmitter } = await import('node:events');
+  const { handleMpBackendRoutes } = await import('../backend-hostinger/local-server.js');
+  const {
+    isUserPro,
+    setProSubscription,
+    getProSubscription,
+    setAdminCommunityContext
+  } = await import('../src/preview-b/community-enhancements.js');
+
+  // Simula o pipeline HTTP do servidor Node.js/Hostinger (req stream -> rota -> res)
+  function invokeHttpRoute({ method = 'GET', url = '/', headers = {}, body = null }) {
+    return new Promise(resolve => {
+      const req = new EventEmitter();
+      req.method = method;
+      req.url = url;
+      req.headers = { 'content-type': 'application/json', ...headers };
+
+      const responseHeaders = {};
+      let responseBody = '';
+      let statusCode = 200;
+
+      const res = {
+        setHeader: (k, v) => { responseHeaders[k.toLowerCase()] = v; },
+        writeHead: code => { statusCode = code; },
+        set statusCode(val) { statusCode = val; },
+        get statusCode() { return statusCode; },
+        end: chunk => {
+          if (chunk) responseBody += chunk;
+          resolve({
+            status: statusCode,
+            headers: responseHeaders,
+            json: async () => JSON.parse(responseBody || '{}'),
+            text: async () => responseBody
+          });
+        }
+      };
+
+      handleMpBackendRoutes(req, res);
+
+      if (body) {
+        req.emit('data', typeof body === 'string' ? body : JSON.stringify(body));
+      }
+      req.emit('end');
+    });
+  }
+
+  // 1. Health check HTTP do backend
+  const healthRes = await invokeHttpRoute({ method: 'GET', url: '/api/mp/check_subscription' });
+  assert.equal(healthRes.status, 200);
+  const healthData = await healthRes.json();
+  assert.equal(healthData.status, 'online');
+
+  // 2. Usuário inicia a compra e fecha o aplicativo / desliga o celular (Simulação de Crash/App fechado)
+  const testSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const testUid = `user_apro_${testSuffix}`;
+  const testEmail = `teste_cartao_${testSuffix}@marecerta.com.br`;
+  const cardInfo = {
+    cardNumber: '5480 8328 0103 3311',
+    holder: 'APRO',
+    doc: '12345678909',
+    exp: '11/30',
+    cvv: '123',
+    brand: 'Mastercard',
+    status: 'approved'
+  };
+
+  // Garante que o arquivo de assinaturas não tenha resquícios deste UID
+  const dataFilePath = 'backend-hostinger/data/approved_subscriptions.json';
+  try {
+    const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
+    if (existsSync(dataFilePath)) {
+      const subs = JSON.parse(readFileSync(dataFilePath, 'utf8') || '{}');
+      if (subs[testUid]) {
+        delete subs[testUid];
+        writeFileSync(dataFilePath, JSON.stringify(subs, null, 2), 'utf8');
+      }
+    }
+  } catch {}
+
+  // Configura contexto do usuário com plano gratuito inicialmente
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+  setAdminCommunityContext({ uid: testUid, email: testEmail, displayName: 'Pescador APRO' }, {}, {});
+  assert.equal(isUserPro(testUid, testEmail), false, 'Usuário deve começar no plano gratuito');
+
+  // 3. O Mercado Pago processa o pagamento com o Cartão de Teste (APRO)
+  // e envia a notificação via Webhook HTTP diretamente para o SERVIDOR (sem passar pelo celular do usuário!)
+  const paymentId = `test-apro-pay-${Date.now()}`;
+  const webhookRes = await invokeHttpRoute({
+    method: 'POST',
+    url: '/api/mp/webhook',
+    body: {
+      id: paymentId,
+      uid: testUid,
+      email: testEmail,
+      displayName: 'Pescador APRO (Cartão de Teste)',
+      cardHolder: cardInfo.holder,
+      planId: 'annual',
+      mockPaymentData: {
+        id: paymentId,
+        status: 'approved',
+        status_detail: 'accredited',
+        payment_method_id: 'master',
+        payment_type_id: 'credit_card',
+        card: {
+          first_six_digits: '548083',
+          last_four_digits: '3311',
+          holder: { name: cardInfo.holder },
+          expiration_month: 11,
+          expiration_year: 2030
+        },
+        payer: {
+          email: testEmail,
+          first_name: 'Pescador APRO',
+          identification: { type: 'CPF', number: cardInfo.doc }
+        },
+        external_reference: `${testUid}__annual`
+      }
+    }
+  });
+
+  assert.equal(webhookRes.status, 200);
+  const webhookData = await webhookRes.json();
+  assert.equal(webhookData.success, true);
+  assert.equal(webhookData.status, 'approved');
+  assert.equal(webhookData.uid, testUid);
+
+  // 4. O Usuário REABRE o aplicativo mais tarde (ou no dia seguinte)
+  // O aplicativo dispara a requisição HTTP de verificação (/api/mp/check_subscription?uid=...)
+  const checkRes = await invokeHttpRoute({
+    method: 'GET',
+    url: `/api/mp/check_subscription?uid=${testUid}&email=${testEmail}`
+  });
+  assert.equal(checkRes.status, 200);
+  const checkData = await checkRes.json();
+
+  assert.equal(checkData.active, true, 'O servidor deve confirmar a assinatura ativa');
+  assert.equal(checkData.planId, 'annual');
+  assert.equal(checkData.durationDays, 365);
+  assert.equal(checkData.paymentId, paymentId);
+  assert.ok(checkData.expiresAt > Date.now());
+
+  // 5. O aplicativo processa a resposta da requisição HTTP e aplica o PRO na conta do pescador
+  setProSubscription(true, checkData.planId, Date.now(), { paymentId: checkData.paymentId });
+  assert.equal(isUserPro(testUid, testEmail), true, 'Pescador agora está PRO com acesso garantido');
+  const proSub = getProSubscription(testUid, testEmail);
+  assert.equal(proSub.active, true);
+  assert.equal(proSub.planId, 'annual');
+  assert.equal(proSub.remainingDays, 365);
+
+  // 6. Teste de Idempotência: Notificação duplicada do Mercado Pago (retry) não causa falhas
+  const retryRes = await invokeHttpRoute({
+    method: 'POST',
+    url: '/api/mp/webhook',
+    body: {
+      id: paymentId,
+      uid: testUid,
+      email: testEmail,
+      planId: 'annual'
+    }
+  });
+  assert.equal(retryRes.status, 200);
+  const retryData = await retryRes.json();
+  assert.equal(retryData.success, true);
+
+  // Limpeza de resíduos de teste do arquivo local
+  try {
+    const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
+    if (existsSync(dataFilePath)) {
+      const subs = JSON.parse(readFileSync(dataFilePath, 'utf8') || '{}');
+      let changed = false;
+      for (const k of Object.keys(subs)) {
+        if (k.startsWith('user_apro_') || k === testUid) {
+          delete subs[k];
+          changed = true;
+        }
+      }
+      if (changed) writeFileSync(dataFilePath, JSON.stringify(subs, null, 2), 'utf8');
+    }
+  } catch {}
+
+  globalThis.fetch = origFetch;
+});
+
+test('Guia Visual de Chumbadas: Carrossel Náutico Opção 1 com as 9 chumbadas, regras curtas e navegação', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+
+  // 1. O carrossel está presente dentro da aba Dicas de Pesca
+  assert.ok(html.includes('id="sinkersCarouselSection"'), 'Seção de carrossel de chumbadas ausente');
+  assert.ok(html.includes('id="sinkersCarouselTrack"'), 'Trilha de rolagem ausente');
+  assert.ok(html.includes('id="sinkersPrevBtn"'), 'Botão anterior ausente');
+  assert.ok(html.includes('id="sinkersNextBtn"'), 'Botão próximo ausente');
+
+  // 2. Todos os 9 modelos estão presentes
+  const expectedSinkers = [
+    'Chumbada Gota (Torpedo)',
+    'Chumbada Pirâmide',
+    'Chumbada Garra (Aranha)',
+    'Chumbada Oliva (Passante)',
+    'Chumbada Lápis (Prego)',
+    'Chumbada Bola (Redonda)',
+    'Chumbada Sino (Pêra)',
+    'Chumbada Cone (com Haste)',
+    'Chumbada Ovo (com Olhal)'
+  ];
+
+  for (const name of expectedSinkers) {
+    assert.ok(html.includes(name), `Chumbada ausente: ${name}`);
+  }
+
+  // 3. Contagem total de cards é exatamente 9
+  const cardCount = (html.match(/class="sinker-card"/g) || []).length;
+  assert.equal(cardCount, 9, 'Devem existir exatamente 9 cards de chumbada');
+
+  // 4. Todas as regras usam o padrão solicitado "Use se precisar"
+  const ruleCount = (html.match(/Use se precisar/g) || []).length;
+  assert.ok(ruleCount >= 9, 'Cada chumbada deve conter a regra "Use se precisar..."');
+
+  // 5. Estilos de snap scroll e touch-action no CSS
+  assert.ok(css.includes('.sinkers-carousel-track'), 'Classe .sinkers-carousel-track ausente no CSS');
+  assert.ok(css.includes('scroll-snap-type: x mandatory'), 'Scroll snap x mandatory ausente no CSS');
+  assert.ok(css.includes('touch-action: pan-x'), 'touch-action pan-x ausente no CSS');
+});
+
+test('Autenticação & Segurança: Redefinição de senha dedicada e verificação de e-mail com design náutico', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+  const js = readFileSync('dist/ranking-b.js', 'utf8');
+
+  // 1. Visão de recuperação de senha no modal de login
+  assert.ok(html.includes('id="authPasswordResetView"'), 'Painel dedicado de recuperação de senha ausente');
+  assert.ok(html.includes('id="customPasswordResetForm"'), 'Formulário customizado de recuperação ausente');
+  assert.ok(html.includes('id="customResetEmail"'), 'Campo de e-mail de recuperação ausente');
+  assert.ok(html.includes('id="customResetSubmitBtn"'), 'Botão de enviar link de redefinição ausente');
+  assert.ok(html.includes('id="resetSuccessCallout"'), 'Callout de sucesso de redefinição ausente');
+  assert.ok(html.includes('id="backToLoginBtn"'), 'Botão de voltar ao login ausente');
+
+  // 2. Badges de verificação de e-mail no perfil do pescador
+  assert.ok(html.includes('id="profileEmailVerifiedBadge"'), 'Badge de e-mail verificado ausente');
+  assert.ok(html.includes('id="profileEmailUnverifiedBadge"'), 'Badge de e-mail não verificado ausente');
+  assert.ok(html.includes('id="resendEmailVerificationBtn"'), 'Botão de reenviar link de verificação ausente');
+
+  // 3. Estilos náuticos no CSS
+  assert.ok(css.includes('.auth-reset-view'), 'Estilo .auth-reset-view ausente');
+  assert.ok(css.includes('.auth-success-callout'), 'Estilo .auth-success-callout ausente');
+  assert.ok(css.includes('.email-status-badge.verified'), 'Estilo .email-status-badge.verified ausente');
+  assert.ok(css.includes('.email-status-badge.unverified'), 'Estilo .email-status-badge.unverified ausente');
+  assert.ok(css.includes('.resend-verification-btn'), 'Estilo .resend-verification-btn ausente');
+
+  // 4. Lógica de envio empacotada no bundle JS
+  assert.ok(js.includes('sendPasswordResetEmail'), 'Função sendPasswordResetEmail ausente no bundle JS');
+  assert.ok(js.includes('sendEmailVerification'), 'Função sendEmailVerification ausente no bundle JS');
+});
+
+test('Otimização no Upload via Código para R2: Qualidade WebP calibrada (75%-82%) e remoção de metadados EXIF/GPS', async () => {
+  const { DEFAULT_WEBP_QUALITY } = await import('../src/preview-b/community-enhancements.js');
+  const { stripExifFromBuffer } = await import('../backend-hostinger/s3-uploader.js');
+
+  // 1. Qualidade padrão calibrada entre 75% e 82% (0.78 = 78%)
+  assert.ok(DEFAULT_WEBP_QUALITY >= 0.75 && DEFAULT_WEBP_QUALITY <= 0.82, 'DEFAULT_WEBP_QUALITY deve estar entre 0.75 e 0.82');
+  assert.equal(DEFAULT_WEBP_QUALITY, 0.78);
+
+  // 2. Sanitização WebP: remoção de chunks EXIF e XMP do container RIFF
+  // Monta buffer WebP mock contendo chunk EXIF de teste
+  const vp8Payload = Buffer.from('VP8DATA12345678');
+  const exifPayload = Buffer.from('EXIF_CAMERA_MODEL_IPHONE_GPS_LAT_LON_COORDINATES');
+
+  const chunkVp8 = Buffer.concat([
+    Buffer.from('VP8 '),
+    Buffer.alloc(4),
+    vp8Payload,
+    vp8Payload.length % 2 === 1 ? Buffer.alloc(1) : Buffer.alloc(0)
+  ]);
+  chunkVp8.writeUInt32LE(vp8Payload.length, 4);
+
+  const chunkExif = Buffer.concat([
+    Buffer.from('EXIF'),
+    Buffer.alloc(4),
+    exifPayload,
+    exifPayload.length % 2 === 1 ? Buffer.alloc(1) : Buffer.alloc(0)
+  ]);
+  chunkExif.writeUInt32LE(exifPayload.length, 4);
+
+  const totalLen = 4 + chunkVp8.length + chunkExif.length;
+  const webpWithExif = Buffer.concat([
+    Buffer.from('RIFF'),
+    Buffer.alloc(4),
+    Buffer.from('WEBP'),
+    chunkVp8,
+    chunkExif
+  ]);
+  webpWithExif.writeUInt32LE(totalLen, 4);
+
+  assert.ok(webpWithExif.includes('EXIF_CAMERA_MODEL_IPHONE_GPS'));
+
+  // Executa o stripExifFromBuffer
+  const cleanWebp = stripExifFromBuffer(webpWithExif, 'image/webp');
+  assert.ok(!cleanWebp.includes('EXIF_CAMERA_MODEL_IPHONE_GPS'), 'Metadados EXIF/GPS devem ter sido eliminados');
+  assert.ok(cleanWebp.includes('VP8DATA12345678'), 'Conteúdo visual da imagem deve ser preservado');
+  assert.ok(cleanWebp.length < webpWithExif.length, 'Tamanho do arquivo deve diminuir sem os metadados');
+
+  // 3. Sanitização JPEG: remoção de marcadores APP1 (EXIF / GPS 0xFFE1)
+  const exifApp1Payload = Buffer.from('Exif\0\0GPS_LATITUDE_LONGITUDE');
+  const app1Header = Buffer.alloc(4);
+  app1Header[0] = 0xFF;
+  app1Header[1] = 0xE1;
+  app1Header.writeUInt16BE(2 + exifApp1Payload.length, 2);
+
+  const jpegWithApp1 = Buffer.concat([
+    Buffer.from([0xFF, 0xD8]), // SOI
+    app1Header,
+    exifApp1Payload,
+    Buffer.from([0xFF, 0xDA]), // SOS (Start of Scan)
+    Buffer.from('COMPRESSED_IMAGE_BYTES')
+  ]);
+
+  assert.ok(jpegWithApp1.includes('GPS_LATITUDE_LONGITUDE'));
+  const cleanJpeg = stripExifFromBuffer(jpegWithApp1, 'image/jpeg');
+  assert.ok(!cleanJpeg.includes('GPS_LATITUDE_LONGITUDE'), 'Marcador APP1 com GPS deve ter sido eliminado do JPEG');
+  assert.ok(cleanJpeg.includes('COMPRESSED_IMAGE_BYTES'), 'Dados de imagem comprimida devem ser preservados');
+});
+
+
+

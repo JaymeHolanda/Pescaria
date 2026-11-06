@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./versao-b.css?v=f34ca09011eb" />
+    <link rel="stylesheet" href="./versao-b.css?v=a82f9b99be77" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -420,32 +420,29 @@
               </div>
             </article>
 
-            <!-- Bloco 3: Transparência Google AdSense, Termos de Uso e LGPD -->
-            <article class="card partner-sidebar-card compliance-sidebar-card" aria-label="Conformidade Google AdSense e LGPD">
+            <!-- Bloco 3: Google AdSense Turismo Náutico, Pousadas e Barcos (Mocado para Credenciais Futuras) -->
+            <article class="card partner-sidebar-card adsense-sidebar-card adsense-tertiary-card" aria-label="Espaço Publicitário Parceiro">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">GOOGLE ADSENSE &amp; LGPD</p>
-                  <h3 class="partner-card-title">Privacidade &amp; Termos</h3>
+                  <p class="eyebrow">TURISMO NÁUTICO &amp; AVENTURA</p>
+                  <h3 class="partner-card-title">Pousadas, Barcos e Guias</h3>
                 </div>
-                <span class="compliance-pill">Conformidade</span>
+                <span class="ad-tag">Anúncio</span>
               </div>
-              <div class="compliance-card-body">
-                <p>O Maré Certa opera em conformidade com as diretrizes de editores do <strong>Google AdSense</strong> e a <strong>Lei Geral de Proteção de Dados (LGPD - Lei 13.709/18)</strong>.</p>
-                <div class="compliance-links-group">
-                  <button type="button" class="compliance-link-btn" data-open-legal="terms">
-                    <span class="legal-icon" aria-hidden="true">📜</span>
-                    <span>Termos de Uso do Serviço</span>
-                  </button>
-                  <button type="button" class="compliance-link-btn" data-open-legal="privacy">
-                    <span class="legal-icon" aria-hidden="true">🔒</span>
-                    <span>Política de Privacidade (LGPD)</span>
-                  </button>
-                  <button type="button" class="compliance-link-btn" data-open-legal="cookies">
-                    <span class="legal-icon" aria-hidden="true">🍪</span>
-                    <span>Preferências de Cookies AdSense</span>
-                  </button>
+              <div class="adsense-slot-container" id="adsenseTertiarySlot">
+                <!-- Tag Google AdSense: substitua data-ad-client e data-ad-slot após a aprovação da conta AdSense -->
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-0000000000000000"
+                     data-ad-slot="0000000003"
+                     data-ad-format="rectangle"
+                     data-full-width-responsive="true"></ins>
+                <div class="native-ad-preview">
+                  <span class="native-ad-eyebrow">EXPEDIÇÕES &amp; HOSPEDAGEM COSTEIRA</span>
+                  <strong class="native-ad-title">Passeios, Barcos e Pousadas</strong>
+                  <p class="native-ad-text">Hospedagens próximas aos melhores pontos de pesca, aluguel de barcos e guias locais da região.</p>
+                  <span class="native-ad-cta">Ver parceiros recomendados ↗</span>
                 </div>
-                <small class="compliance-ad-note">Cookies DART/DoubleClick são utilizados pelo Google para veicular anúncios personalizados aos pescadores.</small>
               </div>
             </article>
           </aside>
@@ -499,6 +496,176 @@
             <h3>Por que pescar ali</h3><p>A água em movimento pode desprender alimento das pedras; rios também transportam nutrientes. Essas estruturas podem concentrar peixes, dependendo das condições do local.</p>
             <p class="tip-caution">Arremesse nas bordas ou na areia próxima à estrutura para reduzir enroscos. Mantenha distância de pedras molhadas e de desembocaduras com corrente forte.</p>
           </article>
+        </section>
+
+        <!-- GUIA VISUAL DE CHUMBADAS · SURFCASTING (OPÇÃO 1: CARD FLOW NÁUTICO) -->
+        <section id="sinkersCarouselSection" class="sinkers-carousel-section card" aria-labelledby="sinkersCarouselTitle">
+          <div class="sinkers-carousel-header">
+            <div class="sinkers-header-titles">
+              <span class="eyebrow">⚓ GUIA VISUAL DE CHUMBADAS · SURFCASTING &amp; PRAIA</span>
+              <h2 id="sinkersCarouselTitle">Qual chumbada usar no seu mar?</h2>
+              <p class="sinkers-subtitle">Deslize para os lados para escolher o formato ideal para cada condição de vento, repuxo e tipo de fundo.</p>
+            </div>
+            <div class="sinkers-nav-controls" aria-label="Navegação do carrossel de chumbadas">
+              <button id="sinkersPrevBtn" class="sinkers-nav-btn" type="button" aria-label="Chumbada anterior">‹</button>
+              <button id="sinkersNextBtn" class="sinkers-nav-btn" type="button" aria-label="Próxima chumbada">›</button>
+            </div>
+          </div>
+
+          <div class="sinkers-carousel-track" id="sinkersCarouselTrack" role="region" aria-label="Carrossel de tipos de chumbada">
+            <!-- 1. Gota (Torpedo) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-distance">🚀 Máxima Distância</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-gota.jpg" alt="Chumbada Gota Torpedo" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Gota (Torpedo)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de arremessos longos (máxima distância) em praias com mar calmo a moderado.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo a Médio</span>
+                <span>🏖️ Fundo: Areia Limpa</span>
+              </div>
+            </article>
+
+            <!-- 2. Pirâmide -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-holding">📐 Fixação em Repuxo</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-piramide.jpg" alt="Chumbada Pirâmide" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Pirâmide</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar fixar e travar a isca na areia fofa com correnteza ou repuxo moderado.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Correnteza Moderada</span>
+                <span>🏖️ Fundo: Areia Fofa</span>
+              </div>
+            </article>
+
+            <!-- 3. Garra (Aranha) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-storm">⚓ Ancoragem Extrema</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-garra.png" alt="Chumbada Garra Aranha" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Garra (Aranha)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar ancorar a linha em mar agitado, ressaca pesada ou corrente lateral severa.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Ressaca / Bravo</span>
+                <span>🏖️ Fundo: Canal Fundo</span>
+              </div>
+            </article>
+
+            <!-- 4. Oliva (Passante) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-sensitive">🔘 Sensibilidade Livre</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-oliva.jpg" alt="Chumbada Oliva Passante" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Oliva (Passante)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de sensibilidade máxima para peixes manhosos; a linha corre solta sem peso.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo / Repouso</span>
+                <span>🏖️ Fundo: Misto / Rochas</span>
+              </div>
+            </article>
+
+            <!-- 5. Lápis (Prego) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-rocks">🪨 Anti-Enrosco</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-lapis.png" alt="Chumbada Lápis Prego" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Lápis (Prego)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar pescar em fundo de pedras, lajes ou cascalho sem prender nem enroscar.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Moderado</span>
+                <span>🏖️ Fundo: Pedras / Lajes</span>
+              </div>
+            </article>
+
+            <!-- 6. Bola (Redonda) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-rolling">🔄 Pesca de Rodada</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-bola.jpg" alt="Chumbada Bola Redonda" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Bola (Redonda)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar fazer a isca rolar com a correnteza varrendo os canais de pesca.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Correnteza Contínua</span>
+                <span>🏖️ Fundo: Canal de Areia</span>
+              </div>
+            </article>
+
+            <!-- 7. Sino (Pêra) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-deep">🎯 Descida Rápida</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-pera.jpg" alt="Chumbada Sino Pêra" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Sino (Pêra)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar que a chumbada chegue rápido ao fundo mantendo a linha aprumada.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Médio / Poitas</span>
+                <span>🏖️ Fundo: Areia / Canal</span>
+              </div>
+            </article>
+
+            <!-- 8. Cone (com Haste) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-shore">🏖️ Praia de Tombo</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-cone.jpg" alt="Chumbada Cone com Haste" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Cone (com Haste)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de ancoragem rápida e arremesso alinhado em praia de tombo.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Ondas Pesadas</span>
+                <span>🏖️ Fundo: Areia Grossa</span>
+              </div>
+            </article>
+
+            <!-- 9. Ovo (com Olhal) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-quick">⚡ Troca Rápida</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-ovo.jpg" alt="Chumbada Ovo com Olhal" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Ovo (com Olhal)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de boa estabilidade na areia com montagem rápida no rotor ou grampo.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo a Médio</span>
+                <span>🏖️ Fundo: Areia Plana</span>
+              </div>
+            </article>
+          </div>
         </section>
       </main>
 
@@ -699,7 +866,9 @@
 
       <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountTitle">
         <button id="closeAccount" class="close-dialog" type="button" aria-label="Fechar">×</button>
-        <div id="authForms"><p class="eyebrow">SUA CONTA</p><h2 id="accountTitle">Bem-vindo a bordo</h2><div class="auth-switch"><button id="loginMode" type="button" aria-pressed="true">Entrar</button><button id="signupMode" type="button" aria-pressed="false">Criar conta</button></div>
+        <div id="authForms">
+        <div id="authFormsMain">
+          <p class="eyebrow">SUA CONTA</p><h2 id="accountTitle">Bem-vindo a bordo</h2><div class="auth-switch"><button id="loginMode" type="button" aria-pressed="true">Entrar</button><button id="signupMode" type="button" aria-pressed="false">Criar conta</button></div>
           <form id="authForm">
             <label id="nameField" hidden>Nome público<input name="displayName" maxlength="40" minlength="2" autocomplete="nickname" /></label>
             <label>E-mail<input name="email" type="email" required autocomplete="email" /></label>
@@ -719,7 +888,43 @@
               </button>
             </div>
           </form>
-          <button id="resetPassword" class="text-button" type="button">Esqueci minha senha</button>
+                  <div class="auth-extra-links">
+            <button id="resetPassword" class="text-button forgot-pwd-link" type="button">Esqueci minha senha</button>
+          </div>
+        </div>
+
+        <!-- MODO RECUPERAÇÃO DE SENHA DEDICADO -->
+        <div id="authPasswordResetView" class="auth-reset-view" hidden>
+          <div class="auth-reset-header">
+            <span class="eyebrow">🔑 RECUPERAÇÃO DE ACESSO · MARÉ CERTA</span>
+            <h2 class="auth-reset-title">Redefinir sua senha</h2>
+            <p class="auth-reset-desc">Informe o e-mail cadastrado na sua conta. Enviaremos um link seguro para você definir uma nova senha.</p>
+          </div>
+
+          <form id="customPasswordResetForm" class="auth-reset-form">
+            <label>
+              <span>E-mail cadastrado</span>
+              <input id="customResetEmail" type="email" required placeholder="seu-email@exemplo.com" autocomplete="email" />
+            </label>
+            <button id="customResetSubmitBtn" class="primary-button reset-submit-btn" type="submit">
+              <span>Enviar link de redefinição ✉️</span>
+            </button>
+          </form>
+
+          <div id="resetSuccessCallout" class="auth-success-callout" hidden>
+            <span class="callout-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Link enviado com sucesso!</strong>
+              <p id="resetSuccessText">Verifique sua caixa de entrada (e a pasta de spam) para cadastrar sua nova senha.</p>
+            </div>
+          </div>
+
+          <p id="resetErrorMessage" class="form-message" role="status"></p>
+
+          <button id="backToLoginBtn" class="text-button back-to-login-btn" type="button">
+            ← Voltar para o login
+          </button>
+        </div>
         </div>
         <div id="accountProfile" class="rich-account-profile" hidden>
           <div id="myRichProfileContainer" class="my-rich-profile">
@@ -737,7 +942,13 @@
                   <h2 id="profileName"></h2>
                   <span id="myProfileProBadge" class="free-member-badge">🔒 GRATUITO</span>
                 </div>
-                <p id="profileEmail" class="my-profile-email"></p>
+                <div class="my-profile-email-row">
+                  <p id="profileEmail" class="my-profile-email"></p>
+                  <span id="profileEmailVerifiedBadge" class="email-status-badge verified" hidden>✓ E-mail verificado</span>
+                  <span id="profileEmailUnverifiedBadge" class="email-status-badge unverified" hidden>⚠️ Não verificado</span>
+                  <button id="resendEmailVerificationBtn" class="resend-verification-btn" type="button" hidden>Reenviar link</button>
+                </div>
+                <p id="resendVerificationMsg" class="verification-toast-msg" hidden></p>
                 <div class="my-profile-loc-container">
                   <p id="myProfileLocationBadge" class="my-profile-loc">📍 Adicione sua localidade abaixo</p>
                   <button type="button" id="myProfileForecastLinkBtn" class="profile-loc-link-btn" title="Abrir previsão da praia no Início" hidden>🎣 Ver previsão no Início</button>
@@ -1473,8 +1684,8 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./app-b.js?v=89bfb0b9bb3a"></script>
+    <script type="module" src="./app-b.js?v=cf58462a99fa"></script>
     <script type="module" src="./tabs.js?v=7304aae89695"></script>
-    <script type="module" src="./ranking-b.js?v=e82d6f691275"></script>
+    <script type="module" src="./ranking-b.js?v=1e977f8c13b7"></script>
   </body>
 </html>

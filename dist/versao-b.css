@@ -12,22 +12,22 @@
 }
 
 /* ============================================================
-   TRAVA DE APP NATIVO (PWA): ZERO ARRASTE LATERAL E BOUNCE
-   Bloqueia o balanço lateral, swipe navigation de voltar/avançar
-   e garante sensação de aplicativo nativo rígido e fluido
+   SEPARAÇÃO RESPONSIVA: MOBILE & TABLET (TOUCH/PWA) vs DESKTOP (MOUSE SCROLL)
+   Bloqueia arraste lateral indesejado no mobile/tablet sem travar
+   a rodinha e o scroll do mouse no desktop.
    ============================================================ */
-html, body {
+html {
   width: 100%;
   max-width: 100vw;
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
   overflow-x: hidden;
-  overscroll-behavior-x: none;
-  overscroll-behavior-y: contain;
-  touch-action: pan-y;
-  -webkit-overflow-scrolling: touch;
-  -webkit-tap-highlight-color: transparent;
 }
 
 body {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
   background:
     radial-gradient(ellipse at 90% 0%, rgba(32, 114, 130, 0.38), transparent 45%),
     radial-gradient(ellipse at 10% 22%, rgba(77, 225, 193, 0.1), transparent 40%),
@@ -36,20 +36,83 @@ body {
 body::before { opacity: .1; background-size: 36px 36px; }
 .shell { width: min(1440px, calc(100% - 48px)); margin: 0 auto; max-width: 100vw; box-sizing: border-box; }
 
-/* Permite rolagem horizontal livre apenas em barras e tabelas específicas */
-.spot-quick-bar,
-.table-scroll,
-.marine-window-tabs,
-.cropper-ratios-bar,
-.quick-species-bar {
-  touch-action: pan-x pan-y !important;
-  overscroll-behavior-x: contain !important;
-  -webkit-overflow-scrolling: touch !important;
+/* 1. DISPOSITIVOS MOBILE E TABLET (Telas até 1024px ou Touch Screen)
+   Trava de App Nativo PWA: zero balanço lateral, rolagem vertical fluida via touch */
+@media (max-width: 1024px), (pointer: coarse) {
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Permite rolagem horizontal livre apenas em barras e tabelas específicas */
+  .spot-quick-bar,
+  .table-scroll,
+  .marine-window-tabs,
+  .cropper-ratios-bar,
+  .quick-species-bar {
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Evita duplo toque com atraso e zoom acidental em botões e links */
+  button, a, input, select, textarea, [role="button"], [role="tab"] {
+    touch-action: manipulation;
+  }
 }
 
-/* Evita duplo toque com atraso e zoom acidental em botões e links */
-button, a, input, select, textarea, [role="button"], [role="tab"] {
-  touch-action: manipulation;
+/* 2. DESKTOP (Telas a partir de 1025px e com Mouse / Trackpad de Precisão)
+   Scroll do mouse 100% livre, responsivo e destravado (sem travas touch ou overscroll) */
+@media (min-width: 1025px) and (pointer: fine) {
+  html {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: visible;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+    touch-action: auto;
+  }
+
+  button, a, input, select, textarea, [role="button"], [role="tab"] {
+    touch-action: auto;
+  }
+
+  .spot-quick-bar,
+  .table-scroll,
+  .marine-window-tabs,
+  .cropper-ratios-bar,
+  .quick-species-bar {
+    touch-action: auto !important;
+    overscroll-behavior: auto !important;
+  }
+
+  .shell {
+    width: min(1440px, calc(100% - 64px));
+    margin: 0 auto;
+  }
+
+  .admin-shell {
+    max-width: 1140px;
+    width: calc(100% - 48px);
+    margin: 0 auto;
+  }
+
+  .admin-pro-page-panel {
+    padding: 32px 36px;
+    border-radius: 22px;
+  }
 }
 
 /* ============================================================
@@ -4220,15 +4283,26 @@ a.profile-social-pill:hover {
 }
 
 .admin-pro-dialog {
-  max-width: 760px;
-  width: calc(100% - 28px);
+  max-width: 860px;
+  width: min(860px, calc(100vw - 32px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
-.admin-shell { max-width: 900px; margin: 0 auto; }
+.account-dialog {
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-shell { max-width: 1140px; width: calc(100% - 32px); margin: 0 auto; }
 .admin-login-card,
 .admin-pro-page-panel {
-  margin: 32px auto;
+  margin: 28px auto;
   padding: 28px;
   border-radius: 20px;
+  width: 100%;
 }
 .admin-login-card { max-width: 420px; }
 .admin-login-card h1 { margin: 6px 0 18px; font: 800 1.5rem Manrope, sans-serif; color: #fff; }
@@ -4876,15 +4950,43 @@ a.profile-social-pill:hover {
   color: #032218;
 }
 
-@media (max-width: 720px) {
-  .admin-kpi-strip,
+@media (max-width: 900px) {
+  .admin-kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .admin-kpi-strip {
     grid-template-columns: 1fr;
   }
   .admin-self-quick-bar,
   .admin-user-row {
     flex-direction: column;
     align-items: stretch;
+  }
+  .admin-users-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-filter-pills {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-shell {
+    width: 100%;
+    padding: 0 10px;
+  }
+  .admin-login-card,
+  .admin-pro-page-panel {
+    margin: 16px auto;
+    padding: 18px 14px;
+    border-radius: 16px;
   }
 }
 
@@ -5046,6 +5148,18 @@ a.profile-social-pill:hover {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.admin-reports-toolbar {
+  margin-bottom: 14px;
+}
+.admin-report-reopen-btn {
+  background: rgba(85, 236, 211, 0.15);
+  border-color: rgba(85, 236, 211, 0.4);
+  color: #55ecd3;
+}
+.admin-report-reopen-btn:hover {
+  background: rgba(85, 236, 211, 0.3);
+  color: #ffffff;
 }
 .admin-reports-list {
   display: flex;
@@ -6994,9 +7108,45 @@ a.profile-social-pill:hover {
   color: #94a3b8;
 }
 
+.sargassum-percent-badge.is-pro-locked {
+  background: linear-gradient(135deg, rgba(246, 196, 69, 0.2), rgba(8, 30, 42, 0.9));
+  border: 1px solid rgba(246, 196, 69, 0.6);
+  color: #f6c445;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-weight: 800;
+}
+.sargassum-percent-badge.is-pro-locked:hover {
+  background: linear-gradient(135deg, rgba(246, 196, 69, 0.32), rgba(8, 30, 42, 0.95));
+  border-color: #f6c445;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(246, 196, 69, 0.25);
+}
+
 .sargassum-count-text {
   font-size: 0.75rem;
   color: #8faab1;
+}
+
+.sargassum-count-text.is-pro-locked {
+  color: #f6c445;
+  opacity: 0.88;
+  cursor: pointer;
+  font-weight: 700;
+}
+.sargassum-count-text.is-pro-locked:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.pro-inline-link {
+  color: #f6c445;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pro-inline-link:hover {
+  color: #ffd978;
 }
 
 .sargassum-vote-bottom-row {
@@ -7041,6 +7191,14 @@ a.profile-social-pill:hover {
   font-size: 0.76rem;
   font-weight: 800;
   color: inherit;
+}
+
+.sargassum-pill-btn .pill-count.is-pro-locked {
+  background: rgba(246, 196, 69, 0.16);
+  color: #f6c445;
+  border: 1px solid rgba(246, 196, 69, 0.45);
+  font-size: 0.72rem;
+  padding: 1px 6px;
 }
 
 .sargassum-pill-btn.is-agree:hover:not(:disabled) {
@@ -7607,3 +7765,449 @@ a.profile-social-pill:hover {
 .danger-cancel-btn:hover {
   color: #e2e8f0;
 }
+
+/* ========================================================
+   CARROSSEL NÁUTICO DE CHUMBADAS · SURFCASTING & PRAIA (OPÇÃO 1)
+   ======================================================== */
+.sinkers-carousel-section {
+  margin-top: 28px;
+  margin-bottom: 24px;
+  background: linear-gradient(175deg, rgba(12, 32, 51, 0.95) 0%, rgba(7, 21, 36, 0.98) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: var(--radius-lg, 16px);
+  padding: 24px 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+.sinkers-carousel-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent);
+}
+.sinkers-carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.sinkers-header-titles {
+  flex: 1 1 300px;
+}
+.sinkers-header-titles .eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--sea-cyan, #38bdf8);
+  margin-bottom: 4px;
+}
+.sinkers-header-titles h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px 0;
+}
+.sinkers-subtitle {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+.sinkers-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sinkers-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(16, 42, 67, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+  font-size: 1.4rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.sinkers-nav-btn:hover {
+  background: #38bdf8;
+  color: #06121e;
+  border-color: #38bdf8;
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+}
+.sinkers-nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* Trilha com scroll snap */
+.sinkers-carousel-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 6px 4px 16px 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) rgba(10, 26, 43, 0.4);
+  touch-action: pan-x;
+}
+.sinkers-carousel-track::-webkit-scrollbar {
+  height: 6px;
+}
+.sinkers-carousel-track::-webkit-scrollbar-track {
+  background: rgba(10, 26, 43, 0.4);
+  border-radius: 999px;
+}
+.sinkers-carousel-track::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+}
+.sinkers-carousel-track::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+/* Card individual */
+.sinker-card {
+  flex: 0 0 270px;
+  scroll-snap-align: start;
+  background: linear-gradient(175deg, rgba(16, 42, 67, 0.9) 0%, rgba(10, 25, 41, 0.95) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sinker-card:hover {
+    border-color: #38bdf8;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+  }
+}
+@media (max-width: 640px) {
+  .sinker-card {
+    flex: 0 0 82vw;
+    max-width: 290px;
+  }
+}
+
+/* Badges temáticas */
+.sinker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  align-self: flex-start;
+}
+.badge-distance { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+.badge-holding { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+.badge-storm { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+.badge-sensitive { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+.badge-rocks { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+.badge-rolling { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.35); }
+.badge-deep { background: rgba(234, 179, 8, 0.15); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.35); }
+.badge-shore { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.35); }
+.badge-quick { background: rgba(45, 212, 191, 0.15); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.35); }
+
+/* Moldura da imagem */
+.sinker-img-wrap {
+  width: 100%;
+  height: 155px;
+  background: #ffffff;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.08);
+}
+.sinker-img-wrap img {
+  max-width: 86%;
+  max-height: 86%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sinker-card:hover .sinker-img-wrap img {
+    transform: scale(1.08);
+  }
+}
+
+.sinker-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+}
+
+/* Callout da regra curta e direta */
+.sinker-rule-callout {
+  background: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid #38bdf8;
+  padding: 8px 10px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 12px;
+  flex-grow: 1;
+}
+.sinker-rule-label {
+  display: block;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+.sinker-rule-text {
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.sinker-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ========================================================
+   REDEFINIÇÃO DE SENHA & VERIFICAÇÃO DE E-MAIL (AUTH UX)
+   ======================================================== */
+.auth-extra-links {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.forgot-pwd-link {
+  color: #38bdf8;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease, text-decoration 0.2s ease;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
+}
+.forgot-pwd-link:hover {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+
+/* Painel dedicado de recuperação de senha */
+.auth-reset-view {
+  animation: authFadeIn 0.25s ease;
+}
+@keyframes authFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-reset-header {
+  margin-bottom: 18px;
+}
+.auth-reset-header .eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+.auth-reset-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 6px 0;
+}
+.auth-reset-desc {
+  font-size: 0.88rem;
+  color: #94a3b8;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.auth-reset-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.auth-reset-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.auth-reset-form input {
+  background: #071524;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  color: #fff;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-reset-form input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.reset-submit-btn {
+  margin-top: 4px;
+  padding: 12px;
+  font-weight: 700;
+  width: 100%;
+}
+
+/* Callout de Sucesso Náutico */
+.auth-success-callout {
+  margin-top: 16px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-left: 4px solid #10b981;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #e2e8f0;
+  animation: authFadeIn 0.3s ease;
+}
+.auth-success-callout .callout-icon {
+  font-size: 1.2rem;
+  color: #34d399;
+  font-weight: 800;
+  line-height: 1;
+  margin-top: 2px;
+}
+.auth-success-callout strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #34d399;
+  margin-bottom: 4px;
+}
+.auth-success-callout p {
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.back-to-login-btn {
+  margin-top: 18px;
+  color: #38bdf8;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: all 0.2s;
+}
+.back-to-login-btn:hover {
+  color: #7dd3fc;
+  transform: translateX(-3px);
+}
+
+/* Badges de verificação de e-mail no perfil */
+.my-profile-email-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.email-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.email-status-badge.verified {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+.email-status-badge.unverified {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+}
+
+.resend-verification-btn {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.resend-verification-btn:hover:not(:disabled) {
+  background: #38bdf8;
+  color: #06121e;
+  border-color: #38bdf8;
+}
+.resend-verification-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.verification-toast-msg {
+  font-size: 0.78rem;
+  color: #34d399;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+

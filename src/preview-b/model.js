@@ -1183,9 +1183,19 @@ export function getProRemainingDays(sub = {}, now = Date.now()) {
 export function formatProDurationLabel(sub = {}, now = Date.now()) {
   const rem = sub?.remainingDays ?? getProRemainingDays(sub, now);
   if (rem <= 0) return '0 dias';
-  if (rem >= 390) {
+  if (sub?.isVitalicio || sub?.planId === 'vip_vitalicio' || rem >= 3000) {
+    return 'Vitalício';
+  }
+  // Se for upgrade Mercado Pago: Mensal (~30 dias) + Anual (+365 dias) acumulado
+  if (rem >= 390 && rem < 500) {
     const extraMonths = Math.max(1, Math.round((rem - 365) / 30));
     return `1 ano + ${extraMonths} ${extraMonths === 1 ? 'mês' : 'meses'} (${rem} dias)`;
+  }
+  if (rem >= 350 && rem < 390) {
+    return `1 ano (${rem} dias)`;
+  }
+  if (rem >= 25 && rem <= 35) {
+    return `1 mês (${rem} dias)`;
   }
   return `${rem} dia${rem === 1 ? '' : 's'}`;
 }

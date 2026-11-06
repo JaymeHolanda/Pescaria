@@ -293,32 +293,29 @@ const rightPartnerSidebarHtml = `<aside id="partnerSidebar" class="b-partner-sid
               </div>
             </article>
 
-            <!-- Bloco 3: Transparência Google AdSense, Termos de Uso e LGPD -->
-            <article class="card partner-sidebar-card compliance-sidebar-card" aria-label="Conformidade Google AdSense e LGPD">
+            <!-- Bloco 3: Google AdSense Turismo Náutico, Pousadas e Barcos (Mocado para Credenciais Futuras) -->
+            <article class="card partner-sidebar-card adsense-sidebar-card adsense-tertiary-card" aria-label="Espaço Publicitário Parceiro">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">GOOGLE ADSENSE &amp; LGPD</p>
-                  <h3 class="partner-card-title">Privacidade &amp; Termos</h3>
+                  <p class="eyebrow">TURISMO NÁUTICO &amp; AVENTURA</p>
+                  <h3 class="partner-card-title">Pousadas, Barcos e Guias</h3>
                 </div>
-                <span class="compliance-pill">Conformidade</span>
+                <span class="ad-tag">Anúncio</span>
               </div>
-              <div class="compliance-card-body">
-                <p>O Maré Certa opera em conformidade com as diretrizes de editores do <strong>Google AdSense</strong> e a <strong>Lei Geral de Proteção de Dados (LGPD - Lei 13.709/18)</strong>.</p>
-                <div class="compliance-links-group">
-                  <button type="button" class="compliance-link-btn" data-open-legal="terms">
-                    <span class="legal-icon" aria-hidden="true">📜</span>
-                    <span>Termos de Uso do Serviço</span>
-                  </button>
-                  <button type="button" class="compliance-link-btn" data-open-legal="privacy">
-                    <span class="legal-icon" aria-hidden="true">🔒</span>
-                    <span>Política de Privacidade (LGPD)</span>
-                  </button>
-                  <button type="button" class="compliance-link-btn" data-open-legal="cookies">
-                    <span class="legal-icon" aria-hidden="true">🍪</span>
-                    <span>Preferências de Cookies AdSense</span>
-                  </button>
+              <div class="adsense-slot-container" id="adsenseTertiarySlot">
+                <!-- Tag Google AdSense: substitua data-ad-client e data-ad-slot após a aprovação da conta AdSense -->
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-0000000000000000"
+                     data-ad-slot="0000000003"
+                     data-ad-format="rectangle"
+                     data-full-width-responsive="true"></ins>
+                <div class="native-ad-preview">
+                  <span class="native-ad-eyebrow">EXPEDIÇÕES &amp; HOSPEDAGEM COSTEIRA</span>
+                  <strong class="native-ad-title">Passeios, Barcos e Pousadas</strong>
+                  <p class="native-ad-text">Hospedagens próximas aos melhores pontos de pesca, aluguel de barcos e guias locais da região.</p>
+                  <span class="native-ad-cta">Ver parceiros recomendados ↗</span>
                 </div>
-                <small class="compliance-ad-note">Cookies DART/DoubleClick são utilizados pelo Google para veicular anúncios personalizados aos pescadores.</small>
               </div>
             </article>
           </aside>`;
@@ -452,6 +449,180 @@ const ytRecommendationHtml = `<aside class="tips-youtube-card" aria-labelledby="
 const safetyAsideRegex = /<aside class="tips-safety" aria-labelledby="tipsSafetyTitle">[\s\S]*?<\/aside>/;
 if (!safetyAsideRegex.test(html)) throw new Error('Bloco tips-safety não encontrado no HTML.');
 html = html.replace(safetyAsideRegex, ytRecommendationHtml);
+
+// Carrossel Náutico de Chumbadas · Surfcasting & Praia (Opção 1: Card Flow Náutico)
+const sinkersCarouselHtml = `        <!-- GUIA VISUAL DE CHUMBADAS · SURFCASTING (OPÇÃO 1: CARD FLOW NÁUTICO) -->
+        <section id="sinkersCarouselSection" class="sinkers-carousel-section card" aria-labelledby="sinkersCarouselTitle">
+          <div class="sinkers-carousel-header">
+            <div class="sinkers-header-titles">
+              <span class="eyebrow">⚓ GUIA VISUAL DE CHUMBADAS · SURFCASTING &amp; PRAIA</span>
+              <h2 id="sinkersCarouselTitle">Qual chumbada usar no seu mar?</h2>
+              <p class="sinkers-subtitle">Deslize para os lados para escolher o formato ideal para cada condição de vento, repuxo e tipo de fundo.</p>
+            </div>
+            <div class="sinkers-nav-controls" aria-label="Navegação do carrossel de chumbadas">
+              <button id="sinkersPrevBtn" class="sinkers-nav-btn" type="button" aria-label="Chumbada anterior">‹</button>
+              <button id="sinkersNextBtn" class="sinkers-nav-btn" type="button" aria-label="Próxima chumbada">›</button>
+            </div>
+          </div>
+
+          <div class="sinkers-carousel-track" id="sinkersCarouselTrack" role="region" aria-label="Carrossel de tipos de chumbada">
+            <!-- 1. Gota (Torpedo) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-distance">🚀 Máxima Distância</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-gota.jpg" alt="Chumbada Gota Torpedo" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Gota (Torpedo)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de arremessos longos (máxima distância) em praias com mar calmo a moderado.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo a Médio</span>
+                <span>🏖️ Fundo: Areia Limpa</span>
+              </div>
+            </article>
+
+            <!-- 2. Pirâmide -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-holding">📐 Fixação em Repuxo</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-piramide.jpg" alt="Chumbada Pirâmide" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Pirâmide</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar fixar e travar a isca na areia fofa com correnteza ou repuxo moderado.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Correnteza Moderada</span>
+                <span>🏖️ Fundo: Areia Fofa</span>
+              </div>
+            </article>
+
+            <!-- 3. Garra (Aranha) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-storm">⚓ Ancoragem Extrema</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-garra.png" alt="Chumbada Garra Aranha" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Garra (Aranha)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar ancorar a linha em mar agitado, ressaca pesada ou corrente lateral severa.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Ressaca / Bravo</span>
+                <span>🏖️ Fundo: Canal Fundo</span>
+              </div>
+            </article>
+
+            <!-- 4. Oliva (Passante) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-sensitive">🔘 Sensibilidade Livre</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-oliva.jpg" alt="Chumbada Oliva Passante" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Oliva (Passante)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de sensibilidade máxima para peixes manhosos; a linha corre solta sem peso.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo / Repouso</span>
+                <span>🏖️ Fundo: Misto / Rochas</span>
+              </div>
+            </article>
+
+            <!-- 5. Lápis (Prego) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-rocks">🪨 Anti-Enrosco</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-lapis.png" alt="Chumbada Lápis Prego" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Lápis (Prego)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar pescar em fundo de pedras, lajes ou cascalho sem prender nem enroscar.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Moderado</span>
+                <span>🏖️ Fundo: Pedras / Lajes</span>
+              </div>
+            </article>
+
+            <!-- 6. Bola (Redonda) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-rolling">🔄 Pesca de Rodada</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-bola.jpg" alt="Chumbada Bola Redonda" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Bola (Redonda)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar fazer a isca rolar com a correnteza varrendo os canais de pesca.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Correnteza Contínua</span>
+                <span>🏖️ Fundo: Canal de Areia</span>
+              </div>
+            </article>
+
+            <!-- 7. Sino (Pêra) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-deep">🎯 Descida Rápida</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-pera.jpg" alt="Chumbada Sino Pêra" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Sino (Pêra)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar que a chumbada chegue rápido ao fundo mantendo a linha aprumada.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Médio / Poitas</span>
+                <span>🏖️ Fundo: Areia / Canal</span>
+              </div>
+            </article>
+
+            <!-- 8. Cone (com Haste) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-shore">🏖️ Praia de Tombo</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-cone.jpg" alt="Chumbada Cone com Haste" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Cone (com Haste)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de ancoragem rápida e arremesso alinhado em praia de tombo.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Ondas Pesadas</span>
+                <span>🏖️ Fundo: Areia Grossa</span>
+              </div>
+            </article>
+
+            <!-- 9. Ovo (com Olhal) -->
+            <article class="sinker-card">
+              <span class="sinker-badge badge-quick">⚡ Troca Rápida</span>
+              <div class="sinker-img-wrap">
+                <img src="./assets/chumbadas/chumbada-ovo.jpg" alt="Chumbada Ovo com Olhal" loading="lazy" />
+              </div>
+              <h3 class="sinker-name">Chumbada Ovo (com Olhal)</h3>
+              <div class="sinker-rule-callout">
+                <strong class="sinker-rule-label">FINALIDADE DIRETA</strong>
+                <p class="sinker-rule-text">Use se precisar de boa estabilidade na areia com montagem rápida no rotor ou grampo.</p>
+              </div>
+              <div class="sinker-meta-bar">
+                <span>🌊 Mar: Calmo a Médio</span>
+                <span>🏖️ Fundo: Areia Plana</span>
+              </div>
+            </article>
+          </div>
+        </section>`;
+
+const tipsGridEndMarker = '</article>\n        </section>\n      </main>';
+html = replace(html, tipsGridEndMarker, `</article>\n        </section>\n\n${sinkersCarouselHtml}\n      </main>`);
 
 // Animated loading overlay + Standalone Footer Partner Banner (antes do <footer>)
 const locationLoaderAndFooterBannerHtml = `<div id="locationLoader" class="loc-loader" role="status" aria-live="polite" hidden>
@@ -743,7 +914,13 @@ const richAccountProfileHtml = `<div id="accountProfile" class="rich-account-pro
                   <h2 id="profileName"></h2>
                   <span id="myProfileProBadge" class="free-member-badge">🔒 GRATUITO</span>
                 </div>
-                <p id="profileEmail" class="my-profile-email"></p>
+                <div class="my-profile-email-row">
+                  <p id="profileEmail" class="my-profile-email"></p>
+                  <span id="profileEmailVerifiedBadge" class="email-status-badge verified" hidden>✓ E-mail verificado</span>
+                  <span id="profileEmailUnverifiedBadge" class="email-status-badge unverified" hidden>⚠️ Não verificado</span>
+                  <button id="resendEmailVerificationBtn" class="resend-verification-btn" type="button" hidden>Reenviar link</button>
+                </div>
+                <p id="resendVerificationMsg" class="verification-toast-msg" hidden></p>
                 <div class="my-profile-loc-container">
                   <p id="myProfileLocationBadge" class="my-profile-loc">📍 Adicione sua localidade abaixo</p>
                   <button type="button" id="myProfileForecastLinkBtn" class="profile-loc-link-btn" title="Abrir previsão da praia no Início" hidden>🎣 Ver previsão no Início</button>
@@ -891,6 +1068,56 @@ const enhancedAuthFormHtml = `<form id="authForm">
           </form>`;
 
 html = replace(html, '<form id="authForm"><label id="nameField" hidden>Nome público<input name="displayName" maxlength="40" minlength="2" autocomplete="nickname" /></label><label>E-mail<input name="email" type="email" required autocomplete="email" /></label><label>Senha<input name="password" type="password" minlength="6" required autocomplete="current-password" /></label><button id="authSubmit" class="primary-button" type="submit">Entrar</button></form>', enhancedAuthFormHtml);
+
+html = replace(
+  html,
+  '<div id="authForms"><p class="eyebrow">SUA CONTA</p>',
+  '<div id="authForms">\n        <div id="authFormsMain">\n          <p class="eyebrow">SUA CONTA</p>'
+);
+
+const passwordResetViewHtml = `        <div class="auth-extra-links">
+            <button id="resetPassword" class="text-button forgot-pwd-link" type="button">Esqueci minha senha</button>
+          </div>
+        </div>
+
+        <!-- MODO RECUPERAÇÃO DE SENHA DEDICADO -->
+        <div id="authPasswordResetView" class="auth-reset-view" hidden>
+          <div class="auth-reset-header">
+            <span class="eyebrow">🔑 RECUPERAÇÃO DE ACESSO · MARÉ CERTA</span>
+            <h2 class="auth-reset-title">Redefinir sua senha</h2>
+            <p class="auth-reset-desc">Informe o e-mail cadastrado na sua conta. Enviaremos um link seguro para você definir uma nova senha.</p>
+          </div>
+
+          <form id="customPasswordResetForm" class="auth-reset-form">
+            <label>
+              <span>E-mail cadastrado</span>
+              <input id="customResetEmail" type="email" required placeholder="seu-email@exemplo.com" autocomplete="email" />
+            </label>
+            <button id="customResetSubmitBtn" class="primary-button reset-submit-btn" type="submit">
+              <span>Enviar link de redefinição ✉️</span>
+            </button>
+          </form>
+
+          <div id="resetSuccessCallout" class="auth-success-callout" hidden>
+            <span class="callout-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Link enviado com sucesso!</strong>
+              <p id="resetSuccessText">Verifique sua caixa de entrada (e a pasta de spam) para cadastrar sua nova senha.</p>
+            </div>
+          </div>
+
+          <p id="resetErrorMessage" class="form-message" role="status"></p>
+
+          <button id="backToLoginBtn" class="text-button back-to-login-btn" type="button">
+            ← Voltar para o login
+          </button>
+        </div>`;
+
+html = replace(
+  html,
+  '<button id="resetPassword" class="text-button" type="button">Esqueci minha senha</button>',
+  passwordResetViewHtml
+);
 
 // Add Fisherman Public Profile Dialog, Shareable Trophy Card Dialog AND Mercado Pago PRO Paywall Dialog right after #accountDialog
 const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" class="account-dialog fisher-profile-dialog" aria-labelledby="fisherProfileTitle">
@@ -1421,6 +1648,9 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
               <input type="checkbox" id="adminAutoRefreshCheck" checked />
               <span>A cada 15s</span>
             </label>
+            <button id="adminPurgeTestUsersBtn" class="admin-refresh-btn" type="button" title="Limpar dados e pescadores de teste do painel e cache" style="border-color:rgba(244,63,94,0.45);color:#fda4af;">
+              <span aria-hidden="true">🧹</span> <span>Limpar Dados de Teste</span>
+            </button>
           </div>
         </div>
 
@@ -1549,13 +1779,26 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
           </div>
         </section>
 
-        <section class="admin-reports-section" aria-labelledby="adminReportsTitle">
+        <section class="admin-reports-section" id="adminReportsSection" aria-labelledby="adminReportsTitle">
           <div class="admin-reports-head">
             <div>
               <h3 id="adminReportsTitle">🚨 Denúncias de Comentários Recebidas</h3>
               <p class="legal-dialog-meta">Comentários denunciados por donos de postagens e pescadores da comunidade. Veja o autor, o comentário, o relato do ocorrido e aplique a punição cabível.</p>
             </div>
-            <span id="adminReportsCountBadge" class="admin-source-tag">0 denúncias</span>
+            <span id="adminReportsCountBadge" class="admin-source-tag">0 pendente(s)</span>
+          </div>
+          <div class="admin-reports-toolbar">
+            <div class="admin-filter-pills" role="group" aria-label="Filtrar denúncias">
+              <button type="button" class="admin-filter-btn is-active" data-reports-filter="pending" aria-pressed="true">
+                🚨 Novas Denúncias (<span id="adminPendingReportsCount">0</span>)
+              </button>
+              <button type="button" class="admin-filter-btn" data-reports-filter="resolved" aria-pressed="false">
+                ✅ Resolvidas / Arquivadas (<span id="adminResolvedReportsCount">0</span>)
+              </button>
+              <button type="button" class="admin-filter-btn" data-reports-filter="all" aria-pressed="false">
+                📋 Todas (<span id="adminAllReportsCount">0</span>)
+              </button>
+            </div>
           </div>
           <div id="adminReportsList" class="admin-reports-list" role="region" aria-live="polite"></div>
         </section>
@@ -1768,7 +2011,28 @@ writeFileSync('robots.txt', robotsTxt);
 
 const swCode = `const CACHE_NAME = 'mare-certa-pwa-v5';
 const IS_LOCAL = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
-const CORE_ASSETS = ['./', './index.html', './styles.css', './versao-b.css', './app-b.js', './preview-b.js', './marine-b.js', './tides.js', './conditions.js', './tabs.js', './assets/pwa-app-icon.jpg'];
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './versao-b.css',
+  './app-b.js',
+  './preview-b.js',
+  './marine-b.js',
+  './tides.js',
+  './conditions.js',
+  './tabs.js',
+  './assets/pwa-app-icon.jpg',
+  './assets/chumbadas/chumbada-gota.jpg',
+  './assets/chumbadas/chumbada-piramide.jpg',
+  './assets/chumbadas/chumbada-garra.png',
+  './assets/chumbadas/chumbada-oliva.jpg',
+  './assets/chumbadas/chumbada-lapis.png',
+  './assets/chumbadas/chumbada-bola.jpg',
+  './assets/chumbadas/chumbada-pera.jpg',
+  './assets/chumbadas/chumbada-cone.jpg',
+  './assets/chumbadas/chumbada-ovo.jpg'
+];
 self.addEventListener('install', event => {
   if (!IS_LOCAL) {
     event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).catch(() => {}));
@@ -1810,7 +2074,7 @@ let ranking = read('src/ranking.js');
 ranking = replace(
   ranking,
   "import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile, signOut, sendPasswordResetEmail } from 'firebase/auth';",
-  "import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile, signOut, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';"
+  "import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile, signOut, sendPasswordResetEmail, sendEmailVerification, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';"
 );
 ranking = replace(
   ranking,
@@ -1917,6 +2181,8 @@ ranking = replace(
   if ($('googleAuthBtnText')) {
     $('googleAuthBtnText').textContent = next === 'signup' ? 'Criar conta com Google' : 'Entrar com Google';
   }
+  if ($('authPasswordResetView')) $('authPasswordResetView').hidden = true;
+  if ($('authFormsMain')) $('authFormsMain').hidden = false;
   $('resetPassword').hidden = next !== 'login'; message('authMessage', '');
 }`
 );
@@ -1935,6 +2201,185 @@ ranking = replace(
   }
   const emailModStatus = getUserModerationStatus(null, form.elements.email.value.trim());
   if (emailModStatus.isRestricted) return message('authMessage', emailModStatus.message, true);`
+);
+ranking = replace(
+  ranking,
+  `    if (signup) {
+      signupInProgress = true;
+      const { user } = await createUserWithEmailAndPassword(auth, form.elements.email.value.trim(), form.elements.password.value);
+      await updateProfile(user, { displayName: name });
+      // Auth may notify before updateProfile: use the chosen name for the public record.
+      await ensureProfile(user, name);
+    } else {
+      const { user } = await signInWithEmailAndPassword(auth, form.elements.email.value.trim(), form.elements.password.value);
+      await ensureProfile(user);
+    }
+    form.reset(); renderAccount(auth.currentUser); $('accountDialog').close();
+    message('captureMessage', 'Conta conectada. Você já pode registrar suas capturas.');`,
+  `    if (signup) {
+      signupInProgress = true;
+      const { user } = await createUserWithEmailAndPassword(auth, form.elements.email.value.trim(), form.elements.password.value);
+      await updateProfile(user, { displayName: name });
+      try {
+        await sendEmailVerification(user);
+      } catch (err) {
+        console.warn('Aviso: Verificação de e-mail:', err);
+      }
+      // Auth may notify before updateProfile: use the chosen name for the public record.
+      await ensureProfile(user, name);
+    } else {
+      const { user } = await signInWithEmailAndPassword(auth, form.elements.email.value.trim(), form.elements.password.value);
+      await ensureProfile(user);
+    }
+    form.reset(); renderAccount(auth.currentUser); $('accountDialog').close();
+    message('captureMessage', signup ? \`Bem-vindo(a), \${name}! Enviamos um link de confirmação para \${auth.currentUser?.email || 'seu e-mail'}.\` : 'Conta conectada. Você já pode registrar suas capturas.');`
+);
+ranking = replace(
+  ranking,
+  `  if (user) {
+    $('profileName').textContent = user.displayName || 'Minha conta'; $('profileEmail').textContent = user.email;
+    if (document.activeElement !== $('profileForm').elements.displayName) $('profileForm').elements.displayName.value = user.displayName || '';
+    if (!profileReady) message('profileStatus', 'Seu cadastro está conectado; falta salvar o perfil no ranking.');
+  }`,
+  `  function updateEmailVerificationUI(u) {
+    const vBadge = $('profileEmailVerifiedBadge');
+    const uBadge = $('profileEmailUnverifiedBadge');
+    const rBtn = $('resendEmailVerificationBtn');
+    const rMsg = $('resendVerificationMsg');
+    if (rMsg) rMsg.hidden = true;
+    if (!u || !u.email) {
+      if (vBadge) vBadge.hidden = true;
+      if (uBadge) uBadge.hidden = true;
+      if (rBtn) rBtn.hidden = true;
+      return;
+    }
+    const isV = Boolean(u.emailVerified || u.providerData?.some(p => p.providerId === 'google.com'));
+    if (vBadge) vBadge.hidden = !isV;
+    if (uBadge) uBadge.hidden = isV;
+    if (rBtn) rBtn.hidden = isV;
+  }
+
+  if (user) {
+    $('profileName').textContent = user.displayName || 'Minha conta';
+    $('profileEmail').textContent = user.email;
+    updateEmailVerificationUI(user);
+    if (document.activeElement !== $('profileForm').elements.displayName) $('profileForm').elements.displayName.value = user.displayName || '';
+    if (!profileReady) message('profileStatus', 'Seu cadastro está conectado; falta salvar o perfil no ranking.');
+  } else {
+    updateEmailVerificationUI(null);
+    if ($('authPasswordResetView')) $('authPasswordResetView').hidden = true;
+    if ($('authFormsMain')) $('authFormsMain').hidden = false;
+  }`
+);
+ranking = replace(
+  ranking,
+  `$('resetPassword').addEventListener('click', async () => {
+  const email = $('authForm').elements.email.value.trim();
+  if (!email) return message('authMessage', 'Informe seu e-mail acima para recuperar a senha.', true);
+  try { await sendPasswordResetEmail(auth, email); message('authMessage', 'Se este e-mail tiver uma conta, você receberá instruções para redefinir a senha.'); }
+  catch (error) { message('authMessage', explain(error), true); }
+});`,
+  `const resetTriggerBtn = $('resetPassword');
+const authFormsMain = $('authFormsMain');
+const authPasswordResetView = $('authPasswordResetView');
+const backToLoginBtn = $('backToLoginBtn');
+const customResetForm = $('customPasswordResetForm');
+const customResetEmail = $('customResetEmail');
+const resetSuccessCallout = $('resetSuccessCallout');
+const resetErrorMessage = $('resetErrorMessage');
+const resetSubmitBtn = $('customResetSubmitBtn');
+
+if (resetTriggerBtn && authFormsMain && authPasswordResetView) {
+  resetTriggerBtn.addEventListener('click', () => {
+    const curEmail = $('authForm')?.elements?.email?.value?.trim() || '';
+    if (customResetEmail) customResetEmail.value = curEmail;
+    if (resetSuccessCallout) resetSuccessCallout.hidden = true;
+    if (resetErrorMessage) resetErrorMessage.textContent = '';
+    authFormsMain.hidden = true;
+    authPasswordResetView.hidden = false;
+    customResetEmail?.focus();
+  });
+}
+
+if (backToLoginBtn && authFormsMain && authPasswordResetView) {
+  backToLoginBtn.addEventListener('click', () => {
+    authPasswordResetView.hidden = true;
+    authFormsMain.hidden = false;
+    if (resetErrorMessage) resetErrorMessage.textContent = '';
+  });
+}
+
+if (customResetForm) {
+  customResetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = customResetEmail?.value?.trim();
+    if (!email) return;
+
+    if (resetSubmitBtn) {
+      resetSubmitBtn.disabled = true;
+      resetSubmitBtn.textContent = 'Enviando link...';
+    }
+    if (resetErrorMessage) resetErrorMessage.textContent = '';
+    if (resetSuccessCallout) resetSuccessCallout.hidden = true;
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      if (resetSuccessCallout) {
+        resetSuccessCallout.hidden = false;
+        const textEl = $('resetSuccessText');
+        if (textEl) {
+          textEl.textContent = \`Enviamos as instruções para \${email}. Verifique sua caixa de entrada e a pasta de spam para cadastrar sua nova senha.\`;
+        }
+      }
+      customResetForm.reset();
+    } catch (err) {
+      if (resetErrorMessage) {
+        resetErrorMessage.textContent = explain(err);
+      }
+    } finally {
+      if (resetSubmitBtn) {
+        resetSubmitBtn.disabled = false;
+        resetSubmitBtn.textContent = 'Enviar link de redefinição ✉️';
+      }
+    }
+  });
+}
+
+const resendVerifBtn = $('resendEmailVerificationBtn');
+if (resendVerifBtn) {
+  resendVerifBtn.addEventListener('click', async () => {
+    const u = auth.currentUser;
+    if (!u) return;
+    resendVerifBtn.disabled = true;
+    resendVerifBtn.textContent = 'Enviando...';
+    const msgEl = $('resendVerificationMsg');
+    try {
+      await sendEmailVerification(u);
+      if (msgEl) {
+        msgEl.hidden = false;
+        msgEl.textContent = '✓ Link de confirmação reenviado para ' + u.email + '!';
+      }
+      let countdown = 60;
+      const timer = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+          resendVerifBtn.textContent = \`Aguarde (\${countdown}s)\`;
+        } else {
+          clearInterval(timer);
+          resendVerifBtn.disabled = false;
+          resendVerifBtn.textContent = 'Reenviar link';
+        }
+      }, 1000);
+    } catch (err) {
+      if (msgEl) {
+        msgEl.hidden = false;
+        msgEl.textContent = 'Aviso: ' + explain(err);
+      }
+      resendVerifBtn.disabled = false;
+      resendVerifBtn.textContent = 'Reenviar link';
+    }
+  });
+}`
 );
 ranking = replace(
   ranking,
@@ -2074,7 +2519,8 @@ ranking = replace(
         const pendingPhotoEdit = getPendingTrophyPhoto();
         if (pendingPhotoEdit) {
           saveLocalS3Photo(edit.id, pendingPhotoEdit);
-          uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id).then(url => {
+          const editUid = edit?.uid || auth.currentUser?.uid || null;
+          uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id, editUid).then(url => {
             const finalPhotoUrl = url || pendingPhotoEdit.dataUrl;
             if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: finalPhotoUrl }).catch(() => {});
           }).catch(() => {
@@ -2128,7 +2574,8 @@ ranking = replace(
       const pendingPhoto = getPendingTrophyPhoto();
       if (pendingPhoto && pushedRef?.key) {
         saveLocalS3Photo(pushedRef.key, pendingPhoto);
-        uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key).then(url => {
+        const curUid = auth.currentUser?.uid || capture?.uid || null;
+        uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid).then(url => {
           const finalPhotoUrl = url || pendingPhoto.dataUrl;
           if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: finalPhotoUrl }).catch(() => {});
         }).catch(() => {
@@ -2272,7 +2719,7 @@ if ($('myProfileAvatarBtn') && $('myProfileAvatarInput')) {
         saveFisherExtendedProfile(user.uid, { avatarUrl: cropped.dataUrl });
         renderCommunity();
         message('profileStatus', '✓ Foto do perfil atualizada e enquadrada com sucesso!');
-        uploadCommunityImage(cropped.dataUrl, 'profiles', 'avatar-' + user.uid).then(s3Url => {
+        uploadCommunityImage(cropped.dataUrl, 'profiles', 'avatar', user.uid).then(s3Url => {
           if (s3Url) {
             saveFisherExtendedProfile(user.uid, { avatarUrl: s3Url });
             renderCommunity();
@@ -2313,7 +2760,7 @@ if ($('addProfileTrophyBtn') && $('myProfileTrophyInput')) {
         saveFisherExtendedProfile(user.uid, { extraTrophyPhotos });
         renderCommunity();
         message('profileStatus', '✓ Foto adicionada à sua galeria de troféus!');
-        uploadCommunityImage(cropped.dataUrl, 'gallery', photoId).then(s3Url => {
+        uploadCommunityImage(cropped.dataUrl, 'gallery', photoId, user.uid).then(s3Url => {
           if (s3Url) {
             const cur = getFisherExtendedProfile(user.uid, profiles?.[user.uid]);
             const updated = (cur?.extraTrophyPhotos || []).map(p => p.id === photoId ? { ...p, dataUrl: s3Url } : p);

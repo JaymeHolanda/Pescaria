@@ -5,7 +5,8 @@ import {
   initFirebaseRealtimeSync,
   setupAdminAutoRefresh,
   refreshAdminDataFromFirebase,
-  setupAdminPerspectiveListeners
+  setupAdminPerspectiveListeners,
+  purgeAdminTestUsers
 } from './community-enhancements.js';
 
 export const ADMIN_CREDENTIALS = { user: 'admin', pass: '@12332158holanda' };
@@ -21,6 +22,7 @@ function showPanel(loggedIn) {
   if (login) login.hidden = loggedIn;
   if (panel) panel.hidden = !loggedIn;
   if (loggedIn) {
+    purgeAdminTestUsers();
     initFirebaseRealtimeSync();
     setAdminCommunityContext({ uid: 'admin-master', email: 'admin@marecerta.com.br', displayName: 'Administrador' }, {}, {});
     renderAdminProPanel();
@@ -37,6 +39,13 @@ if (typeof document !== 'undefined') {
   if (logged) {
     initFirebaseRealtimeSync();
   }
+
+  document.getElementById('adminPurgeTestUsersBtn')?.addEventListener('click', () => {
+    const ok = window.confirm('Deseja limpar todos os usuários e dados de testes do painel e do armazenamento local?');
+    if (!ok) return;
+    purgeAdminTestUsers();
+    alert('✓ Dados de teste removidos com sucesso!');
+  });
 
   document.getElementById('adminLoginForm')?.addEventListener('submit', event => {
     event.preventDefault();

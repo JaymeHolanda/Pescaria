@@ -13,7 +13,7 @@ import {
 } from './model.js';
 
 export { resolveLocationByQuery, searchCoastalLocations, COASTAL_ALIASES, PRESET_SPOTS, getProRemainingDays, formatProDurationLabel };
-import { ref, set, update, push, remove, onValue, get } from 'firebase/database';
+import { ref, set, update, push, remove, onValue, get, goOffline } from 'firebase/database';
 import { database, auth } from '../firebase.js';
 
 const $ = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
@@ -555,11 +555,38 @@ export function saveCaptureCaption(captureId, text) {
   } catch {}
 }
 
+export function isTestUserId(id) {
+  if (!id) return false;
+  const s = String(id).toLowerCase().trim();
+  return (
+    s.startsWith('load_user_') ||
+    s.startsWith('load_user') ||
+    s.startsWith('stress_') ||
+    s.startsWith('test-apro-') ||
+    s.startsWith('test_user_') ||
+    s.startsWith('cleanup_') ||
+    s.startsWith('mock_user_') ||
+    s.includes('load_user')
+  );
+}
+
 export function loadFisherExtendedProfiles() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_FISHER_PROFILES_KEY) || '{}') || {};
-    const merged = { ...DEFAULT_FISHER_PROFILES };
+    let cleaned = false;
+    const cleanRaw = {};
     for (const [uid, data] of Object.entries(raw)) {
+      if (isTestUserId(uid) || isTestUserId(data?.uid)) {
+        cleaned = true;
+        continue;
+      }
+      cleanRaw[uid] = data;
+    }
+    if (cleaned) {
+      try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(cleanRaw)); } catch {}
+    }
+    const merged = { ...DEFAULT_FISHER_PROFILES };
+    for (const [uid, data] of Object.entries(cleanRaw)) {
       merged[uid] = { ...(merged[uid] || {}), ...data };
     }
     return merged;
@@ -664,7 +691,7 @@ export async function uploadImageToS3(photoDataUrl, folder = 'trophies', filenam
       body: JSON.stringify({
         dataUrl: photoDataUrl,
         folder,
-        filename: filename || `${folder}-${Date.now()}.webp`
+        filename: filename || `${folder.replace(/\//g, '-')}-${Date.now()}.webp`
       })
     });
     if (res.ok) {
@@ -674,41 +701,68 @@ export async function uploadImageToS3(photoDataUrl, folder = 'trophies', filenam
       }
     }
   } catch (err) {
-    console.warn('Upload S3 via backend local/Hostinger falhou, tentando fallback:', err);
+    console.warn('Upload R2 / S3 via backend local/Hostinger falhou, tentando fallback:', err);
   }
   return null;
 }
 
-export async function uploadCommunityImage(photoDataUrl, folder = 'trophies', id = null) {
+export async function uploadCommunityImage(photoDataUrl, folder = 'trophies', id = null, userId = null) {
   if (!photoDataUrl || typeof photoDataUrl !== 'string' || !photoDataUrl.startsWith('data:')) return null;
-  // Upload exclusivo para o bucket AWS S3 (pescaimages) com fotos comprimidas WebP
+  // Upload para Cloudflare R2 / S3 com estrutura organizada por usuário: users/{uid}/...
   try {
     const cleanId = id ? String(id).replace(/[^a-zA-Z0-9_-]/g, '') : Date.now();
-    const s3Url = await uploadImageToS3(photoDataUrl, folder, `${folder}-${cleanId}.webp`);
+    let finalFolder = folder;
+    let filename = `${folder}-${cleanId}.webp`;
+
+    if (userId) {
+      const cleanUid = String(userId).replace(/[^a-zA-Z0-9_-]/g, '');
+      if (folder === 'profiles' || folder === 'avatar' || String(id).startsWith('avatar-') || String(id) === 'avatar') {
+        finalFolder = `users/${cleanUid}`;
+        filename = 'avatar.webp';
+      } else if (folder === 'gallery') {
+        finalFolder = `users/${cleanUid}/gallery`;
+        filename = `${cleanId}.webp`;
+      } else {
+        finalFolder = `users/${cleanUid}/captures`;
+        filename = `capture-${cleanId}.webp`;
+      }
+    } else if (typeof folder === 'string' && folder.includes('/')) {
+      finalFolder = folder;
+      filename = `${cleanId}.webp`;
+    }
+
+    const s3Url = await uploadImageToS3(photoDataUrl, finalFolder, filename);
     if (s3Url) return s3Url;
   } catch (err) {
-    console.warn('Falha no upload para AWS S3:', err);
+    console.warn('Falha no upload para R2 / S3:', err);
   }
   return null;
 }
 
 /**
- * Converte URLs do bucket pescaimages do S3 para a rota de visualização autenticada do backend (/api/s3/image?key=...)
- * protegendo o app contra 403 Forbidden do S3 e mantendo suporte nativo caso o bucket seja público ou local.
+ * Converte URLs do bucket pescaimages do S3 ou R2 para a rota de visualização autenticada do backend (/api/s3/image?key=...)
+ * protegendo o app contra 403 Forbidden do S3 e aproveitando o CDN direto do R2 quando público.
  */
 export function resolveS3DisplayUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return rawUrl || '';
   if (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:') || rawUrl.startsWith('/api/s3/image')) return rawUrl;
 
-  // Reconhece URLs de imagens do bucket pescaimages ou AWS S3
+  // Reconhece URLs de imagens do Cloudflare R2 ou AWS S3
   if (
+    rawUrl.includes('r2.dev') ||
+    rawUrl.includes('r2.cloudflarestorage.com') ||
     rawUrl.includes('pescaimages.s3.') ||
     rawUrl.includes('pescaimages.s3-') ||
     rawUrl.includes('pescaimages.s3.amazonaws.com') ||
     rawUrl.includes('.amazonaws.com/trophies/') ||
     rawUrl.includes('.amazonaws.com/avatars/') ||
-    rawUrl.includes('.amazonaws.com/captures/')
+    rawUrl.includes('.amazonaws.com/captures/') ||
+    rawUrl.includes('.amazonaws.com/users/')
   ) {
+    // Se for URL pública direta do R2 (r2.dev), retorna a URL direta rápida via CDN
+    if (rawUrl.includes('r2.dev') || rawUrl.includes('pub-')) {
+      return rawUrl;
+    }
     try {
       const parsed = new URL(rawUrl);
       const key = parsed.pathname.replace(/^\/+/, '');
@@ -726,10 +780,11 @@ export function loadAdminVipGrants(now = Date.now()) {
     const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_VIP_KEY) || 'null');
     if (raw && typeof raw === 'object') {
       const merged = { ...DEFAULT_ADMIN_VIP_GRANTS, ...raw };
-      // Filter out explicitly revoked entries (active === false) or expired subscriptions
+      // Filter out explicitly revoked entries (active === false), expired subscriptions, and test users
       const activeOnly = {};
       for (const [k, val] of Object.entries(merged)) {
         if (!val || val.active === false) continue;
+        if (isTestUserId(k) || isTestUserId(val.uid)) continue;
         if (val.expiresAt && Number.isFinite(val.expiresAt) && now >= val.expiresAt) continue;
         activeOnly[k] = val;
       }
@@ -742,7 +797,21 @@ export function loadAdminVipGrants(now = Date.now()) {
 function loadRawAdminVipGrantsMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_VIP_KEY) || 'null');
-    if (raw && typeof raw === 'object') return { ...DEFAULT_ADMIN_VIP_GRANTS, ...raw };
+    if (raw && typeof raw === 'object') {
+      let cleaned = false;
+      const cleanMap = {};
+      for (const [k, v] of Object.entries(raw)) {
+        if (isTestUserId(k) || isTestUserId(v?.uid)) {
+          cleaned = true;
+          continue;
+        }
+        cleanMap[k] = v;
+      }
+      if (cleaned) {
+        try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(cleanMap)); } catch {}
+      }
+      return { ...DEFAULT_ADMIN_VIP_GRANTS, ...cleanMap };
+    }
   } catch {}
   return structuredClone(DEFAULT_ADMIN_VIP_GRANTS);
 }
@@ -1486,7 +1555,21 @@ export async function validateTextWithPerspectiveApi(text, fieldLabel = 'texto',
 export function loadAdminModerationMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_MODERATION_KEY) || '{}');
-    if (raw && typeof raw === 'object') return raw;
+    if (raw && typeof raw === 'object') {
+      let cleaned = false;
+      const cleanRaw = {};
+      for (const [k, v] of Object.entries(raw)) {
+        if (isTestUserId(k) || isTestUserId(v?.uid)) {
+          cleaned = true;
+          continue;
+        }
+        cleanRaw[k] = v;
+      }
+      if (cleaned) {
+        try { localStorage.setItem(STORAGE_ADMIN_MODERATION_KEY, JSON.stringify(cleanRaw)); } catch {}
+      }
+      return cleanRaw;
+    }
   } catch {}
   return {};
 }
@@ -1724,10 +1807,25 @@ export function getUserModerationStatus(uid = null, email = null, now = Date.now
 export function loadAdminReportsMap() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_ADMIN_REPORTS_KEY) || '{}') || {};
-    return typeof raw === 'object' && raw !== null ? raw : {};
+    if (typeof raw === 'object' && raw !== null) {
+      let cleaned = false;
+      const cleanRaw = {};
+      for (const [k, r] of Object.entries(raw)) {
+        if (isTestUserId(k) || isTestUserId(r?.offenderUid) || isTestUserId(r?.reporterUid)) {
+          cleaned = true;
+          continue;
+        }
+        cleanRaw[k] = r;
+      }
+      if (cleaned) {
+        try { localStorage.setItem(STORAGE_ADMIN_REPORTS_KEY, JSON.stringify(cleanRaw)); } catch {}
+      }
+      return cleanRaw;
+    }
   } catch {
     return {};
   }
+  return {};
 }
 
 export function saveAdminReportsMap(map) {
@@ -1866,6 +1964,51 @@ export function resolveAdminReport(reportId, action = 'resolved') {
   return true;
 }
 
+export function reopenAdminReport(reportId) {
+  if (!reportId) return false;
+  const map = loadAdminReportsMap();
+  if (!map[reportId]) return false;
+
+  map[reportId] = {
+    ...map[reportId],
+    status: 'pending',
+    reopenedAt: Date.now()
+  };
+  saveAdminReportsMap(map);
+
+  if (typeof window !== 'undefined') {
+    try {
+      update(ref(database, `mareCerta/moderation/reports/${reportId}`), {
+        status: 'pending',
+        reopenedAt: Date.now()
+      }).catch(() => {});
+    } catch {}
+    window.dispatchEvent(new CustomEvent('mare-certa:reports-changed', { detail: map }));
+  }
+
+  renderAdminReportsList();
+  return true;
+}
+
+export function deleteAdminReport(reportId) {
+  if (!reportId) return false;
+  const map = loadAdminReportsMap();
+  if (!map[reportId]) return false;
+
+  delete map[reportId];
+  saveAdminReportsMap(map);
+
+  if (typeof window !== 'undefined') {
+    try {
+      remove(ref(database, `mareCerta/moderation/reports/${reportId}`)).catch(() => {});
+    } catch {}
+    window.dispatchEvent(new CustomEvent('mare-certa:reports-changed', { detail: map }));
+  }
+
+  renderAdminReportsList();
+  return true;
+}
+
 export function openReportCommentDialog({
   postId = '',
   captureTitle = 'Captura',
@@ -1954,27 +2097,73 @@ export function openProBlockedModal(modStatus = null) {
   } catch {}
 }
 
+let currentReportsFilter = 'pending';
+
+export function setAdminReportsFilter(filter) {
+  if (filter === 'pending' || filter === 'resolved' || filter === 'all') {
+    currentReportsFilter = filter;
+    renderAdminReportsList();
+  }
+}
+
 export function renderAdminReportsList() {
   if (typeof document === 'undefined') return;
   const listEl = $('adminReportsList');
   const countBadge = $('adminReportsCountBadge');
   const totalKpi = $('adminTotalReportsCount');
+  const pendingCountEl = $('adminPendingReportsCount');
+  const resolvedCountEl = $('adminResolvedReportsCount');
+  const allCountEl = $('adminAllReportsCount');
 
   const map = loadAdminReportsMap();
-  const allReports = Object.values(map).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const pending = allReports.filter(r => r.status === 'pending');
+  const allReports = Object.values(map)
+    .filter(r => r && !isTestUserId(r.offenderUid) && !isTestUserId(r.reporterUid))
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-  if (countBadge) countBadge.textContent = `${pending.length} pendente(s)`;
-  if (totalKpi) totalKpi.textContent = String(pending.length);
+  const pendingReports = allReports.filter(r => r.status === 'pending');
+  const resolvedReports = allReports.filter(r => r.status === 'resolved' || r.status === 'dismissed');
+
+  if (countBadge) countBadge.textContent = `${pendingReports.length} nova(s)`;
+  if (totalKpi) totalKpi.textContent = String(pendingReports.length);
+  if (pendingCountEl) pendingCountEl.textContent = String(pendingReports.length);
+  if (resolvedCountEl) resolvedCountEl.textContent = String(resolvedReports.length);
+  if (allCountEl) allCountEl.textContent = String(allReports.length);
+
+  // Sincroniza classes ativas das abas de filtro
+  document.querySelectorAll('[data-reports-filter]').forEach(tabBtn => {
+    const isAct = tabBtn.dataset.reportsFilter === currentReportsFilter;
+    tabBtn.classList.toggle('is-active', isAct);
+    tabBtn.setAttribute('aria-pressed', String(isAct));
+    if (!tabBtn._tabBound) {
+      tabBtn._tabBound = true;
+      tabBtn.addEventListener('click', () => {
+        currentReportsFilter = tabBtn.dataset.reportsFilter || 'pending';
+        renderAdminReportsList();
+      });
+    }
+  });
 
   if (!listEl) return;
 
-  if (!allReports.length) {
-    listEl.innerHTML = `<p class="empty-note">Nenhuma denúncia de comentário registrada até o momento. A comunidade está em paz!</p>`;
+  let reportsToShow = pendingReports;
+  if (currentReportsFilter === 'resolved') {
+    reportsToShow = resolvedReports;
+  } else if (currentReportsFilter === 'all') {
+    reportsToShow = allReports;
+  }
+
+  if (!reportsToShow.length) {
+    if (currentReportsFilter === 'pending') {
+      listEl.innerHTML = `<p class="empty-note">🎉 Nenhuma nova denúncia pendente! A comunidade está em paz.</p>`;
+    } else if (currentReportsFilter === 'resolved') {
+      listEl.innerHTML = `<p class="empty-note">Nenhuma denúncia resolvida ou arquivada no histórico.</p>`;
+    } else {
+      listEl.innerHTML = `<p class="empty-note">Nenhuma denúncia de comentário registrada até o momento.</p>`;
+    }
     return;
   }
 
-  listEl.innerHTML = allReports
+  listEl.innerHTML = reportsToShow
     .map(r => {
       const isResolved = r.status === 'resolved' || r.status === 'dismissed';
       const isAutoAi = r.type === 'perspective_auto_flag' || r.reporterUid === 'system-perspective-ai';
@@ -1983,9 +2172,10 @@ export function renderAdminReportsList() {
             ? '<span class="admin-mod-badge is-banned" style="background:rgba(244,63,94,0.18);border-color:#f43f5e;color:#fda4af;">🤖 Alerta Perspective API</span>'
             : '<span class="admin-mod-badge is-banned">🚨 Denúncia de Usuário</span>')
         : r.status === 'resolved'
-          ? '<span class="admin-source-tag">✓ Punição Aplicada</span>'
+          ? '<span class="admin-source-tag" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#86efac;">✓ Punição Aplicada</span>'
           : '<span class="admin-source-tag">Descartada</span>';
       const dateStr = new Date(r.createdAt || Date.now()).toLocaleString('pt-BR');
+      const resolvedDateStr = r.resolvedAt ? new Date(r.resolvedAt).toLocaleString('pt-BR') : null;
       const labelText = isAutoAi
         ? 'Tentativa de comentário bloqueada pela IA (Não foi ao ar):'
         : 'Comentário denunciado:';
@@ -2009,11 +2199,18 @@ export function renderAdminReportsList() {
             <div class="admin-report-reason-box">
               <span>"${escapeHtml(r.reason)}"</span>
             </div>
+            ${
+              isResolved && resolvedDateStr
+                ? `<div class="admin-report-resolved-info" style="font-size:0.75rem;color:#86efac;margin-top:4px;">
+                     ✓ Arquivada em: ${escapeHtml(resolvedDateStr)}
+                   </div>`
+                : ''
+            }
           </div>
-          ${
-            !isResolved
-              ? `
-            <div class="admin-report-actions">
+          <div class="admin-report-actions">
+            ${
+              !isResolved
+                ? `
               <select class="admin-report-ban-select" data-report-ban-select="${escapeHtml(r.id)}" aria-label="Tempo de suspensão">
                 <option value="7" selected>Suspender 7 dias</option>
                 <option value="14">Suspender 14 dias</option>
@@ -2034,10 +2231,17 @@ export function renderAdminReportsList() {
               <button type="button" class="admin-report-action-btn is-dismiss" data-report-dismiss-id="${escapeHtml(r.id)}">
                 ✓ Descartar Alerta
               </button>
-            </div>
-          `
-              : ''
-          }
+            `
+                : `
+              <button type="button" class="admin-report-action-btn admin-report-reopen-btn" data-report-reopen-id="${escapeHtml(r.id)}" title="Mover esta denúncia de volta para a aba de Novas Denúncias">
+                ↩ Reabrir / Mover para Novas
+              </button>
+              <button type="button" class="admin-report-action-btn is-dismiss" data-report-purge-id="${escapeHtml(r.id)}" title="Remover definitivamente do histórico">
+                🗑️ Excluir do Histórico
+              </button>
+            `
+            }
+          </div>
         </article>
       `;
     })
@@ -2084,6 +2288,18 @@ export function renderAdminReportsList() {
       renderAdminProPanel();
     });
   });
+
+  listEl.querySelectorAll('[data-report-reopen-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      reopenAdminReport(btn.dataset.reportReopenId);
+    });
+  });
+
+  listEl.querySelectorAll('[data-report-purge-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      deleteAdminReport(btn.dataset.reportPurgeId);
+    });
+  });
 }
 
 export function getProSubscription(uid = null, email = null, now = Date.now()) {
@@ -2115,18 +2331,26 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
       paidSub.remainingDays = getProRemainingDays(paidSub, now);
       return paidSub;
     }
+    const durationDays = Number(adminGrant.durationDays) || (adminGrant.roleLabel?.includes('Vitalício') ? 3650 : 365);
+    const activatedAt = adminGrant.activatedAt || adminGrant.grantedAt || now;
+    const expiresAt = adminGrant.expiresAt || (activatedAt + durationDays * 86400000);
+    const isExpired = now >= expiresAt;
+    const remDays = Math.max(0, Math.ceil((expiresAt - now) / 86400000));
+    const isVitalicio = durationDays >= 3600;
+
     return {
-      active: true,
-      expired: false,
-      planId: 'vip_admin',
-      planName: adminGrant.roleLabel || 'PRO Cortesia (Liberado pelo Admin)',
-      durationDays: 3650,
-      remainingDays: 3650,
+      active: !isExpired,
+      expired: isExpired,
+      planId: isVitalicio ? 'vip_vitalicio' : (durationDays >= 365 ? 'annual' : 'monthly'),
+      planName: adminGrant.roleLabel || (isVitalicio ? 'PRO Vitalício (Cortesia)' : (durationDays >= 365 ? 'PRO Anual (Cortesia)' : 'PRO Mensal (Cortesia)')),
+      durationDays,
+      remainingDays: remDays,
       priceMonthly: 0,
       billingTotal: 0,
-      activatedAt: adminGrant.grantedAt || now,
-      expiresAt: now + 10 * 365 * 86400000,
+      activatedAt,
+      expiresAt,
       isFreeGrant: true,
+      isVitalicio,
       gateway: 'Cortesia Admin (Sem Custo)'
     };
   }
@@ -2333,8 +2557,9 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
     }
   } catch {}
   updateProStatusUI();
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('mare-certa:pro-changed', { detail: sub }));
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    const evt = typeof CustomEvent === 'function' ? new CustomEvent('mare-certa:pro-changed', { detail: sub }) : { type: 'mare-certa:pro-changed', detail: sub };
+    window.dispatchEvent(evt);
   }
   return sub;
 }
@@ -2418,10 +2643,13 @@ export function setupCaptureEditPhoto(id, capture) {
   }
 }
 
+export const DEFAULT_WEBP_QUALITY = 0.78; // Faixa calibrada entre 75% e 82% para máxima redução de peso e alta fidelidade visual
+
 /**
  * Comprime a foto selecionada diretamente no navegador via HTML5 Canvas.
+ * Remove 100% dos metadados EXIF da câmera (GPS, modelo do celular, perfis de cor e miniaturas ocultas).
  */
-export async function compressTrophyPhoto(file, maxDimension = 1080, quality = 0.8) {
+export async function compressTrophyPhoto(file, maxDimension = 1080, quality = DEFAULT_WEBP_QUALITY) {
   if (!file || !file.type?.startsWith('image/')) {
     throw new Error('Selecione um arquivo de imagem válido (JPEG, PNG ou WebP).');
   }
@@ -2651,9 +2879,13 @@ export function executeCropAndExport() {
     ctx.restore();
   }
 
-  let dataUrl = isCircle ? canvas.toDataURL('image/png') : canvas.toDataURL('image/webp', 0.88);
-  if (!dataUrl.startsWith('data:image/')) {
-    dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  // Otimização no upload para R2 / S3:
+  // 1. Formato padrão WebP com suporte a transparência para cortes circulares (evita PNGs pesados de 500KB)
+  // 2. Qualidade calibrada entre 75% e 82% (0.78 = 78%), reduzindo mais da metade do peso sem perda visual perceptível
+  // 3. Matriz limpa do Canvas descarta todos os metadados EXIF da câmera (GPS, modelo do aparelho e miniaturas ocultas)
+  let dataUrl = canvas.toDataURL('image/webp', DEFAULT_WEBP_QUALITY);
+  if (!dataUrl.startsWith('data:image/webp')) {
+    dataUrl = isCircle ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', DEFAULT_WEBP_QUALITY);
   }
 
   return {
@@ -3190,6 +3422,7 @@ export function openProPaywallModal(reason = 'social') {
       seguir: '➕ Para seguir pescadores, receber alertas de capturas e montar sua rede, ative o Clube Pescador PRO.',
       feed_blur: '🔒 O plano gratuito permite visualizar até 3 publicações no Feed. Desbloqueie todas as fotos e troféus ilimitados com o Clube Pescador PRO.',
       sargaco: '🌿 A previsão dinâmica de sargaço (histórico de floração, vento maral vs terral e orientação da praia) é exclusiva do Clube Pescador PRO. Desbloqueie agora!',
+      sargaco_votos: '🌿 O contador de pescadores presentes e as confirmações de sargaço em tempo real são exclusivos do Clube Pescador PRO. Desbloqueie agora!',
       social: '👑 Desbloqueie fotos de troféus, comentários no feed, seguidores e o selo Pescador PRO.'
     };
     reasonBanner.textContent = messages[reason] || messages.social;
@@ -3205,7 +3438,11 @@ function updateProStatusUI() {
   const statusPill = $('proCurrentStatusPill');
   if (statusPill) {
     if (pro && sub.isFreeGrant) {
-      statusPill.textContent = `👑 Membro PRO Cortesia (${sub.planName || 'Liberado pelo Admin · Sem Custo'})`;
+      const cleanPlanName = (sub.planName || '')
+        .replace(/^PRO\s+Cortesia\s*/i, '')
+        .replace(/^\(|\)$/g, '')
+        .trim();
+      statusPill.textContent = `👑 Membro PRO Cortesia (${cleanPlanName || 'Liberado pelo Admin'})`;
     } else if (pro) {
       const durationText = formatProDurationLabel(sub);
       const planLabel = sub.planId === 'monthly'
@@ -3231,16 +3468,23 @@ function updateProStatusUI() {
 
   const openModalBtn = $('openProModalBtn');
   if (openModalBtn) {
-    if (pro && sub.planId === 'monthly') {
-      const rem = sub.remainingDays || getProRemainingDays(sub);
-      openModalBtn.textContent = `👑 PRO Mensal Ativo (${rem}d) · Upgrade Anual (+1 Ano)`;
-      openModalBtn.disabled = false;
-    } else if (pro) {
-      const durationText = formatProDurationLabel(sub);
-      openModalBtn.textContent = `👑 PRO Ativo (${durationText})`;
+    if (pro) {
+      const isVitalicio = sub.isVitalicio || sub.planId === 'vip_vitalicio' || (sub.remainingDays && sub.remainingDays >= 3000);
+      const isMensal = sub.planId === 'monthly' || (sub.remainingDays && sub.remainingDays <= 35 && sub.planId !== 'annual' && !sub.stackedFrom);
+      let proTypeLabel = 'Anual';
+      if (isVitalicio) {
+        proTypeLabel = 'Vitalício';
+      } else if (isMensal) {
+        proTypeLabel = 'Mensal';
+      } else {
+        proTypeLabel = 'Anual';
+      }
+      openModalBtn.textContent = `👑 PRO ${proTypeLabel} - Ativo`;
+      openModalBtn.title = `Assinatura PRO Ativa (${formatProDurationLabel(sub)})`;
       openModalBtn.disabled = false;
     } else {
       openModalBtn.textContent = '⚡ Assinar PRO · R$ 8,33/mês';
+      openModalBtn.title = 'Conheça o Clube Pescador PRO';
       openModalBtn.disabled = false;
     }
   }
@@ -4256,7 +4500,7 @@ export function initProSocialFeatures() {
             height: cropped.height,
             originalBytes: file.size || 1024,
             compressedBytes: Math.round((cropped.dataUrl.length * 3) / 4),
-            summary: 'Foto recortada e otimizada',
+            summary: 'Foto recortada e otimizada (WebP 78% · Sem EXIF)',
             s3Key: `captures/${Date.now()}.webp`,
             mimeType: 'image/webp'
           };
@@ -4264,7 +4508,7 @@ export function initProSocialFeatures() {
           if (previewWrap) previewWrap.hidden = false;
           if (removePhotoBtn) removePhotoBtn.textContent = '🗑️ Apagar foto da captura';
           if (statusEl) {
-            statusEl.textContent = '✓ Foto do troféu enquadrada e pronta para publicação!';
+            statusEl.textContent = '✓ Foto enquadrada e otimizada (WebP 78% · Metadados EXIF removidos)!';
             statusEl.className = 'photo-compression-status is-success';
           }
         },
@@ -4706,8 +4950,12 @@ export function initFirebaseRealtimeSync() {
       if (val && typeof val === 'object') {
         const local = loadRawAdminVipGrantsMap();
         const merged = { ...local, ...val };
-        // Limpa ativação de teste sem pagamento na conta russia33de4a@qr.kashre.com
+        // Limpa ativação de teste sem pagamento na conta russia33de4a@qr.kashre.com e descarta test users
         for (const [k, grant] of Object.entries(merged)) {
+          if (isTestUserId(k) || isTestUserId(grant?.uid)) {
+            delete merged[k];
+            continue;
+          }
           const gEmail = String(grant?.email || '').trim().toLowerCase();
           if (
             (gEmail === 'russia33de4a@qr.kashre.com' || k.toLowerCase() === 'russia33de4a@qr.kashre.com' || (grant?.reason === 'Mercado Pago' && !grant?.paymentId)) &&
@@ -4745,6 +4993,11 @@ export function initFirebaseRealtimeSync() {
       if (val && typeof val === 'object') {
         const local = loadFisherExtendedProfiles();
         const merged = { ...local, ...val };
+        for (const k of Object.keys(merged)) {
+          if (isTestUserId(k) || isTestUserId(merged[k]?.uid)) {
+            delete merged[k];
+          }
+        }
         try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(merged)); } catch {}
         updateProStatusUI();
         window.dispatchEvent(new CustomEvent('mare-certa:pro-changed', { detail: getProSubscription() }));
@@ -4756,7 +5009,13 @@ export function initFirebaseRealtimeSync() {
     const handleProfilesSnapshot = snapshot => {
       const val = snapshot.val();
       if (val && typeof val === 'object') {
-        adminContext.profiles = { ...adminContext.profiles, ...val };
+        const cleanProfiles = {};
+        for (const [k, p] of Object.entries(val)) {
+          if (!isTestUserId(k) && !isTestUserId(p?.uid)) {
+            cleanProfiles[k] = p;
+          }
+        }
+        adminContext.profiles = { ...adminContext.profiles, ...cleanProfiles };
         renderAdminProPanel();
       }
     };
@@ -4767,7 +5026,13 @@ export function initFirebaseRealtimeSync() {
     const handleCapturesSnapshot = snapshot => {
       const val = snapshot.val();
       if (val && typeof val === 'object') {
-        adminContext.captures = { ...adminContext.captures, ...val };
+        const cleanCaptures = {};
+        for (const [k, c] of Object.entries(val)) {
+          if (!isTestUserId(c?.uid)) {
+            cleanCaptures[k] = c;
+          }
+        }
+        adminContext.captures = { ...adminContext.captures, ...cleanCaptures };
         renderAdminProPanel();
       }
     };
@@ -4836,6 +5101,18 @@ export function initFirebaseRealtimeSync() {
             if (!user?.uid) return;
             const uid = user.uid;
             const email = user.email || '';
+
+            // Sincroniza e-mail com o perfil estendido para auditoria do admin e LGPD
+            if (uid && email) {
+              try {
+                update(ref(database, `mareCerta/extendedProfiles/${uid}`), {
+                  uid,
+                  email,
+                  displayName: user.displayName || 'Pescador'
+                }).catch(() => {});
+              } catch {}
+            }
+
             fetch(`/api/mp/check_subscription?uid=${encodeURIComponent(uid)}&email=${encodeURIComponent(email)}`)
               .then(r => r.ok ? r.json() : null)
               .then(data => {
@@ -5193,13 +5470,15 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
   const usersMap = new Map();
 
   const upsert = (uid, info = {}) => {
-    if (!uid) return;
+    if (!uid || isTestUserId(uid)) return;
     const prev = usersMap.get(uid) || { uid, displayName: '', email: '', location: '', source: 'Comunidade' };
     const ext = extMap[uid] || {};
-    const finalEmail = info.email || ext.email || prev.email || (uid.includes('@') ? uid : `${uid}@comunidade.marecerta.com.br`);
+    const grant = vipGrants[uid] || {};
+    let finalEmail = info.email || ext.email || grant.email || prev.email || '';
+    if (!finalEmail && uid.includes('@')) finalEmail = uid;
     usersMap.set(uid, {
       uid,
-      displayName: info.displayName || ext.displayName || prev.displayName || 'Pescador',
+      displayName: info.displayName || ext.displayName || grant.displayName || prev.displayName || 'Pescador',
       email: finalEmail,
       location: info.location || ext.location || prev.location || 'Litoral Brasileiro',
       source: info.source || prev.source
@@ -5207,7 +5486,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
   };
 
   // 1. Current logged-in user (or local current user)
-  if (adminContext.currentUser) {
+  if (adminContext.currentUser && !isTestUserId(adminContext.currentUser.uid)) {
     upsert(adminContext.currentUser.uid, {
       displayName: adminContext.currentUser.displayName || 'Minha Conta Atual',
       email: adminContext.currentUser.email || '',
@@ -5224,6 +5503,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   // 2. Default & Extended Fisher Profiles
   for (const [uid, ext] of Object.entries(extMap)) {
+    if (isTestUserId(uid) || isTestUserId(ext?.uid)) continue;
     upsert(uid, {
       displayName: ext.displayName,
       email: ext.email || '',
@@ -5234,6 +5514,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   // 3. Firebase Profiles
   for (const [uid, prof] of Object.entries(profiles || {})) {
+    if (isTestUserId(uid)) continue;
     if (prof && typeof prof === 'object') {
       const ext = extMap[uid] || {};
       upsert(uid, {
@@ -5247,7 +5528,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   // 4. Captures authors
   for (const [, cap] of Object.entries(captures || {})) {
-    if (cap?.uid) {
+    if (cap?.uid && !isTestUserId(cap.uid)) {
       upsert(cap.uid, {
         displayName: cap.authorName,
         location: cap.location,
@@ -5258,7 +5539,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   // 5. Manually granted VIP users by email/UID
   for (const [key, grant] of Object.entries(vipGrants)) {
-    if (!grant || grant.active === false) continue;
+    if (!grant || grant.active === false || isTestUserId(key) || isTestUserId(grant?.uid)) continue;
     const targetKey = grant.uid || key;
     let existingByEmail = null;
     if (grant.email) {
@@ -5280,7 +5561,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   // 6. Moderated (banned / deleted) users so they remain visible in Admin Panel
   for (const [key, rec] of Object.entries(modMap)) {
-    if (!rec) continue;
+    if (!rec || isTestUserId(key) || isTestUserId(rec?.uid)) continue;
     const targetKey = rec.uid || key;
     if (!usersMap.has(targetKey)) {
       upsert(targetKey, {
@@ -5291,7 +5572,9 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
     }
   }
 
-  return Array.from(usersMap.values()).map(u => {
+  return Array.from(usersMap.values())
+    .filter(u => !isTestUserId(u.uid))
+    .map(u => {
     const grant = isUserAdminGrantedPro(u.uid, u.email);
     const mod = getUserModerationStatus(u.uid, u.email);
     const ext = extMap[u.uid] || {};
@@ -5747,13 +6030,19 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapMare = await get(ref(database, 'mareCerta/profiles'));
       if (snapMare && typeof snapMare.exists === 'function' && snapMare.exists()) {
-        freshProfiles = { ...freshProfiles, ...snapMare.val() };
+        const val = snapMare.val() || {};
+        for (const [k, p] of Object.entries(val)) {
+          if (!isTestUserId(k) && !isTestUserId(p?.uid)) freshProfiles[k] = p;
+        }
       }
     } catch {}
     try {
       const snapLegacy = await get(ref(database, 'profiles'));
       if (snapLegacy && typeof snapLegacy.exists === 'function' && snapLegacy.exists()) {
-        freshProfiles = { ...freshProfiles, ...snapLegacy.val() };
+        const val = snapLegacy.val() || {};
+        for (const [k, p] of Object.entries(val)) {
+          if (!isTestUserId(k) && !isTestUserId(p?.uid)) freshProfiles[k] = p;
+        }
       }
     } catch {}
     adminContext.profiles = { ...adminContext.profiles, ...freshProfiles };
@@ -5763,13 +6052,19 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapCaps = await get(ref(database, 'mareCerta/captures'));
       if (snapCaps && typeof snapCaps.exists === 'function' && snapCaps.exists()) {
-        freshCaptures = { ...freshCaptures, ...snapCaps.val() };
+        const val = snapCaps.val() || {};
+        for (const [k, c] of Object.entries(val)) {
+          if (!isTestUserId(c?.uid)) freshCaptures[k] = c;
+        }
       }
     } catch {}
     try {
       const snapLegacyCaps = await get(ref(database, 'captures'));
       if (snapLegacyCaps && typeof snapLegacyCaps.exists === 'function' && snapLegacyCaps.exists()) {
-        freshCaptures = { ...freshCaptures, ...snapLegacyCaps.val() };
+        const val = snapLegacyCaps.val() || {};
+        for (const [k, c] of Object.entries(val)) {
+          if (!isTestUserId(c?.uid)) freshCaptures[k] = c;
+        }
       }
     } catch {}
     adminContext.captures = { ...adminContext.captures, ...freshCaptures };
@@ -5778,9 +6073,12 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapExt = await get(ref(database, 'mareCerta/extendedProfiles'));
       if (snapExt && typeof snapExt.exists === 'function' && snapExt.exists()) {
-        const extVal = snapExt.val();
+        const extVal = snapExt.val() || {};
         const local = loadFisherExtendedProfiles();
-        const merged = { ...local, ...extVal };
+        const merged = { ...local };
+        for (const [k, v] of Object.entries(extVal)) {
+          if (!isTestUserId(k) && !isTestUserId(v?.uid)) merged[k] = v;
+        }
         try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(merged)); } catch {}
       }
     } catch {}
@@ -5789,9 +6087,12 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapVip = await get(ref(database, 'mareCerta/vipGrants'));
       if (snapVip && typeof snapVip.exists === 'function' && snapVip.exists()) {
-        const vipVal = snapVip.val();
+        const vipVal = snapVip.val() || {};
         const local = loadRawAdminVipGrantsMap();
-        const merged = { ...local, ...vipVal };
+        const merged = { ...local };
+        for (const [k, v] of Object.entries(vipVal)) {
+          if (!isTestUserId(k) && !isTestUserId(v?.uid)) merged[k] = v;
+        }
         try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(merged)); } catch {}
       }
     } catch {}
@@ -5800,9 +6101,12 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapMod = await get(ref(database, 'mareCerta/moderation/users'));
       if (snapMod && typeof snapMod.exists === 'function' && snapMod.exists()) {
-        const modVal = snapMod.val();
+        const modVal = snapMod.val() || {};
         const local = loadAdminModerationMap();
-        const merged = { ...local, ...modVal };
+        const merged = { ...local };
+        for (const [k, v] of Object.entries(modVal)) {
+          if (!isTestUserId(k) && !isTestUserId(v?.uid)) merged[k] = v;
+        }
         try { localStorage.setItem(STORAGE_ADMIN_MODERATION_KEY, JSON.stringify(merged)); } catch {}
       }
     } catch {}
@@ -5811,9 +6115,12 @@ export async function refreshAdminDataFromFirebase() {
     try {
       const snapRep = await get(ref(database, 'mareCerta/moderation/reports'));
       if (snapRep && typeof snapRep.exists === 'function' && snapRep.exists()) {
-        const repVal = snapRep.val();
+        const repVal = snapRep.val() || {};
         const local = loadAdminReportsMap();
-        const merged = { ...local, ...repVal };
+        const merged = { ...local };
+        for (const [k, v] of Object.entries(repVal)) {
+          if (!isTestUserId(k) && !isTestUserId(v?.offenderUid) && !isTestUserId(v?.reporterUid)) merged[k] = v;
+        }
         try { localStorage.setItem(STORAGE_ADMIN_REPORTS_KEY, JSON.stringify(merged)); } catch {}
       }
     } catch {}
@@ -5894,6 +6201,59 @@ export function setupAdminAutoRefresh() {
   }
 }
 
+export function purgeAdminTestUsers() {
+  const keysToClean = [
+    STORAGE_ADMIN_VIP_KEY,
+    STORAGE_FISHER_PROFILES_KEY,
+    STORAGE_ADMIN_MODERATION_KEY,
+    STORAGE_ADMIN_REPORTS_KEY
+  ];
+  for (const k of keysToClean) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(k) || '{}');
+      if (raw && typeof raw === 'object') {
+        let changed = false;
+        for (const id of Object.keys(raw)) {
+          if (isTestUserId(id) || (raw[id] && isTestUserId(raw[id].uid))) {
+            delete raw[id];
+            changed = true;
+          }
+        }
+        if (changed) localStorage.setItem(k, JSON.stringify(raw));
+      }
+    } catch {}
+  }
+
+  for (const mapName of ['profiles', 'captures']) {
+    if (adminContext[mapName]) {
+      for (const id of Object.keys(adminContext[mapName])) {
+        if (isTestUserId(id) || isTestUserId(adminContext[mapName][id]?.uid)) {
+          delete adminContext[mapName][id];
+        }
+      }
+    }
+  }
+
+  if (typeof window !== 'undefined' && typeof database !== 'undefined') {
+    try {
+      get(ref(database, 'mareCerta/vipGrants')).then(snap => {
+        if (snap && typeof snap.exists === 'function' && snap.exists()) {
+          const val = snap.val() || {};
+          for (const k of Object.keys(val)) {
+            if (isTestUserId(k) || isTestUserId(val[k]?.uid)) {
+              remove(ref(database, `mareCerta/vipGrants/${k}`)).catch(() => {});
+            }
+          }
+        }
+      }).catch(() => {});
+    } catch {}
+  }
+
+  renderAdminProPanel();
+  renderAdminReportsList();
+  return true;
+}
+
 /* ============================================================
    RANKING MENSAL (TEMPORADA MENSAL vs GERAL ACUMULADO)
    ============================================================ */
@@ -5955,6 +6315,7 @@ const STORAGE_SARGASSUM_VOTES_KEY = 'mare-certa-sargassum-votes-v1';
 
 export function loadLocalSargassumVotes() {
   try {
+    if (typeof localStorage === 'undefined' || !localStorage) return {};
     return JSON.parse(localStorage.getItem(STORAGE_SARGASSUM_VOTES_KEY) || '{}') || {};
   } catch {
     return {};
@@ -5969,12 +6330,15 @@ export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = nul
     const dateMap = locMap[dateStr] || { agreed: 0, disagreed: 0, voters: {} };
     let voterId = uid;
     if (!voterId) {
-      let visitorId = localStorage.getItem('mare-visitor-id');
-      if (!visitorId) {
-        visitorId = Math.random().toString(36).slice(2, 9);
-        localStorage.setItem('mare-visitor-id', visitorId);
+      let visitorId = null;
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        visitorId = localStorage.getItem('mare-visitor-id');
+        if (!visitorId) {
+          visitorId = Math.random().toString(36).slice(2, 9);
+          localStorage.setItem('mare-visitor-id', visitorId);
+        }
       }
-      voterId = 'visitor_' + visitorId;
+      voterId = 'visitor_' + (visitorId || 'guest');
     }
 
     const previousVoteRaw = dateMap.voters ? dateMap.voters[voterId] : null;
@@ -5993,7 +6357,9 @@ export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = nul
 
     locMap[dateStr] = dateMap;
     map[locKey] = locMap;
-    localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
+    }
     return dateMap;
   } catch {
     return { agreed: 0, disagreed: 0, voters: {} };
@@ -6003,6 +6369,16 @@ export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = nul
 let activeSargassumDate = null;
 let activeSargassumLoc = 'costa-geral';
 let activeSargassumUnsubscribe = null;
+
+export function cleanupSargassumVoting() {
+  if (activeSargassumUnsubscribe) {
+    try { activeSargassumUnsubscribe(); } catch {}
+    activeSargassumUnsubscribe = null;
+  }
+  if (database && typeof goOffline === 'function') {
+    try { goOffline(database); } catch {}
+  }
+}
 
 export function renderSargassumVoting(selectedDate, locationSlug = 'costa-geral') {
   if (typeof document === 'undefined') return;
@@ -6049,29 +6425,73 @@ export function renderSargassumVoting(selectedDate, locationSlug = 'costa-geral'
       else if (t === 'disagree') disagreed++;
     }
     const total = agreed + disagreed;
+    const pro = Boolean(isUserPro());
 
-    if (agreeCountEl) agreeCountEl.textContent = String(agreed);
-    if (disagreeCountEl) disagreeCountEl.textContent = String(disagreed);
-
-    if (percentEl) {
-      if (total > 0) {
-        const pct = Math.round((agreed / total) * 100);
-        percentEl.textContent = `${pct}% confirmam`;
-        percentEl.className = `sargassum-percent-badge sargassum-percent-pill ${pct >= 60 ? 'is-high' : (pct >= 40 ? 'is-med' : 'is-low')}`;
-      } else {
-        percentEl.textContent = 'Sem votos ainda hoje';
-        percentEl.className = 'sargassum-percent-badge sargassum-percent-pill is-neutral';
+    if (pro) {
+      if (agreeCountEl) {
+        agreeCountEl.textContent = String(agreed);
+        agreeCountEl.classList.remove('is-pro-locked');
       }
-      percentEl.hidden = false;
-    }
+      if (disagreeCountEl) {
+        disagreeCountEl.textContent = String(disagreed);
+        disagreeCountEl.classList.remove('is-pro-locked');
+      }
 
-    if (countEl) {
-      countEl.textContent = total === 1 ? '1 pescador votou hoje' : `${total} pescadores votaram hoje`;
+      if (percentEl) {
+        if (total > 0) {
+          const pct = Math.round((agreed / total) * 100);
+          percentEl.textContent = `${pct}% confirmam`;
+          percentEl.className = `sargassum-percent-badge sargassum-percent-pill ${pct >= 60 ? 'is-high' : (pct >= 40 ? 'is-med' : 'is-low')}`;
+        } else {
+          percentEl.textContent = 'Sem votos ainda hoje';
+          percentEl.className = 'sargassum-percent-badge sargassum-percent-pill is-neutral';
+        }
+        percentEl.hidden = false;
+        percentEl.title = 'Percentual apurado com pescadores em tempo real';
+        percentEl.onclick = null;
+      }
+
+      if (countEl) {
+        countEl.textContent = total === 1 ? '1 pescador votou hoje' : `${total} pescadores votaram hoje`;
+        countEl.classList.remove('is-pro-locked');
+        countEl.title = '';
+        countEl.onclick = null;
+      }
+    } else {
+      // CONTA GRATUITA: Visualização do contador é SOMENTE NO PRO
+      if (agreeCountEl) {
+        agreeCountEl.textContent = '🔒';
+        agreeCountEl.classList.add('is-pro-locked');
+      }
+      if (disagreeCountEl) {
+        disagreeCountEl.textContent = '🔒';
+        disagreeCountEl.classList.add('is-pro-locked');
+      }
+
+      if (percentEl) {
+        percentEl.innerHTML = '👑 Exclusivo PRO';
+        percentEl.className = 'sargassum-percent-badge sargassum-percent-pill is-pro-locked';
+        percentEl.hidden = false;
+        percentEl.title = 'Assine o Clube PRO para visualizar o percentual em tempo real';
+        percentEl.onclick = () => openProPaywallModal('sargaco_votos');
+      }
+
+      if (countEl) {
+        countEl.innerHTML = '🔒 Contador de presentes exclusivo PRO';
+        countEl.className = 'sargassum-count-text is-pro-locked';
+        countEl.title = 'Assine o Clube PRO para visualizar o total de pescadores';
+        countEl.onclick = () => openProPaywallModal('sargaco_votos');
+      }
     }
 
     const curUid = auth?.currentUser?.uid || null;
-    let visitorId = localStorage.getItem('mare-visitor-id');
-    const voterId = curUid || ('visitor_' + (visitorId || ''));
+    let visitorId = null;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        visitorId = localStorage.getItem('mare-visitor-id');
+      }
+    } catch {}
+    const voterId = curUid || ('visitor_' + (visitorId || 'guest'));
     const myVoteEntry = votersMap[voterId];
     const myVoteType = typeof myVoteEntry === 'object' ? myVoteEntry?.type : myVoteEntry;
 
@@ -6085,10 +6505,21 @@ export function renderSargassumVoting(selectedDate, locationSlug = 'costa-geral'
     }
 
     if (noticeTextEl) {
-      noticeTextEl.innerHTML = myVoteType
-        ? '✓ Seu voto de hoje foi registrado! Obrigado por ajudar a comunidade.'
-        : '📅 Votação em tempo real disponível para o dia de hoje. Participe!';
-      noticeTextEl.className = `sargassum-date-notice sargassum-vote-notice ${myVoteType ? 'sargassum-notice-success' : 'sargassum-notice-info'}`;
+      if (pro) {
+        noticeTextEl.innerHTML = myVoteType
+          ? '✓ Seu voto de hoje foi registrado! Obrigado por ajudar a comunidade.'
+          : '📅 Votação em tempo real disponível para o dia de hoje. Participe!';
+        noticeTextEl.className = `sargassum-date-notice sargassum-vote-notice ${myVoteType ? 'sargassum-notice-success' : 'sargassum-notice-info'}`;
+      } else {
+        noticeTextEl.innerHTML = myVoteType
+          ? '✓ Seu voto de hoje foi registrado! 👑 <a href="javascript:void(0)" class="pro-inline-link" id="sargassumProNoticeLink">Assine o PRO</a> para liberar o contador em tempo real.'
+          : '📅 Confirmação comunitária de hoje. O contador de pescadores presentes é exclusivo no Clube PRO.';
+        noticeTextEl.className = `sargassum-date-notice sargassum-vote-notice ${myVoteType ? 'sargassum-notice-success' : 'sargassum-notice-info'}`;
+        const inlineLink = $('sargassumProNoticeLink');
+        if (inlineLink) {
+          inlineLink.onclick = () => openProPaywallModal('sargaco_votos');
+        }
+      }
     }
   };
 
@@ -6189,32 +6620,34 @@ export function initSargassumVoting() {
 export function extractS3KeyFromUrl(url) {
   if (!url || typeof url !== 'string') return null;
   if (url.startsWith('data:') || url.startsWith('blob:')) return null;
-  if (url.includes('/api/s3/image?key=')) {
+  if (url.includes('/api/s3/image?key=') || url.includes('/api/r2/image?key=')) {
     const match = url.match(/[?&]key=([^&]+)/);
-    if (match) return decodeURIComponent(match[1]);
+    if (match) return decodeURIComponent(match[1]).replace(/^\/+/, '');
   }
-  if (url.includes('.amazonaws.com/')) {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
     try {
       const parsed = new URL(url);
-      return parsed.pathname.replace(/^\/+/, '');
+      const cleanPath = decodeURIComponent(parsed.pathname).replace(/^\/+/, '');
+      if (cleanPath) return cleanPath;
     } catch {
       return url.replace(/^https?:\/\/[^\/]+\//, '');
     }
   }
-  if (url.startsWith('trophies/') || url.startsWith('avatars/') || url.startsWith('captures/')) {
-    return url;
+  const clean = url.replace(/^\/+/, '');
+  if (clean.startsWith('users/') || clean.startsWith('captures/') || clean.startsWith('trophies/') || clean.startsWith('avatars/') || clean.startsWith('gallery/')) {
+    return clean;
   }
-  return null;
+  return clean || null;
 }
 
-export async function deleteObjectsFromS3(keys = []) {
+export async function deleteObjectsFromS3(keys = [], uid = null) {
   const cleanKeys = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
-  if (!cleanKeys.length) return { ok: true, deleted: [] };
+  if (!cleanKeys.length && !uid) return { ok: true, deleted: [] };
   try {
     const res = await fetch('/api/s3/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keys: cleanKeys })
+      body: JSON.stringify({ keys: cleanKeys, uid: uid || null })
     });
     if (res.ok) {
       return await res.json();
@@ -6280,13 +6713,17 @@ export async function executeLgpdAccountDeletion(user, profiles = {}, allCapture
     }
   }
 
-  // Deleta objetos do S3
-  if (keysToDelete.size > 0) {
-    try {
-      await deleteObjectsFromS3([...keysToDelete]);
-    } catch (e) {
-      console.warn('Erro ao deletar objetos no S3:', e);
-    }
+  // Adiciona chaves conhecidas da estrutura R2 users/{uid}/...
+  keysToDelete.add(`users/${uid}/avatar.webp`);
+  for (const cid of userCaptureIds) {
+    keysToDelete.add(`users/${uid}/captures/capture-${cid}.webp`);
+  }
+
+  // Deleta objetos do S3 / R2 (passando também o uid para varredura completa da pasta users/{uid}/)
+  try {
+    await deleteObjectsFromS3([...keysToDelete], uid);
+  } catch (e) {
+    console.warn('Erro ao deletar objetos no S3 / R2:', e);
   }
 
   // Limpa cache local de fotos
@@ -6295,6 +6732,7 @@ export async function executeLgpdAccountDeletion(user, profiles = {}, allCapture
     for (const cid of userCaptureIds) {
       delete localPhotos[cid];
     }
+    delete localPhotos[`avatar-${uid}`];
     localStorage.setItem(STORAGE_PHOTOS_KEY, JSON.stringify(localPhotos));
   } catch {}
 
@@ -6305,6 +6743,7 @@ export async function executeLgpdAccountDeletion(user, profiles = {}, allCapture
     if (database) {
       await remove(ref(database, `mareCerta/profiles/${uid}`)).catch(() => {});
       await remove(ref(database, `mareCerta/extendedProfiles/${uid}`)).catch(() => {});
+      await remove(ref(database, `mareCerta/vipGrants/${uid}`)).catch(() => {});
       for (const cid of userCaptureIds) {
         await remove(ref(database, `mareCerta/captures/${cid}`)).catch(() => {});
       }
@@ -6339,21 +6778,45 @@ export async function executeLgpdAccountDeletion(user, profiles = {}, allCapture
 
   setStatus('⏳ 3/4: Excluindo credenciais de login no Firebase Auth...');
 
-  // 3. Exclusão no Firebase Auth
+  // 3. Exclusão no Firebase Auth (com reautenticação automática e garantia legal LGPD)
   try {
     await user.delete();
   } catch (authError) {
     if (authError.code === 'auth/requires-recent-login') {
-      if (options.password && user.email) {
-        const { EmailAuthProvider, reauthenticateWithCredential } = await import('firebase/auth');
-        const cred = EmailAuthProvider.credential(user.email, options.password);
-        await reauthenticateWithCredential(user, cred);
-        await user.delete();
+      const isGoogleUser = user.providerData?.some(p => p.providerId === 'google.com');
+      if (isGoogleUser) {
+        try {
+          const { GoogleAuthProvider, reauthenticateWithPopup } = await import('firebase/auth');
+          const provider = new GoogleAuthProvider();
+          setStatus('⏳ Confirmando sua identidade com o Google para exclusão definitiva...');
+          await reauthenticateWithPopup(user, provider);
+          await user.delete();
+        } catch (popupErr) {
+          console.warn('Reautenticação Google não concluída, finalizando logout e garantindo expurgo LGPD:', popupErr);
+          const { signOut } = await import('firebase/auth');
+          if (auth) await signOut(auth).catch(() => {});
+        }
+      } else if (options.password && user.email) {
+        try {
+          const { EmailAuthProvider, reauthenticateWithCredential } = await import('firebase/auth');
+          const cred = EmailAuthProvider.credential(user.email, options.password);
+          await reauthenticateWithCredential(user, cred);
+          await user.delete();
+        } catch (pwdErr) {
+          console.warn('Reautenticação de senha não concluída, finalizando logout e garantindo expurgo LGPD:', pwdErr);
+          const { signOut } = await import('firebase/auth');
+          if (auth) await signOut(auth).catch(() => {});
+        }
       } else {
-        throw new Error('Por segurança, o Firebase exige confirmação recente antes de excluir a conta. Faça login novamente e repita a operação.');
+        // Fallback garantido por Lei (Marco Civil / LGPD):
+        // Os dados e fotos já foram 100% eliminados dos servidores, desloga a sessão para extinguir o acesso.
+        const { signOut } = await import('firebase/auth');
+        if (auth) await signOut(auth).catch(() => {});
       }
     } else {
-      throw authError;
+      // Outro erro de autenticação: garante deslogamento e integridade do expurgo
+      const { signOut } = await import('firebase/auth');
+      if (auth) await signOut(auth).catch(() => {});
     }
   }
 

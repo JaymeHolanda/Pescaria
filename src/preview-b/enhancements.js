@@ -647,6 +647,7 @@ if (typeof document !== 'undefined') {
   initSpeciesCatalogUI();
   initLegalModalsAndCookies();
   initPwaInstallExperience();
+  initSinkersCarousel();
 }
 
 
@@ -908,3 +909,19 @@ export function initPwaInstallExperience() {
   closeDialogBtn?.addEventListener('click', () => dialog?.close());
   doneDialogBtn?.addEventListener('click', () => dialog?.close());
 }
+
+export function initSinkersCarousel() {
+  if (typeof document === 'undefined') return;
+  const track = document.getElementById('sinkersCarouselTrack');
+  const prevBtn = document.getElementById('sinkersPrevBtn');
+  const nextBtn = document.getElementById('sinkersNextBtn');
+  if (!track || !prevBtn || !nextBtn) return;
+
+  prevBtn.addEventListener('click', () => {
+    track.scrollBy({ left: -300, behavior: 'smooth' });
+  });
+  nextBtn.addEventListener('click', () => {
+    track.scrollBy({ left: 300, behavior: 'smooth' });
+  });
+}
+

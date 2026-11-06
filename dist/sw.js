@@ -1,6 +1,27 @@
 const CACHE_NAME = 'mare-certa-pwa-v5';
 const IS_LOCAL = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
-const CORE_ASSETS = ['./', './index.html', './styles.css', './versao-b.css', './app-b.js', './preview-b.js', './marine-b.js', './tides.js', './conditions.js', './tabs.js', './assets/pwa-app-icon.jpg'];
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './versao-b.css',
+  './app-b.js',
+  './preview-b.js',
+  './marine-b.js',
+  './tides.js',
+  './conditions.js',
+  './tabs.js',
+  './assets/pwa-app-icon.jpg',
+  './assets/chumbadas/chumbada-gota.jpg',
+  './assets/chumbadas/chumbada-piramide.jpg',
+  './assets/chumbadas/chumbada-garra.png',
+  './assets/chumbadas/chumbada-oliva.jpg',
+  './assets/chumbadas/chumbada-lapis.png',
+  './assets/chumbadas/chumbada-bola.jpg',
+  './assets/chumbadas/chumbada-pera.jpg',
+  './assets/chumbadas/chumbada-cone.jpg',
+  './assets/chumbadas/chumbada-ovo.jpg'
+];
 self.addEventListener('install', event => {
   if (!IS_LOCAL) {
     event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).catch(() => {}));
