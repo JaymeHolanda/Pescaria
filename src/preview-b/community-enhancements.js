@@ -3423,6 +3423,8 @@ export function openProPaywallModal(reason = 'social') {
       feed_blur: '🔒 O plano gratuito permite visualizar até 3 publicações no Feed. Desbloqueie todas as fotos e troféus ilimitados com o Clube Pescador PRO.',
       sargaco: '🌿 A previsão dinâmica de sargaço (histórico de floração, vento maral vs terral e orientação da praia) é exclusiva do Clube Pescador PRO. Desbloqueie agora!',
       sargaco_votos: '🌿 O contador de pescadores presentes e as confirmações de sargaço em tempo real são exclusivos do Clube Pescador PRO. Desbloqueie agora!',
+      equipamento: '⚓ O Consultor de Equipamento Sugerido (cálculo dinâmico de chumbada, chicote e linha conforme ondas e vento) é exclusivo do Clube Pescador PRO. Desbloqueie agora!',
+      filtro_iscas: '🦐 A filtragem de espécies por isca (Camarão, Tatuíra, Corrupto, Sardinha e Artificial) é exclusiva do Clube Pescador PRO. Desbloqueie agora!',
       social: '👑 Desbloqueie fotos de troféus, comentários no feed, seguidores e o selo Pescador PRO.'
     };
     reasonBanner.textContent = messages[reason] || messages.social;
@@ -3522,6 +3524,9 @@ function updateProStatusUI() {
   }
 
   syncProModalPlanCards();
+  if (typeof window !== 'undefined' && typeof window.refreshProGatedFeatures === 'function') {
+    window.refreshProGatedFeatures();
+  }
 }
 
 export function generateTrophyFallbackIllustration(capture) {
@@ -4818,12 +4823,16 @@ export function initProSocialFeatures() {
     });
   }
 
-  // Abertura do modal PRO ao clicar no Índice de Sargaço bloqueado
+  // Abertura do modal PRO ao clicar em recursos exclusivos bloqueados ([data-pro-action="sargaco"], equipamento, filtro_iscas)
   document.addEventListener('click', e => {
-    const btn = e.target.closest('[data-pro-action="sargaco"]');
+    const btn = e.target.closest('[data-pro-action="sargaco"], [data-pro-action="equipamento"], [data-pro-action="filtro_iscas"]');
     if (btn) {
+      const action = btn.getAttribute('data-pro-action');
+      if (isUserPro() && (action === 'equipamento' || action === 'filtro_iscas')) {
+        return;
+      }
       e.preventDefault();
-      openProPaywallModal('sargaco');
+      openProPaywallModal(action);
     }
   });
 

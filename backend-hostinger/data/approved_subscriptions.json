@@ -25,5 +25,53 @@
     "expiresAt": 1825461036982,
     "paymentId": "admin-1793925036983",
     "revokedAt": null
+  },
+  "fVpb4mUXvQSCt5yANcxNLO67gjh1": {
+    "uid": "fVpb4mUXvQSCt5yANcxNLO67gjh1",
+    "email": "test_user_4665524128243257713@testuser.com",
+    "name": "Assinante PRO",
+    "active": true,
+    "planId": "annual",
+    "isFreeGrant": false,
+    "roleLabel": "Assinante PRO Anual (Mercado Pago Oficial)",
+    "durationDays": 365,
+    "activatedAt": 1794004433225,
+    "expiresAt": 1825540433225,
+    "paymentId": "187158144293",
+    "revokedAt": null
+  },
+  "BUjHZB9lZYTPCDej3df0SKgtaPy1": {
+    "uid": "BUjHZB9lZYTPCDej3df0SKgtaPy1",
+    "email": "test_user_4665524128243257713@testuser.com",
+    "name": "Assinante PRO",
+    "active": true,
+    "planId": "monthly",
+    "isFreeGrant": false,
+    "roleLabel": "Assinante PRO Mensal (Mercado Pago Oficial)",
+    "durationDays": 30,
+    "activatedAt": 1794014193794,
+    "expiresAt": 1796606193794,
+    "paymentId": "188254965836",
+    "revokedAt": null
+  },
+  "LuMoCHAcaANY11HIaUmwPIGgVrk2": {
+    "uid": "LuMoCHAcaANY11HIaUmwPIGgVrk2",
+    "email": "test_user_4665524128243257713@testuser.com",
+    "name": null,
+    "active": false,
+    "planId": "monthly",
+    "isFreeGrant": false,
+    "roleLabel": "Assinante PRO Mensal (Mercado Pago Oficial)",
+    "durationDays": 30,
+    "activatedAt": 1794014676549,
+    "expiresAt": 1796606676549,
+    "paymentId": "188256369968",
+    "revokedAt": 1794015086912
+  },
+  "testemercadopago1@gmail.com": {
+    "uid": "testemercadopago1@gmail.com",
+    "email": "testemercadopago1@gmail.com",
+    "active": false,
+    "revokedAt": 1794015086912
   }
 }

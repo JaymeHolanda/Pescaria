@@ -7,6 +7,7 @@ import {
   solunarPeriods,
   checkSolunarSync,
   checkWindowThunderstorm,
+  getLightningRiskIndex,
   resolveCoastOrientation,
   calculateSargassumIndex,
   recommendTackle,
@@ -21,9 +22,11 @@ import {
   COASTAL_ALIASES,
   searchCoastalLocations,
   buildAdaptiveSeoMetadata,
-  coastalRegionFor
+  coastalRegionFor,
+  generateAstronomicalTideDay,
+  generateFreshwaterDay
 } from './model.js';
-import { loadSpeciesPhoto } from './species-photos.js';
+import { loadSpeciesPhoto, searchGlobalSpeciesAPI } from './species-photos.js';
 
 export {
   forecastDays,
@@ -31,6 +34,7 @@ export {
   solunarPeriods,
   checkSolunarSync,
   checkWindowThunderstorm,
+  getLightningRiskIndex,
   resolveCoastOrientation,
   calculateSargassumIndex,
   recommendTackle,
@@ -49,7 +53,9 @@ export {
   findNearestBrazilianHarbor,
   parseTabuaMareResponse,
   buildHarborTideDay,
-  fetchBrazilianHarborTides
+  fetchBrazilianHarborTides,
+  generateAstronomicalTideDay,
+  generateFreshwaterDay
 } from './model.js';
 
 const $ = selector => document.querySelector(selector);
@@ -106,25 +112,28 @@ function renderCountdown(allDays, weather, selectDate, currentSolunar) {
       $('#nextWindowLink').onclick = null;
       return;
     }
-    const hasThunder = checkWindowThunderstorm(next, weather);
+    const lightningRisk = getLightningRiskIndex(next, weather);
+    const hasThunder = lightningRisk.hasThunder;
     nw.classList.toggle('is-danger-thunderstorm', hasThunder);
 
     if (hasThunder) {
       $('#nextWindowTitle').innerHTML = '<span class="thunder-bolt-icon" aria-hidden="true">⚡</span> ALERTA DE PERIGO · TROVOADA PREVISTA';
-      $('#nextWindowCountdown').textContent = '⚠️ NÃO PESQUE NA PRAIA · RISCO DE RAIOS';
+      $('#nextWindowCountdown').textContent = `⚠️ NÃO PESQUE NA PRAIA · ÍNDICE DE RAIOS: ${lightningRisk.label.toUpperCase()}`;
       let dangerBanner = $('#nextWindowDangerAlert');
       if (!dangerBanner) {
         dangerBanner = document.createElement('div');
         dangerBanner.id = 'nextWindowDangerAlert';
         dangerBanner.className = 'window-danger-banner';
         dangerBanner.setAttribute('role', 'alert');
-        dangerBanner.innerHTML = '<div class="danger-header"><span class="danger-icon" aria-hidden="true">⚡</span><strong>AVISO DE PERIGO: RISCO EXTREMO DE DESCARGAS ELÉTRICAS</strong></div><p class="danger-body">Previsão de tempestade com raios! <b>NUNCA pesque na praia com varas de carbono ou grafite</b>. Por serem condutoras, elas funcionam como para-raios na areia e atraem descargas fatais. Saia da beira d\'água e procure abrigo seguro imediatamente.</p>';
         const targetHours = $('#nextWindowHours');
         if (targetHours) targetHours.after(dangerBanner);
       }
+      dangerBanner.innerHTML = `<div class="danger-header"><span class="danger-icon" aria-hidden="true">⚡</span><strong>AVISO DE PERIGO: RISCO EXTREMO DE DESCARGAS ELÉTRICAS</strong><span class="danger-risk-pill is-risk-${lightningRisk.level}">Índice de Raios: <b>${lightningRisk.label}</b></span></div><p class="danger-body">Previsão de tempestade com raios (Índice: <b>${lightningRisk.label}</b>)! <b>NUNCA pesque na praia com varas de carbono ou grafite</b>. Por serem condutoras, elas funcionam como para-raios na areia e atraem descargas fatais. Saia da beira d'água e procure abrigo seguro imediatamente.</p>`;
       dangerBanner.hidden = false;
     } else {
-      $('#nextWindowTitle').textContent = next.active ? 'Janela de pesca em andamento!' : 'Sua próxima janela ideal';
+      $('#nextWindowTitle').textContent = next.active
+        ? (next.isSolunar ? 'Janela Solunar em andamento!' : 'Janela de pesca em andamento!')
+        : (next.isSolunar ? 'Sua próxima janela solunar ideal' : 'Sua próxima janela ideal');
       const dangerBanner = $('#nextWindowDangerAlert');
       if (dangerBanner) dangerBanner.remove();
     }
@@ -132,7 +141,9 @@ function renderCountdown(allDays, weather, selectDate, currentSolunar) {
     $('#nextWindowHours').textContent = `${next.startHour} — ${next.endHour}`;
     const label = date => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
     const dateLabel = next.previousDay ? `${label(next.startDate)} → ${label(next.endDate)}` : next.startDate === forecastNow(now, offset).slice(0, 10) ? 'Hoje' : label(next.startDate);
-    const peakText = Number.isFinite(next.peakLevel) ? ` · Preamar ${decimal(next.peakLevel)} m` : '';
+    const peakText = next.isSolunar
+      ? ` · ${next.label || 'Pico Solunar (Água Doce)'}`
+      : (Number.isFinite(next.peakLevel) ? ` · Preamar ${decimal(next.peakLevel)} m` : '');
     $('#nextWindowDate').textContent = `${dateLabel} · horário local${peakText}`;
     if (!hasThunder) {
       $('#nextWindowCountdown').textContent = `${next.active ? 'Encerra' : 'Começa'} em ${countdownText((next.active ? next.end : next.start) - now)}`;
@@ -263,12 +274,17 @@ function interactiveChart({ date, points, events = [], allDays, weather, solunar
 
   const ampBadge = $('#tideAmplitudeBadge');
   if (ampBadge) {
-    const amp = tideAmplitudeInfo(points, events);
-    if (amp) {
+    if (points[0]?.isSolunar) {
       ampBadge.hidden = false;
-      ampBadge.textContent = `Amplitude: ${decimal(amp.amplitude)} m · ${amp.category}`;
+      ampBadge.textContent = '🌟 Ciclo Solunar: Água Doce / Represas';
     } else {
-      ampBadge.hidden = true;
+      const amp = tideAmplitudeInfo(points, events);
+      if (amp) {
+        ampBadge.hidden = false;
+        ampBadge.textContent = `Amplitude: ${decimal(amp.amplitude)} m · ${amp.category}`;
+      } else {
+        ampBadge.hidden = true;
+      }
     }
   }
 
@@ -322,7 +338,9 @@ function interactiveChart({ date, points, events = [], allDays, weather, solunar
     selected = Math.max(0, Math.min(points.length - 1, index));
     const p = points[selected], xx = x(p.time), yy = y(p.level);
     const trend = getTideTrend(selected);
-    const label = `${p.time.slice(11, 16)} · ${decimal(p.level)} m${trend}`;
+    const label = p.isSolunar
+      ? `${p.time.slice(11, 16)} · Atividade Solunar: ${Math.round(p.level * 100)}%`
+      : `${p.time.slice(11, 16)} · ${decimal(p.level)} m${trend}`;
     crosshair.setAttribute('x1', xx);
     crosshair.setAttribute('x2', xx);
     dot.setAttribute('cx', xx);
@@ -359,10 +377,25 @@ function interactiveChart({ date, points, events = [], allDays, weather, solunar
   }
 }
 
-function renderSolunarAndTackle({ date, weather, marine, location, selectedDay = 0 }) {
+let lastSolunarTackleInput = null;
+let syncSpeciesBaitProState = () => {};
+
+function isProMemberActive() {
+  if (typeof window !== 'undefined' && typeof window.isUserPro === 'function') {
+    return Boolean(window.isUserPro());
+  }
+  return false;
+}
+
+function renderSolunarAndTackle(input) {
+  if (input) {
+    lastSolunarTackleInput = input;
+  }
+  const { date, weather, marine, location, selectedDay = 0 } = lastSolunarTackleInput || {};
   const solunarEl = $('#solunarPanelContent');
   const tackleEl = $('#tackleAdvisorContent');
   if (!solunarEl && !tackleEl) return;
+  if (!date) return;
 
   const moonPhase = weather?.daily?.moon_phase?.[selectedDay] ?? 0;
   const solunar = solunarPeriods(date, moonPhase, location?.longitude ?? -34.8631);
@@ -414,29 +447,72 @@ function renderSolunarAndTackle({ date, weather, marine, location, selectedDay =
     const avgPeriod = dayPeriods.length ? dayPeriods.reduce((a, b) => a + b, 0) / dayPeriods.length : null;
     const maxWind = weather?.daily?.wind_speed_10m_max?.[selectedDay] ?? null;
 
-    const tackle = recommendTackle({ waveHeight: avgWave, wavePeriod: avgPeriod, windSpeed: maxWind });
-    tackleEl.innerHTML = `
-      <div class="tackle-status-banner">
-        <span class="tackle-condition-badge">🌊 ${tackle.condition}</span>
-      </div>
-      <div class="tackle-grid">
-        <div class="tackle-item">
-          <span class="tackle-label">⚓ CHUMBADA IDEAL</span>
-          <strong>${tackle.sinker}</strong>
-          <p>${tackle.sinkerNote}</p>
+    const isFreshwater = !dayWaves.length;
+    const tackle = recommendTackle({ waveHeight: avgWave, wavePeriod: avgPeriod, windSpeed: maxWind, isFreshwater });
+    const isPro = isProMemberActive();
+    const tackleProBadge = $('#tackleProBadge');
+    if (tackleProBadge) {
+      tackleProBadge.textContent = isPro ? '👑 PRO Ativo' : '🔒 Exclusivo PRO';
+      tackleProBadge.className = `pro-feature-pill ${isPro ? 'is-pro-unlocked' : 'is-pro-locked'}`;
+    }
+
+    if (isPro) {
+      tackleEl.innerHTML = `
+        <div class="tackle-status-banner">
+          <span class="tackle-condition-badge">🌊 ${tackle.condition}</span>
         </div>
-        <div class="tackle-item">
-          <span class="tackle-label">🪝 CHICOTE & PERNADAS</span>
-          <strong>${tackle.rig}</strong>
-          <p>${tackle.rigNote}</p>
+        <div class="tackle-grid">
+          <div class="tackle-item">
+            <span class="tackle-label">⚓ CHUMBADA IDEAL</span>
+            <strong>${tackle.sinker}</strong>
+            <p>${tackle.sinkerNote}</p>
+          </div>
+          <div class="tackle-item">
+            <span class="tackle-label">🪝 CHICOTE & PERNADAS</span>
+            <strong>${tackle.rig}</strong>
+            <p>${tackle.rigNote}</p>
+          </div>
+          <div class="tackle-item">
+            <span class="tackle-label">🧵 LINHA & ARRANQUE</span>
+            <strong>${tackle.line}</strong>
+            <p>${tackle.strategy}</p>
+          </div>
         </div>
-        <div class="tackle-item">
-          <span class="tackle-label">🧵 LINHA & ARRANQUE</span>
-          <strong>${tackle.line}</strong>
-          <p>${tackle.strategy}</p>
+      `;
+    } else {
+      tackleEl.innerHTML = `
+        <div class="tackle-pro-locked-wrap" data-pro-action="equipamento" role="button" tabindex="0" aria-label="Equipamento sugerido exclusivo para membros do Clube Pescador PRO">
+          <div class="tackle-blurred-preview" aria-hidden="true">
+            <div class="tackle-status-banner">
+              <span class="tackle-condition-badge">🌊 ${tackle.condition}</span>
+            </div>
+            <div class="tackle-grid">
+              <div class="tackle-item">
+                <span class="tackle-label">⚓ CHUMBADA IDEAL</span>
+                <strong>Pirâmide 120g a 150g</strong>
+                <p>Fixação ideal na areia conforme correnteza lateral e período das ondas.</p>
+              </div>
+              <div class="tackle-item">
+                <span class="tackle-label">🪝 CHICOTE & PERNADAS</span>
+                <strong>Duplo com rotor · Anzol #2 a #1/0</strong>
+                <p>Pernadas de fluorocarbono ajustadas à turbidez e agitação da arrebentação.</p>
+              </div>
+              <div class="tackle-item">
+                <span class="tackle-label">🧵 LINHA & ARRANQUE</span>
+                <strong>Multi 0.16mm + Shock Leader 0.45mm</strong>
+                <p>Estratégia calibrada para o vento e altura de onda previstos hoje.</p>
+              </div>
+            </div>
+          </div>
+          <div class="tackle-pro-lock-overlay">
+            <span class="pro-lock-pill">🔒 RECURSO CLUBE PESCADOR PRO</span>
+            <h3>Consultor de Equipamento Sugerido</h3>
+            <p>Desbloqueie o cálculo automático de chumbada, chicote, anzol e linha calibrado para as ondas e vento de hoje.</p>
+            <button type="button" class="primary-action-btn tackle-unlock-btn" data-pro-action="equipamento">👑 Liberar Equipamento Sugerido</button>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }
   }
 
   return solunar;
@@ -446,9 +522,10 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&'
 
 const FISH_FALLBACK_SVG = '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 30c14-18 40-24 64-14l18-12-4 26 4 26-18-12C48 54 22 48 8 30z"/><circle cx="26" cy="27" r="3"/></svg>';
 
-const speciesState = { location: null, autoRegion: null, region: 'auto', zone: 'all', bait: 'all', query: '' };
+const speciesState = { location: null, autoRegion: null, region: 'auto', water: 'all', zone: 'all', bait: 'all', query: '', dynamicResults: [], searchingGlobal: false };
 let renderSpeciesCatalog = () => {};
 let photoObserver = null;
+let globalSearchDebounceTimer = null;
 
 function storedLocation() {
   try { return JSON.parse(localStorage.getItem('mare-certa-location')); } catch { return null; }
@@ -489,10 +566,18 @@ function observePhotos(container) {
 
 function speciesCardHtml(sp, index) {
   const size = /^\d/.test(sp.minSize) ? `📏 Mín. ${sp.minSize}` : `♻️ ${sp.minSize}`;
+  const isRio = sp.waterType === 'rio';
+  const envBadge = sp.alsoRio
+    ? '<span class="species-env-badge is-both">🌊 Mar &amp; 🏞️ Rio</span>'
+    : (isRio ? '<span class="species-env-badge is-rio">🏞️ Rio / Água Doce</span>' : '<span class="species-env-badge is-mar">🌊 Mar &amp; Costeira</span>');
+  const tipLabel = isRio ? 'Dica de rio/açude:' : 'Dica de praia:';
   return `
-      <article class="species-card card" style="--stagger:${Math.min(index, 8) * 55}ms">
+      <article class="species-card card ${sp.isDynamicGlobal ? 'is-global-api-card' : ''}" style="--stagger:${Math.min(index, 8) * 55}ms">
         <div class="species-card-top">
-          <span class="species-zone-badge">${sp.zoneLabel}</span>
+          <div class="species-badges-left">
+            ${envBadge}
+            <span class="species-zone-badge">${sp.zoneLabel}</span>
+          </div>
           <span class="species-size-badge" title="Tamanho mínimo recomendado para preservação">${size}</span>
         </div>
         <div class="species-card-head">
@@ -516,7 +601,7 @@ function speciesCardHtml(sp, index) {
           <div><small>ANZOL / MONTAGEM</small><strong>${sp.hook}</strong></div>
           <div><small>MELHOR MOMENTO</small><strong>${sp.bestTide}</strong></div>
         </div>
-        <p class="species-tip">💡 <strong>Dica de praia:</strong> ${sp.tip}</p>
+        <p class="species-tip">💡 <strong>${tipLabel}</strong> ${sp.tip}</p>
       </article>`;
 }
 
@@ -530,6 +615,7 @@ export function setSpeciesLocation(location) {
 export function initSpeciesCatalogUI() {
   const container = $('#speciesCatalogGrid');
   const searchInput = $('#speciesSearchInput');
+  const waterButtons = document.querySelectorAll('[data-water-filter]');
   const zoneButtons = document.querySelectorAll('[data-zone-filter]');
   const baitButtons = document.querySelectorAll('[data-bait-filter]');
   const countEl = $('#speciesCatalogCount');
@@ -541,38 +627,93 @@ export function initSpeciesCatalogUI() {
     const place = locationLabel(speciesState.location);
     const eyebrow = $('#speciesRegionEyebrow');
     if (eyebrow) {
-      eyebrow.textContent = place ? `COSTA DE ${place.toUpperCase()}` : (regionInfo ? regionInfo.long.toUpperCase() : 'LITORAL BRASILEIRO');
+      eyebrow.textContent = place ? `COSTA & RIOS DE ${place.toUpperCase()}` : (regionInfo ? regionInfo.long.toUpperCase() : 'LITORAL & RIOS BRASILEIROS');
     }
     const note = $('#speciesRegionNote');
     if (note) {
       note.textContent = place
-        ? `Peixes mais comuns encontrados no litoral de ${place} e proximidades. A lista se atualiza automaticamente ao trocar o local de pesca no topo.`
-        : (regionInfo ? `Mostrando espécies comuns no ${regionInfo.long}.` : 'Consulte onde cada peixe costuma encostar na praia, as iscas mais produtivas e o tamanho mínimo para pesca consciente.');
+        ? `Espécies de mar, recifes, estuários e rios na região de ${place}. Ao pesquisar pelo nome de uma espécie, a Busca Dinâmica Global também consulta a base científica mundial.`
+        : (regionInfo ? `Mostrando espécies comuns no ${regionInfo.long}.` : 'Consulte onde cada peixe costuma encostar na praia ou no rio, as iscas mais produtivas e o tamanho mínimo para pesca consciente.');
     }
 
-    const filtered = filterSpeciesCatalog(SPECIES_CATALOG, {
+    const localFiltered = filterSpeciesCatalog(SPECIES_CATALOG, {
       query: speciesState.query,
+      water: speciesState.water,
       zone: speciesState.zone,
       bait: speciesState.bait,
       region
     });
+
+    // Combina resultados locais com os da Busca Dinâmica Global (somente quando há pesquisa ativa por espécie)
+    const qTrim = String(speciesState.query || '').trim();
+    const seenSci = new Set(localFiltered.map(s => String(s.photoTaxon || s.scientific).toLowerCase()));
+    const extraGlobal = qTrim.length >= 3
+      ? (speciesState.dynamicResults || []).filter(g => {
+          const sci = String(g.photoTaxon || g.scientific).toLowerCase();
+          if (seenSci.has(sci)) return false;
+          if (speciesState.water !== 'all' && g.waterType !== speciesState.water) return false;
+          seenSci.add(sci);
+          return true;
+        })
+      : [];
+
+    const combined = [...localFiltered, ...extraGlobal];
+
     if (countEl) {
-      countEl.textContent = `${filtered.length} espécies da região listadas`;
+      if (speciesState.searchingGlobal && qTrim.length >= 3) {
+        countEl.textContent = `${combined.length} espécies · Buscando na base global…`;
+      } else {
+        countEl.textContent = `${combined.length} espécies da região listadas`;
+      }
     }
-    if (!filtered.length) {
-      container.innerHTML = `<p class="empty-note">Nenhuma espécie encontrada para este filtro na região de ${escapeHtml(place || 'sua costa')}. Tente limpar a busca ou mudar os filtros de isca e zona.</p>`;
+    if (!combined.length) {
+      if (speciesState.searchingGlobal && qTrim.length >= 3) {
+        container.innerHTML = `<p class="empty-note">🔎 Consultando base global de espécies para "<strong>${escapeHtml(qTrim)}</strong>" na região de ${escapeHtml(place || 'sua costa')}…</p>`;
+        return;
+      }
+      container.innerHTML = `<p class="empty-note">Nenhuma espécie encontrada para este filtro na região de ${escapeHtml(place || 'sua costa')}. Tente limpar a busca ou alternar entre Mar e Rio.</p>`;
       return;
     }
-    container.innerHTML = filtered.map(speciesCardHtml).join('');
+    container.innerHTML = combined.map(speciesCardHtml).join('');
     observePhotos(container);
   };
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       speciesState.query = searchInput.value;
+      const qTrim = String(speciesState.query || '').trim();
+      clearTimeout(globalSearchDebounceTimer);
+      if (qTrim.length < 3) {
+        speciesState.dynamicResults = [];
+        speciesState.searchingGlobal = false;
+        renderSpeciesCatalog();
+        return;
+      }
+      // Só dispara requisição externa na API se o usuário estiver pesquisando ativamente por uma espécie
+      speciesState.searchingGlobal = true;
       renderSpeciesCatalog();
+      globalSearchDebounceTimer = setTimeout(async () => {
+        const currentQuery = String(speciesState.query || '').trim();
+        if (currentQuery !== qTrim) return;
+        const apiItems = await searchGlobalSpeciesAPI(qTrim, {
+          region: speciesState.region || 'all',
+          water: speciesState.water || 'all'
+        });
+        if (String(speciesState.query || '').trim() === qTrim) {
+          speciesState.dynamicResults = apiItems;
+          speciesState.searchingGlobal = false;
+          renderSpeciesCatalog();
+        }
+      }, 360);
     });
   }
+  waterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      speciesState.water = btn.dataset.waterFilter;
+      waterButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderSpeciesCatalog();
+    });
+  });
   zoneButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       speciesState.zone = btn.dataset.zoneFilter;
@@ -580,15 +721,58 @@ export function initSpeciesCatalogUI() {
       renderSpeciesCatalog();
     });
   });
+  syncSpeciesBaitProState = () => {
+    const isPro = isProMemberActive();
+    const baitBadge = $('#speciesBaitProBadge');
+    if (baitBadge) {
+      baitBadge.textContent = isPro ? '👑 Por isca · PRO Ativo' : '🔒 Por isca · PRO';
+      baitBadge.className = `bait-filter-pro-tag ${isPro ? 'is-pro-unlocked' : 'is-pro-locked'}`;
+    }
+    baitButtons.forEach(btn => {
+      const filterVal = btn.dataset.baitFilter;
+      if (filterVal === 'all') return;
+      btn.classList.toggle('is-pro-locked-btn', !isPro);
+      const lockIcon = btn.querySelector('.bait-lock-icon');
+      if (lockIcon) {
+        lockIcon.hidden = isPro;
+      }
+    });
+    if (!isPro && speciesState.bait !== 'all') {
+      speciesState.bait = 'all';
+      baitButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.baitFilter === 'all')));
+      renderSpeciesCatalog();
+    }
+  };
+
   baitButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      speciesState.bait = btn.dataset.baitFilter;
+      const targetBait = btn.dataset.baitFilter;
+      if (targetBait !== 'all' && !isProMemberActive()) {
+        speciesState.bait = 'all';
+        baitButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.baitFilter === 'all')));
+        if (typeof window !== 'undefined' && typeof window.openProPaywallModal === 'function') {
+          window.openProPaywallModal('filtro_iscas');
+        }
+        return;
+      }
+      speciesState.bait = targetBait;
       baitButtons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       renderSpeciesCatalog();
     });
   });
 
+  syncSpeciesBaitProState();
+
   setSpeciesLocation(speciesState.location || storedLocation() || { name: 'João Pessoa', admin1: 'Paraíba', country_code: 'BR', latitude: -7.115, longitude: -34.8631 });
+}
+
+if (typeof window !== 'undefined') {
+  window.refreshProGatedFeatures = () => {
+    if (lastSolunarTackleInput) {
+      renderSolunarAndTackle(lastSolunarTackleInput);
+    }
+    syncSpeciesBaitProState();
+  };
 }
 
 export function renderPreview(data) {

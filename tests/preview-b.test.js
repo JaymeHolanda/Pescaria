@@ -79,26 +79,50 @@ test('consultor de equipamento recomenda chumbada e montagem conforme ondas e ve
   assert.match(calm.sinker, /65g a 90g/);
 });
 
-test('catálogo de espécies filtra por zona, isca e termo de busca', () => {
-  assert.equal(SPECIES_CATALOG.length, 28);
+test('catálogo de espécies filtra por zona, isca, ambiente (Mar/Rio) e termo de busca', () => {
+  assert.ok(SPECIES_CATALOG.length >= 60, `Esperado ao menos 60 espécies no catálogo expandido, encontrado ${SPECIES_CATALOG.length}`);
   assert.ok(SPECIES_CATALOG.every(s => s.photoTaxon && Array.isArray(s.regions) && s.regions.length));
   const byBait = filterSpeciesCatalog(SPECIES_CATALOG, { bait: 'Tatuíra' });
   assert.ok(byBait.some(s => s.id === 'pampo'));
   assert.ok(byBait.some(s => s.id === 'sargo'));
+  const bySarnambi = filterSpeciesCatalog(SPECIES_CATALOG, { bait: 'Sarnambi' });
+  assert.ok(bySarnambi.some(s => s.id === 'sariema'));
+  assert.ok(bySarnambi.some(s => s.id === 'raia-chita'));
+  const byOurico = filterSpeciesCatalog(SPECIES_CATALOG, { bait: 'Ouriço' });
+  assert.ok(byOurico.some(s => s.id === 'budiao-azul'));
+  const byMassa = filterSpeciesCatalog(SPECIES_CATALOG, { bait: 'Massa' });
+  assert.ok(byMassa.some(s => s.id === 'tilapia'));
+  assert.ok(byMassa.some(s => s.id === 'tambaqui'));
+
+  // Filtragem por ambiente: Mar vs Rio
+  const onlyMar = filterSpeciesCatalog(SPECIES_CATALOG, { water: 'mar' });
+  assert.ok(onlyMar.some(s => s.id === 'cioba'));
+  assert.ok(onlyMar.some(s => s.id === 'peixe-leao'));
+  assert.ok(!onlyMar.some(s => s.id === 'tucunare'));
+
+  const onlyRio = filterSpeciesCatalog(SPECIES_CATALOG, { water: 'rio' });
+  assert.ok(onlyRio.some(s => s.id === 'tucunare'));
+  assert.ok(onlyRio.some(s => s.id === 'traira'));
+  assert.ok(onlyRio.some(s => s.id === 'dourado-rio'));
+  assert.ok(onlyRio.some(s => s.id === 'robalo')); // Robalo transita entre mar e rio (alsoRio: true)
+
   const byZone = filterSpeciesCatalog(SPECIES_CATALOG, { zone: 'beira' });
   assert.ok(byZone.every(s => s.zone === 'beira'));
 
-  // Espécies destacadas de João Pessoa / Nordeste
+  // Espécies destacadas de João Pessoa / Nordeste e Litoral
   const pbSpecies = filterSpeciesCatalog(SPECIES_CATALOG, { region: 'nordeste' });
-  assert.ok(pbSpecies.some(s => s.id === 'cioba'));
-  assert.ok(pbSpecies.some(s => s.id === 'cavala'));
-  assert.ok(pbSpecies.some(s => s.id === 'badejo'));
-  assert.ok(pbSpecies.some(s => s.id === 'guarajuba'));
-  assert.ok(pbSpecies.some(s => s.id === 'pitangola'));
-  assert.ok(pbSpecies.some(s => s.id === 'coro'));
-  assert.ok(pbSpecies.some(s => s.id === 'porquinho'));
-  assert.ok(pbSpecies.some(s => s.id === 'arabaiana'));
-  assert.ok(pbSpecies.some(s => s.id === 'tainha'));
+  for (const expectedId of [
+    'cioba', 'garoupa', 'badejo-quadrado', 'peixe-frade', 'peixe-cirurgiao',
+    'sariema', 'budiao-azul', 'carapitanga', 'galo-de-fogo', 'boca-de-ouro',
+    'mariquita', 'peixe-cofrinho', 'guriata', 'porquinho', 'xareu', 'cavala',
+    'dourado-do-mar', 'arabaiana', 'guarajuba', 'serra', 'pampo', 'pitangola',
+    'atum-amarelo', 'bonito', 'robalo', 'carapeba', 'tainha', 'pescada-amarela',
+    'corvina', 'carapicu', 'linguado', 'bagre', 'tibiro', 'ubarana',
+    'cavalo-marinho', 'cacao-rola-rola', 'raia-prego', 'raia-chita',
+    'moreia-pintada', 'peixe-morcego', 'peixe-leao'
+  ]) {
+    assert.ok(pbSpecies.some(s => s.id === expectedId), `Espécie ${expectedId} deve estar presente no Nordeste`);
+  }
 });
 
 test('região costeira vem do local escolhido e filtra as espécies', () => {
@@ -1727,6 +1751,97 @@ test('Bússola Náutica e Alerta Crítico de Perigo de Trovoada com Varas de Car
   assert.match(appJs, /varas de carbono ou grafite/i);
 });
 
+test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de Sizígia + Raios (Interior Vermelho & Borda Sizígia)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { getLightningRiskIndex, checkWindowThunderstorm } = await import('../src/preview-b/model.js');
+
+  const dummyWindow = {
+    start: '2026-11-02T14:00',
+    end: '2026-11-02T18:00',
+    date: '2026-11-02'
+  };
+
+  // 1. Testa os 4 níveis do Índice de Raios
+  const weatherBaixo = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [1, 2, 0, 0],
+      cape: [50, 100, 80, 40],
+      precipitation_probability: [5, 10, 0, 0]
+    }
+  };
+  const riskBaixo = getLightningRiskIndex(dummyWindow, weatherBaixo);
+  assert.equal(riskBaixo.level, 'baixo');
+  assert.equal(riskBaixo.label, 'Baixo');
+  assert.equal(riskBaixo.hasThunder, false);
+
+  const weatherMedio = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [81, 2, 0, 0],
+      cape: [650, 700, 520, 300],
+      precipitation_probability: [45, 50, 20, 10]
+    }
+  };
+  const riskMedio = getLightningRiskIndex(dummyWindow, weatherMedio);
+  assert.equal(riskMedio.level, 'medio');
+  assert.equal(riskMedio.label, 'Médio');
+  assert.equal(riskMedio.hasThunder, false);
+
+  const weatherAlto = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [1, 95, 3, 0]
+    }
+  };
+  const riskAlto = getLightningRiskIndex(dummyWindow, weatherAlto);
+  assert.equal(riskAlto.level, 'alto');
+  assert.equal(riskAlto.label, 'Alto');
+  assert.equal(riskAlto.hasThunder, true);
+
+  const weatherAltissimo = {
+    hourly: {
+      time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
+      weather_code: [0, 99, 0, 0]
+    }
+  };
+  const riskAltissimo = getLightningRiskIndex(dummyWindow, weatherAltissimo);
+  assert.equal(riskAltissimo.level, 'altissimo');
+  assert.equal(riskAltissimo.label, 'Altíssimo');
+  assert.equal(riskAltissimo.hasThunder, true);
+
+  // 2. Validação da Combinação Maré de Sizígia + Raios no CSS
+  const css = readFileSync('src/preview-b/styles.css', 'utf8');
+  const versaoBCss = readFileSync('dist/versao-b.css', 'utf8');
+
+  for (const styleContent of [css, versaoBCss]) {
+    // Interior vermelho com borda do padrão da sizígia
+    assert.match(styleContent, /\.window-card\.is-danger-thunderstorm\.spring-tide-window/);
+    assert.match(styleContent, /springTideThunderPulse/);
+    // Preserva anel interno característico da sizígia
+    assert.match(styleContent, /inset 0 0 0 2px rgba\(255, 255, 255/);
+
+    // Classes dos 4 níveis do Índice de Raios
+    assert.match(styleContent, /\.lightning-chip\.is-risk-baixo/);
+    assert.match(styleContent, /\.lightning-chip\.is-risk-medio/);
+    assert.match(styleContent, /\.lightning-chip\.is-risk-alto/);
+    assert.match(styleContent, /\.lightning-chip\.is-risk-altissimo/);
+    assert.match(styleContent, /lightningPulseCritical/);
+  }
+
+  // 3. Validação do app.js e enhancements.js
+  const appJs = readFileSync('src/preview-b/app.js', 'utf8');
+  assert.match(appJs, /getLightningRiskIndex/);
+  assert.match(appJs, /Índice de Raios/);
+  assert.match(appJs, /window-lightning-row/);
+  assert.match(appJs, /is-danger-thunderstorm/);
+  assert.match(appJs, /spring-tide-window/);
+
+  const enhancementsJs = readFileSync('src/preview-b/enhancements.js', 'utf8');
+  assert.match(enhancementsJs, /getLightningRiskIndex/);
+  assert.match(enhancementsJs, /ÍNDICE DE RAIOS/);
+});
+
 test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Vento Maral vs Terral', async () => {
   const { readFileSync } = await import('node:fs');
   const { resolveCoastOrientation, calculateSargassumIndex } = await import('../src/preview-b/model.js');
@@ -2299,6 +2414,51 @@ test('Mercado Pago: Cartão de testes (Mastercard APRO), Webhook HTTP de servido
   const retryData = await retryRes.json();
   assert.equal(retryData.success, true);
 
+  // 7. Validação de Credenciais no .env (MERCADOPAGO_ACCESS_TOKEN e MERCADOPAGO_PUBLIC_KEY)
+  const { MP_ACCESS_TOKEN, MP_PUBLIC_KEY } = await import('../backend-hostinger/local-server.js');
+  assert.ok(MP_ACCESS_TOKEN.startsWith('APP_USR-'), 'MP_ACCESS_TOKEN deve ser válido com prefixo APP_USR-');
+  assert.ok(MP_PUBLIC_KEY.startsWith('APP_USR-'), 'MP_PUBLIC_KEY deve ser válido com prefixo APP_USR-');
+
+  // 8. Teste de Resiliência — Cenário de Erro 1: Pagamento RECUSADO (rejected)
+  const rejectedUid = `user_rej_${testSuffix}`;
+  const rejectedRes = await invokeHttpRoute({
+    method: 'POST',
+    url: '/api/mp/webhook',
+    body: {
+      id: `test-rej-pay-${Date.now()}`,
+      uid: rejectedUid,
+      email: `rej_${testEmail}`,
+      planId: 'monthly',
+      statusDetail: 'cc_rejected_other_reason'
+    }
+  });
+  assert.equal(rejectedRes.status, 200);
+  const rejectedData = await rejectedRes.json();
+  assert.equal(rejectedData.success, false);
+  assert.equal(rejectedData.status, 'rejected');
+  assert.equal(rejectedData.proActivated, false);
+  assert.equal(isUserPro(rejectedUid, `rej_${testEmail}`), false, 'Pagamento recusado NUNCA deve ativar o plano PRO');
+
+  // 9. Teste de Resiliência — Cenário de Erro 2: Pagamento PENDENTE (pending)
+  const pendingUid = `user_pend_${testSuffix}`;
+  const pendingRes = await invokeHttpRoute({
+    method: 'POST',
+    url: '/api/mp/webhook',
+    body: {
+      id: `test-pend-pay-${Date.now()}`,
+      uid: pendingUid,
+      email: `pend_${testEmail}`,
+      planId: 'monthly',
+      statusDetail: 'pending_contingency'
+    }
+  });
+  assert.equal(pendingRes.status, 200);
+  const pendingData = await pendingRes.json();
+  assert.equal(pendingData.success, false);
+  assert.equal(pendingData.status, 'pending');
+  assert.equal(pendingData.proActivated, false);
+  assert.equal(isUserPro(pendingUid, `pend_${testEmail}`), false, 'Pagamento pendente NUNCA deve ativar o plano PRO antes da compensação');
+
   // Limpeza de resíduos de teste do arquivo local
   try {
     const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
@@ -2458,6 +2618,111 @@ test('Otimização no Upload via Código para R2: Qualidade WebP calibrada (75%-
   assert.ok(!cleanJpeg.includes('GPS_LATITUDE_LONGITUDE'), 'Marcador APP1 com GPS deve ter sido eliminado do JPEG');
   assert.ok(cleanJpeg.includes('COMPRESSED_IMAGE_BYTES'), 'Dados de imagem comprimida devem ser preservados');
 });
+
+test('Equipamento sugerido e filtragem de espécies por iscas são exclusivos do Clube Pescador PRO', async () => {
+  const { readFileSync } = await import('fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+
+  // 1. Verifica presença dos badges e botões PRO no HTML compilado
+  assert.match(html, /id="tackleProBadge"[^>]*data-pro-action="equipamento"/);
+  assert.match(html, /id="speciesBaitFilterGroup"/);
+  assert.match(html, /id="speciesBaitProBadge"[^>]*data-pro-action="filtro_iscas"/);
+  assert.match(html, /data-bait-filter="Camarão"[^>]*class="is-pro-locked-btn"/);
+  assert.match(html, /Consultor de Equipamento Sugerido/);
+  assert.match(html, /Filtragem de Espécies por Iscas/);
+
+  // 2. Verifica lógica de bloqueio/desbloqueio no enhancements.js e community-enhancements.js
+  const enhancementsSrc = readFileSync('src/preview-b/enhancements.js', 'utf8');
+  assert.match(enhancementsSrc, /tackle-pro-locked-wrap/);
+  assert.match(enhancementsSrc, /Liberar Equipamento Sugerido/);
+  assert.match(enhancementsSrc, /openProPaywallModal\('filtro_iscas'\)/);
+  assert.match(enhancementsSrc, /refreshProGatedFeatures/);
+
+  const communitySrc = readFileSync('src/preview-b/community-enhancements.js', 'utf8');
+  assert.match(communitySrc, /equipamento:\s*'⚓ O Consultor de Equipamento Sugerido/);
+  assert.match(communitySrc, /filtro_iscas:\s*'🦐 A filtragem de espécies por isca/);
+
+  // 3. Verifica que as novas iscas (Sarnambi, Ouriço, Lula, Isca Viva, Massa) também estão bloqueadas para PRO e o seletor Mar/Rio está presente
+  assert.match(html, /id="speciesWaterFilterGroup"/);
+  assert.match(html, /data-water-filter="mar"/);
+  assert.match(html, /data-water-filter="rio"/);
+  assert.match(html, /data-bait-filter="Sarnambi"[^>]*class="is-pro-locked-btn"/);
+  assert.match(html, /data-bait-filter="Ouriço"[^>]*class="is-pro-locked-btn"/);
+  assert.match(html, /data-bait-filter="Massa"[^>]*class="is-pro-locked-btn"/);
+
+  // 4. Verifica o parser da Busca Dinâmica Global (iNaturalist API)
+  const { parseDynamicFishTaxa } = await import('../src/preview-b/species-photos.js');
+  const sampleApiPayload = {
+    results: [
+      {
+        id: 85901,
+        name: 'Arapaima gigas',
+        preferred_common_name: 'pirarucu',
+        iconic_taxon_name: 'Actinopterygii',
+        default_photo: {
+          medium_url: 'https://static.inaturalist.org/photos/123/medium.jpg',
+          attribution: '(c) Pesquisador'
+        }
+      }
+    ]
+  };
+  const parsedGlobal = parseDynamicFishTaxa(sampleApiPayload, 'pirarucu', 'norte', 'rio');
+  assert.equal(parsedGlobal.length, 1);
+  assert.equal(parsedGlobal[0].name, 'Pirarucu');
+  assert.equal(parsedGlobal[0].scientific, 'Arapaima gigas');
+  assert.equal(parsedGlobal[0].waterType, 'rio');
+  assert.equal(parsedGlobal[0].isDynamicGlobal, true);
+});
+
+test('Localidades internacionais (Austrália, Portugal) e regiões continentais/água doce calculam marés e janelas sem "dados insuficientes"', async () => {
+  const {
+    generateAstronomicalTideDay,
+    generateFreshwaterDay,
+    nextFishingWindow,
+    recommendTackle,
+    COASTAL_ALIASES
+  } = await import('../src/preview-b/model.js');
+
+  // 1. Austrália Costeira (ex: Sydney / Bondi Beach) - Estimativa Astronômica M2
+  const sydneyDay = generateAstronomicalTideDay('2026-11-07', 0.5, 151.2093, -33.8688);
+  assert.equal(sydneyDay.points.length, 24);
+  assert.equal(sydneyDay.events.length, 4);
+  const sydneyHighs = sydneyDay.events.filter(e => e.type === 'high');
+  assert.equal(sydneyHighs.length, 2, 'Deve conter exatamente 2 preamares');
+  assert.ok(sydneyHighs[0].level > 1.5, 'Nível de maré alta deve ser coerente com sizígia');
+  assert.equal(sydneyDay.astronomical, true);
+
+  // 2. Região Continental / Interior (ex: Austrália Centro / Pantanal / Represa) - Ciclo Solunar
+  const inlandDay = generateFreshwaterDay('2026-11-07', 0.5, 135.0, null);
+  assert.equal(inlandDay.points.length, 24);
+  assert.equal(inlandDay.events.length, 4);
+  assert.equal(inlandDay.isFreshwater, true);
+  const inlandHighs = inlandDay.events.filter(e => e.type === 'high');
+  assert.equal(inlandHighs.length, 2, 'Períodos maiores solunares atuam como picos de alimentação');
+
+  // 3. Próxima janela (nextFishingWindow) funciona sem retornar "dados insuficientes"
+  const offset = 36000; // Fuso horário +10h
+  const now = Date.parse('2026-11-07T08:00:00Z');
+  const nextWindow = nextFishingWindow([inlandDay], offset, now);
+  assert.ok(nextWindow !== null, 'Não deve falhar com "sem janela calculada" para locais continentais');
+  assert.equal(nextWindow.isSolunar, true);
+  assert.ok(nextWindow.startHour && nextWindow.endHour);
+
+  // 4. Aliases de busca rápida contêm destinos da Austrália e internacionais
+  const hasAustralia = COASTAL_ALIASES.some(a => a.keys.includes('australia') && a.spot.name.includes('Sydney'));
+  const hasGoldCoast = COASTAL_ALIASES.some(a => a.keys.includes('australia') && a.spot.name.includes('Gold Coast'));
+  const hasPortugal = COASTAL_ALIASES.some(a => a.keys.includes('portugal') && a.spot.name.includes('Lisboa'));
+  assert.ok(hasAustralia, 'COASTAL_ALIASES deve conter Sydney para busca rápida de Austrália');
+  assert.ok(hasGoldCoast, 'COASTAL_ALIASES deve conter Gold Coast para busca rápida de Austrália');
+  assert.ok(hasPortugal, 'COASTAL_ALIASES deve conter Lisboa/Portugal');
+
+  // 5. Consultor de equipamento (recommendTackle) adapta-se ao modo água doce
+  const freshwaterTackle = recommendTackle({ isFreshwater: true });
+  assert.equal(freshwaterTackle.condition, 'Água Doce / Represas & Rios');
+  assert.match(freshwaterTackle.sinker, /Oliva/);
+  assert.match(freshwaterTackle.rig, /fluorocarbono/);
+});
+
 
 
 

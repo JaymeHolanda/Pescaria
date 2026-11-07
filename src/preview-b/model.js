@@ -17,9 +17,17 @@ export function forecastDays(weather, now = Date.now()) {
 const toEpoch = (date, hour, offset) => Date.parse(`${date}T${hour}:00Z`) - offset * 1000;
 
 export function nextFishingWindow(days, offset = 0, now = Date.now()) {
-  const windows = days.flatMap(day => day.events.filter(event => event.type === 'high').map(event => {
+  const windows = days.flatMap(day => (day.events || []).filter(event => event.type === 'high').map(event => {
     const window = fishingWindow(event);
-    return { ...window, start: toEpoch(window.startDate, window.startHour, offset), end: toEpoch(window.endDate, window.endHour, offset) };
+    return {
+      ...window,
+      start: toEpoch(window.startDate, window.startHour, offset),
+      end: toEpoch(window.endDate, window.endHour, offset),
+      peakLevel: event.level,
+      isSolunar: !!event.isSolunar,
+      solunarType: event.solunarType,
+      label: event.label
+    };
   })).sort((a, b) => a.start - b.start);
   const next = windows.find(window => window.end > now);
   if (!next) return null;
@@ -27,6 +35,125 @@ export function nextFishingWindow(days, offset = 0, now = Date.now()) {
   const totalDuration = Math.max(1, next.end - next.start);
   const progress = active ? Math.min(100, Math.max(0, Math.round((now - next.start) / totalDuration * 100))) : 0;
   return { ...next, active, progress };
+}
+
+export function generateAstronomicalTideDay(date, moonPhase = 0, longitude = -34.86, latitude = 0) {
+  const solunar = solunarPeriods(date, moonPhase, longitude);
+  const lunitidalLag = 90;
+  const majorCenters = (solunar.majors || []).map(m => m.centerMin);
+  const t1 = majorCenters.length > 0 ? (majorCenters[0] + lunitidalLag) % 1440 : 360;
+  const t2 = majorCenters.length > 1 ? (majorCenters[1] + lunitidalLag) % 1440 : (t1 + 745) % 1440;
+
+  const phaseNorm = Number.isFinite(moonPhase) ? (((moonPhase % 1) + 1) % 1) : 0;
+  const springFactor = Math.abs(Math.cos(2 * Math.PI * phaseNorm));
+  const amplitude = +(0.85 + springFactor * 1.25).toFixed(2);
+  const meanSeaLevel = 1.35;
+
+  const high1Min = Math.min(t1, t2);
+  const high2Min = Math.max(t1, t2);
+  const low1Min = (high1Min + 372) % 1440;
+  const low2Min = (high2Min + 372) % 1440;
+
+  const fmtMin = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+  const rawEvents = [
+    { min: high1Min, hour: fmtMin(high1Min), level: +(meanSeaLevel + amplitude / 2).toFixed(2), type: 'high' },
+    { min: high2Min, hour: fmtMin(high2Min), level: +(meanSeaLevel + amplitude / 2).toFixed(2), type: 'high' },
+    { min: low1Min, hour: fmtMin(low1Min), level: +(meanSeaLevel - amplitude / 2).toFixed(2), type: 'low' },
+    { min: low2Min, hour: fmtMin(low2Min), level: +(meanSeaLevel - amplitude / 2).toFixed(2), type: 'low' }
+  ].sort((a, b) => a.min - b.min);
+
+  const events = rawEvents.map(e => ({
+    time: `${date}T${e.hour}`,
+    hour: e.hour,
+    level: e.level,
+    type: e.type,
+    astronomical: true
+  }));
+
+  const points = [];
+  for (let h = 0; h < 24; h++) {
+    const minOfDay = h * 60;
+    const phaseRad = ((minOfDay - high1Min) / 745.2) * 2 * Math.PI;
+    const level = +(meanSeaLevel + (amplitude / 2) * Math.cos(phaseRad)).toFixed(2);
+    const time = `${date}T${String(h).padStart(2, '0')}:00`;
+    points.push({
+      time,
+      hour: `${String(h).padStart(2, '0')}:00`,
+      level,
+      astronomical: true
+    });
+  }
+
+  return {
+    date,
+    points,
+    events,
+    astronomical: true,
+    available: true,
+    source: 'Estimativa Astronômica Global (M2 / Ciclo Lunar)'
+  };
+}
+
+export function generateFreshwaterDay(date, moonPhase = 0, longitude = -34.86, hourlyWeather = null) {
+  const solunar = solunarPeriods(date, moonPhase, longitude);
+  const events = [
+    ...solunar.majors.map(m => ({
+      time: `${date}T${m.endHour}`,
+      hour: m.startHour,
+      endHour: m.endHour,
+      level: 1.0,
+      type: 'high',
+      isSolunar: true,
+      solunarType: 'major',
+      label: m.label
+    })),
+    ...solunar.minors.map(m => ({
+      time: `${date}T${m.endHour}`,
+      hour: m.startHour,
+      endHour: m.endHour,
+      level: 0.6,
+      type: 'low',
+      isSolunar: true,
+      solunarType: 'minor',
+      label: m.label
+    }))
+  ].sort((a, b) => a.hour.localeCompare(b.hour));
+
+  const points = [];
+  for (let h = 0; h < 24; h++) {
+    const minOfDay = h * 60;
+    let maxScore = 0.25;
+    for (const m of solunar.majors) {
+      const diff = Math.min(Math.abs(minOfDay - m.centerMin), 1440 - Math.abs(minOfDay - m.centerMin));
+      if (diff <= 90) {
+        const s = 0.25 + 0.75 * Math.cos((diff / 90) * (Math.PI / 2));
+        if (s > maxScore) maxScore = s;
+      }
+    }
+    for (const m of solunar.minors) {
+      const diff = Math.min(Math.abs(minOfDay - m.centerMin), 1440 - Math.abs(minOfDay - m.centerMin));
+      if (diff <= 60) {
+        const s = 0.25 + 0.45 * Math.cos((diff / 60) * (Math.PI / 2));
+        if (s > maxScore) maxScore = s;
+      }
+    }
+    const time = `${date}T${String(h).padStart(2, '0')}:00`;
+    points.push({
+      time,
+      hour: `${String(h).padStart(2, '0')}:00`,
+      level: +maxScore.toFixed(2),
+      isSolunar: true
+    });
+  }
+
+  return {
+    date,
+    points,
+    events,
+    isFreshwater: true,
+    available: true,
+    source: 'Ciclo Solunar (Água Doce / Represas / Rios)'
+  };
 }
 
 export function countdownText(milliseconds) {
@@ -137,57 +264,41 @@ export function checkSolunarSync(windowObj, solunar) {
 }
 
 /**
- * Verifica se uma data específica possui previsão de trovoada (WMO codes 95, 96, 99)
- * ou forte instabilidade convectiva de tempestade elétrica (CAPE >= 1400 J/kg + chuva >= 60%).
+ * Retorna o índice e nível de risco de descargas elétricas / raios:
+ * - 'baixo': Condições estáveis, sem convecção severa ou descargas elétricas.
+ * - 'medio': Instabilidade moderada, pancadas convectivas ou CAPE intermediário.
+ * - 'alto': Trovoada prevista (WMO 95, 96) ou convecção severa (CAPE >= 1400 J/kg + chuva).
+ * - 'altissimo': Trovoada severa com granizo (WMO 99) ou convecção extrema (CAPE >= 2000 J/kg).
+ *
+ * @param {Object} window - Janela de pesca
+ * @param {Object} weather - Dados meteorológicos do Open-Meteo
+ * @returns {{ level: 'baixo'|'medio'|'alto'|'altissimo', label: 'Baixo'|'Médio'|'Alto'|'Altíssimo', tone: string, hasThunder: boolean, maxCape: number, maxProb: number }}
  */
-function hasDateThunderstormRisk(dateStr, weather) {
-  if (!dateStr || !weather) return false;
-  const dailyDates = weather.daily?.time || [];
-  const dailyCodes = weather.daily?.weather_code || [];
-  const dailyProbs = weather.daily?.precipitation_probability_max || [];
-  const dIdx = dailyDates.indexOf(dateStr);
-
-  if (dIdx >= 0 && [95, 96, 99].includes(dailyCodes[dIdx])) return true;
-
-  const times = weather.hourly?.time || [];
-  const codes = weather.hourly?.weather_code || [];
-  const capes = weather.hourly?.cape || [];
-  const probs = weather.hourly?.precipitation_probability || [];
-
-  let maxCape = 0;
-  let maxProb = dIdx >= 0 ? (dailyProbs[dIdx] || 0) : 0;
-  let hasRainCode = dIdx >= 0 && (dailyCodes[dIdx] >= 51);
-
-  for (let i = 0; i < times.length; i++) {
-    const t = times[i];
-    if (typeof t === 'string' && t.startsWith(dateStr)) {
-      const c = codes[i];
-      if ([95, 96, 99].includes(c)) return true;
-      if (c >= 51) hasRainCode = true;
-      if (Number.isFinite(capes[i]) && capes[i] > maxCape) maxCape = capes[i];
-      if (Number.isFinite(probs[i]) && probs[i] > maxProb) maxProb = probs[i];
-    }
-  }
-
-  // Alta energia convectiva de tempestade elétrica (CAPE >= 1400 J/kg) + probabilidade alta de chuva (>= 60%) + precipitação
-  if (maxCape >= 1400 && maxProb >= 60 && hasRainCode) {
-    return true;
-  }
-
-  return false;
-}
-
-/**
- * Detecta se uma janela de pesca possui alerta ou previsão de trovoada (WMO codes 95, 96, 99
- * ou instabilidade convectiva severa de raios) ou simulação ativa (?trovoada).
- */
-export function checkWindowThunderstorm(window, weather) {
+export function getLightningRiskIndex(window, weather) {
   if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
     try {
-      if (new URLSearchParams(globalThis.location.search).has('trovoada')) return true;
+      const search = new URLSearchParams(globalThis.location.search);
+      const paramVal = (search.get('raios') || search.get('trovoada') || search.get('lightning') || '').toLowerCase().trim();
+      const hasParam = search.has('trovoada') || search.has('raios') || search.has('lightning');
+      if (hasParam) {
+        if (paramVal === 'altissimo' || paramVal === 'extremo' || paramVal === 'critico') {
+          return { level: 'altissimo', label: 'Altíssimo', tone: 'extreme', hasThunder: true, maxCape: 2800, maxProb: 95 };
+        }
+        if (paramVal === 'medio' || paramVal === 'moderado') {
+          return { level: 'medio', label: 'Médio', tone: 'warning', hasThunder: false, maxCape: 950, maxProb: 50 };
+        }
+        if (paramVal === 'baixo' || paramVal === 'seguro') {
+          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, maxCape: 120, maxProb: 10 };
+        }
+        // Padrão de ?trovoada sem parâmetro específico ou com 'alto'/'1'/'true'
+        return { level: 'alto', label: 'Alto', tone: 'danger', hasThunder: true, maxCape: 1650, maxProb: 75 };
+      }
     } catch {}
   }
-  if (!window || !weather) return false;
+
+  if (!window || !weather) {
+    return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, maxCape: 0, maxProb: 0 };
+  }
 
   const start = (window.startDate && window.startHour)
     ? `${window.startDate}T${window.startHour}`
@@ -198,40 +309,138 @@ export function checkWindowThunderstorm(window, weather) {
   const startDate = window.startDate || (start ? start.slice(0, 10) : '') || window.date || '';
   const endDate = window.endDate || (end ? end.slice(0, 10) : '') || startDate;
 
-  // 1. Amostras horárias dentro do intervalo exato da janela
+  // 1. Amostras horárias dentro do intervalo da janela
   const times = weather.hourly?.time || [];
   const codes = weather.hourly?.weather_code || [];
   const capes = weather.hourly?.cape || [];
   const probs = weather.hourly?.precipitation_probability || [];
+
+  let windowMaxCape = 0;
+  let windowMaxProb = 0;
+  let windowMaxCode = 0;
+  let windowHasRain = false;
+  let windowSampleCount = 0;
+
   for (let i = 0; i < times.length; i++) {
     const t = times[i];
     if (start && end && t >= start && t <= end) {
-      if ([95, 96, 99].includes(codes[i])) return true;
-      if (Number.isFinite(capes[i]) && capes[i] >= 1400 && (probs[i] || 0) >= 60 && (codes[i] || 0) >= 51) {
-        return true;
+      windowSampleCount++;
+      const c = codes[i] || 0;
+      if (c > windowMaxCode) windowMaxCode = c;
+      if (c >= 51) windowHasRain = true;
+      if (Number.isFinite(capes[i]) && capes[i] > windowMaxCape) windowMaxCape = capes[i];
+      if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
+    }
+  }
+
+  // 2. Previsão diária
+  const dailyDates = weather.daily?.time || [];
+  const dailyCodes = weather.daily?.weather_code || [];
+  const dailyProbs = weather.daily?.precipitation_probability_max || [];
+  const dIdx = dailyDates.indexOf(startDate);
+  const dailyCode = dIdx >= 0 ? (dailyCodes[dIdx] || 0) : 0;
+  const dailyProb = dIdx >= 0 ? (dailyProbs[dIdx] || 0) : 0;
+
+  if (windowSampleCount === 0) {
+    for (let i = 0; i < times.length; i++) {
+      const t = times[i];
+      if (typeof t === 'string' && startDate && t.startsWith(startDate)) {
+        const c = codes[i] || 0;
+        if (c > windowMaxCode) windowMaxCode = c;
+        if (c >= 51) windowHasRain = true;
+        if (Number.isFinite(capes[i]) && capes[i] > windowMaxCape) windowMaxCape = capes[i];
+        if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
       }
     }
   }
 
-  // 2. Previsão diária e convectiva para a data da janela
-  if (startDate && hasDateThunderstormRisk(startDate, weather)) return true;
+  const effectiveProb = Math.max(windowMaxProb, dailyProb);
+  const effectiveCode = Math.max(windowMaxCode, dailyCode);
+  const effectiveCape = windowMaxCape;
+  const hasRain = windowHasRain || dailyCode >= 51;
 
-  // 3. Se a janela cruza meia-noite, verifica também a data final
+  let nextDayCode = 0;
   if (endDate && (window.previousDay || endDate !== startDate)) {
-    if (hasDateThunderstormRisk(endDate, weather)) return true;
+    const endIdx = dailyDates.indexOf(endDate);
+    if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
   }
-
-  // 4. Se a janela é do dia atual (Hoje), já se encerrou no relógio e a próxima janela (amanhã) já está sob alerta de trovoada
-  const dailyDates = weather.daily?.time || [];
   if (startDate && dailyDates.length >= 2 && startDate === dailyDates[0] && end) {
     const offset = weather.utc_offset_seconds || 0;
     const endEpoch = Date.parse(`${end}:00Z`) - offset * 1000;
     if (Number.isFinite(endEpoch) && endEpoch <= Date.now()) {
-      if (hasDateThunderstormRisk(dailyDates[1], weather)) return true;
+      nextDayCode = dailyCodes[1] || 0;
     }
   }
 
-  return false;
+  // 1. Nível ALTÍSSIMO
+  if (
+    effectiveCode === 99 ||
+    nextDayCode === 99 ||
+    ([95, 96].includes(effectiveCode) && (effectiveCape >= 1800 || effectiveProb >= 80)) ||
+    (effectiveCape >= 2200 && effectiveProb >= 65 && hasRain)
+  ) {
+    return {
+      level: 'altissimo',
+      label: 'Altíssimo',
+      tone: 'extreme',
+      hasThunder: true,
+      maxCape: effectiveCape,
+      maxProb: effectiveProb
+    };
+  }
+
+  // 2. Nível ALTO
+  if (
+    [95, 96].includes(effectiveCode) ||
+    [95, 96].includes(nextDayCode) ||
+    (effectiveCape >= 1400 && effectiveProb >= 60 && hasRain) ||
+    (effectiveCape >= 1800 && effectiveProb >= 40)
+  ) {
+    return {
+      level: 'alto',
+      label: 'Alto',
+      tone: 'danger',
+      hasThunder: true,
+      maxCape: effectiveCape,
+      maxProb: effectiveProb
+    };
+  }
+
+  // 3. Nível MÉDIO
+  if (
+    ([80, 81, 82].includes(effectiveCode) && effectiveCape >= 500) ||
+    (effectiveCape >= 800 && effectiveProb >= 40) ||
+    effectiveCape >= 1000 ||
+    (effectiveProb >= 70 && hasRain && effectiveCape >= 400)
+  ) {
+    return {
+      level: 'medio',
+      label: 'Médio',
+      tone: 'warning',
+      hasThunder: false,
+      maxCape: effectiveCape,
+      maxProb: effectiveProb
+    };
+  }
+
+  // 4. Nível BAIXO
+  return {
+    level: 'baixo',
+    label: 'Baixo',
+    tone: 'safe',
+    hasThunder: false,
+    maxCape: effectiveCape,
+    maxProb: effectiveProb
+  };
+}
+
+/**
+ * Detecta se uma janela de pesca possui alerta ou previsão de trovoada (WMO codes 95, 96, 99
+ * ou instabilidade convectiva severa de raios) ou simulação ativa (?trovoada).
+ */
+export function checkWindowThunderstorm(window, weather) {
+  const risk = getLightningRiskIndex(window, weather);
+  return risk.hasThunder;
 }
 
 const MONTH_NAMES_PT = [
@@ -514,7 +723,18 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
   };
 }
 
-export function recommendTackle({ waveHeight = null, wavePeriod = null, windSpeed = null } = {}) {
+export function recommendTackle({ waveHeight = null, wavePeriod = null, windSpeed = null, isFreshwater = false } = {}) {
+  if (isFreshwater) {
+    return {
+      condition: 'Água Doce / Represas & Rios',
+      sinker: 'Oliva perfurada 10g a 30g (ou sem chumbo para artificiais)',
+      sinkerNote: 'Chumbo oliva solto na linha principal para pesca de fundo, ou jig head / sem peso para plugs.',
+      rig: 'Líder de fluorocarbono 0,35mm–0,50mm de 1 metro',
+      rigNote: 'Resistência à abrasão contra pedras, troncos e dentes afiados (Traíra/Dourado/Tucunaré).',
+      line: 'Multifilamento 20lb a 30lb (0,18mm–0,23mm) 8 fios',
+      strategy: 'Trabalhe as estruturas (galhadas, drop-offs e vegetação) nas janelas de maior atividade solunar.'
+    };
+  }
   const waves = Number.isFinite(waveHeight) ? waveHeight : 1.0;
   const wind = Number.isFinite(windSpeed) ? windSpeed : 16;
   const period = Number.isFinite(wavePeriod) ? wavePeriod : 8;
@@ -594,7 +814,7 @@ export const SPECIES_CATALOG = [
     regions: ['nordeste', 'sudeste', 'sul'],
     zone: 'beira',
     zoneLabel: 'Beira & 1º Valão',
-    baits: ['Tatuíra', 'Corrupto', 'Camarão'],
+    baits: ['Tatuíra', 'Corrupto', 'Camarão', 'Sarnambi'],
     hook: 'Maruseigo #12 a #14 ou Chinu #4',
     minSize: '25 cm',
     bestTide: 'Duas últimas horas da enchente com espuma ativa',
@@ -608,7 +828,7 @@ export const SPECIES_CATALOG = [
     regions: ['norte', 'nordeste', 'sudeste', 'sul'],
     zone: 'canais',
     zoneLabel: 'Canais & Poços',
-    baits: ['Camarão', 'Minhoca de praia', 'Corrupto'],
+    baits: ['Camarão', 'Minhoca de praia', 'Corrupto', 'Sarnambi'],
     hook: 'Maruseigo #12 a #14 (pernada baixa)',
     minSize: '20 cm',
     bestTide: 'Início da enchente e reponto da maré alta',
@@ -619,14 +839,16 @@ export const SPECIES_CATALOG = [
     name: 'Robalo-flecha / Peva',
     scientific: 'Centropomus undecimalis · parallelus',
     photoTaxon: 'Centropomus undecimalis',
+    waterType: 'mar',
+    alsoRio: true,
     regions: ['norte', 'nordeste', 'sudeste', 'sul'],
     zone: 'estruturas',
     zoneLabel: 'Estuários & Pedras',
-    baits: ['Camarão', 'Sardinha', 'Artificial'],
+    baits: ['Camarão', 'Sardinha', 'Artificial', 'Isca Viva'],
     hook: 'Wide Gap #2/0, Circle Hook ou Plugs 9cm',
     minSize: '35 cm (Peva) · 50 cm (Flecha)',
     bestTide: 'Maré correndo forte na boca de rios e valões',
-    tip: 'Caça de emboscada na transição entre água clara e turva. Excelente no amanhecer e pôr do sol.'
+    tip: 'Caça de emboscada na transição entre água clara e turva (mar e rio). Excelente no amanhecer e pôr do sol.'
   },
   {
     id: 'corvina',
@@ -636,7 +858,7 @@ export const SPECIES_CATALOG = [
     regions: ['nordeste', 'sudeste', 'sul'],
     zone: 'fundo',
     zoneLabel: '2º Valão & Fundo',
-    baits: ['Camarão', 'Corrupto', 'Sardinha'],
+    baits: ['Camarão', 'Corrupto', 'Sardinha', 'Sarnambi'],
     hook: 'Maruseigo #14 a #16 ou Chinu #6',
     minSize: '25 cm',
     bestTide: 'Três horas antes da preamar, especialmente à tardinha/noite',
@@ -644,13 +866,13 @@ export const SPECIES_CATALOG = [
   },
   {
     id: 'xareu',
-    name: 'Xaréu / Xarelete',
+    name: 'Xaréu / Xerelete',
     scientific: 'Caranx hippos · latus',
     photoTaxon: 'Caranx hippos',
     regions: ['norte', 'nordeste', 'sudeste'],
     zone: 'canais',
     zoneLabel: 'Canais & Poços',
-    baits: ['Sardinha', 'Camarão', 'Artificial'],
+    baits: ['Sardinha', 'Camarão', 'Artificial', 'Isca Viva'],
     hook: 'Circle Hook #1/0 ou Chinu #7 reforçado',
     minSize: '30 cm',
     bestTide: 'Pico da enchente nas saídas de corrente de retorno',
@@ -664,7 +886,7 @@ export const SPECIES_CATALOG = [
     regions: ['nordeste', 'sudeste', 'sul'],
     zone: 'estruturas',
     zoneLabel: 'Estuários & Pedras',
-    baits: ['Tatuíra', 'Camarão', 'Corrupto'],
+    baits: ['Tatuíra', 'Camarão', 'Corrupto', 'Ouriço', 'Sarnambi'],
     hook: 'Chinu #5 a #7 (haste grossa)',
     minSize: '20 cm',
     bestTide: 'Maré alta cobrindo os recifes e corais',
@@ -672,15 +894,15 @@ export const SPECIES_CATALOG = [
   },
   {
     id: 'bagre',
-    name: 'Bagre-marinho / Bandeirado',
-    scientific: 'Genidens barbus · Bagre marinus',
+    name: 'Bagre-marinho / Bagre-guri',
+    scientific: 'Genidens barbus · Genidens genidens',
     photoTaxon: 'Genidens barbus',
     regions: ['norte', 'nordeste', 'sudeste', 'sul'],
     zone: 'fundo',
     zoneLabel: '2º Valão & Fundo',
-    baits: ['Sardinha', 'Camarão', 'Minhoca de praia'],
+    baits: ['Sardinha', 'Camarão', 'Minhoca de praia', 'Sarnambi'],
     hook: 'Maruseigo #16 a #18',
-    minSize: '40 cm',
+    minSize: '25 cm (Guri) · 40 cm (Branco)',
     bestTide: 'Maré enchendo à noite ou com água barrenta',
     tip: 'Use alicate para retirar o anzol com segurança e nunca segure próximo aos três ferrões serrilhados.'
   },
@@ -977,18 +1199,492 @@ export const SPECIES_CATALOG = [
     minSize: '15 cm',
     bestTide: 'Água limpa corrente na meia-água',
     tip: 'Cardumes rápidos que atacam sabikis e iscas miúdas. Excelente como isca viva para predadores maiores como cavala e xaréu.'
+  },
+  {
+    id: 'badejo-quadrado',
+    name: 'Badejo-quadrado / Badejo-preto',
+    scientific: 'Mycteroperca bonaci',
+    photoTaxon: 'Mycteroperca bonaci',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Sardinha', 'Lula', 'Isca Viva', 'Artificial'],
+    hook: 'Circle Hook #5/0 a #7/0 reforçado',
+    minSize: '45 cm',
+    bestTide: 'Reponto da maré cheia sobre cabeços de pedra e parcéis',
+    tip: 'Troféu de força bruta nos arrecifes nordestinos. Mantenha o freio travado nos primeiros segundos para não entocar.'
+  },
+  {
+    id: 'peixe-frade',
+    name: 'Peixe-frade / Paru',
+    scientific: 'Pomacanthus paru',
+    photoTaxon: 'Pomacanthus paru',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Ouriço', 'Sarnambi'],
+    hook: 'Chinu #3 a #5',
+    minSize: 'Pesque e solte (Ornamental/Recifal)',
+    bestTide: 'Maré alta com água cristalina nos recifes costeiros',
+    tip: 'Habita corais e paredões de pedra. Espécie recifal de grande importância ecológica; pratique o pesque e solte.'
+  },
+  {
+    id: 'peixe-cirurgiao',
+    name: 'Peixe-cirurgião / Caraúna',
+    scientific: 'Acanthurus bahianus · coeruleus',
+    photoTaxon: 'Acanthurus bahianus',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Massa', 'Ouriço'],
+    hook: 'Maruseigo #8 a #10 (boca pequena)',
+    minSize: 'Pesque e solte (Recifal)',
+    bestTide: 'Enchente banhando os platôs de arrecifes',
+    tip: 'Atenção ao espinho afiado em forma de bisturi na base da cauda! Segure com pano úmido ao retirar o anzol.'
+  },
+  {
+    id: 'sariema',
+    name: 'Sariema / Salema',
+    scientific: 'Anisotremus virginicus · Haemulon',
+    photoTaxon: 'Anisotremus virginicus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Tatuíra', 'Ouriço'],
+    hook: 'Maruseigo #10 a #12 ou Chinu #3',
+    minSize: '18 cm',
+    bestTide: 'Duas horas antes da maré cheia perto de pedras e corais',
+    tip: 'Anda em cardumes grandes ao redor de arrecifes e costões. Isca de camarão ou sarnambi no fundo de cascalho é infalível.'
+  },
+  {
+    id: 'budiao-azul',
+    name: 'Budião-azul / Peixe-papagaio',
+    scientific: 'Scarus trispinosus',
+    photoTaxon: 'Scarus trispinosus',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Ouriço', 'Caranguejo', 'Camarão'],
+    hook: 'Chinu #6 a #8 (aço reforçado)',
+    minSize: 'Pesque e solte (Espécie Protegida)',
+    bestTide: 'Maré cheia sobre os recifes de coral',
+    tip: 'Possui bico ósseo fortíssimo. Espécie protegida essencial para a formação de areia nos corais: fotografe e solte sempre!'
+  },
+  {
+    id: 'carapitanga',
+    name: 'Carapitanga / Vermelho-ariocó',
+    scientific: 'Lutjanus jocu · Lutjanus alexandrei',
+    photoTaxon: 'Lutjanus jocu',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sardinha', 'Lula', 'Sarnambi'],
+    hook: 'Chinu #5 a #7 ou Maruseigo #14',
+    minSize: '25 cm',
+    bestTide: 'Entardecer e noite com maré enchendo nos recifes',
+    tip: 'Um dos peixes mais cobiçados nas praias com pedras e corais do Nordeste. Ataca iscas de sardinha e camarão rente às fendas.'
+  },
+  {
+    id: 'galo-de-fogo',
+    name: 'Galo-de-fogo / Peixe-esquilo',
+    scientific: 'Holocentrus adscensionis',
+    photoTaxon: 'Holocentrus adscensionis',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Sardinha'],
+    hook: 'Maruseigo #12 a #14',
+    minSize: '18 cm',
+    bestTide: 'Pesca noturna na maré alta junto aos arrecifes',
+    tip: 'Olhos grandes adaptados à noite e nadadeiras com espinhos agudos. Muito ativo à noite nos cabeços de pedra.'
+  },
+  {
+    id: 'boca-de-ouro',
+    name: 'Boca-de-ouro / Xira',
+    scientific: 'Haemulon aurolineatum · plumierii',
+    photoTaxon: 'Haemulon plumierii',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Lula', 'Minhoca de praia'],
+    hook: 'Maruseigo #10 a #14',
+    minSize: '18 cm',
+    bestTide: 'Enchente em fundos mistos de areia e cascalho/recife',
+    tip: 'Recebe esse nome pelo interior da boca alaranjado/dourado intenso. Excelente também como isca viva para grandes predadores.'
+  },
+  {
+    id: 'mariquita',
+    name: 'Mariquita / Fogueira',
+    scientific: 'Myripristis jacobus',
+    photoTaxon: 'Myripristis jacobus',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Lula'],
+    hook: 'Maruseigo #10 a #12',
+    minSize: '15 cm',
+    bestTide: 'Maré cheia noturna sobre recifes e lajes',
+    tip: 'Peixe avermelhado de escamas ásperas muito comum nos parcéis da Paraíba e Pernambuco. Carrega o anzol rápido para a toca.'
+  },
+  {
+    id: 'peixe-cofrinho',
+    name: 'Peixe-cofrinho / Baiacu-cofre',
+    scientific: 'Lactophrys trigonus · Acanthostracion',
+    photoTaxon: 'Lactophrys trigonus',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Ouriço'],
+    hook: 'Maruseigo #8 a #10',
+    minSize: 'Pesque e solte',
+    bestTide: 'Maré mansa em piscinas naturais e recifes',
+    tip: 'Corpo protegido por uma carapaça óssea rígida triangular. Curioso e dócil, devolva sempre vivo à água.'
+  },
+  {
+    id: 'guriata',
+    name: 'Guriatã / Coró-amarelo',
+    scientific: 'Conodon nobilis',
+    photoTaxon: 'Conodon nobilis',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'beira',
+    zoneLabel: 'Beira & 1º Valão',
+    baits: ['Camarão', 'Tatuíra', 'Sarnambi', 'Corrupto'],
+    hook: 'Maruseigo #12 a #14',
+    minSize: '20 cm',
+    bestTide: 'Enchente com espuma batendo no primeiro valão',
+    tip: 'Listras amareladas e pretas bem marcadas e ronco forte. Bate com violência na beira da praia ao entardecer.'
+  },
+  {
+    id: 'dourado-do-mar',
+    name: 'Dourado-do-mar / Mahi-mahi',
+    scientific: 'Coryphaena hippurus',
+    photoTaxon: 'Coryphaena hippurus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: '2º Valão & Fundo',
+    baits: ['Sardinha', 'Lula', 'Artificial', 'Isca Viva'],
+    hook: 'Circle Hook #4/0 a #6/0 ou Jigs/Plugs',
+    minSize: '50 cm',
+    bestTide: 'Águas azuis quentes e correntes marinhas próximas à costa',
+    tip: 'Coloração verde-dourada elétrica inconfundível e saltos espetaculares. Costuma acompanhar sargaços flutuantes.'
+  },
+  {
+    id: 'serra',
+    name: 'Peixe-serra / Sarda',
+    scientific: 'Scomberomorus brasiliensis',
+    photoTaxon: 'Scomberomorus brasiliensis',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Poços',
+    baits: ['Sardinha', 'Artificial', 'Isca Viva'],
+    hook: 'Anzol #2/0 a #4/0 com cabo de aço flexível curto',
+    minSize: '35 cm',
+    bestTide: 'Início da enchente com água esverdeada a limpa',
+    tip: 'Pintas amarelas nas laterais e corrida fulminante. Use colher prateada, pequenos plugs ou filé de sardinha no arremesso longo.'
+  },
+  {
+    id: 'atum-amarelo',
+    name: 'Atum-de-nadadeira-amarela / Albacora',
+    scientific: 'Thunnus albacares',
+    photoTaxon: 'Thunnus albacares',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: '2º Valão & Fundo',
+    baits: ['Sardinha', 'Lula', 'Artificial', 'Isca Viva'],
+    hook: 'Circle Hook #6/0 a #8/0 ou Jumping Jigs',
+    minSize: '50 cm',
+    bestTide: 'Virada de maré em paredes continentais e águas profundas',
+    tip: 'Pura potência oceânica. Exige carretilha ou molinete com excelente capacidade de linha e líder de fluorocarbono pesado.'
+  },
+  {
+    id: 'bonito',
+    name: 'Bonito-listrado / Bonito-pintado',
+    scientific: 'Euthynnus alletteratus · Katsuwonus pelamis',
+    photoTaxon: 'Euthynnus alletteratus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Poços',
+    baits: ['Sardinha', 'Artificial', 'Lula'],
+    hook: 'Chinu #7 ou Jigs metálicos de 20g a 40g',
+    minSize: '30 cm',
+    bestTide: 'Maré enchendo quando há rebojos de manjubas na superfície',
+    tip: 'Briga desproporcional ao tamanho! Observe as aves marinhas mergulhando para arremessar no meio do cardume.'
+  },
+  {
+    id: 'carapicu',
+    name: 'Carapicu / Escrivão',
+    scientific: 'Eucinostomus argenteus · melanopterus',
+    photoTaxon: 'Eucinostomus argenteus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'beira',
+    zoneLabel: 'Beira & 1º Valão',
+    baits: ['Camarão', 'Minhoca de praia', 'Sarnambi', 'Tatuíra'],
+    hook: 'Maruseigo #8 a #10',
+    minSize: '15 cm',
+    bestTide: 'Maré subindo em praias mansas e bocas de barra',
+    tip: 'Boca protrátil em forma de tubo que suga pequenos pedaços de camarão e sarnambi. Excelente também como isca viva para robalo.'
+  },
+  {
+    id: 'linguado',
+    name: 'Linguado-da-areia',
+    scientific: 'Paralichthys brasiliensis',
+    photoTaxon: 'Paralichthys brasiliensis',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Poços',
+    baits: ['Isca Viva', 'Camarão', 'Sardinha', 'Artificial'],
+    hook: 'Wide Gap #1/0 a #3/0 ou Chinu #6',
+    minSize: '35 cm',
+    bestTide: 'Vazante (maré secando) nas bordas dos bancos de areia',
+    tip: 'Fica camuflado na areia esperando peixinhos e camarões passarem pela saída dos valões. Trabalhe iscas soft ou filé arrastando devagar.'
+  },
+  {
+    id: 'cavalo-marinho',
+    name: 'Cavalo-marinho-raiado',
+    scientific: 'Hippocampus reidi',
+    photoTaxon: 'Hippocampus reidi',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão'],
+    hook: 'Não pescar (Proteção Integral)',
+    minSize: 'Protegido · Soltura Imediata',
+    bestTide: 'Estuários, manguezais e recifes rasos',
+    tip: 'Espécie ameaçada e protegida por lei. Caso se prenda acidentalmente na linha, mantenha-o dentro da água e libere imediatamente.'
+  },
+  {
+    id: 'cacao-rola-rola',
+    name: 'Cação-rola-rola / Cação-viola',
+    scientific: 'Rhizoprionodon porosus · Pseudobatos',
+    photoTaxon: 'Rhizoprionodon porosus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: '2º Valão & Fundo',
+    baits: ['Sardinha', 'Lula', 'Camarão'],
+    hook: 'Circle Hook #3/0 a #5/0 com empate de aço curto',
+    minSize: 'Pesque e solte (Preservação)',
+    bestTide: 'Noite com maré enchendo no segundo valão',
+    tip: 'Muito frequente no surfcasting noturno com isca de sardinha. Use anzol circular (Circle Hook) para fisgar no canto da boca e facilitar a soltura.'
+  },
+  {
+    id: 'raia-prego',
+    name: 'Raia-prego / Arraia-manteiga',
+    scientific: 'Hypanus americanus · guttatus',
+    photoTaxon: 'Hypanus americanus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: '2º Valão & Fundo',
+    baits: ['Camarão', 'Sardinha', 'Corrupto', 'Sarnambi'],
+    hook: 'Circle Hook #2/0 a #4/0 ou Maruseigo #16',
+    minSize: 'Pesque e solte',
+    bestTide: 'Reponto da maré em fundos de areia e lama',
+    tip: '⚠️ CUIDADO: Possui ferrão venenoso serrilhado na cauda! Quando ela grudar no fundo como uma ventosa, mantenha a linha esticada sob pressão constante e corte a linha rente ao anzol na beira da água.'
+  },
+  {
+    id: 'raia-chita',
+    name: 'Raia-chita / Arraia-pintada',
+    scientific: 'Aetobatus narinari',
+    photoTaxon: 'Aetobatus narinari',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Poços',
+    baits: ['Sarnambi', 'Camarão', 'Corrupto', 'Caranguejo'],
+    hook: 'Circle Hook #3/0 (Soltura obrigatória)',
+    minSize: 'Pesque e solte (Protegida)',
+    bestTide: 'Maré alta em canais profundos e recifes',
+    tip: 'Conhecida pelos saltos fora da água e dorso coberto de pintas brancas. Alimenta-se de moluscos como sarnambi. Espécie vulnerável: solte sempre!'
+  },
+  {
+    id: 'baiacu',
+    name: 'Baiacu-arara / Baiacu-pintado',
+    scientific: 'Lagocephalus laevigatus · Sphoeroides testudineus',
+    photoTaxon: 'Lagocephalus laevigatus',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Poços',
+    baits: ['Camarão', 'Sardinha', 'Sarnambi', 'Lula'],
+    hook: 'Chinu #5 a #7 de haste longa',
+    minSize: 'Pesque e solte (Tóxico)',
+    bestTide: 'Qualquer maré em praias, canais e estuários',
+    tip: '⚠️ Possui tetrodotoxina letal nas vísceras e bico fortíssimo que corta linhas de monofilamento! Use alicate de bico longo para desengatar e devolva à água.'
+  },
+  {
+    id: 'moreia-pintada',
+    name: 'Moreia-pintada / Moreia-verde',
+    scientific: 'Gymnothorax moringa · funebris',
+    photoTaxon: 'Gymnothorax moringa',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Sardinha', 'Lula', 'Camarão'],
+    hook: 'Chinu #6 a #8 com empate reforçado',
+    minSize: 'Pesque e solte',
+    bestTide: 'Maré cheia entre fendas de corais e pedras',
+    tip: 'Habita tocas nos recifes e tem mordida muito forte e dentes voltados para trás. Nunca tente segurar com a mão; use alicate longo.'
+  },
+  {
+    id: 'peixe-morcego',
+    name: 'Peixe-morcego',
+    scientific: 'Ogcocephalus vespertilio',
+    photoTaxon: 'Ogcocephalus vespertilio',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Sarnambi', 'Minhoca de praia'],
+    hook: 'Maruseigo #10 a #12',
+    minSize: 'Pesque e solte (Curiosidade Marinha)',
+    bestTide: 'Águas calmas junto a recifes e fundos de cascalho',
+    tip: 'Caminha sobre o fundo usando as nadadeiras peitorais como patas. Inofensivo e exótico, libere com cuidado.'
+  },
+  {
+    id: 'peixe-leao',
+    name: 'Peixe-leão (Espécie Invasora)',
+    scientific: 'Pterois volitans',
+    photoTaxon: 'Pterois volitans',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'estruturas',
+    zoneLabel: 'Estuários & Pedras',
+    baits: ['Camarão', 'Isca Viva', 'Sardinha', 'Artificial'],
+    hook: 'Maruseigo #14 ou Arpão/Puçá de manejo',
+    minSize: 'Invasor · Não devolva ao mar',
+    bestTide: 'Recifes, naufrágios e cabeços de pedra',
+    tip: '🚨 ALERTA MÁXIMO: Espécie invasora com 18 espinhos venenosos nas nadadeiras! Jamais toque nos espinhos. Por ser invasor nocivo aos recifes brasileiros, órgãos ambientais recomendam não devolver vivo ao mar.'
+  },
+  // === ESPÉCIES DE RIO / ÁGUA DOCE DO BRASIL ===
+  {
+    id: 'tucunare',
+    name: 'Tucunaré-azul / Amarelo / Açu',
+    scientific: 'Cichla piquiti · kelberi · temensis',
+    photoTaxon: 'Cichla ocellaris',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'estruturas',
+    zoneLabel: 'Galhadas & Estruturas (Rio/Açude)',
+    baits: ['Artificial', 'Isca Viva', 'Camarão'],
+    hook: 'Garateias reforçadas ou Wide Gap #2/0',
+    minSize: '30 cm a 35 cm (Pesque e solte recomendado)',
+    bestTide: 'Amanhecer e fim de tarde em pontas de ilha e galhadas',
+    tip: 'Embaixador da pesca esportiva brasileira! Ataca iscas de superfície (hélices, zaras e poppers) com explosões memoráveis.'
+  },
+  {
+    id: 'traira',
+    name: 'Traíra / Trairão',
+    scientific: 'Hoplias malabaricus · aimara',
+    photoTaxon: 'Hoplias malabaricus',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'beira',
+    zoneLabel: 'Margens & Vegetação (Rio/Lagoa)',
+    baits: ['Artificial', 'Isca Viva', 'Sardinha'],
+    hook: 'Anzol Offset #3/0 anti-enrosco ou Sapinho (Frog)',
+    minSize: '25 cm',
+    bestTide: 'Dias quentes e abafados junto a aguapés e capim',
+    tip: 'Predadora de emboscada no raso com dentição afiada. Iscas tipo Frog de borracha passando por cima da vegetação garantem ataques cinematográficos.'
+  },
+  {
+    id: 'dourado-rio',
+    name: 'Dourado (Rei do Rio)',
+    scientific: 'Salminus brasiliensis',
+    photoTaxon: 'Salminus brasiliensis',
+    waterType: 'rio',
+    regions: ['nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Corredeiras & Canais (Rio)',
+    baits: ['Isca Viva', 'Artificial'],
+    hook: 'Anzol #5/0 a #7/0 encastoado em aço',
+    minSize: '60 cm (Pesque e solte na maioria das bacias)',
+    bestTide: 'Águas rápidas e oxigenadas abaixo de pedras e corredeiras',
+    tip: 'O Rei do Rio! Na fisgada, mantenha a linha sempre tensa durante os saltos para o anzol não escapar da boca óssea.'
+  },
+  {
+    id: 'pintado',
+    name: 'Pintado / Surubim / Cachara',
+    scientific: 'Pseudoplatystoma corruscans · fasciatum',
+    photoTaxon: 'Pseudoplatystoma corruscans',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: 'Poços & Calha Fundo (Rio)',
+    baits: ['Isca Viva', 'Artificial', 'Minhoca de praia'],
+    hook: 'Circle Hook ou Maruseigo #6/0 a #8/0',
+    minSize: '80 cm',
+    bestTide: 'Noite e madrugada na saída de poços fundos do rio',
+    tip: 'Gigante de couro das bacias brasileiras. Caça no fundo guiado pelos barbilhões sensíveis; tuvira e lambari vivo são imbatíveis.'
+  },
+  {
+    id: 'tilapia',
+    name: 'Tilápia-do-Nilo / Saint Peter',
+    scientific: 'Oreochromis niloticus',
+    photoTaxon: 'Oreochromis niloticus',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'beira',
+    zoneLabel: 'Margens & Barragens (Rio/Açude)',
+    baits: ['Massa', 'Minhoca de praia', 'Camarão'],
+    hook: 'Chinu #3 a #5 sem farpa',
+    minSize: 'Livre (Espécie Exótica)',
+    bestTide: 'Horas mais quentes do dia com sol batendo na margem',
+    tip: 'Muito abundante nos açudes da Paraíba, Nordeste e represas de todo o país. Bóia fina bem calibrada com massinha ou minhoca é fatal.'
+  },
+  {
+    id: 'tambaqui',
+    name: 'Tambaqui / Pacu / Tambacu',
+    scientific: 'Colossoma macropomum · Piaractus mesopotamicus',
+    photoTaxon: 'Colossoma macropomum',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'fundo',
+    zoneLabel: 'Meia-Água & Fundo (Rio/Pesqueiro)',
+    baits: ['Massa', 'Camarão', 'Artificial'],
+    hook: 'Chinu #7 a #9 de aço forjado (dentes trituradores)',
+    minSize: '45 cm a 55 cm',
+    bestTide: 'Final da tarde quando frutos e sementes caem na água',
+    tip: 'Torpedo de força bruta! Possui dentes semelhantes a molares capazes de amassar anzóis fracos.'
+  },
+  {
+    id: 'piapara',
+    name: 'Piapara / Piau / Curimba',
+    scientific: 'Megaleporinus obtusidens · Prochilodus lineatus',
+    photoTaxon: 'Megaleporinus obtusidens',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste', 'sul'],
+    zone: 'canais',
+    zoneLabel: 'Canais & Ceva (Rio)',
+    baits: ['Massa', 'Minhoca de praia', 'Camarão'],
+    hook: 'Maruseigo #10 a #12 ou Chinu #4',
+    minSize: '30 cm',
+    bestTide: 'Manhã cedo em canais de correnteza média com ceva',
+    tip: 'Boca pequena e beliscada muito sutil. Use ponteira de fibra de vidro bem sensível para perceber o toque na massa ou milho.'
+  },
+  {
+    id: 'pirarucu',
+    name: 'Pirarucu (Gigante da Amazônia)',
+    scientific: 'Arapaima gigas',
+    photoTaxon: 'Arapaima gigas',
+    waterType: 'rio',
+    regions: ['norte', 'nordeste', 'sudeste'],
+    zone: 'fundo',
+    zoneLabel: 'Lagos & Lagos de Manejo (Rio)',
+    baits: ['Isca Viva', 'Sardinha', 'Artificial'],
+    hook: 'Circle Hook #8/0 a #10/0 sem farpa',
+    minSize: 'Pesque e solte esportivo',
+    bestTide: 'Momento em que sobe à superfície para respirar ar atmosférico',
+    tip: 'Um dos maiores peixes de água doce do planeta! Arremesse a isca logo à frente da boiada quando ele subir para tomar ar.'
   }
 ];
 
-export function filterSpeciesCatalog(catalog = SPECIES_CATALOG, { query = '', bait = 'all', zone = 'all', region = 'all' } = {}) {
+export function filterSpeciesCatalog(catalog = SPECIES_CATALOG, { query = '', bait = 'all', zone = 'all', region = 'all', water = 'all' } = {}) {
   const q = normalize(query);
   const b = normalize(bait);
+  const w = normalize(water);
   return catalog.filter(item => {
+    const itemWater = item.waterType || 'mar';
+    const matchesWater = !w || w === 'all' || itemWater === w || (w === 'rio' && item.alsoRio);
     const matchesQuery = !q || normalize(item.name).includes(q) || normalize(item.scientific).includes(q) || normalize(item.tip).includes(q) || item.baits.some(x => normalize(x).includes(q));
     const matchesBait = !b || b === 'all' || item.baits.some(x => normalize(x).includes(b));
     const matchesZone = !zone || zone === 'all' || item.zone === zone;
     const matchesRegion = !region || region === 'all' || !Array.isArray(item.regions) || item.regions.includes(region);
-    return matchesQuery && matchesBait && matchesZone && matchesRegion;
+    return matchesWater && matchesQuery && matchesBait && matchesZone && matchesRegion;
   });
 }
 
@@ -1323,7 +2019,25 @@ export const COASTAL_ALIASES = [
   { keys: ['pb', 'cabedelo', 'intermares', 'poco'], spot: { name: 'Intermares (Cabedelo)', admin1: 'Cabedelo, PB', country_code: 'BR', latitude: -7.0319, longitude: -34.8375 } },
   // AL
   { keys: ['al', 'maceio', 'alagoas', 'pajuçara'], spot: { name: 'Maceió (Pajuçara)', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.6658, longitude: -35.7350 } },
-  { keys: ['al', 'maragogi'], spot: { name: 'Maragogi', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.0122, longitude: -35.2225 } }
+  { keys: ['al', 'maragogi'], spot: { name: 'Maragogi', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.0122, longitude: -35.2225 } },
+  // Austrália
+  { keys: ['australia', 'austrália', 'au', 'sydney', 'bondi'], spot: { name: 'Sydney (Bondi Beach & Porto)', admin1: 'New South Wales', country_code: 'AU', latitude: -33.8688, longitude: 151.2093 } },
+  { keys: ['australia', 'austrália', 'au', 'gold coast', 'surfers paradise'], spot: { name: 'Gold Coast (Surfers Paradise)', admin1: 'Queensland', country_code: 'AU', latitude: -28.0003, longitude: 153.4309 } },
+  { keys: ['australia', 'austrália', 'au', 'melbourne'], spot: { name: 'Melbourne (Port Phillip Bay)', admin1: 'Victoria', country_code: 'AU', latitude: -37.8140, longitude: 144.9633 } },
+  { keys: ['australia', 'austrália', 'au', 'brisbane', 'moreton'], spot: { name: 'Brisbane (Moreton Bay)', admin1: 'Queensland', country_code: 'AU', latitude: -27.4679, longitude: 153.2500 } },
+  { keys: ['australia', 'austrália', 'au', 'perth', 'cottesloe'], spot: { name: 'Perth (Cottesloe Beach)', admin1: 'Western Australia', country_code: 'AU', latitude: -31.9522, longitude: 115.8614 } },
+  { keys: ['australia', 'austrália', 'au', 'cairns', 'barrier reef'], spot: { name: 'Cairns (Grande Barreira)', admin1: 'Queensland', country_code: 'AU', latitude: -16.9186, longitude: 145.7781 } },
+  // Portugal
+  { keys: ['portugal', 'pt', 'lisboa', 'cascais', 'estoril'], spot: { name: 'Lisboa / Cascais', admin1: 'Lisboa', country_code: 'PT', latitude: 38.6979, longitude: -9.4215 } },
+  { keys: ['portugal', 'pt', 'porto', 'matosinhos'], spot: { name: 'Porto / Matosinhos', admin1: 'Porto', country_code: 'PT', latitude: 41.1822, longitude: -8.6939 } },
+  { keys: ['portugal', 'pt', 'algarve', 'faro', 'lagos'], spot: { name: 'Algarve (Faro / Lagos)', admin1: 'Algarve', country_code: 'PT', latitude: 37.0194, longitude: -7.9304 } },
+  { keys: ['portugal', 'pt', 'peniche', 'supertubos', 'nazare', 'nazaré'], spot: { name: 'Peniche / Nazaré', admin1: 'Leiria', country_code: 'PT', latitude: 39.3558, longitude: -9.3811 } },
+  // EUA
+  { keys: ['eua', 'usa', 'miami', 'florida', 'flórida'], spot: { name: 'Miami Beach', admin1: 'Florida', country_code: 'US', latitude: 25.7907, longitude: -80.1300 } },
+  { keys: ['eua', 'usa', 'san diego', 'california', 'califórnia'], spot: { name: 'San Diego (Pacific Beach)', admin1: 'California', country_code: 'US', latitude: 32.7157, longitude: -117.1611 } },
+  // Uruguai / Argentina
+  { keys: ['uruguai', 'uruguay', 'punta del este'], spot: { name: 'Punta del Este', admin1: 'Maldonado', country_code: 'UY', latitude: -34.9667, longitude: -54.9500 } },
+  { keys: ['argentina', 'mar del plata'], spot: { name: 'Mar del Plata', admin1: 'Buenos Aires', country_code: 'AR', latitude: -38.0055, longitude: -57.5426 } }
 ];
 
 export async function searchCoastalLocations(term = '') {

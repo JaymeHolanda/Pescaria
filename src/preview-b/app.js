@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation } from './preview-b.js';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -243,7 +243,34 @@ async function loadForecast() {
       } catch (mErr) {
         if (mErr?.name === 'AbortError') throw mErr;
       }
+    } else if (validWaveCount < 18 && !harbor) {
+      // Cobertura costeira internacional para baías e cidades litorâneas (ex: Brisbane, estuários)
+      const OFFSHORE_OFFSETS = [
+        [0, 0.25], [0, -0.25], [0.25, 0], [-0.25, 0],
+        [0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25, -0.25],
+        [0, 0.5], [0, -0.5], [0.5, 0], [-0.5, 0]
+      ];
+      for (const [dLat, dLon] of OFFSHORE_OFFSETS) {
+        try {
+          const probeLat = (Number(latitude) + dLat).toFixed(4);
+          const probeLon = (Number(longitude) + dLon).toFixed(4);
+          const probeUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${probeLat}&longitude=${probeLon}&timezone=auto&past_days=1&forecast_days=8&hourly=sea_level_height_msl,wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature&cell_selection=sea`;
+          const probeMarine = await fetchJson(probeUrl, state.aborter.signal);
+          const probeWaveCount = (probeMarine?.hourly?.wave_height || []).filter(v => Number.isFinite(v)).length;
+          if (probeWaveCount >= 18) {
+            marine = probeMarine;
+            break;
+          }
+        } catch (probeErr) {
+          if (probeErr?.name === 'AbortError') throw probeErr;
+        }
+      }
     }
+
+    const finalWaveCount = (marine?.hourly?.wave_height || []).filter(v => Number.isFinite(v)).length;
+    const finalSeaCount = (marine?.hourly?.sea_level_height_msl || []).filter(v => Number.isFinite(v)).length;
+    state.isCoastal = (finalWaveCount >= 12 || finalSeaCount >= 12);
+    state.isFreshwater = !state.isCoastal;
 
     state.weather = forecastDays(weather);
     state.marine = marine;
@@ -316,10 +343,20 @@ function dayData(index) {
     const harborDay = buildHarborTideDay(state.brazilTides, date);
     if (harborDay) return harborDay;
   }
-  const allPoints = marinePoints(state.marine.hourly);
+  const allPoints = marinePoints(state.marine?.hourly);
   const points = allPoints.filter(p => p.time.startsWith(`${date}T`) && Number.isFinite(p.level));
   const events = findTideEvents(allPoints).filter(p => p.time.startsWith(`${date}T`));
-  return { date, points, events };
+  if (events.length > 0 && points.length >= 12) {
+    return { date, points, events };
+  }
+  const moonPhase = state.weather?.daily?.moon_phase?.[index] ?? 0;
+  const lon = Number(state.location?.longitude) || -34.8631;
+  const lat = Number(state.location?.latitude) || 0;
+
+  if (state.isCoastal) {
+    return generateAstronomicalTideDay(date, moonPhase, lon, lat);
+  }
+  return generateFreshwaterDay(date, moonPhase, lon, state.weather?.hourly);
 }
 
 function renderAll() {
@@ -349,7 +386,7 @@ function renderDays() {
 
 function renderSelectedDay() {
   const index = state.selectedDay;
-  const { date, points, events, official, brazilApi, available, harborName, institution } = dayData(index);
+  const { date, points, events, official, brazilApi, available, harborName, institution, astronomical, isFreshwater } = dayData(index);
   const wind = state.weather.daily.wind_speed_10m_max?.[index];
   const windSpeed = Number.isFinite(wind) ? Math.round(wind) : '—';
   const windDeg = state.weather.daily.wind_direction_10m_dominant?.[index];
@@ -361,7 +398,11 @@ function renderSelectedDay() {
     ? available ? 'Horários e alturas: Marinha do Brasil / CHM, Porto de Cabedelo, tábua 2026. Fuso UTC−03. Alturas na referência local da tábua, não profundidade da água. A curva entre os extremos é interpolada e apenas ilustrativa.' : 'Tábua oficial de Cabedelo indisponível para esta data. A cobertura atual é de janeiro a dezembro de 2026; não substituímos por alturas de outra referência.'
     : brazilApi
       ? `Horários e alturas: API Tábua de Marés (tabuamare.api.br) · ${institution || 'CHM / Marinha do Brasil'} — ${harborName}. Alturas na referência local do porto. A curva entre os extremos é interpolada e ilustrativa.`
-      : `Curva estimada: Open-Meteo / modelo oceânico. Amostras horárias; picos aproximados. Fuso: ${state.marine.timezone || 'local da previsão'}. Alturas relativas ao nível médio global do mar, não ao zero da tábua oficial.`;
+      : isFreshwater
+        ? '📍 Região Continental / Água Doce · Sem marés oceânicas. A atividade dos peixes é orientada pelo Ciclo Solunar (Trânsitos Lunares), Pressão Barométrica e Condições Climáticas.'
+        : astronomical
+          ? `Curva estimada: Modelo Astronômico Global (M2 / Ciclo Lunar). Amostras horárias calibradas pelo ciclo lunar e longitude local. Fuso: ${state.weather?.timezone || 'local'}.`
+          : `Curva estimada: Open-Meteo / modelo oceânico. Amostras horárias; picos aproximados. Fuso: ${state.marine?.timezone || 'local da previsão'}. Alturas relativas ao nível médio global do mar, não ao zero da tábua oficial.`;
 
   const shortHarbor = state.brazilTides?.matchedHarbor?.name || harborName || "porto oficial";
   els.selectedDate.textContent = index === 0
@@ -369,7 +410,9 @@ function renderSelectedDay() {
       ? "Hoje · referência Cabedelo"
       : brazilApi
         ? `Hoje · ${shortHarbor}`
-        : "Hoje, no seu ponto"
+        : isFreshwater
+          ? "Hoje · Água Doce / Interior"
+          : "Hoje, no seu ponto"
     : formatDate(date, { weekday: "long", day: "numeric", month: "long" });
 
   const sargassum = calculateSargassumIndex({
@@ -379,9 +422,9 @@ function renderSelectedDay() {
     windDirection: windDeg
   });
 
-  renderChart(points, events);
-  renderEvents(events);
-  renderWindows(events, moon, date, sargassum);
+  renderChart(points, events, isFreshwater);
+  renderEvents(events, isFreshwater);
+  renderWindows(events, moon, date, sargassum, isFreshwater);
   renderMarinePanel({ date, events, weather: state.weather, marine: state.marine });
   els.windSpeed.textContent = windSpeed;
   els.windDirection.textContent = Number.isFinite(windDeg) ? `Vento de ${degreesToCompass(windDeg)} · ${Math.round(windDeg)}°` : 'Direção indisponível';
@@ -419,7 +462,7 @@ function renderSelectedDay() {
   });
 }
 
-function renderChart(points, events) {
+function renderChart(points, events, isFreshwater = false) {
   if (!points.length) { els.tideChart.innerHTML = `<text x="380" y="120" text-anchor="middle" class="axis-label">Sem dados marítimos para este local</text>`; return; }
   const width = 760, height = 250, left = 42, right = 16, top = 25, bottom = 34;
   const values = points.map(p => p.level), min = Math.min(...values), max = Math.max(...values), range = max - min || 1;
@@ -432,24 +475,38 @@ function renderChart(points, events) {
   const grid = [0, 1, 2, 3].map(i => {
     const yy = top + i * (height - top - bottom) / 3;
     const val = max - i * range / 3;
-    return `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" class="grid-line"/><text x="4" y="${yy+4}" class="axis-label">${val.toFixed(2)}m</text>`;
+    const label = isFreshwater ? `${Math.round(val * 100)}%` : `${val.toFixed(2)}m`;
+    return `<line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" class="grid-line"/><text x="4" y="${yy+4}" class="axis-label">${label}</text>`;
   }).join("");
   const hours = [0, 4, 8, 12, 16, 20].map(hour => {
     return `<text x="${left + hour / 24 * (width - left - right)}" y="${height-8}" text-anchor="middle" class="axis-label">${String(hour).padStart(2, '0')}:00</text>`;
   }).join("");
   const markers = events.map(event => {
     const xx = xTime(event.time), yy = y(event.level);
-    return `<circle cx="${xx}" cy="${yy}" r="5.5" class="event-point ${event.type}"/><text x="${xx}" y="${event.type === "high" ? yy-12 : yy+20}" text-anchor="middle" class="event-label">${event.hour} (${event.level.toFixed(1)}m)</text>`;
+    const eventText = isFreshwater
+      ? `${event.hour} (${event.type === "high" ? "Maior" : "Menor"})`
+      : `${event.hour} (${event.level.toFixed(1)}m)`;
+    return `<circle cx="${xx}" cy="${yy}" r="5.5" class="event-point ${event.type}"/><text x="${xx}" y="${event.type === "high" ? yy-12 : yy+20}" text-anchor="middle" class="event-label">${eventText}</text>`;
   }).join("");
   els.tideChart.innerHTML = `<defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4de1c1" stop-opacity=".32"/><stop offset="1" stop-color="#4de1c1" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" class="tide-area"/><path d="${path}" class="tide-line"/>${markers}${hours}`;
 }
 
-function renderEvents(events) {
+function renderEvents(events, isFreshwater = false) {
   if (!events.length) { els.tideEvents.innerHTML = `<p class="chart-note">Os extremos de maré não foram identificados nesta previsão.</p>`; return; }
+  if (isFreshwater) {
+    els.tideEvents.innerHTML = events.slice(0, 4).map(event => `
+      <div class="tide-event solunar-event ${event.type}">
+        <span>${event.type === "high" ? "🌟 PICO MAIOR" : "⭐ PICO MENOR"}</span>
+        <strong>${event.hour}</strong>
+        <small>${event.type === "high" ? "Atividade Máxima" : "Atividade Moderada"}</small>
+      </div>
+    `).join("");
+    return;
+  }
   els.tideEvents.innerHTML = events.slice(0, 4).map(event => `<div class="tide-event ${event.type}"><span>${event.type === "high" ? "▲ MARÉ ALTA" : "▼ MARÉ BAIXA"}</span><strong>${event.hour}</strong><small>${event.level.toFixed(2)} m</small></div>`).join("");
 }
 
-function renderWindows(events, moon, date, daySargassum = null) {
+function renderWindows(events, moon, date, daySargassum = null, isFreshwater = false) {
   const currentSargassum = daySargassum || calculateSargassumIndex({
     date,
     location: state.location,
@@ -458,48 +515,56 @@ function renderWindows(events, moon, date, daySargassum = null) {
   });
   const springTide = moon.name === 'Lua nova' || moon.name === 'Lua cheia';
   const neapTide = moon.name === 'Quarto crescente' || moon.name === 'Quarto minguante';
-  const tideBadge = springTide
-    ? '<span class="spring-tide-badge">' + moon.name + ' · Marés de sizígia</span><p class="spring-tide-note">Período associado a maior amplitude entre maré alta e baixa.</p>'
-    : neapTide
-      ? '<span class="spring-tide-badge neap-tide-badge">' + moon.name + ' · Marés de quadratura</span><p class="spring-tide-note">Período associado a menor amplitude entre maré alta e baixa.</p>'
-      : '<span class="spring-tide-badge normal-tide-badge">' + moon.name + ' · Ciclo Lunar</span><p class="spring-tide-note">Amplitude de maré intermediária para pesca costeira.</p>';
+  const tideBadge = isFreshwater
+    ? '<span class="spring-tide-badge normal-tide-badge">🏞️ Água Doce · Ciclo Solunar</span><p class="spring-tide-note">Pesca em rios e represas orientada pelos trânsitos lunares e pressão atmosférica.</p>'
+    : springTide
+      ? '<span class="spring-tide-badge">' + moon.name + ' · Marés de sizígia</span><p class="spring-tide-note">Período associado a maior amplitude entre maré alta e baixa.</p>'
+      : neapTide
+        ? '<span class="spring-tide-badge neap-tide-badge">' + moon.name + ' · Marés de quadratura</span><p class="spring-tide-note">Período associado a menor amplitude entre maré alta e baixa.</p>'
+        : '<span class="spring-tide-badge normal-tide-badge">' + moon.name + ' · Ciclo Lunar</span><p class="spring-tide-note">Amplitude de maré intermediária para pesca costeira.</p>';
   const highs = events.filter(e => e.type === "high").slice(0, 2);
   if (!highs.length) { els.fishingWindows.innerHTML = `<div class="window-card"><span class="window-label">SEM JANELA CALCULADA</span><strong>Dados insuficientes</strong><small>Tente outro dia ou um ponto mais próximo da costa.</small></div>`; return; }
   const solunar = solunarPeriods(date, moon.phase, state.location?.longitude ?? -34.8631);
   els.fishingWindows.innerHTML = highs.map((event, i) => {
     const window = fishingWindow(event);
-    const summary = windowMarineSummary(window, state.weather.hourly, state.marine.hourly);
+    const summary = windowMarineSummary(window, state.weather.hourly, state.marine?.hourly);
     const wind = summary.values.wind_speed_10m;
     const windMean = Number.isFinite(wind) ? wind.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km/h' : 'Indisponível';
     const sync = checkSolunarSync(window, solunar);
-    const hasThunder = checkWindowThunderstorm(window, state.weather);
+    const lightningRisk = getLightningRiskIndex(window, state.weather);
+    const hasThunder = checkWindowThunderstorm(window, state.weather) || lightningRisk.hasThunder;
 
     const syncHtml = hasThunder
-      ? '<span class="window-solunar-chip is-danger">⚡ Risco de Raios</span>'
-      : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>');
+      ? ''
+      : (isFreshwater
+        ? '<span class="window-solunar-chip">🌟 Pico Solunar Maior</span>'
+        : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>'));
 
-    const peakNote = Number.isFinite(event.level) ? `<small class="window-peak-note">Preamar prevista: ${event.level.toFixed(2).replace('.', ',')} m às ${event.hour}</small>` : '';
+    const lightningHtml = hasThunder
+      ? `<div class="window-lightning-row" title="Índice Convectivo de Raios: ${lightningRisk.label}"><span class="lightning-chip is-risk-${lightningRisk.level}"><span class="lightning-icon" aria-hidden="true">⚡</span> Índice de Raios: <b>${lightningRisk.label}</b></span></div>`
+      : '';
 
-    const labelHtml = hasThunder
-      ? '<span class="window-label window-danger-pill">⚡ ALERTA DE PERIGO · TROVOADA PREVISTA</span>'
+    const peakNote = isFreshwater
+      ? `<small class="window-peak-note">Trânsito lunar · Pico de alimentação às ${event.hour}</small>`
+      : (Number.isFinite(event.level) ? `<small class="window-peak-note">Preamar prevista: ${event.level.toFixed(2).replace('.', ',')} m às ${event.hour}</small>` : '');
+
+    const labelHtml = isFreshwater
+      ? `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SOLUNAR (ÁGUA DOCE)</span>`
       : `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SUGERIDA</span>`;
 
     const dangerAlert = hasThunder ? `
       <div class="window-danger-alert-box" role="alert">
-        <strong class="danger-alert-title"><span class="danger-icon" aria-hidden="true">⚡</span> AVISO DE PERIGO: NUNCA USE VARAS DE CARBONO</strong>
-        <p class="danger-alert-desc">Previsão de tempestade e descargas elétricas! <b>Varas de carbono ou grafite agem como para-raios</b> e atraem raios fatais na praia. Não permaneça na areia empunhando a vara; recolha o equipamento e procure abrigo seguro imediatamente.</p>
+        <p class="danger-alert-desc"><b>⚡ Perigo com varas de carbono ou grafite:</b> Atraem raios na areia. Recolha o equipamento e procure abrigo.</p>
       </div>` : '';
 
     const isPro = checkIsPro();
-    const windHtml = hasThunder
-      ? '<p class="window-wind window-wind-danger"><span aria-hidden="true">⚠️</span> Risco de tempestade · <b>Interrompa a pescaria</b></p>'
-      : `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
+    const windHtml = `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
 
-    const sargassumHtml = isPro
+    const sargassumHtml = (isFreshwater || !currentSargassum) ? '' : (isPro
       ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <b class="sargassum-window-pill is-${currentSargassum.tone}">${currentSargassum.level}</b></p>`
-      : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`;
+      : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`);
 
-    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
 }
 
@@ -641,7 +706,28 @@ const COASTAL_ALIASES = [
   { keys: ['es', 'guarapari'], spot: { name: 'Guarapari', admin1: 'Espírito Santo, ES', country_code: 'BR', latitude: -20.6711, longitude: -40.4981 } },
   // PB
   { keys: ['pb', 'joao pessoa', 'joão pessoa', 'paraiba', 'paraíba', 'bessa'], spot: { name: 'Praia do Bessa (João Pessoa)', admin1: 'Paraíba, PB', country_code: 'BR', latitude: -7.0633, longitude: -34.8428 } },
-  { keys: ['pb', 'cabedelo', 'intermares', 'poco'], spot: { name: 'Intermares (Cabedelo)', admin1: 'Cabedelo, PB', country_code: 'BR', latitude: -7.0319, longitude: -34.8375 } }
+  { keys: ['pb', 'cabedelo', 'intermares', 'poco'], spot: { name: 'Intermares (Cabedelo)', admin1: 'Cabedelo, PB', country_code: 'BR', latitude: -7.0319, longitude: -34.8375 } },
+  // AL
+  { keys: ['al', 'maceio', 'alagoas', 'pajuçara'], spot: { name: 'Maceió (Pajuçara)', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.6658, longitude: -35.7350 } },
+  { keys: ['al', 'maragogi'], spot: { name: 'Maragogi', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.0122, longitude: -35.2225 } },
+  // Austrália
+  { keys: ['australia', 'austrália', 'au', 'sydney', 'bondi'], spot: { name: 'Sydney (Bondi Beach & Porto)', admin1: 'New South Wales', country_code: 'AU', latitude: -33.8688, longitude: 151.2093 } },
+  { keys: ['australia', 'austrália', 'au', 'gold coast', 'surfers paradise'], spot: { name: 'Gold Coast (Surfers Paradise)', admin1: 'Queensland', country_code: 'AU', latitude: -28.0003, longitude: 153.4309 } },
+  { keys: ['australia', 'austrália', 'au', 'melbourne'], spot: { name: 'Melbourne (Port Phillip Bay)', admin1: 'Victoria', country_code: 'AU', latitude: -37.8140, longitude: 144.9633 } },
+  { keys: ['australia', 'austrália', 'au', 'brisbane', 'moreton'], spot: { name: 'Brisbane (Moreton Bay)', admin1: 'Queensland', country_code: 'AU', latitude: -27.4679, longitude: 153.2500 } },
+  { keys: ['australia', 'austrália', 'au', 'perth', 'cottesloe'], spot: { name: 'Perth (Cottesloe Beach)', admin1: 'Western Australia', country_code: 'AU', latitude: -31.9522, longitude: 115.8614 } },
+  { keys: ['australia', 'austrália', 'au', 'cairns', 'barrier reef'], spot: { name: 'Cairns (Grande Barreira)', admin1: 'Queensland', country_code: 'AU', latitude: -16.9186, longitude: 145.7781 } },
+  // Portugal
+  { keys: ['portugal', 'pt', 'lisboa', 'cascais', 'estoril'], spot: { name: 'Lisboa / Cascais', admin1: 'Lisboa', country_code: 'PT', latitude: 38.6979, longitude: -9.4215 } },
+  { keys: ['portugal', 'pt', 'porto', 'matosinhos'], spot: { name: 'Porto / Matosinhos', admin1: 'Porto', country_code: 'PT', latitude: 41.1822, longitude: -8.6939 } },
+  { keys: ['portugal', 'pt', 'algarve', 'faro', 'lagos'], spot: { name: 'Algarve (Faro / Lagos)', admin1: 'Algarve', country_code: 'PT', latitude: 37.0194, longitude: -7.9304 } },
+  { keys: ['portugal', 'pt', 'peniche', 'supertubos', 'nazare', 'nazaré'], spot: { name: 'Peniche / Nazaré', admin1: 'Leiria', country_code: 'PT', latitude: 39.3558, longitude: -9.3811 } },
+  // EUA
+  { keys: ['eua', 'usa', 'miami', 'florida', 'flórida'], spot: { name: 'Miami Beach', admin1: 'Florida', country_code: 'US', latitude: 25.7907, longitude: -80.1300 } },
+  { keys: ['eua', 'usa', 'san diego', 'california', 'califórnia'], spot: { name: 'San Diego (Pacific Beach)', admin1: 'California', country_code: 'US', latitude: 32.7157, longitude: -117.1611 } },
+  // Uruguai / Argentina
+  { keys: ['uruguai', 'uruguay', 'punta del este'], spot: { name: 'Punta del Este', admin1: 'Maldonado', country_code: 'UY', latitude: -34.9667, longitude: -54.9500 } },
+  { keys: ['argentina', 'mar del plata'], spot: { name: 'Mar del Plata', admin1: 'Buenos Aires', country_code: 'AR', latitude: -38.0055, longitude: -57.5426 } }
 ];
 
 function normalizeStr(s) {
@@ -664,9 +750,10 @@ async function searchLocations(term) {
     const combined = [...aliasMatches];
     for (const r of [...brResults, ...otherResults]) {
       if (!combined.some(c => Math.abs(c.latitude - r.latitude) < 0.05 && Math.abs(c.longitude - r.longitude) < 0.05)) {
+        const isCountry = r.feature_code === 'PCLI';
         combined.push({
-          name: r.name,
-          admin1: [r.admin1, r.country].filter(Boolean).join(', '),
+          name: r.name + (isCountry ? ' (Região Continental / Interior)' : ''),
+          admin1: [r.admin1, r.country, isCountry ? 'Interior' : null].filter(Boolean).join(', '),
           country_code: r.country_code || 'BR',
           latitude: r.latitude,
           longitude: r.longitude

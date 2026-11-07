@@ -7,10 +7,32 @@ import http from 'node:http';
 import { URL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { handleS3BackendRoutes } from './s3-uploader.js';
 
-export const MP_ACCESS_TOKEN = 'APP_USR-3736774688506968-103020-a50140e5ee32e6aa9500e4011dde7027-3806448974';
-export const MP_PUBLIC_KEY = 'APP_USR-ac76adfb-81e9-4440-96ff-1949cb948fc8';
+// Carrega variáveis do arquivo .env na raiz do projeto, se existir
+function loadEnvFile() {
+  try {
+    const envPath = path.resolve('.env');
+    if (fs.existsSync(envPath)) {
+      const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx > 0) {
+          const key = trimmed.slice(0, eqIdx).trim();
+          const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+          if (!process.env[key]) process.env[key] = val;
+        }
+      }
+    }
+  } catch {}
+}
+loadEnvFile();
+
+export const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || 'APP_USR-3736774688506968-103020-a50140e5ee32e6aa9500e4011dde7027-3806448974';
+export const MP_PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY || 'APP_USR-ac76adfb-81e9-4440-96ff-1949cb948fc8';
 // Conta Compradora de Teste oficial criada na API do Mercado Pago (evita erro "Uma das partes é de teste")
 export const MP_TEST_BUYER_EMAIL = 'test_user_4665524128243257713@testuser.com';
 export const FIREBASE_RTDB_URL = 'https://teste-b81e2-default-rtdb.firebaseio.com';
@@ -45,21 +67,85 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
   const failureUrl = `${safeReturnBase}${sep}status=failure`;
   const pendingUrl = `${safeReturnBase}${sep}status=pending`;
 
+  const payerEmail = MP_ACCESS_TOKEN.endsWith('3806448974')
+    ? MP_TEST_BUYER_EMAIL
+    : (email && email.includes('@') ? email : 'cliente@marecerta.com.br');
+  const itemTitle = customPrice ? `[TESTE R$ ${unitPrice.toFixed(2)}] ${plan.title}` : plan.title;
+  const formattedPrice = unitPrice.toFixed(2);
+
+  // 1. Tenta primeiro via API Oficial de Orders v1 (Checkout Pro Orders API — recomendada pelo MCP Server do Mercado Pago)
+  const orderPayload = {
+    type: 'online',
+    processing_mode: 'manual',
+    total_amount: formattedPrice,
+    external_reference: externalReference,
+    description: plan.description,
+    payer: {
+      email: payerEmail
+    },
+    items: [
+      {
+        title: itemTitle,
+        description: plan.description,
+        category_id: 'services',
+        unit_price: formattedPrice,
+        quantity: 1
+      }
+    ],
+    config: {
+      online: {
+        success_url: successUrl,
+        failure_url: failureUrl,
+        pending_url: pendingUrl,
+        auto_return: 'approved'
+      }
+    }
+  };
+
+  try {
+    const orderRes = await fetch('https://api.mercadopago.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
+        'X-Idempotency-Key': crypto.randomUUID()
+      },
+      body: JSON.stringify(orderPayload)
+    });
+    const orderData = await orderRes.json();
+    if (orderRes.ok && (orderData.checkout_url || orderData.init_point)) {
+      const checkoutUrl = orderData.checkout_url || orderData.init_point;
+      console.log(`[Mercado Pago Orders API] 🛒 Order criada! Order ID: ${orderData.id} | External Ref: ${externalReference}`);
+      return {
+        success: true,
+        order_id: orderData.id,
+        preference_id: orderData.id,
+        init_point: checkoutUrl,
+        sandbox_init_point: orderData.sandbox_init_point || checkoutUrl,
+        plan,
+        external_reference: externalReference
+      };
+    }
+  } catch (orderErr) {
+    // Fallback para /checkout/preferences se a API v1/orders não estiver disponível
+  }
+
+  // 2. Fallback para API de Preferências (/checkout/preferences)
   const payload = {
     items: [
       {
         id: plan.id,
-        title: customPrice ? `[TESTE R$ ${unitPrice.toFixed(2)}] ${plan.title}` : plan.title,
+        title: itemTitle,
         description: plan.description,
+        category_id: 'services',
         quantity: 1,
         unit_price: unitPrice,
         currency_id: 'BRL'
       }
     ],
     payer: {
-      email: MP_ACCESS_TOKEN.endsWith('3806448974')
-        ? MP_TEST_BUYER_EMAIL
-        : (email && email.includes('@') ? email : 'cliente@marecerta.com.br'),
+      email: payerEmail,
       name: name || 'Pescador PRO'
     },
     external_reference: externalReference,
@@ -69,7 +155,8 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
       pending: pendingUrl
     },
     auto_return: 'approved',
-    statement_descriptor: 'MARE CERTA PRO'
+    statement_descriptor: 'MARE CERTA PRO',
+    notification_url: (process.env.TUNNEL_URL || 'https://enforcement-treasurer-encourages-logs.trycloudflare.com') + '/api/mp/webhook'
   };
 
   const response = await fetch('https://api.mercadopago.com/checkout/preferences', {
@@ -88,6 +175,7 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
 
   return {
     success: true,
+    order_id: data.id,
     preference_id: data.id,
     init_point: data.init_point,
     sandbox_init_point: data.sandbox_init_point,
@@ -315,6 +403,67 @@ export function handleMpBackendRoutes(req, res) {
             },
             external_reference: body.externalReference || `${body.uid || 'pescador-cartao-teste-apro'}__${body.planId || 'annual'}`
           };
+        } else if (String(paymentId).startsWith('test-rej-') || String(paymentId).startsWith('test-othen-')) {
+          paymentData = {
+            id: paymentId,
+            status: 'rejected',
+            status_detail: body.statusDetail || 'cc_rejected_other_reason',
+            payment_method_id: 'master',
+            payment_type_id: 'credit_card',
+            payer: {
+              email: body.payerEmail || body.email || MP_TEST_BUYER_EMAIL,
+              first_name: body.displayName || 'Pescador OTHE (Recusado)'
+            },
+            external_reference: body.externalReference || `${body.uid || 'pescador-cartao-teste-rej'}__${body.planId || 'annual'}`
+          };
+        } else if (String(paymentId).startsWith('test-pend-') || String(paymentId).startsWith('test-cont-')) {
+          paymentData = {
+            id: paymentId,
+            status: 'pending',
+            status_detail: body.statusDetail || 'pending_contingency',
+            payment_method_id: 'master',
+            payment_type_id: 'credit_card',
+            payer: {
+              email: body.payerEmail || body.email || MP_TEST_BUYER_EMAIL,
+              first_name: body.displayName || 'Pescador CONT (Pendente)'
+            },
+            external_reference: body.externalReference || `${body.uid || 'pescador-cartao-teste-pend'}__${body.planId || 'annual'}`
+          };
+        } else if (body?.type === 'order' || String(paymentId).startsWith('ORD')) {
+          if (body?.data?.status && body?.data?.external_reference) {
+            const rawStatus = body.data.status;
+            const normStatus = (rawStatus === 'processed' || rawStatus === 'approved')
+              ? 'approved'
+              : (rawStatus === 'failed' || rawStatus === 'rejected' || rawStatus === 'canceled')
+                ? 'rejected'
+                : 'pending';
+            paymentData = {
+              id: paymentId,
+              status: normStatus,
+              status_detail: body.data.status_detail || rawStatus,
+              external_reference: body.data.external_reference,
+              payer: body.data.payer || { email: MP_TEST_BUYER_EMAIL, first_name: 'Assinante PRO' }
+            };
+          } else {
+            console.log(`[Mercado Pago Webhook] Consultando API oficial de Orders para order_id: ${paymentId}...`);
+            const orderRes = await fetch(`https://api.mercadopago.com/v1/orders/${paymentId}`, {
+              headers: { Authorization: `Bearer ${MP_ACCESS_TOKEN}` }
+            });
+            const orderJson = await orderRes.json();
+            const rawStatus = orderJson.status || body?.data?.status || 'pending';
+            const normStatus = (rawStatus === 'processed' || rawStatus === 'approved')
+              ? 'approved'
+              : (rawStatus === 'failed' || rawStatus === 'rejected' || rawStatus === 'canceled')
+                ? 'rejected'
+                : 'pending';
+            paymentData = {
+              id: orderJson.id || paymentId,
+              status: normStatus,
+              status_detail: orderJson.status_detail || rawStatus,
+              external_reference: orderJson.external_reference || body?.data?.external_reference,
+              payer: orderJson.payer || { email: MP_TEST_BUYER_EMAIL, first_name: 'Assinante PRO' }
+            };
+          }
         } else {
           console.log(`[Mercado Pago Webhook] Consultando API oficial do Mercado Pago para payment_id: ${paymentId}...`);
           const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
@@ -344,13 +493,47 @@ export function handleMpBackendRoutes(req, res) {
 
           res.setHeader('Content-Type', 'application/json');
           res.statusCode = 200;
-          res.end(JSON.stringify({ success: true, status: 'approved', uid }));
+          res.end(JSON.stringify({ success: true, status: 'approved', proActivated: true, uid }));
+          return;
+        }
+
+        if (paymentData.status === 'rejected' || paymentData.status === 'failed' || paymentData.status === 'cancelled') {
+          const parts = (paymentData.external_reference || '').split('__');
+          const uid = parts[0] || `mp-user-${paymentId}`;
+          console.log(`[Mercado Pago Webhook] ❌ Pagamento RECUSADO (${paymentData.status_detail || 'rejected'}) | UID: ${uid} — Conta mantida no plano Gratuito.`);
+          res.setHeader('Content-Type', 'application/json');
+          res.statusCode = 200;
+          res.end(JSON.stringify({
+            success: false,
+            status: 'rejected',
+            status_detail: paymentData.status_detail || 'cc_rejected_other_reason',
+            proActivated: false,
+            uid,
+            message: 'Pagamento recusado. Nenhuma assinatura PRO foi ativada.'
+          }));
+          return;
+        }
+
+        if (paymentData.status === 'pending' || paymentData.status === 'in_process' || paymentData.status === 'processing' || paymentData.status === 'created') {
+          const parts = (paymentData.external_reference || '').split('__');
+          const uid = parts[0] || `mp-user-${paymentId}`;
+          console.log(`[Mercado Pago Webhook] ⏳ Pagamento PENDENTE (${paymentData.status_detail || 'pending'}) | UID: ${uid} — Aguardando confirmação.`);
+          res.setHeader('Content-Type', 'application/json');
+          res.statusCode = 200;
+          res.end(JSON.stringify({
+            success: false,
+            status: 'pending',
+            status_detail: paymentData.status_detail || 'pending_contingency',
+            proActivated: false,
+            uid,
+            message: 'Pagamento pendente de compensação. Aguardando aprovação.'
+          }));
           return;
         }
 
         res.setHeader('Content-Type', 'application/json');
         res.statusCode = 200;
-        res.end(JSON.stringify({ status: paymentData.status }));
+        res.end(JSON.stringify({ status: paymentData.status, proActivated: false }));
       } catch (err) {
         console.error('[Mercado Pago Webhook] ❌ Erro ao processar:', err.message);
         res.setHeader('Content-Type', 'application/json');

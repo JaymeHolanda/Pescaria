@@ -219,6 +219,7 @@ const solunarTackleHtml = `<section id="solunarTackleSection" class="b-intel-gri
           <article class="card b-intel-card" aria-labelledby="tackleTitle">
             <div class="card-heading">
               <div><p class="eyebrow">CONSULTOR DE PRAIA · SURFCASTING</p><h2 id="tackleTitle">Equipamento sugerido.</h2></div>
+              <span id="tackleProBadge" class="pro-feature-pill is-pro-locked" data-pro-action="equipamento">🔒 Exclusivo PRO</span>
             </div>
             <p class="b-intel-sub">Recomendação automática de chumbada, chicote e linha calculada a partir da altura das ondas, período e vento previstos para o dia.</p>
             <div id="tackleAdvisorContent" class="tackle-body"><p class="empty-note">Avaliando condições do mar…</p></div>
@@ -396,22 +397,33 @@ const speciesCatalogHtml = `
             <div class="species-filters-bar">
               <label class="species-search-wrap">
                 <span class="sr-only">Buscar espécie ou isca</span>
-                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe, isca ou dica (ex.: pampo, corrupto, valão)…" autocomplete="off" />
+                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe de mar ou rio, isca ou dica (ex.: cioba, tucunaré, raia, sarnambi, budião)…" autocomplete="off" />
               </label>
-              <div class="species-filter-group" role="group" aria-label="Filtrar por zona da praia">
-                <button type="button" data-zone-filter="all" aria-pressed="true">Todas as zonas</button>
-                <button type="button" data-zone-filter="beira" aria-pressed="false">Beira & 1º Valão</button>
-                <button type="button" data-zone-filter="canais" aria-pressed="false">Canais & Poços</button>
-                <button type="button" data-zone-filter="fundo" aria-pressed="false">2º Valão & Fundo</button>
-                <button type="button" data-zone-filter="estruturas" aria-pressed="false">Estuários & Pedras</button>
+              <div id="speciesWaterFilterGroup" class="species-filter-group" role="group" aria-label="Filtrar por ambiente: Mar ou Rio">
+                <button type="button" data-water-filter="all" aria-pressed="true">🌍 Mar &amp; Rio</button>
+                <button type="button" data-water-filter="mar" aria-pressed="false">🌊 Mar &amp; Praia</button>
+                <button type="button" data-water-filter="rio" aria-pressed="false">🏞️ Rio &amp; Água Doce</button>
               </div>
-              <div class="species-filter-group" role="group" aria-label="Filtrar por isca">
+              <div class="species-filter-group" role="group" aria-label="Filtrar por zona da praia ou rio">
+                <button type="button" data-zone-filter="all" aria-pressed="true">Todas as zonas</button>
+                <button type="button" data-zone-filter="beira" aria-pressed="false">Beira &amp; Margem</button>
+                <button type="button" data-zone-filter="canais" aria-pressed="false">Canais &amp; Corredeiras</button>
+                <button type="button" data-zone-filter="fundo" aria-pressed="false">2º Valão &amp; Poços</button>
+                <button type="button" data-zone-filter="estruturas" aria-pressed="false">Recifes, Pedras &amp; Galhadas</button>
+              </div>
+              <div id="speciesBaitFilterGroup" class="species-filter-group" role="group" aria-label="Filtrar por isca">
+                <span id="speciesBaitProBadge" class="bait-filter-pro-tag is-pro-locked" data-pro-action="filtro_iscas">🔒 Por isca · PRO</span>
                 <button type="button" data-bait-filter="all" aria-pressed="true">Todas as iscas</button>
-                <button type="button" data-bait-filter="Camarão" aria-pressed="false">🦐 Camarão</button>
-                <button type="button" data-bait-filter="Tatuíra" aria-pressed="false">🦀 Tatuíra</button>
-                <button type="button" data-bait-filter="Corrupto" aria-pressed="false">🦞 Corrupto</button>
-                <button type="button" data-bait-filter="Sardinha" aria-pressed="false">🐟 Sardinha</button>
-                <button type="button" data-bait-filter="Artificial" aria-pressed="false">🪝 Artificial</button>
+                <button type="button" data-bait-filter="Camarão" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🦐 Camarão</button>
+                <button type="button" data-bait-filter="Sarnambi" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🐚 Sarnambi</button>
+                <button type="button" data-bait-filter="Tatuíra" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🦀 Tatuíra</button>
+                <button type="button" data-bait-filter="Corrupto" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🦞 Corrupto</button>
+                <button type="button" data-bait-filter="Ouriço" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🟣 Ouriço</button>
+                <button type="button" data-bait-filter="Sardinha" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🐟 Sardinha</button>
+                <button type="button" data-bait-filter="Lula" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🦑 Lula</button>
+                <button type="button" data-bait-filter="Isca Viva" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🐠 Isca Viva</button>
+                <button type="button" data-bait-filter="Massa" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🌽 Massa &amp; Grãos</button>
+                <button type="button" data-bait-filter="Artificial" aria-pressed="false" class="is-pro-locked-btn"><span class="bait-lock-icon" aria-hidden="true">🔒</span> 🪝 Artificial</button>
               </div>
             </div>
           </div>
@@ -1149,6 +1161,8 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
 
         <ul class="pro-benefits-list">
           <li>📸 <strong>Fotos dos seus Troféus:</strong> Compartilhe suas capturas em foto para inspirar toda a nossa família de pescadores.</li>
+          <li>⚓ <strong>Consultor de Equipamento Sugerido:</strong> Recomendação dinâmica de chumbada, chicote e linha conforme ondas e vento do dia.</li>
+          <li>🦐 <strong>Filtragem de Espécies por Iscas:</strong> Descubra na hora quais peixes batem em Camarão, Tatuíra, Corrupto, Sardinha ou Artificial.</li>
           <li>💬 <strong>Resenha &amp; Dicas nos Posts:</strong> Troque experiências, pergunte sobre iscas e praias e comente nos troféus dos amigos.</li>
           <li>➕ <strong>Seguir Pescadores &amp; Conquistas:</strong> Acompanhe amigos de pesca de praia e exiba suas medalhas no topo do feed.</li>
           <li>👑 <strong>Selo Oficial PRO:</strong> Destaque dourado de apoiador ao lado do seu nome no Ranking e nos relatos.</li>

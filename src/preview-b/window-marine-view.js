@@ -63,7 +63,7 @@ export function renderMarinePanel({ date, events = [], weather, marine }) {
     selectedWindow = index;
     buttons.forEach((button, i) => { button.setAttribute('aria-selected', String(i === index)); button.tabIndex = i === index ? 0 : -1; });
     $('#marineContent').setAttribute('aria-labelledby', buttons[index].id);
-    const window = windows[index], summary = windowMarineSummary(window, weather.hourly, marine.hourly), values = summary.values;
+    const window = windows[index], summary = windowMarineSummary(window, weather.hourly, marine?.hourly), values = summary.values;
     $('#marineDate').textContent = `${dateLabel(window.startDate)} ${window.startHour} → ${dateLabel(window.endDate)} ${window.endHour} · médias do intervalo`;
     const gauge = $('#marineGauge'); gauge.dataset.tone = summary.tone;
     gauge.setAttribute('aria-label', summary.score === null ? `Nota da ${index + 1}ª janela indisponível` : `Nota média da ${index + 1}ª janela: ${summary.score} de 100. ${summary.label}`);
@@ -71,15 +71,18 @@ export function renderMarinePanel({ date, events = [], weather, marine }) {
     $('#marineRatingLabel').textContent = summary.label;
     $('#marineRatingNote').textContent = summary.note;
     $('#marineScoreBreakdown').textContent = summary.parts.length ? `Média das parcelas em ${summary.count} horários: ${summary.parts.map(part => `${part.name} ${fmt(part.points)}/${part.max}`).join(' · ')}. Nota arredondada: ${summary.score}/100.` : summary.note;
+    const isFreshwater = !Number.isFinite(values.wave_height);
     $('#marineMetrics').innerHTML = [
       metric('Vento e rajadas', unit(values.wind_speed_10m, 'km/h'), `${direction(values.wind_direction_10m)}. Rajadas médias: ${unit(values.wind_gusts_10m, 'km/h')}.`),
-      metric('Ondas combinadas', unit(values.wave_height, 'm'), `${direction(values.wave_direction)}. Altura significativa média na janela.`),
-      metric('Período das ondas', unit(values.wave_period, 's'), `Média na janela. No swell: ${unit(values.swell_wave_period, 's')}.`),
-      metric('Ondulação · swell', unit(values.swell_wave_height, 'm'), `${direction(values.swell_wave_direction)}. Altura média da ondulação.`),
-      metric('Temperatura do mar', unit(values.sea_surface_temperature, '°C'), 'Média prevista na superfície durante a janela.'),
+      metric('Ondas e superfície', isFreshwater ? 'Águas abrigadas' : unit(values.wave_height, 'm'), isFreshwater ? 'Ambiente continental / interior (sem ondulação oceânica).' : `${direction(values.wave_direction)}. Altura significativa média na janela.`),
+      metric('Período das ondas', isFreshwater ? 'Sem marulho' : unit(values.wave_period, 's'), isFreshwater ? 'Superfície do espelho d\'água controlada pelo vento local.' : `Média na janela. No swell: ${unit(values.swell_wave_period, 's')}.`),
+      metric('Ondulação · swell', isFreshwater ? '0,0 m' : unit(values.swell_wave_height, 'm'), isFreshwater ? 'Água doce / represa sem influência de swell oceânico.' : `${direction(values.swell_wave_direction)}. Altura média da ondulação.`),
+      metric('Temperatura ambiente', unit(values.sea_surface_temperature ?? weather?.daily?.temperature_2m_max?.[0], '°C'), isFreshwater ? 'Temperatura do ar na região.' : 'Média prevista na superfície durante a janela.'),
       metric('Pressão atmosférica', unit(values.pressure_msl, 'hPa', 0), 'Média ao nível do mar durante a janela.')
     ].join('');
-    $('#marineFocusNote').textContent = `Ondas geradas pelo vento: ${unit(values.wind_wave_height, 'm')}. A altura combinada já inclui vento e swell; não some essas alturas.`;
+    $('#marineFocusNote').textContent = isFreshwater
+      ? 'Pesca em água doce e represas: a atividade dos peixes é fortemente guiada pela variação da pressão atmosférica e ciclo solunar.'
+      : `Ondas geradas pelo vento: ${unit(values.wind_wave_height, 'm')}. A altura combinada já inclui vento e swell; não some essas alturas.`;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#marineMetrics').animate([{ opacity: .4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260 });
   }
   select(selectedWindow);

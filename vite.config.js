@@ -32,6 +32,7 @@ export default {
     }
   ],
   server: {
+    allowedHosts: true,
     proxy: {
       '/api/tabuamare': {
         target: 'https://tabuamare.api.br',
