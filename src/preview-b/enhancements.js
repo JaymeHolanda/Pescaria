@@ -564,15 +564,27 @@ function observePhotos(container) {
   figures.forEach(figure => photoObserver.observe(figure));
 }
 
-function speciesCardHtml(sp, index) {
+function speciesCardHtml(sp, index, isLocked = false, isPro = false) {
   const size = /^\d/.test(sp.minSize) ? `📏 Mín. ${sp.minSize}` : `♻️ ${sp.minSize}`;
   const isRio = sp.waterType === 'rio';
   const envBadge = sp.alsoRio
-    ? '<span class="species-env-badge is-both">🌊 Mar &amp; 🏞️ Rio</span>'
-    : (isRio ? '<span class="species-env-badge is-rio">🏞️ Rio / Água Doce</span>' : '<span class="species-env-badge is-mar">🌊 Mar &amp; Costeira</span>');
-  const tipLabel = isRio ? 'Dica de rio/açude:' : 'Dica de praia:';
+    ? '<span class="species-env-badge is-both">🌊 Mar &amp; 🏞️ Água Doce</span>'
+    : (isRio ? '<span class="species-env-badge is-rio">🏞️ Água Doce</span>' : '<span class="species-env-badge is-mar">🌊 Mar &amp; Costeira</span>');
+  const tipLabel = isRio ? 'Dica de água doce:' : 'Dica de praia:';
+  const lockClass = isLocked ? 'is-blurred-post is-blurred-species' : '';
+  const lockAttrs = isLocked ? 'tabindex="0" role="button" data-pro-action="especies" aria-label="Espécie exclusiva para assinantes PRO. Clique para desbloquear o catálogo completo."' : '';
+  const lockOverlayHtml = isLocked
+    ? `
+        <div class="blur-lock-overlay">
+          <span class="blur-lock-pill"><span class="pro-lock-icon" aria-hidden="true">🔒</span> Conteúdo Exclusivo PRO</span>
+          <span class="blur-lock-sub">Clique para desbloquear o feed completo · R$ 8,33/mês</span>
+        </div>`
+    : '';
+  const baitsProClass = isPro ? 'is-pro-unlocked' : 'is-pro-blurred';
+  const baitsAttrs = isPro ? '' : 'role="button" tabindex="0" data-pro-action="filtro_iscas" aria-label="Iscas recomendadas exclusivas do Clube PRO. Clique para desbloquear."';
+  const baitsBadge = isPro ? '' : '<span class="bait-pro-badge" aria-hidden="true">🔒 PRO</span>';
   return `
-      <article class="species-card card ${sp.isDynamicGlobal ? 'is-global-api-card' : ''}" style="--stagger:${Math.min(index, 8) * 55}ms">
+      <article class="species-card card ${lockClass} ${sp.isDynamicGlobal ? 'is-global-api-card' : ''}" ${lockAttrs} style="--stagger:${Math.min(index, 8) * 55}ms">
         <div class="species-card-top">
           <div class="species-badges-left">
             ${envBadge}
@@ -584,8 +596,8 @@ function speciesCardHtml(sp, index) {
           <div class="species-card-title">
             <h3>${sp.name}</h3>
             <p class="species-scientific"><em>${sp.scientific}</em></p>
-            <div class="species-baits">
-              <small>ISCAS RECOMENDADAS</small>
+            <div class="species-baits ${baitsProClass}" ${baitsAttrs}>
+              <small>ISCAS RECOMENDADAS ${baitsBadge}</small>
               <div class="species-bait-pills">
                 ${sp.baits.map(b => `<span class="bait-pill">${b}</span>`).join('')}
               </div>
@@ -602,6 +614,7 @@ function speciesCardHtml(sp, index) {
           <div><small>MELHOR MOMENTO</small><strong>${sp.bestTide}</strong></div>
         </div>
         <p class="species-tip">💡 <strong>${tipLabel}</strong> ${sp.tip}</p>
+        ${lockOverlayHtml}
       </article>`;
 }
 
@@ -627,13 +640,13 @@ export function initSpeciesCatalogUI() {
     const place = locationLabel(speciesState.location);
     const eyebrow = $('#speciesRegionEyebrow');
     if (eyebrow) {
-      eyebrow.textContent = place ? `COSTA & RIOS DE ${place.toUpperCase()}` : (regionInfo ? regionInfo.long.toUpperCase() : 'LITORAL & RIOS BRASILEIROS');
+      eyebrow.textContent = place ? `COSTA & ÁGUAS DOCES DE ${place.toUpperCase()}` : (regionInfo ? regionInfo.long.toUpperCase() : 'LITORAL & ÁGUAS DOCES DO BRASIL');
     }
     const note = $('#speciesRegionNote');
     if (note) {
       note.textContent = place
-        ? `Espécies de mar, recifes, estuários e rios na região de ${place}. Ao pesquisar pelo nome de uma espécie, a Busca Dinâmica Global também consulta a base científica mundial.`
-        : (regionInfo ? `Mostrando espécies comuns no ${regionInfo.long}.` : 'Consulte onde cada peixe costuma encostar na praia ou no rio, as iscas mais produtivas e o tamanho mínimo para pesca consciente.');
+        ? `Espécies de mar, recifes, estuários e água doce na região de ${place}. Ao pesquisar pelo nome de uma espécie, a Busca Dinâmica Global também consulta a base científica mundial.`
+        : (regionInfo ? `Mostrando espécies comuns no ${regionInfo.long}.` : 'Consulte onde cada peixe costuma encostar na praia ou na água doce, as iscas mais produtivas e o tamanho mínimo para pesca consciente.');
     }
 
     const localFiltered = filterSpeciesCatalog(SPECIES_CATALOG, {
@@ -658,12 +671,17 @@ export function initSpeciesCatalogUI() {
       : [];
 
     const combined = [...localFiltered, ...extraGlobal];
+    const isPro = isProMemberActive();
 
     if (countEl) {
       if (speciesState.searchingGlobal && qTrim.length >= 3) {
         countEl.textContent = `${combined.length} espécies · Buscando na base global…`;
+      } else if (isPro) {
+        countEl.textContent = `${combined.length} espécies da região listadas 👑 PRO`;
       } else {
-        countEl.textContent = `${combined.length} espécies da região listadas`;
+        countEl.textContent = combined.length <= 5
+          ? `${combined.length} espécies da região listadas`
+          : `Mostrando 5 de ${combined.length} espécies liberadas · 🔒 Demais bloqueadas no Clube PRO`;
       }
     }
     if (!combined.length) {
@@ -671,10 +689,34 @@ export function initSpeciesCatalogUI() {
         container.innerHTML = `<p class="empty-note">🔎 Consultando base global de espécies para "<strong>${escapeHtml(qTrim)}</strong>" na região de ${escapeHtml(place || 'sua costa')}…</p>`;
         return;
       }
-      container.innerHTML = `<p class="empty-note">Nenhuma espécie encontrada para este filtro na região de ${escapeHtml(place || 'sua costa')}. Tente limpar a busca ou alternar entre Mar e Rio.</p>`;
+      container.innerHTML = `<p class="empty-note">Nenhuma espécie encontrada para este filtro na região de ${escapeHtml(place || 'sua costa')}. Tente limpar a busca ou alternar entre Mar e Água Doce.</p>`;
       return;
     }
-    container.innerHTML = combined.map(speciesCardHtml).join('');
+
+    let cardsHtml = combined.map((sp, idx) => {
+      const isLocked = !isPro && idx >= 5;
+      return speciesCardHtml(sp, idx, isLocked, isPro);
+    }).join('');
+
+    if (!isPro && combined.length > 5) {
+      cardsHtml += `
+        <article class="feed-paywall-teaser card species-paywall-teaser" style="grid-column: 1 / -1;">
+          <div class="feed-paywall-teaser-content">
+            <div class="paywall-teaser-badge">
+              <span class="teaser-crown-icon">👑</span>
+              <span class="teaser-badge-text">CLUBE PESCADOR PRO · MERCADO PAGO</span>
+              <span class="teaser-limit-pill">🔒 Limite gratuito (5 espécies liberadas)</span>
+            </div>
+            <h3 class="paywall-teaser-title">Desbloqueie o Catálogo Completo de Espécies</h3>
+            <p class="paywall-teaser-desc">Aproveite todo o catálogo sem limites: veja centenas de peixes de mar e água doce, dicas completas de montagens, iscas ideais e segredos de pesca de cada praia e rio.</p>
+            <div class="feed-paywall-teaser-actions">
+              <button type="button" class="primary-button paywall-teaser-cta-btn" data-pro-action="especies">⚡ Desbloquear Catálogo Completo · R$ 8,33/mês</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+    container.innerHTML = cardsHtml;
     observePhotos(container);
   };
 
@@ -772,6 +814,7 @@ if (typeof window !== 'undefined') {
       renderSolunarAndTackle(lastSolunarTackleInput);
     }
     syncSpeciesBaitProState();
+    renderSpeciesCatalog();
   };
 }
 

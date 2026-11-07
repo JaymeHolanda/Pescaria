@@ -397,12 +397,12 @@ const speciesCatalogHtml = `
             <div class="species-filters-bar">
               <label class="species-search-wrap">
                 <span class="sr-only">Buscar espécie ou isca</span>
-                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe de mar ou rio, isca ou dica (ex.: cioba, tucunaré, raia, sarnambi, budião)…" autocomplete="off" />
+                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe de mar ou água doce, isca ou dica (ex.: cioba, tucunaré, raia, sarnambi, budião)…" autocomplete="off" />
               </label>
-              <div id="speciesWaterFilterGroup" class="species-filter-group" role="group" aria-label="Filtrar por ambiente: Mar ou Rio">
-                <button type="button" data-water-filter="all" aria-pressed="true">🌍 Mar &amp; Rio</button>
-                <button type="button" data-water-filter="mar" aria-pressed="false">🌊 Mar &amp; Praia</button>
-                <button type="button" data-water-filter="rio" aria-pressed="false">🏞️ Rio &amp; Água Doce</button>
+              <div id="speciesWaterFilterGroup" class="species-filter-group" role="group" aria-label="Filtrar por ambiente: Mar ou Água Doce">
+                <button type="button" data-water-filter="all" aria-pressed="true">🌍 Todos os ambientes</button>
+                <button type="button" data-water-filter="mar" aria-pressed="false">🌊 Mar</button>
+                <button type="button" data-water-filter="rio" aria-pressed="false">🏞️ Água Doce</button>
               </div>
               <div class="species-filter-group" role="group" aria-label="Filtrar por zona da praia ou rio">
                 <button type="button" data-zone-filter="all" aria-pressed="true">Todas as zonas</button>

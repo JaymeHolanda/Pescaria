@@ -3425,6 +3425,7 @@ export function openProPaywallModal(reason = 'social') {
       sargaco_votos: '🌿 O contador de pescadores presentes e as confirmações de sargaço em tempo real são exclusivos do Clube Pescador PRO. Desbloqueie agora!',
       equipamento: '⚓ O Consultor de Equipamento Sugerido (cálculo dinâmico de chumbada, chicote e linha conforme ondas e vento) é exclusivo do Clube Pescador PRO. Desbloqueie agora!',
       filtro_iscas: '🦐 A filtragem de espécies por isca (Camarão, Tatuíra, Corrupto, Sardinha e Artificial) é exclusiva do Clube Pescador PRO. Desbloqueie agora!',
+      especies: '🐟 O plano gratuito exibe 5 espécies do guia de campo. Desbloqueie o catálogo completo com centenas de espécies de mar e água doce, iscas e montagens com o Clube Pescador PRO.',
       social: '👑 Desbloqueie fotos de troféus, comentários no feed, seguidores e o selo Pescador PRO.'
     };
     reasonBanner.textContent = messages[reason] || messages.social;
@@ -4823,12 +4824,12 @@ export function initProSocialFeatures() {
     });
   }
 
-  // Abertura do modal PRO ao clicar em recursos exclusivos bloqueados ([data-pro-action="sargaco"], equipamento, filtro_iscas)
+  // Abertura do modal PRO ao clicar em recursos exclusivos bloqueados ([data-pro-action="sargaco"], equipamento, filtro_iscas, especies, feed)
   document.addEventListener('click', e => {
-    const btn = e.target.closest('[data-pro-action="sargaco"], [data-pro-action="equipamento"], [data-pro-action="filtro_iscas"]');
+    const btn = e.target.closest('[data-pro-action]');
     if (btn) {
       const action = btn.getAttribute('data-pro-action');
-      if (isUserPro() && (action === 'equipamento' || action === 'filtro_iscas')) {
+      if (isUserPro() && (action === 'equipamento' || action === 'filtro_iscas' || action === 'especies' || action === 'feed')) {
         return;
       }
       e.preventDefault();

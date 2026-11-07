@@ -8548,6 +8548,128 @@ a.profile-social-pill:hover {
   border-color: rgba(56, 189, 248, 0.45);
 }
 
+/* ========================================================
+   CARD DE PAYWALL DO CATÁLOGO DE ESPÉCIES E FEED (BLOQUEIO NÃO-PRO)
+   ======================================================== */
+.species-pro-paywall-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 290px;
+  padding: 38px 24px;
+  border-radius: 18px;
+  background: radial-gradient(circle at center, rgba(14, 46, 58, 0.94) 0%, rgba(6, 22, 30, 0.98) 100%) !important;
+  border: 1.5px solid rgba(246, 196, 69, 0.45) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(246, 196, 69, 0.18) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.species-pro-paywall-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 196, 69, 0.85) !important;
+  box-shadow: 0 14px 42px rgba(246, 196, 69, 0.25), inset 0 0 0 1px rgba(246, 196, 69, 0.35) !important;
+}
+
+.species-pro-paywall-card .pro-watermark {
+  position: absolute;
+  width: 220px;
+  height: auto;
+  opacity: 0.06;
+  fill: #4de1c1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.species-pro-lock-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(9, 32, 41, 0.92);
+  border: 1.5px solid #f6c445;
+  color: #f6c445;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.species-pro-paywall-card:hover .species-pro-lock-btn {
+  background: #f6c445;
+  color: #071f28;
+  box-shadow: 0 6px 24px rgba(246, 196, 69, 0.45);
+}
+
+.species-pro-lock-text {
+  position: relative;
+  z-index: 2;
+  margin: 14px 0 0 !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.species-card.is-blurred-post {
+  min-height: 280px;
+}
+.species-card.is-blurred-post .blur-lock-overlay {
+  z-index: 5;
+  border-radius: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.species-paywall-teaser {
+  margin-top: 14px;
+}
+
+/* Iscas recomendadas com blur/opacidade no plano gratuito */
+.species-baits.is-pro-blurred {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+.species-baits.is-pro-blurred .species-bait-pills {
+  filter: blur(5px);
+  opacity: 0.28;
+  pointer-events: none;
+  transition: filter .25s ease, opacity .25s ease;
+}
+.species-baits.is-pro-blurred:hover .species-bait-pills {
+  filter: blur(4px);
+  opacity: 0.42;
+}
+.species-baits.is-pro-blurred .bait-pro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: .62rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: .08em;
+  margin-left: 6px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(247, 201, 109, 0.12);
+  border: 1px solid rgba(247, 201, 109, 0.4);
+}
+.species-baits.is-pro-unlocked .species-bait-pills {
+  filter: none !important;
+  opacity: 1 !important;
+}
+
 
 
 

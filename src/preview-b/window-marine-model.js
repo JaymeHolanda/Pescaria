@@ -1,4 +1,4 @@
-import { marineRows, marineScore, WEATHER_FIELDS, MARINE_FIELDS } from '../marine-model.js';
+import { marineRows, marineScore, WEATHER_FIELDS, MARINE_FIELDS, logOpenMeteoWindowVariables } from '../marine-model.js';
 
 const finite = Number.isFinite;
 const wallTime = (date, hour) => Date.parse(`${date}T${hour}:00Z`);
@@ -12,6 +12,7 @@ export function windowMarineSummary(window, weather = {}, marine = {}) {
   const dates = [...new Set(slots.map(time => time.slice(0, 10)))];
   const indexed = new Map(dates.flatMap(date => marineRows(date, weather, marine)).map(row => [row.time, row]));
   const rows = slots.map(time => indexed.get(time) || { time, hour: time.slice(11, 16) });
+  logOpenMeteoWindowVariables(window, weather, marine, rows);
   const expected = slots.length;
   const fields = [...WEATHER_FIELDS, ...MARINE_FIELDS].filter(key => !['weather_code', 'precipitation'].includes(key));
   const values = {};

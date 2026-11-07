@@ -85,6 +85,41 @@ function summarizeMarine(rows, minimumHours, daily = false) {
   return { values, count: rated.length, score, parts, tone, label, note, attentionHours: attentionTimes };
 }
 
+export function logOpenMeteoWindowVariables(window, weather = {}, marine = {}, rows = []) {
+  if (typeof console !== 'undefined' && console.log) {
+    const windowLabel = window ? `${window.startDate} ${window.startHour} às ${window.endDate} ${window.endHour}` : 'Janela atual';
+    console.log(`[Open-Meteo · Janela ${windowLabel}] Variáveis recebidas:`, {
+      janela: window,
+      linhasHorarias: rows,
+      variaveisOpenMeteo: {
+        tempo: {
+          vento_kmh: rows.map(r => r.wind_speed_10m),
+          direcao_vento_graus: rows.map(r => r.wind_direction_10m),
+          rajadas_kmh: rows.map(r => r.wind_gusts_10m),
+          pressao_hpa: rows.map(r => r.pressure_msl),
+          codigo_tempo_wmo: rows.map(r => r.weather_code),
+          probabilidade_chuva_pct: rows.map(r => r.precipitation_probability),
+          precipitacao_mm: rows.map(r => r.precipitation)
+        },
+        maritimo: {
+          altura_ondas_m: rows.map(r => r.wave_height),
+          periodo_ondas_s: rows.map(r => r.wave_period),
+          direcao_ondas_graus: rows.map(r => r.wave_direction),
+          altura_swell_m: rows.map(r => r.swell_wave_height),
+          periodo_swell_s: rows.map(r => r.swell_wave_period),
+          direcao_swell_graus: rows.map(r => r.swell_wave_direction),
+          altura_ondas_vento_m: rows.map(r => r.wind_wave_height),
+          temperatura_superficie_mar_c: rows.map(r => r.sea_surface_temperature)
+        }
+      },
+      openMeteoRaw: {
+        weather,
+        marine
+      }
+    });
+  }
+}
+
 export function windowMarineRows(window, weather, marine) {
   const dates = [...new Set([window.startDate, window.endDate])];
   const start = `${window.startDate}T${window.startHour}`, end = `${window.endDate}T${window.endHour}`;
@@ -93,6 +128,7 @@ export function windowMarineRows(window, weather, marine) {
 
 export function windowMarineSummary(window, weather, marine) {
   const rows = windowMarineRows(window, weather, marine);
+  logOpenMeteoWindowVariables(window, weather, marine, rows);
   // Count the hourly timestamps inside the closed interval, even when both
   // sources omit a timestamp. A three-hour window needs 3 complete samples.
   const start = Date.parse(`${window.startDate}T${window.startHour}:00Z`);
@@ -104,6 +140,7 @@ export function windowMarineSummary(window, weather, marine) {
 
 export function windowMarine(window, weather, marine) {
   const rows = windowMarineRows(window, weather, marine);
+  logOpenMeteoWindowVariables(window, weather, marine, rows);
   return { wind: rangeOf(rows, 'wind_speed_10m'), gust: rangeOf(rows, 'wind_gusts_10m'), waves: rangeOf(rows, 'wave_height'), period: rangeOf(rows, 'wave_period'), thunder: rows.some(row => [95, 96, 99].includes(row.weather_code)) };
 }
 

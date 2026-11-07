@@ -2723,6 +2723,101 @@ test('Localidades internacionais (Austrália, Portugal) e regiões continentais/
   assert.match(freshwaterTackle.rig, /fluorocarbono/);
 });
 
+test('Catálogo de Espécies: Água Doce unificado com Rio, limite de 5 espécies para usuários não-PRO e Paywall no padrão das postagens', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { SPECIES_CATALOG, filterSpeciesCatalog } = await import('../src/preview-b/model.js');
+  const indexHtml = readFileSync('index.html', 'utf8');
+  const enhancementsSrc = readFileSync('src/preview-b/enhancements.js', 'utf8');
+  const communitySrc = readFileSync('src/preview-b/community-enhancements.js', 'utf8');
+
+  // 1. O botão de filtro na UI agora usa estritamente "Água Doce" em vez de "Rio" ou "Rio & Água Doce"
+  assert.match(indexHtml, /<button type="button" data-water-filter="rio"[^>]*>🏞️ Água Doce<\/button>/);
+  assert.doesNotMatch(indexHtml, /data-water-filter="rio">[^<]*Rio[^<]*<\/button>/);
+
+  // 2. filterSpeciesCatalog aceita tanto "rio" quanto "agua doce" e "água doce" produzindo o mesmo resultado
+  const rioResults = filterSpeciesCatalog(SPECIES_CATALOG, { water: 'rio' });
+  const aguaDoceResults = filterSpeciesCatalog(SPECIES_CATALOG, { water: 'agua doce' });
+  const aguaDoceAcentoResults = filterSpeciesCatalog(SPECIES_CATALOG, { water: 'água doce' });
+
+  assert.ok(rioResults.length > 0);
+  assert.deepEqual(rioResults.map(s => s.id), aguaDoceResults.map(s => s.id));
+  assert.deepEqual(rioResults.map(s => s.id), aguaDoceAcentoResults.map(s => s.id));
+  assert.ok(rioResults.some(s => s.id === 'tucunare'));
+  assert.ok(rioResults.some(s => s.id === 'traira'));
+  assert.ok(rioResults.some(s => s.id === 'robalo'));
+
+  // 3. Badges e dicas de espécies exibem "Água Doce" em vez de "Rio"
+  assert.match(enhancementsSrc, /isRio \? '<span class="species-env-badge is-rio">🏞️ Água Doce<\/span>'/);
+  assert.match(enhancementsSrc, /const tipLabel = isRio \? 'Dica de água doce:' : 'Dica de praia:';/);
+
+  // 4. Continuidade das espécies para não-PRO com bloqueio por blur e overlay no padrão do feed
+  assert.match(enhancementsSrc, /const isLocked = !isPro && idx >= 5;/);
+  assert.match(enhancementsSrc, /is-blurred-post is-blurred-species/);
+  assert.match(enhancementsSrc, /blur-lock-overlay/);
+  assert.match(enhancementsSrc, /data-pro-action="especies"/);
+  assert.match(enhancementsSrc, /Conteúdo Exclusivo PRO/);
+  assert.match(enhancementsSrc, /species-paywall-teaser/);
+  assert.match(enhancementsSrc, /Clique para desbloquear o feed completo · R\$ 8,33\/mês/);
+
+  // 5. Integração com o modal do Clube PRO Mercado Pago para ação "especies"
+  assert.match(communitySrc, /especies:\s*'🐟 O plano gratuito exibe 5 espécies do guia de campo/);
+  assert.match(communitySrc, /action === 'especies'/);
+});
+
+test('Correção de escopo do Índice de Raios (sem falso positivo por trovoada tardia ou dia seguinte) e Blur de Iscas Recomendadas para não-PRO', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { getLightningRiskIndex, checkWindowThunderstorm } = await import('../src/preview-b/model.js');
+  const enhancementsSrc = readFileSync('src/preview-b/enhancements.js', 'utf8');
+  const stylesCss = readFileSync('src/preview-b/styles.css', 'utf8');
+
+  // 1. Janela das 12:10 às 15:10 com tempo firme / garoa leve [1, 51, 51]
+  // em um dia que terá trovoada à noite (daily 95) e amanhã (daily 95)
+  const windowDiurna = {
+    startDate: '2026-11-07',
+    startHour: '12:10',
+    endDate: '2026-11-07',
+    endHour: '15:10'
+  };
+
+  const weatherComTrovoadaTardia = {
+    utc_offset_seconds: -10800,
+    hourly: {
+      time: [
+        '2026-11-07T12:00',
+        '2026-11-07T13:00',
+        '2026-11-07T14:00',
+        '2026-11-07T15:00',
+        '2026-11-07T22:00',
+        '2026-11-07T23:00'
+      ],
+      weather_code: [1, 51, 51, 1, 95, 95], // 12h-15h seguro; trovoada só às 22h
+      cape: [120, 150, 180, 100, 1900, 2200],
+      precipitation_probability: [48, 36, 24, 20, 90, 95]
+    },
+    daily: {
+      time: ['2026-11-07', '2026-11-08'],
+      weather_code: [95, 96], // Dia atual e dia seguinte marcados com trovoada geral
+      precipitation_probability_max: [95, 90]
+    }
+  };
+
+  const risk = getLightningRiskIndex(windowDiurna, weatherComTrovoadaTardia);
+  assert.equal(risk.hasThunder, false, 'Janela das 12:10 com [1, 51, 51] não deve disparar alerta de trovoada');
+  assert.notEqual(risk.level, 'alto', 'Risco da janela não deve ser Alto por trovoada noturna');
+  assert.notEqual(risk.level, 'altissimo', 'Risco da janela não deve ser Altíssimo');
+  assert.equal(checkWindowThunderstorm(windowDiurna, weatherComTrovoadaTardia), false);
+
+  // 2. Valida o blur e opacidade das Iscas Recomendadas para usuários no plano Gratuito
+  assert.match(enhancementsSrc, /is-pro-blurred/);
+  assert.match(enhancementsSrc, /is-pro-unlocked/);
+  assert.match(enhancementsSrc, /bait-pro-badge/);
+  assert.match(stylesCss, /\.species-baits\.is-pro-blurred \.species-bait-pills/);
+  assert.match(stylesCss, /filter:\s*blur\(5px\);/);
+  assert.match(stylesCss, /opacity:\s*0\.28;/);
+});
+
+
+
 
 
 

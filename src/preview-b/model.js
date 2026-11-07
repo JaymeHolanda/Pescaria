@@ -354,22 +354,17 @@ export function getLightningRiskIndex(window, weather) {
     }
   }
 
-  const effectiveProb = Math.max(windowMaxProb, dailyProb);
-  const effectiveCode = Math.max(windowMaxCode, dailyCode);
+  // Isola as variáveis estritamente para a janela atual quando há amostras horárias
+  const effectiveProb = windowSampleCount > 0 ? windowMaxProb : Math.max(windowMaxProb, dailyProb);
+  const effectiveCode = windowSampleCount > 0 ? windowMaxCode : Math.max(windowMaxCode, dailyCode);
   const effectiveCape = windowMaxCape;
-  const hasRain = windowHasRain || dailyCode >= 51;
+  const hasRain = windowSampleCount > 0 ? windowHasRain : (windowHasRain || dailyCode >= 51);
 
+  // nextDayCode só é considerado como fallback se não houver amostras horárias e a janela cruzar a virada de data
   let nextDayCode = 0;
-  if (endDate && (window.previousDay || endDate !== startDate)) {
+  if (windowSampleCount === 0 && endDate && (window.previousDay || endDate !== startDate)) {
     const endIdx = dailyDates.indexOf(endDate);
     if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
-  }
-  if (startDate && dailyDates.length >= 2 && startDate === dailyDates[0] && end) {
-    const offset = weather.utc_offset_seconds || 0;
-    const endEpoch = Date.parse(`${end}:00Z`) - offset * 1000;
-    if (Number.isFinite(endEpoch) && endEpoch <= Date.now()) {
-      nextDayCode = dailyCodes[1] || 0;
-    }
   }
 
   // 1. Nível ALTÍSSIMO
@@ -1679,7 +1674,8 @@ export function filterSpeciesCatalog(catalog = SPECIES_CATALOG, { query = '', ba
   const w = normalize(water);
   return catalog.filter(item => {
     const itemWater = item.waterType || 'mar';
-    const matchesWater = !w || w === 'all' || itemWater === w || (w === 'rio' && item.alsoRio);
+    const isRioOrDoce = itemWater === 'rio' || item.alsoRio;
+    const matchesWater = !w || w === 'all' || itemWater === w || ((w === 'rio' || w === 'doce' || w === 'agua doce' || w === 'aguadoce') && isRioOrDoce);
     const matchesQuery = !q || normalize(item.name).includes(q) || normalize(item.scientific).includes(q) || normalize(item.tip).includes(q) || item.baits.some(x => normalize(x).includes(q));
     const matchesBait = !b || b === 'all' || item.baits.some(x => normalize(x).includes(b));
     const matchesZone = !zone || zone === 'all' || item.zone === zone;
