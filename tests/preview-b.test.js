@@ -1862,9 +1862,9 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.equal(geoSantos.facingDeg, 145);
   assert.match(geoSantos.facingShort, /Sul/i);
 
-  // 2. Cruzamento da Equação: Cenário 1 - Probabilidade ALTA (Vento Maral na Época de Floração)
+  // 2. Cruzamento da Equação: Cenário 1 - Probabilidade ALTA (Vento Maral na Época de Floração / ou Maral forte + Sizígia)
   const resAlta = calculateSargassumIndex({
-    date: '2026-11-01',
+    date: '2026-07-15',
     location: tambau,
     windSpeed: 20,
     windDirection: 90 // Leste puro soprando contra costa face Leste (Maral)
@@ -1874,9 +1874,30 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.match(resAlta.cards[2].title, /Vento Maral/i);
   assert.match(resAlta.cards[3].title, /Efeito Vassoura/i);
 
+  // 2b. Cenário Real de Verão no Nordeste (Novembro):
+  // - Com brisa leve no verão, fica Baixo/Inexistente
+  const resVeraoCalmo = calculateSargassumIndex({
+    date: '2026-11-08',
+    location: tambau,
+    windSpeed: 10,
+    windDirection: 90
+  });
+  assert.equal(resVeraoCalmo.level, 'Baixo');
+  assert.match(resVeraoCalmo.seasonLabel, /Baixa Floração/i);
+
+  // - Mas com Vento Maral moderado/forte (15.5 km/h) + Maré de Sizígia (2.32m), arranca sargaço dos recifes e alerta Alto!
+  const resVeraoSizigia = calculateSargassumIndex({
+    date: '2026-11-08',
+    location: tambau,
+    windSpeed: 15.5,
+    windDirection: 90,
+    isSpringTide: true
+  });
+  assert.equal(resVeraoSizigia.level, 'Alto');
+
   // 3. Cruzamento da Equação: Cenário 2 - Probabilidade BAIXA (Vento Terral mesmo em mês de alta floração)
   const resBaixa = calculateSargassumIndex({
-    date: '2026-11-01',
+    date: '2026-07-15',
     location: tambau,
     windSpeed: 16,
     windDirection: 270 // Oeste soprando da terra para o mar aberto (Terral)

@@ -513,51 +513,78 @@ export function resolveCoastOrientation(location = {}) {
 
 /**
  * Calcula o Índice de Sargaço Dinâmico cruzando:
- * 1. Sazonalidade (época do ano / histórico de floração de algas)
+ * 1. Sazonalidade Real do Litoral Brasileiro (Norte/Nordeste vs Sudeste/Sul)
  * 2. Geografia do Local (exposição e orientação da praia)
- * 3. Condições de Vento e Correnteza (Vento Maral vs Vento Terral vs Lateral)
+ * 3. Condições de Vento e Maré (Vento Maral vs Terral + Maré de Sizígia / Bancadas Recifais)
  */
-export function calculateSargassumIndex({ date, location, windSpeed, windDirection } = {}) {
+export function calculateSargassumIndex({ date, location, windSpeed, windDirection, isSpringTide = false, tideAmplitude = null } = {}) {
   const monthNum = date ? Number(String(date).slice(5, 7)) : (new Date().getMonth() + 1);
   const monthName = MONTH_NAMES_PT[(monthNum - 1 + 12) % 12] || 'Novembro';
   const lat = Number(location?.latitude ?? -7.115);
+  const lon = Number(location?.longitude ?? -34.8631);
   const isSubtropical = Number.isFinite(lat) && lat <= -21.5;
+  const isEquatorialNorth = !isSubtropical && Number.isFinite(lat) && lat > -5.15 && Number.isFinite(lon) && lon < -35.35;
 
-  // 1. Sazonalidade Histórica
+  // Detecta se há maré viva (sizígia) ou grande amplitude de maré (>= 1.8m)
+  const hasSpringTide = Boolean(isSpringTide) || (Number.isFinite(tideAmplitude) && tideAmplitude >= 1.8);
+
+  // 1. Sazonalidade Histórica Calibrada por Litoral Brasileiro
   let seasonScore = 2.6;
   let seasonLabel = 'Histórico Moderado / Alto';
   let seasonWarning = false;
   let seasonText = '';
 
-  if (!isSubtropical) {
-    if ([10, 11, 12, 1, 2, 3, 4].includes(monthNum)) {
-      seasonScore = [11, 12, 1, 2, 3].includes(monthNum) ? 3.0 : 2.5;
+  if (isEquatorialNorth) {
+    // Costa Norte / Equatorial (AP, PA, MA, PI, CE e Costa Branca RN)
+    // Influência do Cinturão de Sargaço do Atlântico Tropical (GASB) e Zona de Convergência Intertropical (ZCIT)
+    if ([3, 4, 5, 6, 7].includes(monthNum)) {
+      seasonScore = [4, 5, 6, 7].includes(monthNum) ? 3.0 : 2.5;
       seasonLabel = `${monthName} · Proliferação Alta`;
       seasonWarning = true;
-      seasonText = `Mês de ${monthName} (águas aquecendo): histórico moderado a alto de floração e proliferação de sargaço nesta região costeira.`;
-    } else if ([5, 8, 9].includes(monthNum)) {
+      seasonText = `Mês de ${monthName} (quadra chuvosa e ZCIT ao sul): alta incidência histórica de bancos de sargaço oceânico e macroalgas costeiras no litoral equatorial.`;
+    } else if ([2, 8, 9].includes(monthNum)) {
       seasonScore = 1.7;
       seasonLabel = `${monthName} · Transição Moderada`;
-      seasonText = `Mês de ${monthName}: período de transição térmica com presença moderada de macroalgas em correntes oceânicas.`;
+      seasonText = `Mês de ${monthName}: período de transição de correntes e alísios na costa norte, com deriva moderada de algas.`;
     } else {
-      seasonScore = 0.9;
+      seasonScore = 1.0;
       seasonLabel = `${monthName} · Baixa Floração`;
-      seasonText = `Mês de ${monthName} (águas mais amenas): menor taxa histórica de proliferação biológica de sargaço na superfície.`;
+      seasonText = `Mês de ${monthName} (estação seca): menor chegada de manchas oceânicas, ocorrendo apenas desprendimento local sob ventos alísios fortes e marés de sizígia.`;
+    }
+  } else if (!isSubtropical) {
+    // Costa Oriental do Nordeste (RN Leste, PB - João Pessoa, PE, AL, SE, BA, ES)
+    // Alta temporada real: Abril a Setembro (inverno/chuvas e ventos alísios de SE fortes)
+    // Baixa temporada: Novembro a Fevereiro (verão de águas claras, exceto quando vento maral forte + maré de sizígia arrancam algas dos recifes)
+    if ([4, 5, 6, 7, 8, 9].includes(monthNum)) {
+      seasonScore = [5, 6, 7, 8].includes(monthNum) ? 3.0 : 2.5;
+      seasonLabel = `${monthName} · Proliferação Alta`;
+      seasonWarning = true;
+      seasonText = `Mês de ${monthName} (inverno/alísios fortes): época de maior proliferação e desprendimento de sargaço nos recifes costeiros do Nordeste, com forte transporte para a areia.`;
+    } else if ([3, 10].includes(monthNum)) {
+      seasonScore = 1.7;
+      seasonLabel = `${monthName} · Transição Moderada`;
+      seasonText = `Mês de ${monthName}: transição sazonal no litoral nordestino. Presença moderada de macroalgas em suspensão conforme a força dos ventos alísios.`;
+    } else {
+      seasonScore = 1.1;
+      seasonLabel = `${monthName} · Baixa Floração (Verão)`;
+      seasonText = `Mês de ${monthName} (verão nordestino): época de águas mais limpas e menor floração oceânica. Porém, ventos marais moderados/fortes combinados com maré alta podem soltar sargaço das bancadas de recifes costeiros.`;
     }
   } else {
-    if ([11, 12, 1, 2, 3].includes(monthNum)) {
+    // Costa Sudeste e Sul (RJ, SP, PR, SC, RS — lat <= -21.5)
+    // Maior arribada: Outono e Inverno (Abril a Agosto) devido às frentes frias, ondulações de S/SE e ressacas que arrancam bancos de Sargassum dos costões rochosos
+    if ([4, 5, 6, 7, 8].includes(monthNum)) {
       seasonScore = 2.2;
-      seasonLabel = `${monthName} · Proliferação Moderada`;
+      seasonLabel = `${monthName} · Desprendimento Moderado / Alto`;
       seasonWarning = true;
-      seasonText = `Mês de ${monthName}: aquecimento das águas acelera o desprendimento sazonal de algas costeiras e sargaço.`;
-    } else if ([4, 5, 9, 10].includes(monthNum)) {
-      seasonScore = 1.1;
-      seasonLabel = `${monthName} · Baixa Floração`;
-      seasonText = `Mês de ${monthName}: baixa concentração histórica de bancos de algas em deriva nesta latitude.`;
+      seasonText = `Mês de ${monthName} (outono/inverno): passagem frequente de frentes frias e ondulações de Sul/Sudeste aumentam o desprendimento de sargaço dos costões rochosos.`;
+    } else if ([3, 9, 10].includes(monthNum)) {
+      seasonScore = 1.2;
+      seasonLabel = `${monthName} · Transição Sazonal`;
+      seasonText = `Mês de ${monthName}: baixa a moderada concentração de algas em deriva nesta latitude, dependendo da entrada de ventos do quadrante Sul.`;
     } else {
-      seasonScore = 0.4;
-      seasonLabel = `${monthName} · Floração Mínima`;
-      seasonText = `Mês de ${monthName}: águas frias de inverno inibem a proliferação de sargaço nesta região.`;
+      seasonScore = 0.6;
+      seasonLabel = `${monthName} · Baixa Incidência`;
+      seasonText = `Mês de ${monthName} (verão): menor frequência de ressacas frontais mantém os bancos de sargaço fixos nos costões submersos.`;
     }
   }
 
@@ -579,7 +606,7 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
   if (angleDiff <= 68) {
     windRegime = 'maral';
     windRegimeTitle = `Vento Maral · ${windCard} (${Math.round(deg)}°)`;
-    windRegimeText = `Soprando do ${windFull} a ${speed.toFixed(1).replace('.', ',')} km/h (do mar para a terra). Atua como uma vassoura, empurrando as algas da superfície do oceano diretamente para a faixa de areia.`;
+    windRegimeText = `Soprando do ${windFull} a ${speed.toFixed(1).replace('.', ',')} km/h (do mar para a terra). Atua como uma vassoura, empurrando as algas da superfície e dos recifes diretamente para a faixa de areia.${hasSpringTide ? ' Maré de sizígia amplifica o arraste sobre os corais.' : ''}`;
   } else if (angleDiff >= 112) {
     windRegime = 'terral';
     windRegimeTitle = `Vento Terral · ${windCard} (${Math.round(deg)}°)`;
@@ -590,9 +617,12 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
     windRegimeText = `Soprando paralelo à costa (${windFull}, ${speed.toFixed(1).replace('.', ',')} km/h). Desloca as algas lateralmente pelo canal sem empurrá-las diretamente para a areia.`;
   }
 
-  // 4. Cruzamento Final da Equação: [Sazonalidade] + [Geografia] + [Vento]
+  // 4. Cruzamento Final da Equação: [Sazonalidade] + [Geografia] + [Vento & Maré]
   let level = 'Moderado'; // 'Alto' | 'Moderado' | 'Baixo' | 'Inexistente'
   let tone = 'moderate';  // 'high' | 'moderate' | 'low' | 'none'
+
+  // Bônus mecânico quando há maré de sizígia ou vento maral forte sobre bancadas recifais
+  const effectiveSpeed = hasSpringTide && windRegime === 'maral' ? speed + 3.5 : speed;
 
   if (windRegime === 'terral') {
     if (seasonScore >= 2.2) {
@@ -604,10 +634,10 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
     }
   } else if (windRegime === 'maral') {
     if (seasonScore >= 2.5) {
-      if (speed >= 14) {
+      if (effectiveSpeed >= 14) {
         level = 'Alto';
         tone = 'high';
-      } else if (speed >= 6) {
+      } else if (effectiveSpeed >= 6) {
         level = 'Moderado';
         tone = 'moderate';
       } else {
@@ -615,10 +645,10 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
         tone = 'low';
       }
     } else if (seasonScore >= 1.5) {
-      if (speed >= 20) {
+      if (effectiveSpeed >= 18) {
         level = 'Alto';
         tone = 'high';
-      } else if (speed >= 10) {
+      } else if (effectiveSpeed >= 10) {
         level = 'Moderado';
         tone = 'moderate';
       } else {
@@ -626,10 +656,15 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
         tone = 'low';
       }
     } else {
-      if (speed >= 22 && seasonScore >= 0.8) {
+      // Época de baixa floração (ex: Verão Nov–Fev no Nordeste, seasonScore ~ 1.0–1.1):
+      // Se o vento maral estiver forte (>= 19 km/h, ou >= 15.5 km/h com maré de sizígia), arranca algas dos recifes costeiros!
+      if (effectiveSpeed >= 19 && seasonScore >= 0.9) {
+        level = 'Alto';
+        tone = 'high';
+      } else if (effectiveSpeed >= 14 && seasonScore >= 0.8) {
         level = 'Moderado';
         tone = 'moderate';
-      } else if (speed >= 11 && seasonScore >= 0.8) {
+      } else if (effectiveSpeed >= 9 && seasonScore >= 0.8) {
         level = 'Baixo';
         tone = 'low';
       } else {
@@ -639,7 +674,7 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
     }
   } else {
     if (seasonScore >= 2.5) {
-      if (speed >= 15) {
+      if (effectiveSpeed >= 15) {
         level = 'Moderado';
         tone = 'moderate';
       } else {
@@ -647,10 +682,10 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
         tone = 'low';
       }
     } else if (seasonScore >= 1.5) {
-      level = speed >= 18 ? 'Moderado' : 'Baixo';
+      level = effectiveSpeed >= 18 ? 'Moderado' : 'Baixo';
       tone = level === 'Moderado' ? 'moderate' : 'low';
     } else {
-      level = speed >= 16 && seasonScore >= 0.8 ? 'Baixo' : 'Inexistente';
+      level = effectiveSpeed >= 16 && seasonScore >= 0.8 ? 'Baixo' : 'Inexistente';
       tone = level === 'Baixo' ? 'low' : 'none';
     }
   }
@@ -662,11 +697,15 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
   if (level === 'Alto') {
     headline = 'Probabilidade Alta de Sargaço na Costa.';
     conclusionTitle = 'Probabilidade Alta · Efeito Vassoura';
-    conclusionText = 'Vento maral alinhado com época de floração empurra sargaço para a beira. Evite chicotes com muitos anzóis para não acumular peso e limpe o nó do arranque.';
+    conclusionText = seasonScore < 1.5
+      ? 'Mesmo fora do pico sazonal, o vento maral persistente (combinado à força da maré sobre os recifes) desprende e empurra algas costeiras direto para a beira. Evite chicotes com muitos anzóis e limpe o nó do arranque.'
+      : 'Vento maral alinhado com época de floração empurra sargaço para a beira. Evite chicotes com muitos anzóis para não acumular peso e limpe o nó do arranque.';
   } else if (level === 'Moderado') {
     headline = 'Probabilidade Moderada de Sargaço.';
     conclusionTitle = 'Probabilidade Moderada · Deriva Parcial';
-    conclusionText = 'Podem ocorrer manchas espaçadas de algas na arrebentação durante a enchente. Arremessos após o primeiro quebra-mar mantêm a linha mais limpa.';
+    conclusionText = seasonScore < 1.5
+      ? 'Embora seja época de águas mais limpas, o vento maral sopra contra os recifes costeiros e pode trazer manchas espaçadas de algas na enchente. Arremessos após o primeiro quebra-mar mantêm a linha mais limpa.'
+      : 'Podem ocorrer manchas espaçadas de algas na arrebentação durante a enchente. Arremessos após o primeiro quebra-mar mantêm a linha mais limpa.';
   } else if (level === 'Baixo') {
     headline = 'Probabilidade Baixa · Água Limpa na Beira.';
     conclusionTitle = 'Probabilidade Baixa · Beira Limpa';
@@ -696,7 +735,7 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
       step: '3. VENTO & CORRENTES (GATILHO)',
       title: windRegimeTitle,
       text: windRegimeText,
-      warning: windRegime === 'maral' && speed >= 14
+      warning: windRegime === 'maral' && effectiveSpeed >= 14
     },
     {
       step: '4. RESULTADO NA PESCARIA',

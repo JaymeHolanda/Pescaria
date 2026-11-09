@@ -415,11 +415,19 @@ function renderSelectedDay() {
           : "Hoje, no seu ponto"
     : formatDate(date, { weekday: "long", day: "numeric", month: "long" });
 
+  const isSpringTide = !isFreshwater && (moon.name === 'Lua nova' || moon.name === 'Lua cheia');
+  const tideLevels = events.map(e => e.level).filter(Number.isFinite);
+  const tideAmplitude = (!isFreshwater && tideLevels.length >= 2)
+    ? Math.max(...tideLevels) - Math.min(...tideLevels)
+    : null;
+
   const sargassum = calculateSargassumIndex({
     date,
     location: state.location,
     windSpeed: wind,
-    windDirection: windDeg
+    windDirection: windDeg,
+    isSpringTide,
+    tideAmplitude
   });
 
   renderChart(points, events, isFreshwater);
@@ -507,13 +515,14 @@ function renderEvents(events, isFreshwater = false) {
 }
 
 function renderWindows(events, moon, date, daySargassum = null, isFreshwater = false) {
+  const springTide = moon.name === 'Lua nova' || moon.name === 'Lua cheia';
   const currentSargassum = daySargassum || calculateSargassumIndex({
     date,
     location: state.location,
     windSpeed: state.weather?.daily?.wind_speed_10m_max?.[state.selectedDay],
-    windDirection: state.weather?.daily?.wind_direction_10m_dominant?.[state.selectedDay]
+    windDirection: state.weather?.daily?.wind_direction_10m_dominant?.[state.selectedDay],
+    isSpringTide: !isFreshwater && springTide
   });
-  const springTide = moon.name === 'Lua nova' || moon.name === 'Lua cheia';
   const neapTide = moon.name === 'Quarto crescente' || moon.name === 'Quarto minguante';
   const tideBadge = isFreshwater
     ? '<span class="spring-tide-badge normal-tide-badge">🏞️ Água Doce · Ciclo Solunar</span><p class="spring-tide-note">Pesca em rios e represas orientada pelos trânsitos lunares e pressão atmosférica.</p>'
