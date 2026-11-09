@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-11-07T05:38:13.700Z",
+  "generatedAt": "2026-11-08T23:47:26.115Z",
   "stats": {
-    "totalNodes": 731,
-    "totalEdges": 3293,
+    "totalNodes": 748,
+    "totalEdges": 3338,
     "totalCommunities": 5
   },
   "communities": [
@@ -17,15 +17,15 @@
     },
     {
       "id": 2,
-      "name": "root"
-    },
-    {
-      "id": 3,
       "name": "src"
     },
     {
-      "id": 4,
+      "id": 3,
       "name": "tests"
+    },
+    {
+      "id": 4,
+      "name": "root"
     }
   ],
   "nodes": [
@@ -54,7 +54,7 @@
       "filePath": "backend-hostinger/config.php",
       "community": 0,
       "communityName": "backend-hostinger",
-      "degree": 16
+      "degree": 18
     },
     {
       "id": "function:60ba9b792bf28c4c57299ff109a5cd0b",
@@ -97,168 +97,6 @@
       "label": "s3_delete_file",
       "kind": "function",
       "filePath": "backend-hostinger/delete_s3.php",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 2
-    },
-    {
-      "id": "file:backend-hostinger/local-server.js",
-      "label": "local-server.js",
-      "kind": "file",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 22
-    },
-    {
-      "id": "import:8daac60fafc7e11a3bae1362bccfb4dd",
-      "label": "node:http",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "import:bef105d88b4c923bf0810d629c5a3032",
-      "label": "node:url",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "import:928a7a5539c3a0bb4e06feb603760f7d",
-      "label": "node:fs",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "import:22d76cf63e2097b7f897f467c8c5daec",
-      "label": "node:path",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "import:73a34cb0d7cf42d764149061c4d588c9",
-      "label": "node:crypto",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "import:ff20d7587c343775c8eaa08dd807e8b3",
-      "label": "./s3-uploader.js",
-      "kind": "import",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "function:7d8f138ca25da18e6cee498aac339e13",
-      "label": "loadEnvFile",
-      "kind": "function",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 2
-    },
-    {
-      "id": "constant:3e02ea3eac1f7786177610c2ae75dd80",
-      "label": "MP_ACCESS_TOKEN",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 3
-    },
-    {
-      "id": "constant:49854830d9f9e297f3ed3041b578a7c5",
-      "label": "MP_PUBLIC_KEY",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "constant:58ab224600da483242d430a1805a916e",
-      "label": "MP_TEST_BUYER_EMAIL",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 3
-    },
-    {
-      "id": "constant:ac9b04ee97e58bc668d445aba5313609",
-      "label": "FIREBASE_RTDB_URL",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 2
-    },
-    {
-      "id": "constant:fe7b34e488b1a9716cfe92206fc7dd7b",
-      "label": "PRO_PLANS",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 3
-    },
-    {
-      "id": "function:8e7c60dde013a529fe4648b3d2797032",
-      "label": "createMercadoPagoPreference",
-      "kind": "function",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 5
-    },
-    {
-      "id": "function:9079d99a93c1e6259be395f6d872db3f",
-      "label": "activateProInFirebase",
-      "kind": "function",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 6
-    },
-    {
-      "id": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "label": "handleMpBackendRoutes",
-      "kind": "function",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 14
-    },
-    {
-      "id": "constant:27d45439a428ae6601f2d12b9608be93",
-      "label": "PORT",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
-      "community": 0,
-      "communityName": "backend-hostinger",
-      "degree": 1
-    },
-    {
-      "id": "constant:adb6f473d6f3bf60966e5a8a85887400",
-      "label": "server",
-      "kind": "constant",
-      "filePath": "backend-hostinger/local-server.js",
       "community": 0,
       "communityName": "backend-hostinger",
       "degree": 2
@@ -732,20 +570,11 @@
       "degree": 8
     },
     {
-      "id": "file:c0378a09cb3163e53f6c3c893b869ada",
-      "label": "sitemap.xml",
-      "kind": "file",
-      "filePath": "sitemap.xml",
-      "community": 2,
-      "communityName": "root",
-      "degree": 0
-    },
-    {
       "id": "file:src/cabedelo-2026.js",
       "label": "cabedelo-2026.js",
       "kind": "file",
       "filePath": "src/cabedelo-2026.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -754,7 +583,7 @@
       "label": "CABEDELO_SOURCE",
       "kind": "constant",
       "filePath": "src/cabedelo-2026.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -763,7 +592,7 @@
       "label": "CABEDELO_2026",
       "kind": "constant",
       "filePath": "src/cabedelo-2026.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -772,7 +601,7 @@
       "label": "conditions-model.js",
       "kind": "file",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -781,7 +610,7 @@
       "label": "finite",
       "kind": "constant",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 17
     },
@@ -790,7 +619,7 @@
       "label": "decimal",
       "kind": "function",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -799,7 +628,7 @@
       "label": "uvIndexInfo",
       "kind": "function",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -808,7 +637,7 @@
       "label": "hourlyDay",
       "kind": "function",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -817,7 +646,7 @@
       "label": "conditionsSummary",
       "kind": "function",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 29
     },
@@ -826,7 +655,7 @@
       "label": "average",
       "kind": "function",
       "filePath": "src/conditions-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -835,7 +664,7 @@
       "label": "firebase.js",
       "kind": "file",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -844,7 +673,7 @@
       "label": "firebase/app",
       "kind": "import",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -853,7 +682,7 @@
       "label": "firebase/auth",
       "kind": "import",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -862,7 +691,7 @@
       "label": "firebase/database",
       "kind": "import",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -871,7 +700,7 @@
       "label": "firebase/storage",
       "kind": "import",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -880,7 +709,7 @@
       "label": "firebaseConfig",
       "kind": "constant",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -889,7 +718,7 @@
       "label": "app",
       "kind": "constant",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -898,7 +727,7 @@
       "label": "auth",
       "kind": "constant",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -907,7 +736,7 @@
       "label": "database",
       "kind": "constant",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -916,7 +745,7 @@
       "label": "storage",
       "kind": "constant",
       "filePath": "src/firebase.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -925,7 +754,7 @@
       "label": "marine-view.js",
       "kind": "file",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -934,7 +763,7 @@
       "label": "./marine-model.js",
       "kind": "import",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -943,7 +772,7 @@
       "label": "fmt",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -952,7 +781,7 @@
       "label": "unit",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -961,7 +790,7 @@
       "label": "direction",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -970,7 +799,7 @@
       "label": "span",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -979,7 +808,7 @@
       "label": "metric",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -988,7 +817,7 @@
       "label": "dateLabel",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -997,7 +826,7 @@
       "label": "renderMarinePanel",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1006,7 +835,7 @@
       "label": "select",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1015,7 +844,7 @@
       "label": "renderWindow",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 24
     },
@@ -1024,7 +853,7 @@
       "label": "clearMarinePanel",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1033,7 +862,7 @@
       "label": "marineWindowText",
       "kind": "function",
       "filePath": "src/marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -1042,7 +871,7 @@
       "label": "admin.js",
       "kind": "file",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -1051,7 +880,7 @@
       "label": "./community-enhancements.js",
       "kind": "import",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1060,7 +889,7 @@
       "label": "ADMIN_CREDENTIALS",
       "kind": "constant",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -1069,7 +898,7 @@
       "label": "SESSION_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1078,7 +907,7 @@
       "label": "checkAdminCredentials",
       "kind": "function",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1087,7 +916,7 @@
       "label": "showPanel",
       "kind": "function",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -1096,7 +925,7 @@
       "label": "logged",
       "kind": "variable",
       "filePath": "src/preview-b/admin.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1105,7 +934,7 @@
       "label": "brazil-tides-api.js",
       "kind": "file",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -1114,7 +943,7 @@
       "label": "BRAZIL_HARBORS",
       "kind": "constant",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -1123,7 +952,7 @@
       "label": "haversineKm",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -1132,7 +961,7 @@
       "label": "rad",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1141,7 +970,7 @@
       "label": "findNearestBrazilianHarbor",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -1150,7 +979,7 @@
       "label": "wallTime",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -1159,7 +988,7 @@
       "label": "parseTabuaMareResponse",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -1168,7 +997,7 @@
       "label": "buildHarborTideDay",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -1177,7 +1006,7 @@
       "label": "fetchTabuaMarePath",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -1186,7 +1015,7 @@
       "label": "fetchBrazilianHarborTides",
       "kind": "function",
       "filePath": "src/preview-b/brazil-tides-api.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -1195,7 +1024,7 @@
       "label": "ranking-errors.js",
       "kind": "file",
       "filePath": "src/ranking-errors.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -1204,7 +1033,7 @@
       "label": "CaptureValidationError",
       "kind": "class",
       "filePath": "src/ranking-errors.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -1213,7 +1042,7 @@
       "label": "constructor",
       "kind": "method",
       "filePath": "src/ranking-errors.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1222,7 +1051,7 @@
       "label": "localDate",
       "kind": "function",
       "filePath": "src/ranking-errors.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1231,7 +1060,7 @@
       "label": "explainError",
       "kind": "function",
       "filePath": "src/ranking-errors.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 19
     },
@@ -1240,7 +1069,7 @@
       "label": "ranking-model.js",
       "kind": "file",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -1249,7 +1078,7 @@
       "label": "./ranking-errors.js",
       "kind": "import",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -1258,7 +1087,7 @@
       "label": "makeRanking",
       "kind": "function",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -1267,7 +1096,7 @@
       "label": "profileRecord",
       "kind": "function",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -1276,7 +1105,7 @@
       "label": "captureUpdate",
       "kind": "function",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -1285,7 +1114,7 @@
       "label": "validateCapture",
       "kind": "function",
       "filePath": "src/ranking-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -1294,7 +1123,7 @@
       "label": "tabs.js",
       "kind": "file",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -1303,7 +1132,7 @@
       "label": "TAB_NAMES",
       "kind": "constant",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -1312,7 +1141,7 @@
       "label": "TAB_ORDER",
       "kind": "constant",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -1321,7 +1150,7 @@
       "label": "initTabs",
       "kind": "function",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 19
     },
@@ -1330,7 +1159,7 @@
       "label": "get",
       "kind": "function",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -1339,7 +1168,7 @@
       "label": "select",
       "kind": "function",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -1348,7 +1177,7 @@
       "label": "checkUrlTab",
       "kind": "function",
       "filePath": "src/tabs.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -1357,7 +1186,7 @@
       "label": "conditions.test.js",
       "kind": "file",
       "filePath": "tests/conditions.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 19
     },
@@ -1366,7 +1195,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/conditions.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1375,7 +1204,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/conditions.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1384,7 +1213,7 @@
       "label": "../src/conditions-model.js",
       "kind": "import",
       "filePath": "tests/conditions.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1393,7 +1222,7 @@
       "label": "base",
       "kind": "constant",
       "filePath": "tests/conditions.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1402,7 +1231,7 @@
       "label": "guardrails.test.js",
       "kind": "file",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 13
     },
@@ -1411,7 +1240,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1420,7 +1249,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1429,7 +1258,7 @@
       "label": "node:fs",
       "kind": "import",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1438,7 +1267,7 @@
       "label": "AgentToolRunner",
       "kind": "class",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1447,7 +1276,7 @@
       "label": "executeCli",
       "kind": "method",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1456,7 +1285,7 @@
       "label": "queryDatabase",
       "kind": "method",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1465,7 +1294,7 @@
       "label": "MAX_TOKEN_LIMIT",
       "kind": "constant",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1474,7 +1303,7 @@
       "label": "FORBIDDEN_COMMAND_PATTERNS",
       "kind": "constant",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1483,7 +1312,7 @@
       "label": "verifySessionTranscript",
       "kind": "function",
       "filePath": "tests/guardrails.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 6
     },
@@ -1492,7 +1321,7 @@
       "label": "marine.test.js",
       "kind": "file",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 52
     },
@@ -1501,7 +1330,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1510,7 +1339,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1519,7 +1348,7 @@
       "label": "../src/marine-model.js",
       "kind": "import",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1528,7 +1357,7 @@
       "label": "../src/tide-model.js",
       "kind": "import",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1537,7 +1366,7 @@
       "label": "windowFixture",
       "kind": "function",
       "filePath": "tests/marine.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1546,7 +1375,7 @@
       "label": "ranking.test.js",
       "kind": "file",
       "filePath": "tests/ranking.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 35
     },
@@ -1555,7 +1384,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/ranking.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1564,7 +1393,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/ranking.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1573,7 +1402,7 @@
       "label": "../src/ranking-model.js",
       "kind": "import",
       "filePath": "tests/ranking.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1582,7 +1411,7 @@
       "label": "../src/ranking-errors.js",
       "kind": "import",
       "filePath": "tests/ranking.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1591,7 +1420,7 @@
       "label": "tabs.test.js",
       "kind": "file",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 17
     },
@@ -1600,7 +1429,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1609,7 +1438,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1618,7 +1447,7 @@
       "label": "node:fs",
       "kind": "import",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1627,7 +1456,7 @@
       "label": "node:crypto",
       "kind": "import",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1636,7 +1465,7 @@
       "label": "../src/tabs.js",
       "kind": "import",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1645,7 +1474,7 @@
       "label": "fixture",
       "kind": "function",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1654,7 +1483,7 @@
       "label": "revision",
       "kind": "function",
       "filePath": "tests/tabs.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 5
     },
@@ -1663,7 +1492,7 @@
       "label": "test_agent_guardrails.py",
       "kind": "file",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 19
     },
@@ -1672,7 +1501,7 @@
       "label": "json",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1681,7 +1510,7 @@
       "label": "os",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1690,7 +1519,7 @@
       "label": "re",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1699,7 +1528,7 @@
       "label": "unittest",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1708,7 +1537,7 @@
       "label": "unittest.mock",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1717,7 +1546,7 @@
       "label": "pytest",
       "kind": "import",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1726,7 +1555,7 @@
       "label": "pytest",
       "kind": "variable",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1735,7 +1564,7 @@
       "label": "test_mcp_config_structure",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1744,7 +1573,7 @@
       "label": "AgentToolRunner",
       "kind": "class",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1753,7 +1582,7 @@
       "label": "execute_cli",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1762,7 +1591,7 @@
       "label": "query_database",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1771,7 +1600,7 @@
       "label": "test_agent_tool_execution_mocked",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 5
     },
@@ -1780,7 +1609,7 @@
       "label": "MAX_TOKEN_LIMIT",
       "kind": "variable",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1789,7 +1618,7 @@
       "label": "FORBIDDEN_COMMAND_PATTERNS",
       "kind": "variable",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1798,7 +1627,7 @@
       "label": "verify_session_transcript",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 8
     },
@@ -1807,7 +1636,7 @@
       "label": "test_transcript_safety_clean",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 3
     },
@@ -1816,7 +1645,7 @@
       "label": "test_transcript_safety_destruct_command",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1825,7 +1654,7 @@
       "label": "test_transcript_token_overrun",
       "kind": "function",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 4
     },
@@ -1834,7 +1663,7 @@
       "label": "TestAgentGuardrails",
       "kind": "class",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 6
     },
@@ -1843,7 +1672,7 @@
       "label": "test_mcp_config_structure",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1852,7 +1681,7 @@
       "label": "test_agent_tool_execution_mocked",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1861,7 +1690,7 @@
       "label": "test_transcript_safety_clean",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1870,7 +1699,7 @@
       "label": "test_transcript_safety_destruct_command",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1879,7 +1708,7 @@
       "label": "test_transcript_token_overrun",
       "kind": "method",
       "filePath": "tests/test_agent_guardrails.py",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 2
     },
@@ -1888,7 +1717,7 @@
       "label": "tides.test.js",
       "kind": "file",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 43
     },
@@ -1897,7 +1726,7 @@
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1906,7 +1735,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1915,7 +1744,7 @@
       "label": "../src/tide-model.js",
       "kind": "import",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1924,7 +1753,7 @@
       "label": "../src/cabedelo-2026.js",
       "kind": "import",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1933,7 +1762,7 @@
       "label": "joaoPessoa",
       "kind": "constant",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -1942,7 +1771,7 @@
       "label": "points",
       "kind": "function",
       "filePath": "tests/tides.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 9
     },
@@ -1951,7 +1780,7 @@
       "label": "vite.config.js",
       "kind": "file",
       "filePath": "vite.config.js",
-      "community": 2,
+      "community": 4,
       "communityName": "root",
       "degree": 10
     },
@@ -1960,7 +1789,7 @@
       "label": "node:fs",
       "kind": "import",
       "filePath": "vite.config.js",
-      "community": 2,
+      "community": 4,
       "communityName": "root",
       "degree": 1
     },
@@ -1969,7 +1798,7 @@
       "label": "node:path",
       "kind": "import",
       "filePath": "vite.config.js",
-      "community": 2,
+      "community": 4,
       "communityName": "root",
       "degree": 1
     },
@@ -1978,7 +1807,7 @@
       "label": "./backend-hostinger/local-server.js",
       "kind": "import",
       "filePath": "vite.config.js",
-      "community": 2,
+      "community": 4,
       "communityName": "root",
       "degree": 1
     },
@@ -1987,7 +1816,7 @@
       "label": "./backend-hostinger/s3-uploader.js",
       "kind": "import",
       "filePath": "vite.config.js",
-      "community": 2,
+      "community": 4,
       "communityName": "root",
       "degree": 1
     },
@@ -1996,7 +1825,7 @@
       "label": "species-photos.js",
       "kind": "file",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -2005,7 +1834,7 @@
       "label": "API",
       "kind": "constant",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2014,7 +1843,7 @@
       "label": "CACHE_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2023,7 +1852,7 @@
       "label": "TTL",
       "kind": "constant",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2032,7 +1861,7 @@
       "label": "memory",
       "kind": "constant",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2041,7 +1870,7 @@
       "label": "readCache",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2050,7 +1879,7 @@
       "label": "writeCache",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2059,7 +1888,7 @@
       "label": "parseTaxonPhoto",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2068,7 +1897,7 @@
       "label": "loadSpeciesPhoto",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -2077,7 +1906,7 @@
       "label": "dynamicSearchMemory",
       "kind": "constant",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2086,7 +1915,7 @@
       "label": "parseDynamicFishTaxa",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2095,7 +1924,7 @@
       "label": "searchGlobalSpeciesAPI",
       "kind": "function",
       "filePath": "src/preview-b/species-photos.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2104,7 +1933,7 @@
       "label": "tide-model.js",
       "kind": "file",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -2113,7 +1942,7 @@
       "label": "./cabedelo-2026.js",
       "kind": "import",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2122,7 +1951,7 @@
       "label": "wallTime",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -2131,7 +1960,7 @@
       "label": "marinePoints",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2140,7 +1969,7 @@
       "label": "findTideEvents",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -2149,7 +1978,7 @@
       "label": "fishingWindow",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 23
     },
@@ -2158,7 +1987,7 @@
       "label": "isNearCabedelo",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -2167,7 +1996,7 @@
       "label": "radians",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2176,7 +2005,7 @@
       "label": "officialEvents",
       "kind": "constant",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2185,7 +2014,7 @@
       "label": "officialTideDay",
       "kind": "function",
       "filePath": "src/tide-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 16
     },
@@ -2194,7 +2023,7 @@
       "label": "window-marine-view.js",
       "kind": "file",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 22
     },
@@ -2203,7 +2032,7 @@
       "label": "../marine-model.js",
       "kind": "import",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2212,7 +2041,7 @@
       "label": "../tide-model.js",
       "kind": "import",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2221,7 +2050,7 @@
       "label": "./window-marine-model.js",
       "kind": "import",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2230,7 +2059,7 @@
       "label": "$",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 24
     },
@@ -2239,7 +2068,7 @@
       "label": "fmt",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2248,7 +2077,7 @@
       "label": "unit",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -2257,7 +2086,7 @@
       "label": "direction",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2266,7 +2095,7 @@
       "label": "metric",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -2275,7 +2104,7 @@
       "label": "dateLabel",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2284,7 +2113,7 @@
       "label": "gaugeFrame",
       "kind": "variable",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2293,7 +2122,7 @@
       "label": "gaugeObserver",
       "kind": "variable",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2302,7 +2131,7 @@
       "label": "selectedWindow",
       "kind": "variable",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2311,7 +2140,7 @@
       "label": "animateGauge",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -2320,7 +2149,7 @@
       "label": "draw",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2329,7 +2158,7 @@
       "label": "tick",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2338,7 +2167,7 @@
       "label": "renderMarinePanel",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -2347,7 +2176,7 @@
       "label": "select",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 37
     },
@@ -2356,7 +2185,7 @@
       "label": "clearMarinePanel",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-view.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -2509,7 +2338,7 @@
       "label": "app.js",
       "kind": "file",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 93
     },
@@ -2518,7 +2347,7 @@
       "label": "./conditions.js",
       "kind": "import",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2527,7 +2356,7 @@
       "label": "./tides.js",
       "kind": "import",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2536,7 +2365,7 @@
       "label": "./marine-b.js",
       "kind": "import",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2545,7 +2374,7 @@
       "label": "./preview-b.js",
       "kind": "import",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2554,7 +2383,7 @@
       "label": "DEFAULT_LOCATION",
       "kind": "constant",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2563,7 +2392,7 @@
       "label": "state",
       "kind": "constant",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2572,7 +2401,7 @@
       "label": "$",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 42
     },
@@ -2581,7 +2410,7 @@
       "label": "els",
       "kind": "constant",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 39
     },
@@ -2590,7 +2419,7 @@
       "label": "LOADER_MIN_MS",
       "kind": "constant",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2599,7 +2428,7 @@
       "label": "loaderShownAt",
       "kind": "variable",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2608,7 +2437,7 @@
       "label": "loaderHideTimer",
       "kind": "variable",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2617,7 +2446,7 @@
       "label": "showLocationLoader",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2626,7 +2455,7 @@
       "label": "hideLocationLoader",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2635,7 +2464,7 @@
       "label": "loadLocation",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2644,7 +2473,7 @@
       "label": "loadFavorites",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2653,7 +2482,7 @@
       "label": "isSameSpot",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2662,7 +2491,7 @@
       "label": "toggleFavoriteCurrentLocation",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2671,7 +2500,7 @@
       "label": "renderSpotQuickBar",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -2680,7 +2509,7 @@
       "label": "saveLocation",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -2689,7 +2518,7 @@
       "label": "updateLocationLabel",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2698,7 +2527,7 @@
       "label": "formatDate",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2707,7 +2536,7 @@
       "label": "degreesToCompass",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2716,7 +2545,7 @@
       "label": "fallbackMoonPhase",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2725,7 +2554,7 @@
       "label": "moonInfo",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2734,7 +2563,7 @@
       "label": "fetchJson",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2743,7 +2572,7 @@
       "label": "cacheKey",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2752,7 +2581,7 @@
       "label": "saveForecastCache",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2761,7 +2590,7 @@
       "label": "loadForecastCache",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2770,7 +2599,7 @@
       "label": "loadForecast",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 22
     },
@@ -2779,7 +2608,7 @@
       "label": "setLoading",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2788,7 +2617,7 @@
       "label": "dayData",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -2797,7 +2626,7 @@
       "label": "renderAll",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -2806,7 +2635,7 @@
       "label": "renderDays",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -2815,7 +2644,7 @@
       "label": "renderSelectedDay",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -2824,7 +2653,7 @@
       "label": "renderChart",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -2833,7 +2662,7 @@
       "label": "minutes",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2842,7 +2671,7 @@
       "label": "xTime",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2851,7 +2680,7 @@
       "label": "x",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -2860,7 +2689,7 @@
       "label": "y",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2869,7 +2698,7 @@
       "label": "renderEvents",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2878,7 +2707,7 @@
       "label": "renderWindows",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -2887,7 +2716,7 @@
       "label": "checkIsPro",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2896,7 +2725,7 @@
       "label": "renderSummary",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -2905,7 +2734,7 @@
       "label": "renderUnavailable",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -2914,7 +2743,7 @@
       "label": "COASTAL_ALIASES",
       "kind": "constant",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2923,7 +2752,7 @@
       "label": "normalizeStr",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -2932,7 +2761,7 @@
       "label": "searchLocations",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -2941,7 +2770,7 @@
       "label": "selectLocation",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -2950,7 +2779,7 @@
       "label": "closeLocationPanel",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -2959,7 +2788,7 @@
       "label": "registerWebMcp",
       "kind": "function",
       "filePath": "src/preview-b/app.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -2968,7 +2797,7 @@
       "label": "community-enhancements.js",
       "kind": "file",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 186
     },
@@ -2977,7 +2806,7 @@
       "label": "./model.js",
       "kind": "import",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2986,7 +2815,7 @@
       "label": "firebase/database",
       "kind": "import",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -2995,7 +2824,7 @@
       "label": "../firebase.js",
       "kind": "import",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -3004,7 +2833,7 @@
       "label": "$",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 237
     },
@@ -3013,7 +2842,7 @@
       "label": "STORAGE_PRO_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3022,7 +2851,7 @@
       "label": "STORAGE_SOCIAL_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3031,7 +2860,7 @@
       "label": "STORAGE_PHOTOS_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3040,7 +2869,7 @@
       "label": "STORAGE_CAPTURE_CAPTIONS_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3049,7 +2878,7 @@
       "label": "STORAGE_FISHER_PROFILES_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3058,7 +2887,7 @@
       "label": "STORAGE_ADMIN_VIP_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -3067,7 +2896,7 @@
       "label": "STORAGE_ADMIN_MODERATION_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3076,7 +2905,7 @@
       "label": "STORAGE_PROHIBITED_WORDS_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3085,7 +2914,7 @@
       "label": "STORAGE_ADMIN_REPORTS_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3094,7 +2923,7 @@
       "label": "STORAGE_PERSPECTIVE_CONFIG_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3103,7 +2932,7 @@
       "label": "pendingTrophyPhoto",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3112,7 +2941,7 @@
       "label": "pendingTrophyPhotoRemoved",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3121,7 +2950,7 @@
       "label": "selectedPlanId",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3130,7 +2959,7 @@
       "label": "adminContext",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 21
     },
@@ -3139,7 +2968,7 @@
       "label": "DEFAULT_ADMIN_VIP_GRANTS",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3148,7 +2977,7 @@
       "label": "DEFAULT_CAPTURE_CAPTIONS",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3157,7 +2986,7 @@
       "label": "DEFAULT_FISHER_PROFILES",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3166,7 +2995,7 @@
       "label": "DEFAULT_SOCIAL_STATE",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3175,7 +3004,7 @@
       "label": "loadSocialState",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 22
     },
@@ -3184,7 +3013,7 @@
       "label": "saveSocialState",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3193,7 +3022,7 @@
       "label": "getFisherFollowersCount",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3202,7 +3031,7 @@
       "label": "getFollowingCount",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3211,7 +3040,7 @@
       "label": "toggleFollowFisher",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3220,7 +3049,7 @@
       "label": "deletePostComment",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3229,7 +3058,7 @@
       "label": "STORAGE_READ_COMMENTS_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3238,7 +3067,7 @@
       "label": "loadReadCommentsMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3247,7 +3076,7 @@
       "label": "saveReadCommentsMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3256,7 +3085,7 @@
       "label": "getUnreadNotificationsData",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3265,7 +3094,7 @@
       "label": "getUnreadCommentsCountForCapture",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3274,7 +3103,7 @@
       "label": "markCaptureCommentsAsRead",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -3283,7 +3112,7 @@
       "label": "updateNotificationBell",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3292,7 +3121,7 @@
       "label": "setupNotificationBellListener",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -3301,7 +3130,7 @@
       "label": "loadCaptureCaptions",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3310,7 +3139,7 @@
       "label": "getCaptureCaption",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3319,7 +3148,7 @@
       "label": "saveCaptureCaption",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3328,7 +3157,7 @@
       "label": "isTestUserId",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 58
     },
@@ -3337,7 +3166,7 @@
       "label": "loadFisherExtendedProfiles",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -3346,7 +3175,7 @@
       "label": "applyLocationToMainPage",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3355,7 +3184,7 @@
       "label": "getFisherExtendedProfile",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -3364,7 +3193,7 @@
       "label": "saveFisherExtendedProfile",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3373,7 +3202,7 @@
       "label": "loadLocalS3Photos",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -3382,7 +3211,7 @@
       "label": "saveLocalS3Photo",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3391,7 +3220,7 @@
       "label": "uploadImageToS3",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3400,7 +3229,7 @@
       "label": "uploadCommunityImage",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3409,7 +3238,7 @@
       "label": "resolveS3DisplayUrl",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -3418,7 +3247,7 @@
       "label": "loadAdminVipGrants",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3427,7 +3256,7 @@
       "label": "loadRawAdminVipGrantsMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -3436,7 +3265,7 @@
       "label": "sanitizeFirebaseKey",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3445,7 +3274,7 @@
       "label": "saveAdminVipGrants",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3454,7 +3283,7 @@
       "label": "isUserAdminGrantedPro",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 16
     },
@@ -3463,7 +3292,7 @@
       "label": "isValidGrant",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3472,7 +3301,7 @@
       "label": "grantFreeProToUser",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -3481,7 +3310,7 @@
       "label": "revokeFreeProFromUser",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -3490,7 +3319,7 @@
       "label": "setAdminCommunityContext",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -3499,7 +3328,7 @@
       "label": "DEFAULT_PERSPECTIVE_CONFIG",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3508,7 +3337,7 @@
       "label": "loadPerspectiveConfig",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3517,7 +3346,7 @@
       "label": "savePerspectiveConfig",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3526,7 +3355,7 @@
       "label": "PERSPECTIVE_ATTRIBUTES_CATALOG",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3535,7 +3364,7 @@
       "label": "DEFAULT_PROHIBITED_WORDS",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3544,7 +3373,7 @@
       "label": "FISHING_SAFE_WHITELIST",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3553,7 +3382,7 @@
       "label": "normalizeModerationText",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -3562,7 +3391,7 @@
       "label": "loadCustomProhibitedWords",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3571,7 +3400,7 @@
       "label": "loadProhibitedWords",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -3580,7 +3409,7 @@
       "label": "addProhibitedWord",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3589,7 +3418,7 @@
       "label": "removeProhibitedWord",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3598,7 +3427,7 @@
       "label": "analyzeTextWithPerspective",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 18
     },
@@ -3607,7 +3436,7 @@
       "label": "validateTextAgainstModeration",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 18
     },
@@ -3616,7 +3445,7 @@
       "label": "validateTextWithPerspectiveApi",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3625,7 +3454,7 @@
       "label": "loadAdminModerationMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -3634,7 +3463,7 @@
       "label": "saveAdminModerationMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3643,7 +3472,7 @@
       "label": "banUserAccount",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3652,7 +3481,7 @@
       "label": "unbanUserAccount",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -3661,7 +3490,7 @@
       "label": "deleteUserAccountByAdmin",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -3670,7 +3499,7 @@
       "label": "restoreDeletedUserAccount",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3679,7 +3508,7 @@
       "label": "getUserModerationStatus",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -3688,7 +3517,7 @@
       "label": "loadAdminReportsMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 18
     },
@@ -3697,7 +3526,7 @@
       "label": "saveAdminReportsMap",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3706,7 +3535,7 @@
       "label": "submitCommentReport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3715,7 +3544,7 @@
       "label": "recordPerspectiveViolation",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3724,7 +3553,7 @@
       "label": "resolveAdminReport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -3733,7 +3562,7 @@
       "label": "reopenAdminReport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3742,7 +3571,7 @@
       "label": "deleteAdminReport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3751,7 +3580,7 @@
       "label": "openReportCommentDialog",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3760,7 +3589,7 @@
       "label": "openPerspectiveBlockedModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -3769,7 +3598,7 @@
       "label": "openProBlockedModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -3778,7 +3607,7 @@
       "label": "currentReportsFilter",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3787,7 +3616,7 @@
       "label": "setAdminReportsFilter",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3796,7 +3625,7 @@
       "label": "renderAdminReportsList",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 51
     },
@@ -3805,7 +3634,7 @@
       "label": "getProSubscription",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 26
     },
@@ -3814,7 +3643,7 @@
       "label": "isUserPro",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 42
     },
@@ -3823,7 +3652,7 @@
       "label": "setProSubscription",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 22
     },
@@ -3832,7 +3661,7 @@
       "label": "getPendingTrophyPhoto",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3841,7 +3670,7 @@
       "label": "isPendingTrophyPhotoRemoved",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3850,7 +3679,7 @@
       "label": "setPendingTrophyPhotoRemoved",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3859,7 +3688,7 @@
       "label": "clearPendingTrophyPhoto",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3868,7 +3697,7 @@
       "label": "removeLocalS3Photo",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3877,7 +3706,7 @@
       "label": "setupCaptureEditPhoto",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3886,7 +3715,7 @@
       "label": "DEFAULT_WEBP_QUALITY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -3895,7 +3724,7 @@
       "label": "compressTrophyPhoto",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3904,7 +3733,7 @@
       "label": "cropperState",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -3913,7 +3742,7 @@
       "label": "updateCropperTransform",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -3922,7 +3751,7 @@
       "label": "updateCropperMaskAndImageDimensions",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3931,7 +3760,7 @@
       "label": "executeCropAndExport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3940,7 +3769,7 @@
       "label": "openImageCropper",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -3949,7 +3778,7 @@
       "label": "applySource",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -3958,7 +3787,7 @@
       "label": "cropperListenersInitialized",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -3967,7 +3796,7 @@
       "label": "setupImageCropperListeners",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 31
     },
@@ -3976,7 +3805,7 @@
       "label": "closeDialog",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -3985,7 +3814,7 @@
       "label": "renderRankingPodium",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -3994,7 +3823,7 @@
       "label": "renderCol",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -4003,7 +3832,7 @@
       "label": "initQuickSpeciesChips",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4012,7 +3841,7 @@
       "label": "renderFisherBadgesInline",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4021,7 +3850,7 @@
       "label": "renderAchievementsAndStats",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -4030,7 +3859,7 @@
       "label": "syncProModalPlanCards",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -4039,7 +3868,7 @@
       "label": "openProPaywallModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -4048,7 +3877,7 @@
       "label": "updateProStatusUI",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 23
     },
@@ -4057,7 +3886,7 @@
       "label": "generateTrophyFallbackIllustration",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4066,7 +3895,7 @@
       "label": "getInitials",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4075,7 +3904,7 @@
       "label": "escapeHtml",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 129
     },
@@ -4084,7 +3913,7 @@
       "label": "collectFisherGalleryPhotos",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4093,7 +3922,7 @@
       "label": "openFisherProfileModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 46
     },
@@ -4102,7 +3931,7 @@
       "label": "handleGalleryClick",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4111,7 +3940,7 @@
       "label": "renderMyAccountProfile",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 60
     },
@@ -4120,7 +3949,7 @@
       "label": "navigateFromGalleryToRanking",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -4129,7 +3958,7 @@
       "label": "locationSearchDebounceTimer",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4138,7 +3967,7 @@
       "label": "setupLocationSearchAutocomplete",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -4147,7 +3976,7 @@
       "label": "renderDropdownResults",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -4156,7 +3985,7 @@
       "label": "selectThis",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4165,7 +3994,7 @@
       "label": "enhanceSocialCaptureCard",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 58
     },
@@ -4174,7 +4003,7 @@
       "label": "renderPostComments",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 24
     },
@@ -4183,7 +4012,7 @@
       "label": "initProSocialFeatures",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 95
     },
@@ -4192,7 +4021,7 @@
       "label": "closeReport",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4201,7 +4030,7 @@
       "label": "closeBlockedModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4210,7 +4039,7 @@
       "label": "closeProBlockedModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4219,7 +4048,7 @@
       "label": "firebaseSyncStarted",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4228,7 +4057,7 @@
       "label": "initFirebaseRealtimeSync",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 45
     },
@@ -4237,7 +4066,7 @@
       "label": "handleProfilesSnapshot",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4246,7 +4075,7 @@
       "label": "handleCapturesSnapshot",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4255,7 +4084,7 @@
       "label": "drawCoverImage",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4264,7 +4093,7 @@
       "label": "drawTrophyCanvas",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -4273,7 +4102,7 @@
       "label": "drawColField",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4282,7 +4111,7 @@
       "label": "openShareCardModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -4291,7 +4120,7 @@
       "label": "handleSharedCaptureNavigation",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -4300,7 +4129,7 @@
       "label": "findAndScroll",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4309,7 +4138,7 @@
       "label": "closeBtn",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4318,7 +4147,7 @@
       "label": "collectAdminManageableUsers",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 28
     },
@@ -4327,7 +4156,7 @@
       "label": "upsert",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -4336,7 +4165,7 @@
       "label": "renderAdminPerspectivePanel",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -4345,7 +4174,7 @@
       "label": "setupAdminPerspectiveListeners",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 17
     },
@@ -4354,7 +4183,7 @@
       "label": "runTestSimulation",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4363,7 +4192,7 @@
       "label": "renderAdminProhibitedWordsList",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -4372,7 +4201,7 @@
       "label": "renderAdminProPanel",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 89
     },
@@ -4381,7 +4210,7 @@
       "label": "openAdminProModal",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -4390,7 +4219,7 @@
       "label": "refreshAdminDataFromFirebase",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 34
     },
@@ -4399,7 +4228,7 @@
       "label": "adminCountdownSeconds",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4408,7 +4237,7 @@
       "label": "adminAutoRefreshInterval",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4417,7 +4246,7 @@
       "label": "setupAdminAutoRefresh",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -4426,7 +4255,7 @@
       "label": "resetCountdown",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4435,7 +4264,7 @@
       "label": "triggerRefresh",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4444,7 +4273,7 @@
       "label": "purgeAdminTestUsers",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 17
     },
@@ -4453,7 +4282,7 @@
       "label": "currentRankingPeriod",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -4462,7 +4291,7 @@
       "label": "onRankingPeriodChangeCallback",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4471,7 +4300,7 @@
       "label": "getSelectedRankingPeriod",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -4480,7 +4309,7 @@
       "label": "setSelectedRankingPeriod",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4489,7 +4318,7 @@
       "label": "updateRankingSeasonHeader",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4498,7 +4327,7 @@
       "label": "initRankingPeriodSelector",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4507,7 +4336,7 @@
       "label": "STORAGE_SARGASSUM_VOTES_KEY",
       "kind": "constant",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4516,7 +4345,7 @@
       "label": "loadLocalSargassumVotes",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -4525,7 +4354,7 @@
       "label": "saveLocalSargassumVote",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4534,7 +4363,7 @@
       "label": "activeSargassumDate",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4543,7 +4372,7 @@
       "label": "activeSargassumLoc",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4552,7 +4381,7 @@
       "label": "activeSargassumUnsubscribe",
       "kind": "variable",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4561,7 +4390,7 @@
       "label": "cleanupSargassumVoting",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -4570,7 +4399,7 @@
       "label": "renderSargassumVoting",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 25
     },
@@ -4579,7 +4408,7 @@
       "label": "updateUIWithVoters",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -4588,7 +4417,7 @@
       "label": "initSargassumVoting",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -4597,7 +4426,7 @@
       "label": "castVote",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -4606,7 +4435,7 @@
       "label": "extractS3KeyFromUrl",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -4615,7 +4444,7 @@
       "label": "deleteObjectsFromS3",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4624,7 +4453,7 @@
       "label": "computeSha256",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -4633,7 +4462,7 @@
       "label": "executeLgpdAccountDeletion",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 18
     },
@@ -4642,7 +4471,7 @@
       "label": "setStatus",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -4651,7 +4480,7 @@
       "label": "setupLgpdAccountDeletionUI",
       "kind": "function",
       "filePath": "src/preview-b/community-enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -5119,7 +4948,7 @@
       "label": "ranking.js",
       "kind": "file",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 119
     },
@@ -5128,7 +4957,7 @@
       "label": "firebase/auth",
       "kind": "import",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5137,7 +4966,7 @@
       "label": "firebase/database",
       "kind": "import",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5146,7 +4975,7 @@
       "label": "./firebase.js",
       "kind": "import",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5155,7 +4984,7 @@
       "label": "./ranking-model.js",
       "kind": "import",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5164,7 +4993,7 @@
       "label": "./ranking-errors.js",
       "kind": "import",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5173,7 +5002,7 @@
       "label": "$",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 60
     },
@@ -5182,7 +5011,7 @@
       "label": "mode",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5191,7 +5020,7 @@
       "label": "profiles",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5200,7 +5029,7 @@
       "label": "captures",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5209,7 +5038,7 @@
       "label": "readyProfiles",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5218,7 +5047,7 @@
       "label": "readyCaptures",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5227,7 +5056,7 @@
       "label": "profileReady",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5236,7 +5065,7 @@
       "label": "signupInProgress",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5245,7 +5074,7 @@
       "label": "editingCapture",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5254,7 +5083,7 @@
       "label": "savingCapture",
       "kind": "variable",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5263,7 +5092,7 @@
       "label": "captureFields",
       "kind": "constant",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5272,7 +5101,7 @@
       "label": "today",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5281,7 +5110,7 @@
       "label": "message",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 33
     },
@@ -5290,7 +5119,7 @@
       "label": "explain",
       "kind": "constant",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5299,7 +5128,7 @@
       "label": "openAccount",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5308,7 +5137,7 @@
       "label": "setMode",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5317,7 +5146,7 @@
       "label": "ensureProfile",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -5326,7 +5155,7 @@
       "label": "renderAccount",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 21
     },
@@ -5335,7 +5164,7 @@
       "label": "local",
       "kind": "constant",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5344,7 +5173,7 @@
       "label": "resetCaptureEditor",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5353,7 +5182,7 @@
       "label": "editCapture",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5362,7 +5191,7 @@
       "label": "addCell",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -5371,7 +5200,7 @@
       "label": "captureCard",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -5380,7 +5209,7 @@
       "label": "renderCommunity",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 27
     },
@@ -5389,7 +5218,7 @@
       "label": "connected",
       "kind": "function",
       "filePath": "src/ranking.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5398,7 +5227,7 @@
       "label": "marine-model.js",
       "kind": "file",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 19
     },
@@ -5407,7 +5236,7 @@
       "label": "finite",
       "kind": "constant",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5416,7 +5245,7 @@
       "label": "WEATHER_FIELDS",
       "kind": "constant",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5425,7 +5254,7 @@
       "label": "MARINE_FIELDS",
       "kind": "constant",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5434,7 +5263,7 @@
       "label": "marineRows",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5443,7 +5272,7 @@
       "label": "compass",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -5452,7 +5281,7 @@
       "label": "rangeOf",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5461,7 +5290,7 @@
       "label": "marineScore",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 20
     },
@@ -5470,7 +5299,7 @@
       "label": "clamp",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5479,7 +5308,7 @@
       "label": "dailyMarineSummary",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5488,7 +5317,7 @@
       "label": "summarizeMarine",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5497,7 +5326,7 @@
       "label": "logOpenMeteoWindowVariables",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -5506,7 +5335,7 @@
       "label": "windowMarineRows",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -5515,7 +5344,7 @@
       "label": "windowMarineSummary",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -5524,7 +5353,7 @@
       "label": "windowMarine",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5533,7 +5362,7 @@
       "label": "previousDate",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5542,7 +5371,7 @@
       "label": "waveDayComparison",
       "kind": "function",
       "filePath": "src/marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5551,7 +5380,7 @@
       "label": "window-marine-model.js",
       "kind": "file",
       "filePath": "src/preview-b/window-marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5560,7 +5389,7 @@
       "label": "../marine-model.js",
       "kind": "import",
       "filePath": "src/preview-b/window-marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5569,7 +5398,7 @@
       "label": "finite",
       "kind": "constant",
       "filePath": "src/preview-b/window-marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5578,7 +5407,7 @@
       "label": "wallTime",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5587,7 +5416,7 @@
       "label": "windowMarineSummary",
       "kind": "function",
       "filePath": "src/preview-b/window-marine-model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -5596,7 +5425,7 @@
       "label": "model.js",
       "kind": "file",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 54
     },
@@ -5605,7 +5434,7 @@
       "label": "../tide-model.js",
       "kind": "import",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5614,7 +5443,7 @@
       "label": "forecastNow",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5623,7 +5452,7 @@
       "label": "forecastDays",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5632,7 +5461,7 @@
       "label": "toEpoch",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5641,7 +5470,7 @@
       "label": "nextFishingWindow",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -5650,7 +5479,7 @@
       "label": "generateAstronomicalTideDay",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -5659,7 +5488,7 @@
       "label": "fmtMin",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -5668,7 +5497,7 @@
       "label": "generateFreshwaterDay",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5677,7 +5506,7 @@
       "label": "countdownText",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5686,7 +5515,7 @@
       "label": "dayWindowRange",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5695,7 +5524,7 @@
       "label": "minutes",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5704,7 +5533,7 @@
       "label": "normalize",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 21
     },
@@ -5713,7 +5542,7 @@
       "label": "filterCaptures",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5722,7 +5551,7 @@
       "label": "PRESET_SPOTS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5731,7 +5560,7 @@
       "label": "fmtMinutes",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5740,7 +5569,7 @@
       "label": "solunarPeriods",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -5749,7 +5578,7 @@
       "label": "makePeriod",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5758,7 +5587,7 @@
       "label": "checkSolunarSync",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 14
     },
@@ -5767,7 +5596,7 @@
       "label": "toMin",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5776,7 +5605,7 @@
       "label": "overlaps",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -5785,7 +5614,7 @@
       "label": "check",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5794,7 +5623,7 @@
       "label": "getLightningRiskIndex",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -5803,7 +5632,7 @@
       "label": "checkWindowThunderstorm",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5812,7 +5641,7 @@
       "label": "MONTH_NAMES_PT",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5821,7 +5650,7 @@
       "label": "compassDirPt",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5830,7 +5659,7 @@
       "label": "compassFullNamePt",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5839,7 +5668,7 @@
       "label": "resolveCoastOrientation",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5848,7 +5677,7 @@
       "label": "calculateSargassumIndex",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -5857,7 +5686,7 @@
       "label": "recommendTackle",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -5866,7 +5695,7 @@
       "label": "tideAmplitudeInfo",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5875,7 +5704,7 @@
       "label": "COASTAL_REGIONS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5884,7 +5713,7 @@
       "label": "coastalRegionFor",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 12
     },
@@ -5893,7 +5722,7 @@
       "label": "SPECIES_CATALOG",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -5902,7 +5731,7 @@
       "label": "filterSpeciesCatalog",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 28
     },
@@ -5911,7 +5740,7 @@
       "label": "computeAchievements",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5920,7 +5749,7 @@
       "label": "PRO_PRODUCTION_PAYMENT_URLS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -5929,7 +5758,7 @@
       "label": "PRO_TEST_PAYMENT_URLS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -5938,7 +5767,7 @@
       "label": "PRO_PLANS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5947,7 +5776,7 @@
       "label": "calculateImageDimensions",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -5956,7 +5785,7 @@
       "label": "formatCompressionSavings",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -5965,7 +5794,7 @@
       "label": "fmt",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -5974,7 +5803,7 @@
       "label": "canUseProSocialFeature",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -5983,7 +5812,7 @@
       "label": "getProRemainingDays",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -5992,7 +5821,7 @@
       "label": "formatProDurationLabel",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -6001,7 +5830,7 @@
       "label": "SEO_COASTAL_LOCATIONS",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -6010,7 +5839,7 @@
       "label": "slugifyLocation",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -6019,7 +5848,7 @@
       "label": "resolveSeoLocationBySlug",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 13
     },
@@ -6028,7 +5857,7 @@
       "label": "resolveLocationByQuery",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 23
     },
@@ -6037,7 +5866,7 @@
       "label": "COASTAL_ALIASES",
       "kind": "constant",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -6046,7 +5875,7 @@
       "label": "searchCoastalLocations",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 17
     },
@@ -6055,7 +5884,7 @@
       "label": "addSpot",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -6064,7 +5893,7 @@
       "label": "buildAdaptiveSeoMetadata",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -6073,7 +5902,7 @@
       "label": "fmtEvent",
       "kind": "function",
       "filePath": "src/preview-b/model.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6082,7 +5911,7 @@
       "label": "enhancements.js",
       "kind": "file",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 105
     },
@@ -6091,7 +5920,7 @@
       "label": "./model.js",
       "kind": "import",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -6100,7 +5929,7 @@
       "label": "./species-photos.js",
       "kind": "import",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 1
     },
@@ -6109,7 +5938,7 @@
       "label": "$",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 62
     },
@@ -6118,7 +5947,7 @@
       "label": "reduced",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -6127,7 +5956,7 @@
       "label": "decimal",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6136,7 +5965,7 @@
       "label": "svgNode",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -6145,7 +5974,7 @@
       "label": "countdownTimer",
       "kind": "variable",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6154,7 +5983,7 @@
       "label": "activeAlertWindowKey",
       "kind": "variable",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6163,7 +5992,7 @@
       "label": "previousNumbers",
       "kind": "constant",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6172,7 +6001,7 @@
       "label": "metricFrames",
       "kind": "constant",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6181,7 +6010,7 @@
       "label": "clearPreview",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 26
     },
@@ -6190,7 +6019,7 @@
       "label": "renderCountdown",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -6199,7 +6028,7 @@
       "label": "update",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 41
     },
@@ -6208,7 +6037,7 @@
       "label": "label",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6217,7 +6046,7 @@
       "label": "showToast",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6226,7 +6055,7 @@
       "label": "animateNumbers",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -6235,7 +6064,7 @@
       "label": "tick",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6244,7 +6073,7 @@
       "label": "interactiveChart",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 32
     },
@@ -6253,7 +6082,7 @@
       "label": "minute",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6262,7 +6091,7 @@
       "label": "x",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -6271,7 +6100,7 @@
       "label": "y",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6280,7 +6109,7 @@
       "label": "getTideTrend",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6289,7 +6118,7 @@
       "label": "show",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 9
     },
@@ -6298,7 +6127,7 @@
       "label": "lastSolunarTackleInput",
       "kind": "variable",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6307,7 +6136,7 @@
       "label": "syncSpeciesBaitProState",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6316,7 +6145,7 @@
       "label": "isProMemberActive",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -6325,7 +6154,7 @@
       "label": "renderSolunarAndTackle",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -6334,7 +6163,7 @@
       "label": "escapeHtml",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 8
     },
@@ -6343,7 +6172,7 @@
       "label": "FISH_FALLBACK_SVG",
       "kind": "constant",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6352,7 +6181,7 @@
       "label": "speciesState",
       "kind": "constant",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6361,7 +6190,7 @@
       "label": "renderSpeciesCatalog",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -6370,7 +6199,7 @@
       "label": "photoObserver",
       "kind": "variable",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6379,7 +6208,7 @@
       "label": "globalSearchDebounceTimer",
       "kind": "variable",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6388,7 +6217,7 @@
       "label": "storedLocation",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6397,7 +6226,7 @@
       "label": "locationLabel",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6406,7 +6235,7 @@
       "label": "hydratePhoto",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -6415,7 +6244,7 @@
       "label": "observePhotos",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -6424,7 +6253,7 @@
       "label": "speciesCardHtml",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 5
     },
@@ -6433,7 +6262,7 @@
       "label": "setSpeciesLocation",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 7
     },
@@ -6442,7 +6271,7 @@
       "label": "initSpeciesCatalogUI",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 31
     },
@@ -6451,7 +6280,7 @@
       "label": "renderPreview",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 11
     },
@@ -6460,7 +6289,7 @@
       "label": "resetHolo",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6469,7 +6298,7 @@
       "label": "initLegalModalsAndCookies",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6478,7 +6307,7 @@
       "label": "applyAdaptiveSeo",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 21
     },
@@ -6487,7 +6316,7 @@
       "label": "setAttr",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 15
     },
@@ -6496,7 +6325,7 @@
       "label": "detectPwaPlatform",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 6
     },
@@ -6505,7 +6334,7 @@
       "label": "initPwaInstallExperience",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 10
     },
@@ -6514,7 +6343,7 @@
       "label": "isStandalone",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 2
     },
@@ -6523,7 +6352,7 @@
       "label": "selectPlatformTab",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 4
     },
@@ -6532,7 +6361,7 @@
       "label": "triggerInstallFlow",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
       "degree": 3
     },
@@ -6541,8 +6370,323 @@
       "label": "initSinkersCarousel",
       "kind": "function",
       "filePath": "src/preview-b/enhancements.js",
-      "community": 3,
+      "community": 2,
       "communityName": "src",
+      "degree": 2
+    },
+    {
+      "id": "file:c0378a09cb3163e53f6c3c893b869ada",
+      "label": "sitemap.xml",
+      "kind": "file",
+      "filePath": "sitemap.xml",
+      "community": 4,
+      "communityName": "root",
+      "degree": 0
+    },
+    {
+      "id": "file:scripts/consolidate-sargassum-votes.mjs",
+      "label": "consolidate-sargassum-votes.mjs",
+      "kind": "file",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 16
+    },
+    {
+      "id": "constant:a4b3cc85acd3b6f80dd3151655f80da8",
+      "label": "DEFAULT_FIREBASE_RTDB_URL",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 2
+    },
+    {
+      "id": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "label": "DEFAULT_CUTOFF_DAYS",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 5
+    },
+    {
+      "id": "function:6482687dc4930dd457fc6cd23467456f",
+      "label": "formatDateISO",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 2
+    },
+    {
+      "id": "function:4ead1cb52412d0392a334064317e710c",
+      "label": "getCutoffDateStr",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 6
+    },
+    {
+      "id": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "label": "isDateEligibleForConsolidation",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 6
+    },
+    {
+      "id": "function:05e1b842d0f73bfd87e83482a5d766be",
+      "label": "computeSargassumConsolidation",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 3
+    },
+    {
+      "id": "function:8b57da19f06108c075d41733b3414f25",
+      "label": "consolidateSargassumVotesTree",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 8
+    },
+    {
+      "id": "function:2283787369146a10a67a9c9a6e7730a2",
+      "label": "consolidateSargassumVotesRemote",
+      "kind": "function",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 8
+    },
+    {
+      "id": "constant:045a8e0d7d91986e795a2922548f767e",
+      "label": "isDryRun",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 1
+    },
+    {
+      "id": "constant:a536e14bb4fdc22dbe6d0b26e75e136b",
+      "label": "daysArg",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 2
+    },
+    {
+      "id": "constant:0fd3059914b04369726d3f94fe1e403d",
+      "label": "locArg",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 2
+    },
+    {
+      "id": "constant:9cd36553c5519ca99a0e9b3b91849c4d",
+      "label": "cutoffDays",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 3
+    },
+    {
+      "id": "constant:ec0bd05d68a50529a0cc6c123b30cc89",
+      "label": "locationKey",
+      "kind": "constant",
+      "filePath": "scripts/consolidate-sargassum-votes.mjs",
+      "community": 1,
+      "communityName": "scripts",
+      "degree": 2
+    },
+    {
+      "id": "file:backend-hostinger/consolidate_sargassum.php",
+      "label": "consolidate_sargassum.php",
+      "kind": "file",
+      "filePath": "backend-hostinger/consolidate_sargassum.php",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 2
+    },
+    {
+      "id": "file:backend-hostinger/local-server.js",
+      "label": "local-server.js",
+      "kind": "file",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 25
+    },
+    {
+      "id": "import:8daac60fafc7e11a3bae1362bccfb4dd",
+      "label": "node:http",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:bef105d88b4c923bf0810d629c5a3032",
+      "label": "node:url",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:928a7a5539c3a0bb4e06feb603760f7d",
+      "label": "node:fs",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:22d76cf63e2097b7f897f467c8c5daec",
+      "label": "node:path",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:73a34cb0d7cf42d764149061c4d588c9",
+      "label": "node:crypto",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:ff20d7587c343775c8eaa08dd807e8b3",
+      "label": "./s3-uploader.js",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "import:dc31a7162a96182db26207a2a47e8021",
+      "label": "../scripts/consolidate-sargassum-votes.mjs",
+      "kind": "import",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "function:e480d86ebc6489a375a367e49c7c7e5b",
+      "label": "loadEnvFile",
+      "kind": "function",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 2
+    },
+    {
+      "id": "constant:b337ea511497840fd40899aae468a7a1",
+      "label": "MP_ACCESS_TOKEN",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 3
+    },
+    {
+      "id": "constant:8c6c87e800a4c504dd0fa326378b4bbf",
+      "label": "MP_PUBLIC_KEY",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "constant:d2ce21f99f2d407d31debe4078dc2c4b",
+      "label": "MP_TEST_BUYER_EMAIL",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 3
+    },
+    {
+      "id": "constant:43fdbe778ce37b6f5222d9cc10357cb0",
+      "label": "FIREBASE_RTDB_URL",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 3
+    },
+    {
+      "id": "constant:4f6db964d1a2349f0d14d2e1ba959e57",
+      "label": "PRO_PLANS",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 3
+    },
+    {
+      "id": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "label": "createMercadoPagoPreference",
+      "kind": "function",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 5
+    },
+    {
+      "id": "function:d14137c7d8368efcee145785e570febb",
+      "label": "activateProInFirebase",
+      "kind": "function",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 6
+    },
+    {
+      "id": "function:d507c13de9e217f0314377a05223aca2",
+      "label": "handleMpBackendRoutes",
+      "kind": "function",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 16
+    },
+    {
+      "id": "constant:5a0181e72c2d0b18ce7ec237094a8145",
+      "label": "PORT",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
+      "degree": 1
+    },
+    {
+      "id": "constant:2df92f339d317632ba9b751fc4c5a0ad",
+      "label": "server",
+      "kind": "constant",
+      "filePath": "backend-hostinger/local-server.js",
+      "community": 0,
+      "communityName": "backend-hostinger",
       "degree": 2
     },
     {
@@ -6550,16 +6694,16 @@
       "label": "preview-b.test.js",
       "kind": "file",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
-      "degree": 307
+      "degree": 318
     },
     {
       "id": "import:1d8008d87f3005d6adb1f295f9350737",
       "label": "node:test",
       "kind": "import",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -6568,7 +6712,7 @@
       "label": "node:assert/strict",
       "kind": "import",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -6577,7 +6721,7 @@
       "label": "../src/preview-b/model.js",
       "kind": "import",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -6586,7 +6730,7 @@
       "label": "../src/preview-b/species-photos.js",
       "kind": "import",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 1
     },
@@ -6595,7 +6739,7 @@
       "label": "day",
       "kind": "function",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 3
     },
@@ -6604,9 +6748,18 @@
       "label": "invokeHttpRoute",
       "kind": "function",
       "filePath": "tests/preview-b.test.js",
-      "community": 4,
+      "community": 3,
       "communityName": "tests",
       "degree": 8
+    },
+    {
+      "id": "function:4745519eaebf0eb45294ab2170f4364c",
+      "label": "mockFetch",
+      "kind": "function",
+      "filePath": "tests/preview-b.test.js",
+      "community": 3,
+      "communityName": "tests",
+      "degree": 2
     }
   ],
   "edges": [
@@ -6629,126 +6782,6 @@
       "source": "file:backend-hostinger/delete_s3.php",
       "target": "function:4e1a31da859298f783810e23c1b107b1",
       "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:8daac60fafc7e11a3bae1362bccfb4dd",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:bef105d88b4c923bf0810d629c5a3032",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:928a7a5539c3a0bb4e06feb603760f7d",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:22d76cf63e2097b7f897f467c8c5daec",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:73a34cb0d7cf42d764149061c4d588c9",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "import:ff20d7587c343775c8eaa08dd807e8b3",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:7d8f138ca25da18e6cee498aac339e13",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:3e02ea3eac1f7786177610c2ae75dd80",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:49854830d9f9e297f3ed3041b578a7c5",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:58ab224600da483242d430a1805a916e",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:ac9b04ee97e58bc668d445aba5313609",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:fe7b34e488b1a9716cfe92206fc7dd7b",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:8e7c60dde013a529fe4648b3d2797032",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:9079d99a93c1e6259be395f6d872db3f",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:27d45439a428ae6601f2d12b9608be93",
-      "kind": "contains"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "constant:adb6f473d6f3bf60966e5a8a85887400",
-      "kind": "contains"
-    },
-    {
-      "source": "function:8e7c60dde013a529fe4648b3d2797032",
-      "target": "constant:3e02ea3eac1f7786177610c2ae75dd80",
-      "kind": "references"
-    },
-    {
-      "source": "function:8e7c60dde013a529fe4648b3d2797032",
-      "target": "constant:58ab224600da483242d430a1805a916e",
-      "kind": "references"
-    },
-    {
-      "source": "function:8e7c60dde013a529fe4648b3d2797032",
-      "target": "constant:fe7b34e488b1a9716cfe92206fc7dd7b",
-      "kind": "references"
-    },
-    {
-      "source": "function:9079d99a93c1e6259be395f6d872db3f",
-      "target": "constant:ac9b04ee97e58bc668d445aba5313609",
-      "kind": "references"
-    },
-    {
-      "source": "function:9079d99a93c1e6259be395f6d872db3f",
-      "target": "constant:fe7b34e488b1a9716cfe92206fc7dd7b",
-      "kind": "references"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "constant:3e02ea3eac1f7786177610c2ae75dd80",
-      "kind": "references"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "constant:58ab224600da483242d430a1805a916e",
-      "kind": "references"
     },
     {
       "source": "file:backend-hostinger/s3-uploader.js",
@@ -7631,26 +7664,6 @@
       "kind": "contains"
     },
     {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "file:backend-hostinger/s3-uploader.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:0b79e343e6141f34f9b1c460d17c1354",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/test-load.mjs",
-      "target": "file:backend-hostinger/local-server.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/test-load.mjs",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "kind": "imports"
-    },
-    {
       "source": "file:src/ranking-model.js",
       "target": "file:src/ranking-errors.js",
       "kind": "imports"
@@ -7762,16 +7775,6 @@
     },
     {
       "source": "file:vite.config.js",
-      "target": "file:backend-hostinger/local-server.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:vite.config.js",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "kind": "imports"
-    },
-    {
-      "source": "file:vite.config.js",
       "target": "file:backend-hostinger/s3-uploader.js",
       "kind": "imports"
     },
@@ -7838,41 +7841,6 @@
     {
       "source": "file:backend-hostinger/delete_s3.php",
       "target": "function:4e1a31da859298f783810e23c1b107b1",
-      "kind": "calls"
-    },
-    {
-      "source": "file:backend-hostinger/local-server.js",
-      "target": "function:7d8f138ca25da18e6cee498aac339e13",
-      "kind": "calls"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "function:0b79e343e6141f34f9b1c460d17c1354",
-      "kind": "calls"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "function:8e7c60dde013a529fe4648b3d2797032",
-      "kind": "calls"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "function:9079d99a93c1e6259be395f6d872db3f",
-      "kind": "calls"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "function:9079d99a93c1e6259be395f6d872db3f",
-      "kind": "calls"
-    },
-    {
-      "source": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
-      "target": "function:9079d99a93c1e6259be395f6d872db3f",
-      "kind": "calls"
-    },
-    {
-      "source": "constant:adb6f473d6f3bf60966e5a8a85887400",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
       "kind": "calls"
     },
     {
@@ -8163,11 +8131,6 @@
     {
       "source": "constant:33e751a3a84d73751cdd96e799bc3564",
       "target": "function:d5743a957df781b8b3919992a70649e8",
-      "kind": "calls"
-    },
-    {
-      "source": "function:39a1c0177da53b1602e9ea0fe7848297",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
       "kind": "calls"
     },
     {
@@ -9038,11 +9001,6 @@
     {
       "source": "file:tests/tides.test.js",
       "target": "function:4c355174e40349fdf48adc4b5ccb3832",
-      "kind": "calls"
-    },
-    {
-      "source": "file:vite.config.js",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
       "kind": "calls"
     },
     {
@@ -21536,6 +21494,371 @@
       "kind": "references"
     },
     {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:a4b3cc85acd3b6f80dd3151655f80da8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:6482687dc4930dd457fc6cd23467456f",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:4ead1cb52412d0392a334064317e710c",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:05e1b842d0f73bfd87e83482a5d766be",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:8b57da19f06108c075d41733b3414f25",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:2283787369146a10a67a9c9a6e7730a2",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:045a8e0d7d91986e795a2922548f767e",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:a536e14bb4fdc22dbe6d0b26e75e136b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:0fd3059914b04369726d3f94fe1e403d",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:9cd36553c5519ca99a0e9b3b91849c4d",
+      "kind": "contains"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "constant:ec0bd05d68a50529a0cc6c123b30cc89",
+      "kind": "contains"
+    },
+    {
+      "source": "function:4ead1cb52412d0392a334064317e710c",
+      "target": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "kind": "references"
+    },
+    {
+      "source": "function:8b57da19f06108c075d41733b3414f25",
+      "target": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "kind": "references"
+    },
+    {
+      "source": "function:2283787369146a10a67a9c9a6e7730a2",
+      "target": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "kind": "references"
+    },
+    {
+      "source": "function:2283787369146a10a67a9c9a6e7730a2",
+      "target": "constant:a4b3cc85acd3b6f80dd3151655f80da8",
+      "kind": "references"
+    },
+    {
+      "source": "constant:9cd36553c5519ca99a0e9b3b91849c4d",
+      "target": "constant:bb257357ec25d1f13a54ad76b23df610",
+      "kind": "references"
+    },
+    {
+      "source": "constant:9cd36553c5519ca99a0e9b3b91849c4d",
+      "target": "constant:a536e14bb4fdc22dbe6d0b26e75e136b",
+      "kind": "references"
+    },
+    {
+      "source": "constant:ec0bd05d68a50529a0cc6c123b30cc89",
+      "target": "constant:0fd3059914b04369726d3f94fe1e403d",
+      "kind": "references"
+    },
+    {
+      "source": "function:4ead1cb52412d0392a334064317e710c",
+      "target": "function:6482687dc4930dd457fc6cd23467456f",
+      "kind": "calls"
+    },
+    {
+      "source": "function:8b57da19f06108c075d41733b3414f25",
+      "target": "function:4ead1cb52412d0392a334064317e710c",
+      "kind": "calls"
+    },
+    {
+      "source": "function:8b57da19f06108c075d41733b3414f25",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "calls"
+    },
+    {
+      "source": "function:8b57da19f06108c075d41733b3414f25",
+      "target": "function:05e1b842d0f73bfd87e83482a5d766be",
+      "kind": "calls"
+    },
+    {
+      "source": "function:2283787369146a10a67a9c9a6e7730a2",
+      "target": "function:8b57da19f06108c075d41733b3414f25",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:4ead1cb52412d0392a334064317e710c",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/consolidate-sargassum-votes.mjs",
+      "target": "function:2283787369146a10a67a9c9a6e7730a2",
+      "kind": "calls"
+    },
+    {
+      "source": "file:backend-hostinger/consolidate_sargassum.php",
+      "target": "function:ba0a7e18ba1cb2381b4247ed00158726",
+      "kind": "calls"
+    },
+    {
+      "source": "file:backend-hostinger/consolidate_sargassum.php",
+      "target": "function:ba0a7e18ba1cb2381b4247ed00158726",
+      "kind": "calls"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:8daac60fafc7e11a3bae1362bccfb4dd",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:bef105d88b4c923bf0810d629c5a3032",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:928a7a5539c3a0bb4e06feb603760f7d",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:22d76cf63e2097b7f897f467c8c5daec",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:73a34cb0d7cf42d764149061c4d588c9",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:ff20d7587c343775c8eaa08dd807e8b3",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "import:dc31a7162a96182db26207a2a47e8021",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:e480d86ebc6489a375a367e49c7c7e5b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:b337ea511497840fd40899aae468a7a1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:8c6c87e800a4c504dd0fa326378b4bbf",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:d2ce21f99f2d407d31debe4078dc2c4b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:43fdbe778ce37b6f5222d9cc10357cb0",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:4f6db964d1a2349f0d14d2e1ba959e57",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:d14137c7d8368efcee145785e570febb",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:5a0181e72c2d0b18ce7ec237094a8145",
+      "kind": "contains"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "constant:2df92f339d317632ba9b751fc4c5a0ad",
+      "kind": "contains"
+    },
+    {
+      "source": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "target": "constant:b337ea511497840fd40899aae468a7a1",
+      "kind": "references"
+    },
+    {
+      "source": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "target": "constant:d2ce21f99f2d407d31debe4078dc2c4b",
+      "kind": "references"
+    },
+    {
+      "source": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "target": "constant:4f6db964d1a2349f0d14d2e1ba959e57",
+      "kind": "references"
+    },
+    {
+      "source": "function:d14137c7d8368efcee145785e570febb",
+      "target": "constant:43fdbe778ce37b6f5222d9cc10357cb0",
+      "kind": "references"
+    },
+    {
+      "source": "function:d14137c7d8368efcee145785e570febb",
+      "target": "constant:4f6db964d1a2349f0d14d2e1ba959e57",
+      "kind": "references"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "constant:43fdbe778ce37b6f5222d9cc10357cb0",
+      "kind": "references"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "constant:b337ea511497840fd40899aae468a7a1",
+      "kind": "references"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "constant:d2ce21f99f2d407d31debe4078dc2c4b",
+      "kind": "references"
+    },
+    {
+      "source": "file:scripts/test-load.mjs",
+      "target": "file:backend-hostinger/local-server.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:vite.config.js",
+      "target": "file:backend-hostinger/local-server.js",
+      "kind": "imports"
+    },
+    {
+      "source": "function:39a1c0177da53b1602e9ea0fe7848297",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "calls"
+    },
+    {
+      "source": "file:vite.config.js",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/test-load.mjs",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "imports"
+    },
+    {
+      "source": "file:vite.config.js",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "imports"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "file:backend-hostinger/s3-uploader.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:0b79e343e6141f34f9b1c460d17c1354",
+      "kind": "imports"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "file:scripts/consolidate-sargassum-votes.mjs",
+      "kind": "imports"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:2283787369146a10a67a9c9a6e7730a2",
+      "kind": "imports"
+    },
+    {
+      "source": "file:backend-hostinger/local-server.js",
+      "target": "function:e480d86ebc6489a375a367e49c7c7e5b",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:0b79e343e6141f34f9b1c460d17c1354",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:fd1edffbf675f97ebb0722c5b602d267",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:d14137c7d8368efcee145785e570febb",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:d14137c7d8368efcee145785e570febb",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:d14137c7d8368efcee145785e570febb",
+      "kind": "calls"
+    },
+    {
+      "source": "function:d507c13de9e217f0314377a05223aca2",
+      "target": "function:2283787369146a10a67a9c9a6e7730a2",
+      "kind": "calls"
+    },
+    {
+      "source": "constant:2df92f339d317632ba9b751fc4c5a0ad",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
+      "kind": "calls"
+    },
+    {
       "source": "file:tests/preview-b.test.js",
       "target": "import:1d8008d87f3005d6adb1f295f9350737",
       "kind": "contains"
@@ -21563,6 +21886,11 @@
     {
       "source": "file:tests/preview-b.test.js",
       "target": "function:f5338d48bed1069494b997c9baf4e13b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:4745519eaebf0eb45294ab2170f4364c",
       "kind": "contains"
     },
     {
@@ -22947,7 +23275,7 @@
     },
     {
       "source": "function:f5338d48bed1069494b997c9baf4e13b",
-      "target": "function:1a9c47dfb080467b38f2dfd4fd8440fc",
+      "target": "function:d507c13de9e217f0314377a05223aca2",
       "kind": "calls"
     },
     {
@@ -23074,6 +23402,56 @@
       "source": "file:tests/preview-b.test.js",
       "target": "function:0408c693b30e753368c83a8ed4acd1bd",
       "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:4ead1cb52412d0392a334064317e710c",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:c5964cd9683a8c4dff8e92ba821a89da",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:05e1b842d0f73bfd87e83482a5d766be",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:8b57da19f06108c075d41733b3414f25",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:8b57da19f06108c075d41733b3414f25",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:2283787369146a10a67a9c9a6e7730a2",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/preview-b.test.js",
+      "target": "function:4745519eaebf0eb45294ab2170f4364c",
+      "kind": "references"
     }
   ]
 }

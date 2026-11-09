@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { handleS3BackendRoutes } from './s3-uploader.js';
+import { consolidateSargassumVotesRemote } from '../scripts/consolidate-sargassum-votes.mjs';
 
 // Carrega variáveis do arquivo .env na raiz do projeto, se existir
 function loadEnvFile() {
@@ -692,6 +693,33 @@ export function handleMpBackendRoutes(req, res) {
         res.end(JSON.stringify({ error: err.message }));
       }
     });
+    return true;
+  }
+
+  // 6. Rota de Consolidação Histórica de Votos de Sargaço (> 30 dias)
+  if (pathname === '/api/sargassum/consolidate' && (req.method === 'POST' || req.method === 'GET')) {
+    (async () => {
+      try {
+        const days = parsedUrl.searchParams.get('days') ? parseInt(parsedUrl.searchParams.get('days'), 10) : 30;
+        const dryRun = parsedUrl.searchParams.has('dry_run') || parsedUrl.searchParams.get('dryRun') === 'true';
+        const locationKey = parsedUrl.searchParams.get('location') || parsedUrl.searchParams.get('loc') || null;
+
+        const result = await consolidateSargassumVotesRemote({
+          cutoffDays: days,
+          dryRun,
+          locationKey,
+          rtdbUrl: FIREBASE_RTDB_URL
+        });
+
+        res.setHeader('Content-Type', 'application/json');
+        res.statusCode = 200;
+        res.end(JSON.stringify(result));
+      } catch (err) {
+        res.setHeader('Content-Type', 'application/json');
+        res.statusCode = 500;
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    })();
     return true;
   }
 

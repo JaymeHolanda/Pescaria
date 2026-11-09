@@ -1,18 +1,18 @@
 # Relatório de Grafo de Conhecimento · Maré Certa
 
-- **Total de Nós (Símbolos e Módulos):** 731
-- **Total de Conexões (Chamadas e Relações):** 3293
+- **Total de Nós (Símbolos e Módulos):** 748
+- **Total de Conexões (Chamadas e Relações):** 3338
 - **Comunidades de Código:** 5
 
 ### Comunidades do Sistema:
 - **Comunidade 0 (backend-hostinger)**
 - **Comunidade 1 (scripts)**
-- **Comunidade 2 (root)**
-- **Comunidade 3 (src)**
-- **Comunidade 4 (tests)**
+- **Comunidade 2 (src)**
+- **Comunidade 3 (tests)**
+- **Comunidade 4 (root)**
 
 ### God Nodes (Nós com Maior Impacto e Centralidade):
-- **preview-b.test.js** (file em `tests/preview-b.test.js`) — 307 conexões
+- **preview-b.test.js** (file em `tests/preview-b.test.js`) — 318 conexões
 - **$** (function em `src/preview-b/community-enhancements.js`) — 237 conexões
 - **community-enhancements.js** (file em `src/preview-b/community-enhancements.js`) — 186 conexões
 - **escapeHtml** (function em `src/preview-b/community-enhancements.js`) — 129 conexões

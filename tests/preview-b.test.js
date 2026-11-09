@@ -2816,6 +2816,145 @@ test('Correção de escopo do Índice de Raios (sem falso positivo por trovoada 
   assert.match(stylesCss, /opacity:\s*0\.28;/);
 });
 
+test('Retenção Inteligente e Consolidação Histórica dos Votos de Sargaço (> 30 dias) e Idempotência', async () => {
+  const {
+    getCutoffDateStr,
+    isDateEligibleForConsolidation,
+    computeSargassumConsolidation,
+    consolidateSargassumVotesTree,
+    consolidateSargassumVotesRemote
+  } = await import('../scripts/consolidate-sargassum-votes.mjs');
+
+  const now = new Date('2026-11-08T12:00:00Z').getTime();
+  const cutoffStr = getCutoffDateStr(now, 30);
+  assert.equal(cutoffStr, '2026-10-09');
+
+  // 1. Elegibilidade de datas
+  assert.equal(isDateEligibleForConsolidation('2026-10-08', cutoffStr), true, '31 dias atrás deve ser consolidada');
+  assert.equal(isDateEligibleForConsolidation('2026-09-01', cutoffStr), true, 'Mais de 2 meses atrás deve ser consolidada');
+  assert.equal(isDateEligibleForConsolidation('2026-10-09', cutoffStr), false, 'Exatamente 30 dias atrás permanece na janela ativa');
+  assert.equal(isDateEligibleForConsolidation('2026-11-08', cutoffStr), false, 'Data de hoje permanece ativa');
+
+  // 2. Cálculo agregado puro de uma data com votos
+  const sampleVoters = {
+    v1: { type: 'agree', uid: 'u1', displayName: 'Pescador 1', votedAt: now - 35 * 86400000 },
+    v2: { type: 'agree', uid: 'u2', displayName: 'Pescador 2', votedAt: now - 35 * 86400000 },
+    v3: { type: 'agree', uid: 'u3', displayName: 'Pescador 3', votedAt: now - 35 * 86400000 },
+    v4: { type: 'agree', uid: 'u4', displayName: 'Pescador 4', votedAt: now - 35 * 86400000 },
+    v5: { type: 'disagree', uid: 'u5', displayName: 'Pescador 5', votedAt: now - 35 * 86400000 }
+  };
+  const summary = computeSargassumConsolidation(sampleVoters, {}, now);
+  assert.equal(summary.agreed, 4);
+  assert.equal(summary.disagreed, 1);
+  assert.equal(summary.total, 5);
+  assert.equal(summary.consensus, 80);
+  assert.equal(summary.isConsolidated, true);
+  assert.equal(summary.consolidatedAt, now);
+
+  // 3. Processamento completo da árvore com datas ativas vs históricas
+  const mockTree = {
+    'praia-do-bessa': {
+      // Ativa (hoje): deve manter voters
+      '2026-11-08': {
+        voters: {
+          v_active: { type: 'agree', uid: 'ua', displayName: 'Ativo' }
+        }
+      },
+      // Ativa (15 dias atrás): deve manter voters
+      '2026-10-24': {
+        voters: {
+          v_mid: { type: 'disagree', uid: 'um', displayName: 'Recente' }
+        }
+      },
+      // Histórica (40 dias atrás): deve consolidar e expurgar voters
+      '2026-09-29': {
+        voters: {
+          v_old1: { type: 'agree', uid: 'uo1', displayName: 'Antigo 1' },
+          v_old2: { type: 'agree', uid: 'uo2', displayName: 'Antigo 2' },
+          v_old3: { type: 'disagree', uid: 'uo3', displayName: 'Antigo 3' }
+        }
+      },
+      // Histórica já consolidada previamente
+      '2026-08-15': {
+        agreed: 10,
+        disagreed: 2,
+        total: 12,
+        consensus: 83,
+        consolidatedAt: now - 100000,
+        isConsolidated: true
+      }
+    }
+  };
+
+  const { resultTree, stats, patches } = consolidateSargassumVotesTree(mockTree, { now, cutoffDays: 30 });
+
+  // Valida estatísticas
+  assert.equal(stats.totalDates, 4);
+  assert.equal(stats.activeDatesPreserved, 2, '2 datas dentro dos 30 dias devem ser preservadas');
+  assert.equal(stats.datesConsolidated, 1, '1 data antiga com voters deve ser consolidada');
+  assert.equal(stats.datesAlreadyConsolidated, 1, '1 data já consolidada deve ser ignorada');
+  assert.equal(stats.voterRecordsPurged, 3, '3 registros de votantes foram expurgados');
+
+  // Valida que a data ativa manteve os detalhes de voters
+  const activeDate = resultTree['praia-do-bessa']['2026-11-08'];
+  assert.ok(activeDate.voters);
+  assert.equal(activeDate.voters.v_active.displayName, 'Ativo');
+
+  // Valida que a data histórica teve voters removido e resumo adicionado
+  const consolidatedDate = resultTree['praia-do-bessa']['2026-09-29'];
+  assert.equal(consolidatedDate.voters, undefined, 'Subárvore /voters deve ser removida');
+  assert.equal(consolidatedDate.agreed, 2);
+  assert.equal(consolidatedDate.disagreed, 1);
+  assert.equal(consolidatedDate.total, 3);
+  assert.equal(consolidatedDate.consensus, 67);
+  assert.equal(consolidatedDate.isConsolidated, true);
+
+  // 4. Teste de Idempotência: rodar novamente sobre o resultado
+  const secondRun = consolidateSargassumVotesTree(resultTree, { now, cutoffDays: 30 });
+  assert.equal(secondRun.stats.datesConsolidated, 0, 'Segunda execução não deve consolidar novas datas');
+  assert.equal(secondRun.stats.datesAlreadyConsolidated, 2, 'Ambas as datas históricas agora constam como já consolidadas');
+  assert.equal(secondRun.patches.length, 0, 'Nenhum patch deve ser gerado na segunda execução');
+
+  // 5. Teste de execução remota com mock de fetch
+  let remoteGetCalled = false;
+  let remotePatchPayload = null;
+  const mockFetch = async (url, options = {}) => {
+    if (options.method === 'GET') {
+      remoteGetCalled = true;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => mockTree
+      };
+    }
+    if (options.method === 'PATCH') {
+      remotePatchPayload = JSON.parse(options.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true })
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const remoteResult = await consolidateSargassumVotesRemote({
+    now,
+    cutoffDays: 30,
+    dryRun: false,
+    fetchFn: mockFetch
+  });
+
+  assert.equal(remoteGetCalled, true);
+  assert.equal(remoteResult.success, true);
+  assert.equal(remoteResult.patchesApplied, 1);
+  assert.ok(remotePatchPayload);
+  assert.equal(remotePatchPayload.agreed, 2);
+  assert.equal(remotePatchPayload.disagreed, 1);
+  assert.equal(remotePatchPayload.voters, null, 'PATCH deve enviar voters: null para remoção no Firebase');
+});
+
+
 
 
 

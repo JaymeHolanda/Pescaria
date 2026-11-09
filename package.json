@@ -9,7 +9,8 @@
     "backend": "node backend-hostinger/local-server.js",
     "test": "node --test tests/ranking.test.js tests/conditions.test.js tests/tides.test.js tests/tabs.test.js tests/marine.test.js tests/preview-b.test.js tests/guardrails.test.js",
     "test:load": "node scripts/test-load.mjs",
-    "deploy:rules": "firebase deploy --only database --project teste-b81e2"
+    "deploy:rules": "firebase deploy --only database --project teste-b81e2",
+    "consolidate:sargassum": "node scripts/consolidate-sargassum-votes.mjs"
   },
   "dependencies": {
     "firebase": "^12.0.0"
