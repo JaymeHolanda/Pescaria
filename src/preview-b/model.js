@@ -517,7 +517,7 @@ export function resolveCoastOrientation(location = {}) {
  * 2. Geografia do Local (exposição e orientação da praia)
  * 3. Condições de Vento e Maré (Vento Maral vs Terral + Maré de Sizígia / Bancadas Recifais)
  */
-export function calculateSargassumIndex({ date, location, windSpeed, windDirection, isSpringTide = false, tideAmplitude = null, highTideLevel = null } = {}) {
+export function calculateSargassumIndex({ date, location, windSpeed, windDirection, isSpringTide = false, tideAmplitude = null, highTideLevel = null, waterTemperature = null } = {}) {
   const monthNum = date ? Number(String(date).slice(5, 7)) : (new Date().getMonth() + 1);
   const monthName = MONTH_NAMES_PT[(monthNum - 1 + 12) % 12] || 'Novembro';
   const lat = Number(location?.latitude ?? -7.115);
@@ -587,6 +587,17 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
       seasonScore = 0.6;
       seasonLabel = `${monthName} · Baixa Incidência`;
       seasonText = `Mês de ${monthName} (verão): menor frequência de ressacas frontais mantém os bancos de sargaço fixos nos costões submersos.`;
+    }
+  }
+
+  if (Number.isFinite(waterTemperature)) {
+    const tempFormatted = waterTemperature.toFixed(1).replace('.', ',');
+    if (waterTemperature >= 26.5) {
+      seasonText += ` Água do mar medida em ${tempFormatted} °C (aquecida): ambiente térmico favorável para floração e metabolismo biológico de macroalgas.`;
+    } else if (waterTemperature <= 21.5) {
+      seasonText += ` Água do mar medida em ${tempFormatted} °C (fria): temperaturas mais baixas diminuem o ritmo de reprodução de sargaço.`;
+    } else {
+      seasonText += ` Água do mar medida em ${tempFormatted} °C: temperatura moderada para a costa nesta época.`;
     }
   }
 

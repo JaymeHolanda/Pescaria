@@ -202,6 +202,23 @@ html = replace(
             </article>`
 );
 
+// Bloco Integrado de Temperatura (Ar + Mar) na Barra de UV
+html = replace(
+  html,
+  '<div class="uv-temperature"><span>Temperatura do dia</span><strong id="dayTemperature">—</strong></div>',
+  `<div class="uv-temperature uv-combined-temperature">
+            <div class="uv-temp-col">
+              <span><span aria-hidden="true">🌡️</span> AR DO DIA</span>
+              <strong id="dayTemperature">—</strong>
+            </div>
+            <div class="uv-temp-divider" id="seaTempDivider" aria-hidden="true"></div>
+            <div class="uv-temp-col" id="seaTempCol">
+              <span><span aria-hidden="true">🌊</span> ÁGUA DO MAR</span>
+              <strong id="seaTemperature" class="sea-temp-value">—</strong>
+            </div>
+          </div>`
+);
+
 const summary = html.match(/<section class="daily-summary card"[\s\S]*?<\/section>/)?.[0];
 const windows = html.match(/<section class="window-section"[\s\S]*?<\/section>/)?.[0];
 if (!summary || !windows) throw new Error('Seções de previsão não encontradas.');

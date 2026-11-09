@@ -1,7 +1,7 @@
 # Relatório de Grafo de Conhecimento · Maré Certa
 
 - **Total de Nós (Símbolos e Módulos):** 748
-- **Total de Conexões (Chamadas e Relações):** 3342
+- **Total de Conexões (Chamadas e Relações):** 3346
 - **Comunidades de Código:** 5
 
 ### Comunidades do Sistema:
@@ -16,7 +16,7 @@
 - **$** (function em `src/preview-b/community-enhancements.js`) — 237 conexões
 - **community-enhancements.js** (file em `src/preview-b/community-enhancements.js`) — 186 conexões
 - **escapeHtml** (function em `src/preview-b/community-enhancements.js`) — 129 conexões
-- **build-preview-b.mjs** (file em `scripts/build-preview-b.mjs`) — 120 conexões
+- **build-preview-b.mjs** (file em `scripts/build-preview-b.mjs`) — 121 conexões
 - **ranking.js** (file em `src/ranking.js`) — 119 conexões
 - **enhancements.js** (file em `src/preview-b/enhancements.js`) — 105 conexões
 - **initProSocialFeatures** (function em `src/preview-b/community-enhancements.js`) — 95 conexões

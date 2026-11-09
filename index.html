@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./dist/styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./dist/versao-b.css?v=8e983ec557d0" />
+    <link rel="stylesheet" href="./dist/versao-b.css?v=5df75cefe6f0" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -184,7 +184,17 @@
           <div class="uv-visual" aria-hidden="true">☀</div>
           <div class="uv-heading"><h2>Índice UV <span>· máximo do dia</span></h2><p id="uvContext">Carregando local…</p></div>
           <div class="uv-reading"><strong id="uvIndex">—</strong><span id="uvLevel">Carregando…</span></div>
-          <div class="uv-temperature"><span>Temperatura do dia</span><strong id="dayTemperature">—</strong></div>
+          <div class="uv-temperature uv-combined-temperature">
+            <div class="uv-temp-col">
+              <span><span aria-hidden="true">🌡️</span> AR DO DIA</span>
+              <strong id="dayTemperature">—</strong>
+            </div>
+            <div class="uv-temp-divider" id="seaTempDivider" aria-hidden="true"></div>
+            <div class="uv-temp-col" id="seaTempCol">
+              <span><span aria-hidden="true">🌊</span> ÁGUA DO MAR</span>
+              <strong id="seaTemperature" class="sea-temp-value">—</strong>
+            </div>
+          </div>
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Fonte: Open-Meteo ↗</a>
         </section>
 
@@ -1698,7 +1708,7 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./dist/app-b.js?v=09444ee9e2d0"></script>
+    <script type="module" src="./dist/app-b.js?v=3001b6903dc1"></script>
     <script type="module" src="./dist/tabs.js?v=7304aae89695"></script>
     <script type="module" src="./dist/ranking-b.js?v=ca4bfcd698ae"></script>
   </body>

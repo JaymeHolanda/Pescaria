@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=a40b68e0dd91';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=0ccb4e34e057';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=523c6ff438a5';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=8188c8935dc8';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -15,6 +15,7 @@ const els = {
   tideEvents: $("#tideEvents"), fishingWindows: $("#fishingWindows"), moonName: $("#moonName"), moonPercent: $("#moonPercent"),
   moonVisual: $("#moonVisual"), windSpeed: $("#windSpeed"), windDirection: $("#windDirection"), windArrow: $("#windArrow"),
   uvStrip: $(".uv-strip"), uvContext: $("#uvContext"), uvIndex: $("#uvIndex"), uvLevel: $("#uvLevel"), dayTemperature: $("#dayTemperature"),
+  seaTemperature: $("#seaTemperature"), seaTempCol: $("#seaTempCol"), seaTempDivider: $("#seaTempDivider"),
   summaryTitle: $("#summaryTitle"), summaryDate: $("#summaryDate"), summaryCards: $("#summaryCards"),
   tideSource: $("#tideSource"),
   dataStatus: $("#dataStatus"), todayLabel: $("#todayLabel"), errorBox: $("#errorBox"), errorMessage: $("#errorMessage"), retryButton: $("#retryButton"),
@@ -424,6 +425,17 @@ function renderSelectedDay() {
     ? Math.max(...tideLevels)
     : null;
 
+  const dayTimes = state.marine?.hourly?.time || [];
+  const dayPrefix = `${date}T`;
+  const daySeaTemps = [];
+  dayTimes.forEach((t, i) => {
+    if (t.startsWith(dayPrefix)) {
+      const val = state.marine?.hourly?.sea_surface_temperature?.[i];
+      if (Number.isFinite(val)) daySeaTemps.push(val);
+    }
+  });
+  const avgSeaTemp = daySeaTemps.length ? daySeaTemps.reduce((a, b) => a + b, 0) / daySeaTemps.length : null;
+
   const sargassum = calculateSargassumIndex({
     date,
     location: state.location,
@@ -431,7 +443,8 @@ function renderSelectedDay() {
     windDirection: windDeg,
     isSpringTide,
     tideAmplitude,
-    highTideLevel: maxHighTideLevel
+    highTideLevel: maxHighTideLevel,
+    waterTemperature: avgSeaTemp
   });
 
   renderChart(points, events, isFreshwater);
@@ -448,8 +461,22 @@ function renderSelectedDay() {
     els.uvStrip.dataset.tone = !Number.isFinite(uvIndex) ? 'unknown' : uvIndex < 3 ? 'low' : uvIndex < 6 ? 'moderate' : uvIndex < 8 ? 'high' : uvIndex < 11 ? 'very-high' : 'extreme';
   }
   els.dayTemperature.textContent = Number.isFinite(temperatureMin) && Number.isFinite(temperatureMax)
-    ? `Mín. ${Math.round(temperatureMin)} °C · Máx. ${Math.round(temperatureMax)} °C`
+    ? `${Math.round(temperatureMin)}° a ${Math.round(temperatureMax)} °C`
     : 'Indisponível';
+
+  if (els.seaTemperature && els.seaTempCol) {
+    if (isFreshwater || !Number.isFinite(avgSeaTemp)) {
+      if (isFreshwater) {
+        els.seaTemperature.innerHTML = '<span class="sea-temp-qualifier">Água doce</span>';
+      } else {
+        els.seaTemperature.textContent = '—';
+      }
+    } else {
+      const tempNum = avgSeaTemp;
+      const qualifier = tempNum >= 26.5 ? 'Morna' : tempNum >= 22.5 ? 'Agradável' : tempNum >= 19.5 ? 'Fria' : 'Muito fria';
+      els.seaTemperature.innerHTML = `${tempNum.toFixed(1).replace('.', ',')} °C <span class="sea-temp-qualifier">(${qualifier})</span>`;
+    }
+  }
   els.moonName.textContent = moon.name;
   els.moonPercent.textContent = `${moon.illumination}%`;
   els.moonVisual.querySelector("span").style.opacity = Math.max(.28, moon.illumination / 100);
@@ -558,7 +585,8 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
           windDirection: windDir,
           isSpringTide: !isFreshwater && springTide,
           tideAmplitude,
-          highTideLevel: !isFreshwater && Number.isFinite(event.level) ? event.level : null
+          highTideLevel: !isFreshwater && Number.isFinite(event.level) ? event.level : null,
+          waterTemperature: summary.values.sea_surface_temperature
         })
       : currentSargassum;
     const windMean = Number.isFinite(wind) ? wind.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km/h' : 'Indisponível';
