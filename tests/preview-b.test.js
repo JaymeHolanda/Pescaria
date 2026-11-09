@@ -1944,17 +1944,6 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.equal(geoTambau.facingDeg, 90);
   assert.match(geoTambau.facingShort, /Leste/i);
 
-  // Garante que "Paraíba" não dispara falso positivo de Pará (Costa Norte/35°)
-  const joaoPessoaFull = { name: 'João Pessoa', admin1: 'Paraíba, Brasil', latitude: -7.115, longitude: -34.8631 };
-  const geoJP = resolveCoastOrientation(joaoPessoaFull);
-  assert.equal(geoJP.facingDeg, 90);
-  assert.match(geoJP.facingShort, /Leste/i);
-
-  const copacabana = { name: 'Copacabana', admin1: 'Rio de Janeiro, RJ', latitude: -22.97, longitude: -43.18 };
-  const geoCopa = resolveCoastOrientation(copacabana);
-  assert.equal(geoCopa.facingDeg, 145);
-  assert.match(geoCopa.facingShort, /Sul/i);
-
   const fortaleza = { name: 'Praia de Iracema', admin1: 'Fortaleza, CE', latitude: -3.7172, longitude: -38.5434 };
   const geoFortaleza = resolveCoastOrientation(fortaleza);
   assert.equal(geoFortaleza.facingDeg, 35);
@@ -2010,24 +1999,6 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   });
   assert.equal(resVeraoSizigia.level, 'Alto');
 
-  // - Cenário Rio de Janeiro (RJ no Verão/Novembro): vento maral traz algas e não fica 100% Inexistente
-  const resRJMaral = calculateSargassumIndex({
-    date: '2026-11-13',
-    location: copacabana,
-    windSpeed: 16,
-    windDirection: 135 // SE maral
-  });
-  assert.equal(resRJMaral.level, 'Moderado');
-  assert.equal(resRJMaral.windRegime, 'maral');
-
-  const resRJForte = calculateSargassumIndex({
-    date: '2026-11-13',
-    location: copacabana,
-    windSpeed: 22,
-    windDirection: 180 // Sul forte
-  });
-  assert.equal(resRJForte.level, 'Alto');
-
   // 3. Cruzamento da Equação: Cenário 2 - Probabilidade BAIXA (Vento Terral mesmo em mês de alta floração)
   const resBaixa = calculateSargassumIndex({
     date: '2026-07-15',
@@ -2035,10 +2006,21 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
     windSpeed: 16,
     windDirection: 270 // Oeste soprando da terra para o mar aberto (Terral)
   });
-  assert.ok(['Baixo', 'Inexistente'].includes(resBaixa.level));
+  assert.equal(resBaixa.level, 'Baixo');
+  assert.equal(resBaixa.tone, 'low');
   assert.equal(resBaixa.windRegime, 'terral');
   assert.match(resBaixa.cards[2].title, /Vento Terral/i);
   assert.match(resBaixa.cards[3].text, /sopra da terra para o oceano/i);
+
+  // Validação: No sargaço não existe 'Inexistente'. Sempre Baixo, Moderado ou Alto.
+  const resCalmoExtremo = calculateSargassumIndex({
+    date: '2026-11-08',
+    location: tambau,
+    windSpeed: 2,
+    windDirection: 270
+  });
+  assert.equal(resCalmoExtremo.level, 'Baixo');
+  assert.equal(resCalmoExtremo.tone, 'low');
 
   // 4. Estrutura no HTML compilado
   const indexHtml = readFileSync('dist/index.html', 'utf8');

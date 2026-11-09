@@ -355,7 +355,7 @@ const sargassumSummaryHtml = `<section id="sargassumSection" class="daily-summar
                 <h2 id="summaryTitle">Calculando índice de sargaço…</h2>
                 <span id="sargassumLevelBadge" class="sargassum-level-badge" data-tone="moderate">CALCULANDO</span>
               </div>
-              <p class="sargassum-formula-note"><span>Equação:</span> [Sazonalidade Histórica] + [Geografia / Exposição da Praia] + [Direção do Vento &amp; Correntes] = <b>Probabilidade Final</b></p>
+              <p class="sargassum-formula-note"><span>Colabore:</span> Ajude o Maré Certa a melhorar o índice confirmando a situação da praia abaixo.</p>
             </div>
             <p id="summaryDate"></p>
           </div>
