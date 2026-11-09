@@ -1824,7 +1824,7 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   assert.equal(cape380.isOrange, true);
   assert.match(cape380.label, /Possibilidade isolada de raios/i);
 
-  const cape750 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [750], weather_code: [51] } });
+  const cape750 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [750], weather_code: [95] } });
   assert.equal(cape750.level, 'alto');
   assert.equal(cape750.hasThunder, true);
   assert.match(cape750.label, /ALTO - Risco de vida/i);
@@ -1834,6 +1834,13 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   assert.equal(cape2600.hasThunder, true);
   assert.equal(cape2600.isInterdicted, true);
   assert.match(cape2600.label, /RISCO DE VIDA/i);
+
+  // Trava de Céu Limpo (Ex: dia de sol na praia com CAPE térmico do mar a 1400 J/kg):
+  // Sem nuvem de chuva/trovoada (WMO 0), o card DEVE ser normal/seguro!
+  const solNaPraia = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1400], weather_code: [0], precipitation_probability: [5] } });
+  assert.equal(solNaPraia.level, 'baixo');
+  assert.equal(solNaPraia.hasThunder, false);
+  assert.equal(solNaPraia.isOrange, false);
 
   // 2. Validação da Combinação Maré de Sizígia + Raios no CSS
   const css = readFileSync('src/preview-b/styles.css', 'utf8');

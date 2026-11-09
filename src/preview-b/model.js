@@ -382,11 +382,20 @@ export function getLightningRiskIndex(window, weather) {
     if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
   }
 
-  // 1. Nível 4: 2400+ J/kg (ou WMO 99 de tempestade severa) -> Card Vermelho com Bordas Interditadas
+  const hasRain = windowSampleCount > 0 ? windowHasRain : (windowHasRain || dailyCode >= 51);
+
+  // Trava de Céu Limpo: em regiões tropicais (ex: Nordeste), o CAPE térmico do mar fica entre 800 e 1800 J/kg
+  // constantemente devido à água morna (29.5°C). Sem nuvem de tempestade ou chuva convectiva, não há raio.
+  const isConvectiveThunderstorm = [95, 96, 99].includes(effectiveCode) || [95, 96, 99].includes(nextDayCode);
+  const hasConvectiveRain = [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(effectiveCode) || (hasRain && effectiveProb >= 35);
+  const isClearSky = [0, 1, 2].includes(effectiveCode) && effectiveProb < 35 && !isConvectiveThunderstorm;
+
+  // 1. Nível 4: Trovoada com Granizo (WMO 99) OU Trovoada com CAPE Extremo (2400+ J/kg) -> Card com Bordas Interditadas
   if (
-    effectiveCape >= 2400 ||
     effectiveCode === 99 ||
-    nextDayCode === 99
+    nextDayCode === 99 ||
+    (isConvectiveThunderstorm && effectiveCape >= 2400) ||
+    (!isClearSky && effectiveCape >= 2400 && hasConvectiveRain && effectiveProb >= 65)
   ) {
     return {
       level: 'altissimo',
@@ -403,11 +412,10 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 2. Nível 3: 625 a 2399 J/kg (ou WMO 95/96 com trovoada) -> Card Vermelho
+  // 2. Nível 3: Trovoada confirmada pelo modelo (WMO 95, 96) OU Chuva convectiva forte com CAPE >= 1200 J/kg -> Card Vermelho
   if (
-    [95, 96].includes(effectiveCode) ||
-    [95, 96].includes(nextDayCode) ||
-    effectiveCape >= 625
+    isConvectiveThunderstorm ||
+    (!isClearSky && effectiveCape >= 1200 && [81, 82, 63, 65].includes(effectiveCode) && effectiveProb >= 60)
   ) {
     return {
       level: 'alto',
@@ -424,11 +432,11 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 3. Nível 2: 310 a 624 J/kg (faixa 310-450 J/kg+) -> Card Laranja com tag "Possibilidade isolada de raios"
+  // 3. Nível 2: Instabilidade e nuvens de chuva com CAPE >= 310 J/kg -> Card Laranja com tag "Possibilidade isolada de raios"
   if (
-    effectiveCape >= 310 ||
-    ([80, 81, 82].includes(effectiveCode) && effectiveCape >= 250) ||
-    (effectiveProb >= 40 && effectiveCape >= 250)
+    !isClearSky &&
+    hasConvectiveRain &&
+    effectiveCape >= 310
   ) {
     return {
       level: 'medio',
@@ -445,7 +453,7 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 4. Nível 1: Até 0 - 300 J/kg -> Card Normal (como está no site)
+  // 4. Nível 1: Céu Limpo (0, 1, 2) OU CAPE até 300 J/kg -> Card Normal (como está no site)
   return {
     level: 'baixo',
     label: 'Baixo',
