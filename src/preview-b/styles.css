@@ -6748,31 +6748,34 @@ a.profile-social-pill:hover {
 
 /* Banner de Cautela Pré-Pesca (Opção 3 · Instabilidade antes da janela) */
 .window-caution-banner {
-  margin-top: 11px;
-  padding: 10px 13px;
+  margin-top: 12px;
+  padding: 10px 14px;
   border-radius: 12px;
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.08));
-  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(8, 28, 34, 0.96);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  line-height: 1.4;
+  gap: 10px;
+  line-height: 1.45;
   text-align: left;
+  position: relative;
+  z-index: 2;
 }
 .window-caution-icon {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   line-height: 1;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 .window-caution-text {
-  font-size: 0.77rem;
-  color: #fef08a;
+  font-size: 0.78rem;
+  color: #f8fafc;
   margin: 0;
 }
 .window-caution-text b {
-  color: #ffffff;
-  font-weight: 700;
+  color: #fbbf24;
+  font-weight: 800;
 }
 
 /* Contraste em branco para elementos das janelas em alerta de trovoada */
