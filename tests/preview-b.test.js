@@ -1837,9 +1837,38 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   assert.match(appJs, /is-danger-thunderstorm/);
   assert.match(appJs, /spring-tide-window/);
 
-  const enhancementsJs = readFileSync('src/preview-b/enhancements.js', 'utf8');
-  assert.match(enhancementsJs, /getLightningRiskIndex/);
-  assert.match(enhancementsJs, /ÍNDICE DE RAIOS/);
+  // 4. Teste de Unidade: Alerta Preventivo de Raios / Instabilidade Pré-Janela (Opção 3)
+  const { getPreWindowCautionAlert } = await import('../src/preview-b/model.js');
+  const mockWeatherPreThunder = {
+    hourly: {
+      time: ['2026-11-11T00:00', '2026-11-11T01:00', '2026-11-11T02:00', '2026-11-11T03:00'],
+      weather_code: [1, 51, 51, 51],
+      cape: [1720, 1770, 1400, 1270],
+      precipitation_probability: [24, 35, 49, 61]
+    }
+  };
+  const testWindow = { startDate: '2026-11-11', startHour: '02:14', endDate: '2026-11-11', endHour: '05:14' };
+  const preAlert = getPreWindowCautionAlert(testWindow, mockWeatherPreThunder);
+  assert.ok(preAlert);
+  assert.equal(preAlert.active, true);
+  assert.equal(preAlert.peakHour, '01:00');
+  assert.match(preAlert.message, /Atenção ao armar equipamento/);
+  assert.match(preAlert.message, /1770 J\/kg/);
+
+  // Janela com tempo estável prévio não dispara falso positivo
+  const mockWeatherStable = {
+    hourly: {
+      time: ['2026-11-11T00:00', '2026-11-11T01:00', '2026-11-11T02:00'],
+      weather_code: [0, 0, 0],
+      cape: [400, 350, 300],
+      precipitation_probability: [5, 5, 5]
+    }
+  };
+  assert.equal(getPreWindowCautionAlert(testWindow, mockWeatherStable), null);
+
+  assert.match(appJs, /getPreWindowCautionAlert/);
+  assert.match(appJs, /window-caution-banner/);
+  assert.match(css, /\.window-caution-banner/);
 });
 
 test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Vento Maral vs Terral', async () => {

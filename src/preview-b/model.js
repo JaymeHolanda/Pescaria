@@ -438,6 +438,67 @@ export function checkWindowThunderstorm(window, weather) {
   return risk.hasThunder;
 }
 
+/**
+ * Detecta se houve ou há previsão de trovoada/alta instabilidade elétrica nas 1 a 2 horas
+ * imediatamente anteriores ao início da janela (período de chegada e montagem da tralha na areia).
+ */
+export function getPreWindowCautionAlert(window, weather) {
+  if (!window || !weather?.hourly?.time) return null;
+  const startStr = (window.startDate && window.startHour) ? `${window.startDate}T${window.startHour}` : '';
+  if (!startStr) return null;
+
+  const startEpoch = Date.parse(`${startStr}:00Z`);
+  if (!Number.isFinite(startEpoch)) return null;
+
+  // Analisa as 2 horas que antecedem o início da janela
+  const preStartEpoch = startEpoch - (2 * 3600 * 1000);
+  const times = weather.hourly.time || [];
+  const codes = weather.hourly.weather_code || [];
+  const capes = weather.hourly.cape || [];
+  const probs = weather.hourly.precipitation_probability || [];
+
+  let maxCape = 0;
+  let maxProb = 0;
+  let maxCode = 0;
+  let peakTimeStr = null;
+
+  for (let i = 0; i < times.length; i++) {
+    const t = times[i];
+    const epoch = Date.parse(`${t}:00Z`);
+    if (epoch >= preStartEpoch && epoch < startEpoch) {
+      const c = codes[i] || 0;
+      const cape = capes[i] || 0;
+      const prob = probs[i] || 0;
+      if (c > maxCode) maxCode = c;
+      if (cape > maxCape) {
+        maxCape = cape;
+        peakTimeStr = t.slice(11, 16);
+      }
+      if (prob > maxProb) maxProb = prob;
+    }
+  }
+
+  const isThunderCode = [95, 96, 99].includes(maxCode);
+  const isSevereCape = maxCape >= 1600 || (maxCape >= 1350 && maxProb >= 45);
+
+  if (isThunderCode || isSevereCape) {
+    const timeLabel = peakTimeStr ? `às ${peakTimeStr}` : 'pouco antes da maré';
+    const detail = isThunderCode
+      ? `Trovoada detectada ${timeLabel}`
+      : `Instabilidade elétrica prevista ${timeLabel} (${Math.round(maxCape)} J/kg)`;
+    return {
+      active: true,
+      peakHour: peakTimeStr,
+      maxCape,
+      maxCode,
+      detail,
+      message: `Atenção ao armar equipamento: ${detail}. Cuidado com varas de carbono na areia antes do início da janela.`
+    };
+  }
+
+  return null;
+}
+
 const MONTH_NAMES_PT = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'

@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -624,7 +624,16 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
       ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <b class="sargassum-window-pill is-${windowSargassum.tone}">${windowSargassum.level}</b></p>`
       : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`);
 
-    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+    const preCaution = !hasThunder ? getPreWindowCautionAlert(window, state.weather) : null;
+    const preCautionHtml = preCaution ? `
+      <div class="window-caution-banner" role="status">
+        <span class="window-caution-icon" aria-hidden="true">⚠️</span>
+        <div class="window-caution-body">
+          <p class="window-caution-text"><b>Atenção ao armar equipamento:</b> ${preCaution.detail}. Cuidado com varas de carbono na areia antes do início da janela.</p>
+        </div>
+      </div>` : '';
+
+    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}${preCautionHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
 }
 
