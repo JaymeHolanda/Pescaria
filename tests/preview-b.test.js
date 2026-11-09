@@ -1779,36 +1779,61 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
     hourly: {
       time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
       weather_code: [81, 2, 0, 0],
-      cape: [650, 700, 520, 300],
+      cape: [380, 420, 340, 200], // Faixa 310-450 J/kg
       precipitation_probability: [45, 50, 20, 10]
     }
   };
   const riskMedio = getLightningRiskIndex(dummyWindow, weatherMedio);
   assert.equal(riskMedio.level, 'medio');
-  assert.equal(riskMedio.label, 'Médio');
+  assert.match(riskMedio.label, /Médio|Possibilidade isolada de raios/i);
   assert.equal(riskMedio.hasThunder, false);
+  assert.equal(riskMedio.isOrange, true);
 
   const weatherAlto = {
     hourly: {
       time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
-      weather_code: [1, 95, 3, 0]
+      weather_code: [1, 95, 3, 0],
+      cape: [700, 850, 640, 500] // 625+ J/kg
     }
   };
   const riskAlto = getLightningRiskIndex(dummyWindow, weatherAlto);
   assert.equal(riskAlto.level, 'alto');
-  assert.equal(riskAlto.label, 'Alto');
+  assert.match(riskAlto.label, /Alto/i);
   assert.equal(riskAlto.hasThunder, true);
 
   const weatherAltissimo = {
     hourly: {
       time: ['2026-11-02T14:00', '2026-11-02T15:00', '2026-11-02T16:00', '2026-11-02T17:00'],
-      weather_code: [0, 99, 0, 0]
+      weather_code: [0, 99, 0, 0],
+      cape: [2450, 2680, 2500, 2100] // 2400+ J/kg
     }
   };
   const riskAltissimo = getLightningRiskIndex(dummyWindow, weatherAltissimo);
   assert.equal(riskAltissimo.level, 'altissimo');
-  assert.equal(riskAltissimo.label, 'Altíssimo');
+  assert.match(riskAltissimo.label, /Altíssimo|INTERDITADO|RISCO DE VIDA/i);
   assert.equal(riskAltissimo.hasThunder, true);
+  assert.equal(riskAltissimo.isInterdicted, true);
+
+  // Validação das novas regras de CAPE (0-300, 310-450, 625, 2400+)
+  const cape300 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [280], weather_code: [0] } });
+  assert.equal(cape300.level, 'baixo');
+  assert.equal(cape300.hasThunder, false);
+
+  const cape380 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [380], weather_code: [51] } });
+  assert.equal(cape380.level, 'medio');
+  assert.equal(cape380.isOrange, true);
+  assert.match(cape380.label, /Possibilidade isolada de raios/i);
+
+  const cape750 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [750], weather_code: [51] } });
+  assert.equal(cape750.level, 'alto');
+  assert.equal(cape750.hasThunder, true);
+  assert.match(cape750.label, /ALTO - Risco de vida/i);
+
+  const cape2600 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [2600], weather_code: [95] } });
+  assert.equal(cape2600.level, 'altissimo');
+  assert.equal(cape2600.hasThunder, true);
+  assert.equal(cape2600.isInterdicted, true);
+  assert.match(cape2600.label, /RISCO DE VIDA/i);
 
   // 2. Validação da Combinação Maré de Sizígia + Raios no CSS
   const css = readFileSync('src/preview-b/styles.css', 'utf8');

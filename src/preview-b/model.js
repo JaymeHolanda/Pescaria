@@ -278,26 +278,30 @@ export function getLightningRiskIndex(window, weather) {
   if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
     try {
       const search = new URLSearchParams(globalThis.location.search);
-      const paramVal = (search.get('raios') || search.get('trovoada') || search.get('lightning') || '').toLowerCase().trim();
-      const hasParam = search.has('trovoada') || search.has('raios') || search.has('lightning');
+      const paramVal = (search.get('raios') || search.get('trovoada') || search.get('lightning') || search.get('cape') || '').toLowerCase().trim();
+      const hasParam = search.has('trovoada') || search.has('raios') || search.has('lightning') || search.has('cape');
       if (hasParam) {
-        if (paramVal === 'altissimo' || paramVal === 'extremo' || paramVal === 'critico') {
-          return { level: 'altissimo', label: 'Altíssimo', tone: 'extreme', hasThunder: true, maxCape: 2800, maxProb: 95 };
+        if (paramVal === 'interditado' || paramVal === 'altissimo' || paramVal === 'extremo' || paramVal === 'critico' || Number(paramVal) >= 2400) {
+          const c = Number(paramVal) >= 2400 ? Number(paramVal) : 2680;
+          return { level: 'altissimo', label: 'INTERDITADO · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96 };
         }
-        if (paramVal === 'medio' || paramVal === 'moderado') {
-          return { level: 'medio', label: 'Médio', tone: 'warning', hasThunder: false, maxCape: 950, maxProb: 50 };
+        if (paramVal === 'laranja' || paramVal === 'medio' || paramVal === 'moderado' || (Number(paramVal) >= 310 && Number(paramVal) < 625)) {
+          const c = Number(paramVal) >= 310 ? Number(paramVal) : 380;
+          return { level: 'medio', label: 'Possibilidade isolada de raios', tone: 'warning', hasThunder: false, isOrange: true, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.85), capeSamples: [Math.round(c * 0.85), c], maxProb: 40, effectiveCode: 51 };
         }
-        if (paramVal === 'baixo' || paramVal === 'seguro') {
-          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, maxCape: 120, maxProb: 10 };
+        if (paramVal === 'baixo' || paramVal === 'seguro' || paramVal === 'normal' || (Number(paramVal) >= 0 && Number(paramVal) < 310)) {
+          const c = Number(paramVal) >= 0 ? Number(paramVal) : 140;
+          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: c, minCape: c, capeSamples: [c], maxProb: 10, effectiveCode: 0 };
         }
-        // Padrão de ?trovoada sem parâmetro específico ou com 'alto'/'1'/'true'
-        return { level: 'alto', label: 'Alto', tone: 'danger', hasThunder: true, maxCape: 1650, maxProb: 75 };
+        // Padrão de ?trovoada ou 'alto'/'vermelho' ou 625-2399
+        const c = Number(paramVal) >= 625 ? Number(paramVal) : 850;
+        return { level: 'alto', label: 'ALTO - Risco de vida', tone: 'danger', hasThunder: true, isOrange: false, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.8), capeSamples: [Math.round(c * 0.8), c], maxProb: 75, effectiveCode: 95 };
       }
     } catch {}
   }
 
   if (!window || !weather) {
-    return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, maxCape: 0, maxProb: 0 };
+    return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: 0, minCape: 0, capeSamples: [], maxProb: 0, effectiveCode: 0 };
   }
 
   const start = (window.startDate && window.startHour)
@@ -315,7 +319,9 @@ export function getLightningRiskIndex(window, weather) {
   const capes = weather.hourly?.cape || [];
   const probs = weather.hourly?.precipitation_probability || [];
 
+  const capeSamples = [];
   let windowMaxCape = 0;
+  let windowMinCape = Infinity;
   let windowMaxProb = 0;
   let windowMaxCode = 0;
   let windowHasRain = false;
@@ -328,12 +334,17 @@ export function getLightningRiskIndex(window, weather) {
       const c = codes[i] || 0;
       if (c > windowMaxCode) windowMaxCode = c;
       if (c >= 51) windowHasRain = true;
-      if (Number.isFinite(capes[i]) && capes[i] > windowMaxCape) windowMaxCape = capes[i];
+      if (Number.isFinite(capes[i])) {
+        const val = Math.round(capes[i]);
+        capeSamples.push(val);
+        if (val > windowMaxCape) windowMaxCape = val;
+        if (val < windowMinCape) windowMinCape = val;
+      }
       if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
     }
   }
 
-  // 2. Previsão diária
+  // 2. Previsão diária se não houver amostras na janela exata
   const dailyDates = weather.daily?.time || [];
   const dailyCodes = weather.daily?.weather_code || [];
   const dailyProbs = weather.daily?.precipitation_probability_max || [];
@@ -348,17 +359,21 @@ export function getLightningRiskIndex(window, weather) {
         const c = codes[i] || 0;
         if (c > windowMaxCode) windowMaxCode = c;
         if (c >= 51) windowHasRain = true;
-        if (Number.isFinite(capes[i]) && capes[i] > windowMaxCape) windowMaxCape = capes[i];
+        if (Number.isFinite(capes[i])) {
+          const val = Math.round(capes[i]);
+          capeSamples.push(val);
+          if (val > windowMaxCape) windowMaxCape = val;
+          if (val < windowMinCape) windowMinCape = val;
+        }
         if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
       }
     }
   }
 
-  // Isola as variáveis estritamente para a janela atual quando há amostras horárias
   const effectiveProb = windowSampleCount > 0 ? windowMaxProb : Math.max(windowMaxProb, dailyProb);
   const effectiveCode = windowSampleCount > 0 ? windowMaxCode : Math.max(windowMaxCode, dailyCode);
   const effectiveCape = windowMaxCape;
-  const hasRain = windowSampleCount > 0 ? windowHasRain : (windowHasRain || dailyCode >= 51);
+  const minCape = Number.isFinite(windowMinCape) && windowMinCape !== Infinity ? windowMinCape : effectiveCape;
 
   // nextDayCode só é considerado como fallback se não houver amostras horárias e a janela cruzar a virada de data
   let nextDayCode = 0;
@@ -367,65 +382,82 @@ export function getLightningRiskIndex(window, weather) {
     if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
   }
 
-  // 1. Nível ALTÍSSIMO
+  // 1. Nível 4: 2400+ J/kg (ou WMO 99 de tempestade severa) -> Card Vermelho com Bordas Interditadas
   if (
+    effectiveCape >= 2400 ||
     effectiveCode === 99 ||
-    nextDayCode === 99 ||
-    ([95, 96].includes(effectiveCode) && (effectiveCape >= 1800 || effectiveProb >= 80)) ||
-    (effectiveCape >= 2200 && effectiveProb >= 65 && hasRain)
+    nextDayCode === 99
   ) {
     return {
       level: 'altissimo',
-      label: 'Altíssimo',
+      label: 'INTERDITADO · RISCO DE VIDA',
       tone: 'extreme',
       hasThunder: true,
+      isOrange: false,
+      isInterdicted: true,
       maxCape: effectiveCape,
-      maxProb: effectiveProb
+      minCape,
+      capeSamples,
+      maxProb: effectiveProb,
+      effectiveCode
     };
   }
 
-  // 2. Nível ALTO
+  // 2. Nível 3: 625 a 2399 J/kg (ou WMO 95/96 com trovoada) -> Card Vermelho
   if (
     [95, 96].includes(effectiveCode) ||
     [95, 96].includes(nextDayCode) ||
-    (hasRain && effectiveCape >= 1200 && effectiveProb >= 65) ||
-    (effectiveCode >= 80 && effectiveCape >= 1600 && effectiveProb >= 40)
+    effectiveCape >= 625
   ) {
     return {
       level: 'alto',
-      label: 'Alto',
+      label: 'ALTO - Risco de vida',
       tone: 'danger',
       hasThunder: true,
+      isOrange: false,
+      isInterdicted: false,
       maxCape: effectiveCape,
-      maxProb: effectiveProb
+      minCape,
+      capeSamples,
+      maxProb: effectiveProb,
+      effectiveCode
     };
   }
 
-  // 3. Nível MÉDIO
+  // 3. Nível 2: 310 a 624 J/kg (faixa 310-450 J/kg+) -> Card Laranja com tag "Possibilidade isolada de raios"
   if (
-    ([80, 81, 82].includes(effectiveCode) && effectiveCape >= 500) ||
-    (effectiveCape >= 800 && effectiveProb >= 40) ||
-    effectiveCape >= 1000 ||
-    (effectiveProb >= 70 && hasRain && effectiveCape >= 400)
+    effectiveCape >= 310 ||
+    ([80, 81, 82].includes(effectiveCode) && effectiveCape >= 250) ||
+    (effectiveProb >= 40 && effectiveCape >= 250)
   ) {
     return {
       level: 'medio',
-      label: 'Médio',
+      label: 'Possibilidade isolada de raios',
       tone: 'warning',
       hasThunder: false,
+      isOrange: true,
+      isInterdicted: false,
       maxCape: effectiveCape,
-      maxProb: effectiveProb
+      minCape,
+      capeSamples,
+      maxProb: effectiveProb,
+      effectiveCode
     };
   }
 
-  // 4. Nível BAIXO
+  // 4. Nível 1: Até 0 - 300 J/kg -> Card Normal (como está no site)
   return {
     level: 'baixo',
     label: 'Baixo',
     tone: 'safe',
     hasThunder: false,
+    isOrange: false,
+    isInterdicted: false,
     maxCape: effectiveCape,
-    maxProb: effectiveProb
+    minCape,
+    capeSamples,
+    maxProb: effectiveProb,
+    effectiveCode
   };
 }
 
@@ -450,8 +482,8 @@ export function getPreWindowCautionAlert(window, weather) {
   const startEpoch = Date.parse(`${startStr}:00Z`);
   if (!Number.isFinite(startEpoch)) return null;
 
-  // Analisa as 2 a 3 horas que antecedem o início da janela (chegada e montagem na praia)
-  const preStartEpoch = startEpoch - (3 * 3600 * 1000);
+  // Analisa as 2 horas que antecedem o início da janela
+  const preStartEpoch = startEpoch - (2 * 3600 * 1000);
   const times = weather.hourly.time || [];
   const codes = weather.hourly.weather_code || [];
   const capes = weather.hourly.cape || [];
@@ -460,7 +492,6 @@ export function getPreWindowCautionAlert(window, weather) {
   let maxCape = 0;
   let maxProb = 0;
   let maxCode = 0;
-  let hasPreRain = false;
   let peakTimeStr = null;
 
   for (let i = 0; i < times.length; i++) {
@@ -471,7 +502,6 @@ export function getPreWindowCautionAlert(window, weather) {
       const cape = capes[i] || 0;
       const prob = probs[i] || 0;
       if (c > maxCode) maxCode = c;
-      if (c >= 51) hasPreRain = true;
       if (cape > maxCape) {
         maxCape = cape;
         peakTimeStr = t.slice(11, 16);
@@ -481,11 +511,7 @@ export function getPreWindowCautionAlert(window, weather) {
   }
 
   const isThunderCode = [95, 96, 99].includes(maxCode);
-  const isSevereCape = hasPreRain && (
-    maxCape >= 1600 ||
-    (maxCode >= 53 && maxCape >= 1250 && maxProb >= 40) ||
-    (maxCape >= 1350 && maxProb >= 45 && maxCode >= 53)
-  );
+  const isSevereCape = maxCape >= 1600 || (maxCape >= 1350 && maxProb >= 45);
 
   if (isThunderCode || isSevereCape) {
     const timeLabel = peakTimeStr ? `às ${peakTimeStr}` : 'pouco antes da maré';

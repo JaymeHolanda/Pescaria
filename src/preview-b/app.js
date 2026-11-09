@@ -593,29 +593,75 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
     const sync = checkSolunarSync(window, solunar);
     const lightningRisk = getLightningRiskIndex(window, state.weather);
     const hasThunder = checkWindowThunderstorm(window, state.weather) || lightningRisk.hasThunder;
+    const isOrange = !hasThunder && (lightningRisk.isOrange || lightningRisk.level === 'medio');
+    const isInterdicted = hasThunder && (lightningRisk.isInterdicted || lightningRisk.level === 'altissimo' || lightningRisk.maxCape >= 2400);
 
-    const syncHtml = hasThunder
-      ? ''
-      : (isFreshwater
-        ? '<span class="window-solunar-chip">🌟 Pico Solunar Maior</span>'
-        : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>'));
-
-    const lightningHtml = hasThunder
-      ? `<div class="window-lightning-row" title="Índice Convectivo de Raios: ${lightningRisk.label}"><span class="lightning-chip is-risk-${lightningRisk.level}"><span class="lightning-icon" aria-hidden="true">⚡</span> Índice de Raios: <b>${lightningRisk.label}</b></span></div>`
+    // Log detalhado no console para conferência e depuração da análise de CAPE
+    const capeVariationText = (lightningRisk.capeSamples?.length > 1 && lightningRisk.minCape !== lightningRisk.maxCape)
+      ? ` [${lightningRisk.minCape}–${lightningRisk.maxCape} J/kg]`
       : '';
+    console.log(`[Maré Certa · Raios] Janela ${window.startHour} — ${window.endHour} (${date}): CAPE máx: ${lightningRisk.maxCape} J/kg${capeVariationText} | WMO: ${lightningRisk.effectiveCode ?? '-'} | Prob: ${lightningRisk.maxProb}% | Nível: ${lightningRisk.level.toUpperCase()} (${lightningRisk.label})`);
+
+    let syncHtml = '';
+    let lightningHtml = '';
+    let dangerAlert = '';
+
+    if (isInterdicted) {
+      // 4. Card Vermelho com Bordas Interditadas (2400+ J/kg)
+      lightningHtml = `
+        <div class="window-lightning-row">
+          <span class="tag-interditado-badge"><span aria-hidden="true">⛔</span> PRAIA INTERDITADA · RISCO DE VIDA</span>
+          <span class="cape-pill-metric">⚡ ${lightningRisk.maxCape} J/kg</span>
+        </div>`;
+      dangerAlert = `
+        <div class="danger-box-interditado" role="alert">
+          <p class="danger-alert-desc"><b class="danger-alert-title">⛔ RISCO EXTREMO À VIDA:</b> Praia e varas são para-raios naturais. Evacue a orla imediatamente.</p>
+        </div>`;
+    } else if (hasThunder) {
+      // 3. Card Vermelho (625 - 2399 J/kg)
+      lightningHtml = `
+        <div class="window-lightning-row" title="Índice Convectivo de Raios: ${lightningRisk.label}">
+          <span class="lightning-chip is-risk-alto"><span class="lightning-icon" aria-hidden="true">⚡</span> Índice de Raios: <b>ALTO - Risco de vida</b></span>
+          <span class="cape-pill-metric">⚡ ${lightningRisk.maxCape} J/kg</span>
+        </div>`;
+      dangerAlert = `
+        <div class="window-danger-alert-box" role="alert">
+          <p class="danger-alert-desc"><b>⚡ Perigo com varas de carbono ou grafite:</b> Atraem raios na areia. Recolha o equipamento e procure abrigo.</p>
+        </div>`;
+    } else if (isOrange) {
+      // 2. Card Laranja (310 - 450 J/kg até 624 J/kg)
+      lightningHtml = `
+        <div class="window-lightning-row">
+          <span class="tag-laranja-isolada"><span class="lightning-icon" aria-hidden="true">⚡</span> Possibilidade isolada de raios</span>
+          <span class="cape-pill-metric">⚡ ${lightningRisk.maxCape} J/kg</span>
+        </div>`;
+      dangerAlert = `
+        <div class="window-caution-orange-box" role="status">
+          <p class="caution-orange-desc">Instabilidade moderada (${lightningRisk.maxCape} J/kg). Observe se há nuvens escuras no mar.</p>
+        </div>`;
+    } else {
+      // 1. Card Normal (0 - 300 J/kg) - como está no site!
+      syncHtml = isFreshwater
+        ? '<span class="window-solunar-chip">🌟 Pico Solunar Maior</span>'
+        : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>');
+    }
+
+    let variationNote = '';
+    if ((hasThunder || isOrange) && lightningRisk.capeSamples?.length > 1 && lightningRisk.minCape !== lightningRisk.maxCape) {
+      variationNote = ` · Variação: ${lightningRisk.minCape}–${lightningRisk.maxCape} J/kg`;
+    }
 
     const peakNote = isFreshwater
-      ? `<small class="window-peak-note">Trânsito lunar · Pico de alimentação às ${event.hour}</small>`
-      : (Number.isFinite(event.level) ? `<small class="window-peak-note">Preamar prevista: ${event.level.toFixed(2).replace('.', ',')} m às ${event.hour}</small>` : '');
+      ? `<small class="window-peak-note">Trânsito lunar · Pico de alimentação às ${event.hour}${variationNote}</small>`
+      : (Number.isFinite(event.level) ? `<small class="window-peak-note">Preamar prevista: ${event.level.toFixed(2).replace('.', ',')} m às ${event.hour}${variationNote}</small>` : '');
 
-    const labelHtml = isFreshwater
-      ? `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SOLUNAR (ÁGUA DOCE)</span>`
-      : `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SUGERIDA</span>`;
+    const labelHtml = isInterdicted
+      ? `<span class="window-label is-interdicted-label">ALERTA SEVERO · RISCO DE VIDA</span>`
+      : (isFreshwater
+        ? `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SOLUNAR (ÁGUA DOCE)</span>`
+        : `<span class="window-label">${i === 0 ? "PRIMEIRA JANELA" : "SEGUNDA JANELA"} SUGERIDA</span>`);
 
-    const dangerAlert = hasThunder ? `
-      <div class="window-danger-alert-box" role="alert">
-        <p class="danger-alert-desc"><b>⚡ Perigo com varas de carbono ou grafite:</b> Atraem raios na areia. Recolha o equipamento e procure abrigo.</p>
-      </div>` : '';
+    const dangerAlertBox = dangerAlert;
 
     const isPro = checkIsPro();
     const windHtml = `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
@@ -624,7 +670,7 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
       ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <b class="sargassum-window-pill is-${windowSargassum.tone}">${windowSargassum.level}</b></p>`
       : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`);
 
-    const preCaution = !hasThunder ? getPreWindowCautionAlert(window, state.weather) : null;
+    const preCaution = (!hasThunder && !isOrange) ? getPreWindowCautionAlert(window, state.weather) : null;
     const preCautionHtml = preCaution ? `
       <div class="window-caution-banner" role="status">
         <span class="window-caution-icon" aria-hidden="true">⚠️</span>
@@ -633,7 +679,13 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
         </div>
       </div>` : '';
 
-    return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}${preCautionHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
+    const cardClass = isInterdicted
+      ? 'is-danger-thunderstorm is-interdicted'
+      : (hasThunder
+        ? 'is-danger-thunderstorm'
+        : (isOrange ? 'is-caution-orange' : ''));
+
+    return `<div class="window-card ${cardClass} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlertBox}${windHtml}${sargassumHtml}${preCautionHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");
 }
 
