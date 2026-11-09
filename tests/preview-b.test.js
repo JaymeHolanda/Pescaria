@@ -1885,13 +1885,25 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.equal(resVeraoCalmo.level, 'Baixo');
   assert.match(resVeraoCalmo.seasonLabel, /Baixa Floração/i);
 
-  // - Mas com Vento Maral moderado/forte (15.5 km/h) + Maré de Sizígia (2.32m), arranca sargaço dos recifes e alerta Alto!
+  // - Janela 1 da madrugada (00:32-03:32, vento 10.1 km/h + sizígia 2.28m): Moderado
+  const resJanela1 = calculateSargassumIndex({
+    date: '2026-11-08',
+    location: tambau,
+    windSpeed: 10.1,
+    windDirection: 90,
+    isSpringTide: true,
+    highTideLevel: 2.28
+  });
+  assert.equal(resJanela1.level, 'Moderado');
+
+  // - Janela 2 da tarde (12:46-15:46, vento 14.7 km/h + sizígia 2.32m): arranca sargaço dos recifes e alerta Alto!
   const resVeraoSizigia = calculateSargassumIndex({
     date: '2026-11-08',
     location: tambau,
-    windSpeed: 15.5,
+    windSpeed: 14.7,
     windDirection: 90,
-    isSpringTide: true
+    isSpringTide: true,
+    highTideLevel: 2.32
   });
   assert.equal(resVeraoSizigia.level, 'Alto');
 

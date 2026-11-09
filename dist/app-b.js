@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=a40b68e0dd91';
-import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=8345b22542e2';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=c81a7b4a9f09';
+import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=0ccb4e34e057';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=523c6ff438a5';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -420,6 +420,9 @@ function renderSelectedDay() {
   const tideAmplitude = (!isFreshwater && tideLevels.length >= 2)
     ? Math.max(...tideLevels) - Math.min(...tideLevels)
     : null;
+  const maxHighTideLevel = (!isFreshwater && tideLevels.length)
+    ? Math.max(...tideLevels)
+    : null;
 
   const sargassum = calculateSargassumIndex({
     date,
@@ -427,7 +430,8 @@ function renderSelectedDay() {
     windSpeed: wind,
     windDirection: windDeg,
     isSpringTide,
-    tideAmplitude
+    tideAmplitude,
+    highTideLevel: maxHighTideLevel
   });
 
   renderChart(points, events, isFreshwater);
@@ -516,12 +520,17 @@ function renderEvents(events, isFreshwater = false) {
 
 function renderWindows(events, moon, date, daySargassum = null, isFreshwater = false) {
   const springTide = moon.name === 'Lua nova' || moon.name === 'Lua cheia';
+  const tideLevels = events.map(e => e.level).filter(Number.isFinite);
+  const tideAmplitude = (!isFreshwater && tideLevels.length >= 2)
+    ? Math.max(...tideLevels) - Math.min(...tideLevels)
+    : null;
   const currentSargassum = daySargassum || calculateSargassumIndex({
     date,
     location: state.location,
     windSpeed: state.weather?.daily?.wind_speed_10m_max?.[state.selectedDay],
     windDirection: state.weather?.daily?.wind_direction_10m_dominant?.[state.selectedDay],
-    isSpringTide: !isFreshwater && springTide
+    isSpringTide: !isFreshwater && springTide,
+    tideAmplitude
   });
   const neapTide = moon.name === 'Quarto crescente' || moon.name === 'Quarto minguante';
   const tideBadge = isFreshwater
@@ -538,6 +547,20 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
     const window = fishingWindow(event);
     const summary = windowMarineSummary(window, state.weather.hourly, state.marine?.hourly);
     const wind = summary.values.wind_speed_10m;
+    const windDir = Number.isFinite(summary.values.wind_direction_10m)
+      ? summary.values.wind_direction_10m
+      : state.weather?.daily?.wind_direction_10m_dominant?.[state.selectedDay];
+    const windowSargassum = Number.isFinite(wind)
+      ? calculateSargassumIndex({
+          date,
+          location: state.location,
+          windSpeed: wind,
+          windDirection: windDir,
+          isSpringTide: !isFreshwater && springTide,
+          tideAmplitude,
+          highTideLevel: !isFreshwater && Number.isFinite(event.level) ? event.level : null
+        })
+      : currentSargassum;
     const windMean = Number.isFinite(wind) ? wind.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' km/h' : 'Indisponível';
     const sync = checkSolunarSync(window, solunar);
     const lightningRisk = getLightningRiskIndex(window, state.weather);
@@ -569,9 +592,9 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
     const isPro = checkIsPro();
     const windHtml = `<p class="window-wind"><span aria-hidden="true">↗</span> Vento médio <b>${windMean}</b></p>`;
 
-    const sargassumHtml = (isFreshwater || !currentSargassum) ? '' : (isPro
-      ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <b class="sargassum-window-pill is-${currentSargassum.tone}">${currentSargassum.level}</b></p>`
-      : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço no dia <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`);
+    const sargassumHtml = (isFreshwater || !windowSargassum) ? '' : (isPro
+      ? `<p class="window-sargassum"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <b class="sargassum-window-pill is-${windowSargassum.tone}">${windowSargassum.level}</b></p>`
+      : `<p class="window-sargassum is-locked"><span aria-hidden="true">🌿</span> Índice de sargaço na janela <button type="button" class="sargassum-window-pill is-pro-locked" data-pro-action="sargaco" title="Recurso exclusivo do Clube PRO">🔒 Ver no PRO</button></p>`);
 
     return `<div class="window-card ${hasThunder ? 'is-danger-thunderstorm' : ''} ${springTide ? 'spring-tide-window' : ''}">${tideBadge}${syncHtml}${lightningHtml}${labelHtml}<strong>${window.startHour} — ${window.endHour}</strong>${peakNote}${dangerAlert}${windHtml}${sargassumHtml}<span class="wave-lines" aria-hidden="true">≈≈</span></div>`;
   }).join("");

@@ -19,7 +19,7 @@ export function windowMarineSummary(window, weather = {}, marine = {}) {
   for (const key of fields) {
     const samples = rows.map(row => row[key]).filter(finite);
     if (!expected || samples.length === 0) { values[key] = null; continue; }
-    if (key.endsWith('_direction')) {
+    if (key.includes('direction')) {
       const radians = samples.map(value => value * Math.PI / 180);
       const x = radians.reduce((sum, value) => sum + Math.cos(value), 0) / samples.length;
       const y = radians.reduce((sum, value) => sum + Math.sin(value), 0) / samples.length;

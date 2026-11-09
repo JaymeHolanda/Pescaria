@@ -517,7 +517,7 @@ export function resolveCoastOrientation(location = {}) {
  * 2. Geografia do Local (exposição e orientação da praia)
  * 3. Condições de Vento e Maré (Vento Maral vs Terral + Maré de Sizígia / Bancadas Recifais)
  */
-export function calculateSargassumIndex({ date, location, windSpeed, windDirection, isSpringTide = false, tideAmplitude = null } = {}) {
+export function calculateSargassumIndex({ date, location, windSpeed, windDirection, isSpringTide = false, tideAmplitude = null, highTideLevel = null } = {}) {
   const monthNum = date ? Number(String(date).slice(5, 7)) : (new Date().getMonth() + 1);
   const monthName = MONTH_NAMES_PT[(monthNum - 1 + 12) % 12] || 'Novembro';
   const lat = Number(location?.latitude ?? -7.115);
@@ -525,8 +525,10 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
   const isSubtropical = Number.isFinite(lat) && lat <= -21.5;
   const isEquatorialNorth = !isSubtropical && Number.isFinite(lat) && lat > -5.15 && Number.isFinite(lon) && lon < -35.35;
 
-  // Detecta se há maré viva (sizígia) ou grande amplitude de maré (>= 1.8m)
-  const hasSpringTide = Boolean(isSpringTide) || (Number.isFinite(tideAmplitude) && tideAmplitude >= 1.8);
+  // Detecta se há maré viva (sizígia), grande amplitude (>= 1.7m) ou preamar elevada (>= 2.1m) cobrindo recifes
+  const hasSpringTide = Boolean(isSpringTide) ||
+    (Number.isFinite(tideAmplitude) && tideAmplitude >= 1.7) ||
+    (Number.isFinite(highTideLevel) && highTideLevel >= 2.1);
 
   // 1. Sazonalidade Histórica Calibrada por Litoral Brasileiro
   let seasonScore = 2.6;
@@ -621,8 +623,8 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
   let level = 'Moderado'; // 'Alto' | 'Moderado' | 'Baixo' | 'Inexistente'
   let tone = 'moderate';  // 'high' | 'moderate' | 'low' | 'none'
 
-  // Bônus mecânico quando há maré de sizígia ou vento maral forte sobre bancadas recifais
-  const effectiveSpeed = hasSpringTide && windRegime === 'maral' ? speed + 3.5 : speed;
+  // Bônus mecânico quando há maré de sizígia (ou preamar alta >= 2.1m) + vento maral sobre bancadas recifais
+  const effectiveSpeed = hasSpringTide && windRegime === 'maral' ? speed + 4.0 : speed;
 
   if (windRegime === 'terral') {
     if (seasonScore >= 2.2) {
@@ -657,11 +659,11 @@ export function calculateSargassumIndex({ date, location, windSpeed, windDirecti
       }
     } else {
       // Época de baixa floração (ex: Verão Nov–Fev no Nordeste, seasonScore ~ 1.0–1.1):
-      // Se o vento maral estiver forte (>= 19 km/h, ou >= 15.5 km/h com maré de sizígia), arranca algas dos recifes costeiros!
-      if (effectiveSpeed >= 19 && seasonScore >= 0.9) {
+      // Se o vento maral estiver >= 18 km/h (ou >= 14 km/h combinado com maré de sizígia / preamar >= 2.1m), arranca algas dos recifes costeiros!
+      if (effectiveSpeed >= 18 && seasonScore >= 0.9) {
         level = 'Alto';
         tone = 'high';
-      } else if (effectiveSpeed >= 14 && seasonScore >= 0.8) {
+      } else if (effectiveSpeed >= 13.5 && seasonScore >= 0.8) {
         level = 'Moderado';
         tone = 'moderate';
       } else if (effectiveSpeed >= 9 && seasonScore >= 0.8) {
