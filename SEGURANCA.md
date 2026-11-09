@@ -86,4 +86,93 @@ Este documento reúne todas as decisões arquiteturais, boas práticas de segura
   * Botão de "Denunciar Foto/Comentário" para revisão pelo administrador.
 
 ---
-*Documento registrado na branch `desenvolvimento` em 24/10/2026.*
+## 4. Segurança contra Raios e Descargas Atmosféricas (Pesca de Praia com Varas de Carbono)
+
+A pesca de praia (*surfcasting*) apresenta uma vulnerabilidade extrema a descargas atmosféricas:
+1. **O pescador e a vara são o ponto mais alto da praia aberta:** Em quilômetros de faixa de areia plana e aberta, uma vara de carbono ou grafite armada (3,90 m a 4,50 m no suporte) atua como um para-raios natural atraindo a descarga líder descendente (*stepped leader*).
+2. **Condutividade do carbono:** A fibra de carbono conduz eletricidade de altíssima amperagem com baixa resistência. O contato direto ou a proximidade da descarga causa arco voltaico fulminante, queimaduras profundas, fibrilação ventricular ou óbito instantâneo.
+3. **Peculiaridade climática do litoral tropical (ex: Nordeste brasileiro):** A água morna do mar (28 °C a 30 °C) gera um CAPE (*Convective Available Potential Energy*) de base elevado (1.000 a 1.800 J/kg) mesmo em dias de céu 100% limpo e ensolarado. Nessas situações, a inversão térmica dos ventos alísios atua como uma "tampa" (*capping inversion*), bloqueando a subida de ar e impedindo nuvens de tempestade. Um alerta de raios puramente baseado em CAPE geraria alertas vermelhos falsos constantes no sol, dessensibilizando e confundindo os pescadores.
+
+Por esses motivos, o **Maré Certa** adota a fórmula de segurança calibrada que cruza a **energia potencial convectiva (CAPE)**, o **código meteorológico observacional (WMO)** e a **exposição de varas condutoras de carbono**:
+
+$\text{Score} = P\_CAPE + P\_WMO + B\_carbono$
+
+---
+
+### 4.1. Tabela 1: Pontos do CAPE ($P\_CAPE$)
+
+O CAPE quantifica a energia potencial disponível para aceleração vertical do ar convectivo (em Joules por quilograma). A velocidade máxima teórica da corrente ascendente é dada por $w_{\max} = \sqrt{2 \cdot CAPE}$.
+
+| CAPE (J/kg) | Pontos ($P\_CAPE$) | Classificação Convectiva | Corrente Ascendente Teórica ($w_{\max}$) |
+|---|---|---|---|
+| **< 300** | **0** | Atmosfera estável | $< 24\text{ m/s}$ ($< 86\text{ km/h}$) |
+| **300 a 999** | **1** | Instabilidade fraca | $24\text{ a }45\text{ m/s}$ ($86\text{ a }162\text{ km/h}$) |
+| **1000 a 1999** | **2** | Instabilidade moderada | $45\text{ a }63\text{ m/s}$ ($162\text{ a }227\text{ km/h}$) |
+| **2000 a 3499** | **3** | Instabilidade forte / convecção severa | $63\text{ a }84\text{ m/s}$ ($227\text{ a }302\text{ km/h}$) |
+| **$\ge$ 3500** | **4** | Instabilidade extrema / supercélulas | $> 84\text{ m/s}$ ($> 302\text{ km/h}$) |
+
+---
+
+### 4.2. Tabela 2: Pontos do Código Meteorológico WMO ($P\_WMO$)
+
+O código meteorológico WMO (*weather code*) reporta a condição do céu e a presença de hidrometeoros ou trovoadas na grade:
+
+| Códigos WMO | Significado Meteorológico | Pontos ($P\_WMO$) |
+|---|---|---|
+| **0, 1, 2, 3, 45, 48** | Céu limpo, poucas nuvens, nublado sem chuva ou nevoeiro | **0** |
+| **25 a 27, 51 a 65, 80 a 82** | Chuvisco, chuva leve/moderada, pancadas de chuva (*showers*) | **1** |
+| **17, 29, 91 a 94** | Trovão ouvido, trovoada recente na última hora, trovoada leve | **3** |
+| **95, 97** | Trovoada ativa (leve, moderada ou forte) | **4** |
+| **96, 99** | Trovoada ativa severa com queda de granizo | **5** |
+
+---
+
+### 4.3. Tabela 3: Bônus de Exposição para Varas de Carbono ($B\_carbono$)
+
+O bônus mede o aumento crítico de risco provocado pelo uso de varas de pesca em grafite/carbono na beira da água. Ele só é acionado quando há perigo real presente:
+- Existência de qualquer nuvem de chuva/pancada ($P\_WMO \ge 1$); **OU**
+- Energia térmica extrema na atmosfera capaz de romper a tampa de inversão e formar nuvem cumulonimbus explosiva em poucos minutos ($CAPE \ge 2000\text{ J/kg}$).
+
+| Condição da Janela | $B\_carbono$ | Comportamento no Céu Limpo ($WMO = 0$) |
+|---|---|---|
+| $P\_WMO \ge 1$ **OU** $CAPE \ge 2000\text{ J/kg}$ | **+1** | $CAPE < 2000 \implies B\_carbono = 0$ (evita falso alarme no sol) |
+| $P\_WMO = 0$ **E** $CAPE < 2000\text{ J/kg}$ | **0** | $CAPE \ge 2000 \implies B\_carbono = 1$ (alerta preventivo de convecção súbita) |
+
+#### Matriz no Céu Limpo ($WMO = 0$):
+* $CAPE < 300\text{ J/kg}$: $0 + 0 + 0 = \mathbf{0} \implies$ **Normal** (Verde)
+* $CAPE\text{ 300 a 999 J/kg}$: $1 + 0 + 0 = \mathbf{1} \implies$ **Normal** (Verde)
+* $CAPE\text{ 1000 a 1999 J/kg}$: $2 + 0 + 0 = \mathbf{2} \implies$ **Normal** (Verde — praia ensolarada sem falsos alarmes)
+* $CAPE\text{ 2000 a 3499 J/kg}$: $3 + 0 + 1 = \mathbf{4} \implies$ **Isolada de Raios** (Laranja — atenção preventiva)
+* $CAPE \ge 3500\text{ J/kg}$: $4 + 0 + 1 = \mathbf{5} \implies$ **Índice Alto** (Vermelho — energia severa extrema)
+
+---
+
+### 4.4. Tabela 4: Os 4 Níveis de Cards e Ações do Pescador
+
+| Card Visual | Regra de Disparo | Exemplo Prático | Ação Obrigatória para o Pescador |
+|---|---|---|---|
+| 🟢 **1. Card Normal** | $\text{Score} \le 2$ e nenhum código WMO $\in [17, 29, 91\dots99]$ | $CAPE\text{ 400 (1)} + WMO\text{ 0 (0)} + B\text{ 0} = \mathbf{1}$ | **Pesca liberada com monitoramento:** Condições favoráveis e seguras. |
+| 🟠 **2. Isolada de Raios** | $\text{Score } 3\text{ a }4$ | $CAPE\text{ 1200 (2)} + WMO\text{ 81 (1)} + B\text{ 1} = \mathbf{4}$ | **Pesca com atenção redobrada:** Se o céu fechar no mar ou ouvir trovão, recolher as varas imediatamente. |
+| 🔴 **3. Índice de Raios Alto** | $\text{Score } 5\text{ a }7$, **ou** WMO ativo $\in [95, 97]$ | $CAPE\text{ 2400 (3)} + WMO\text{ 91 (3)} + B\text{ 1} = \mathbf{7}$ | **Pesca NÃO recomendada — Risco de vida:** Recolha as varas de carbono da areia, coloque-as deitadas horizontalmente e procure abrigo coberto e fechado. |
+| ⛔ **4. Praia Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO EXTREMO À VIDA:** Evacue a orla imediatamente. Não permaneça na areia nem embaixo de barracas ou coqueiros. |
+
+#### Regras de Bloqueio Imediato:
+* Se $WMO \in [96, 99]$ (trovoada ativa severa com granizo), o card é forçado imediatamente para **Praia Interditada**, independentemente de qualquer outro fator.
+* Se $WMO \in [95, 97]$ (trovoada ativa confirmada), o card é forçado no mínimo para **Card Vermelho (Alto)**.
+
+---
+
+### 4.5. Regras de Campo para o Pescador
+
+1. **Regra 30-30:**
+   * **Cálculo da Distância:** Conte os segundos decorridos entre ver o relâmpago e ouvir o trovão. Divida esse valor por 3 para obter a distância aproximada em quilômetros:
+     $\text{Distância (km)} \approx \frac{\Delta t\text{ (segundos)}}{3}$
+     Se o trovão for ouvido em **menos de 30 segundos** (distância menor que 10 km), você já está no raio de alcance das descargas laterais. Interrompa a pescaria imediatamente.
+   * **Espera de 30 minutos:** Após o último trovão audível ou clarão avistado, aguarde no mínimo **30 minutos completos** antes de recolocar os suportes e levantar as varas de carbono na praia.
+2. **Comportamento seguro na praia:**
+   * Nunca permaneça sob árvores isoladas, coqueiros ou tendas metálicas.
+   * Mantenha as varas de carbono desmontadas ou deitadas horizontalmente no chão caso não consiga levá-las imediatamente para o carro.
+   * O interior de veículos com capota de aço (gaiola de Faraday) e edificações de alvenaria são os abrigos mais seguros.
+
+---
+*Documento atualizado com a Metodologia de Raios e Varas de Carbono na branch `desenvolvimento` em 09/11/2026.*

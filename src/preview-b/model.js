@@ -264,15 +264,95 @@ export function checkSolunarSync(windowObj, solunar) {
 }
 
 /**
- * Retorna o índice e nível de risco de descargas elétricas / raios:
- * - 'baixo': Condições estáveis, sem convecção severa ou descargas elétricas.
- * - 'medio': Instabilidade moderada, pancadas convectivas ou CAPE intermediário.
- * - 'alto': Trovoada prevista (WMO 95, 96) ou convecção severa (CAPE >= 1400 J/kg + chuva).
- * - 'altissimo': Trovoada severa com granizo (WMO 99) ou convecção extrema (CAPE >= 2000 J/kg).
+ * Calcula a pontuação de instabilidade CAPE (J/kg) para o risco de raios.
+ * - < 300 J/kg: 0 pontos (Atmosfera estável, corrente ascendente < 24 m/s)
+ * - 300 a 999 J/kg: 1 ponto (Instabilidade fraca, 24 a 45 m/s)
+ * - 1000 a 1999 J/kg: 2 pontos (Instabilidade moderada, 45 a 63 m/s)
+ * - 2000 a 3499 J/kg: 3 pontos (Instabilidade forte, 63 a 84 m/s)
+ * - >= 3500 J/kg: 4 pontos (Instabilidade extrema, > 84 m/s)
+ *
+ * @param {number} cape
+ * @returns {number}
+ */
+export function calculateCapePoints(cape) {
+  const c = Number(cape) || 0;
+  if (c < 300) return 0;
+  if (c < 1000) return 1;
+  if (c < 2000) return 2;
+  if (c < 3500) return 3;
+  return 4;
+}
+
+/**
+ * Calcula a pontuação do código meteorológico WMO (ww) para o risco de raios.
+ * - Sem código convectivo (0, 1, 2, 3, etc.): 0 pontos
+ * - 25 a 27, 51 a 65, 80 a 82 (Pancadas de chuva / nuvem convectiva): 1 ponto
+ * - 17, 29, 91 a 94 (Trovão ouvido / trovoada na última hora / leve): 3 pontos
+ * - 95, 97 (Trovoada ativa leve/moderada ou forte): 4 pontos
+ * - 96, 99 (Trovoada ativa com granizo): 5 pontos
+ *
+ * @param {number} code
+ * @returns {number}
+ */
+export function calculateWmoPoints(code) {
+  const c = Number(code) || 0;
+  if ([96, 99].includes(c)) return 5;
+  if ([95, 97].includes(c)) return 4;
+  if ([17, 29, 91, 92, 93, 94].includes(c)) return 3;
+  if ([25, 26, 27, 51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return 1;
+  return 0;
+}
+
+/**
+ * Calcula o bônus de exposição de varas de pesca de carbono (B_carbono).
+ * O carbono conduz eletricidade e o pescador é o ponto mais alto na praia (para-raios natural).
+ * No litoral tropical (ex: Nordeste), CAPE de 1000 a 1999 J/kg em dia de sol/céu limpo é
+ * rotineiro pela temperatura da água do mar (29.5°C) e mantido estável por inversão térmica dos alísios.
+ * Portanto, o bônus só é acionado se houver convecção/chuva real (P_WMO >= 1) OU
+ * se a energia acumulada atingir nível severo capaz de ruptura súbita (CAPE >= 2000 J/kg).
+ *
+ * @param {number} pCape
+ * @param {number} pWmo
+ * @param {number} cape
+ * @returns {number} 0 ou 1
+ */
+export function calculateCarbonBonus(pCape, pWmo, cape) {
+  return (pWmo >= 1 || (Number(cape) || 0) >= 2000) ? 1 : 0;
+}
+
+/**
+ * Calcula o score unificado de risco de raios para pesca com varas de carbono:
+ * Score = P_CAPE + P_WMO + B_carbono
+ *
+ * @param {number} cape
+ * @param {number} code
+ * @returns {{ score: number, pCape: number, pWmo: number, bCarbono: number }}
+ */
+export function calculateLightningRiskScore(cape, code) {
+  const pCape = calculateCapePoints(cape);
+  const pWmo = calculateWmoPoints(code);
+  const bCarbono = calculateCarbonBonus(pCape, pWmo, cape);
+  return {
+    score: pCape + pWmo + bCarbono,
+    pCape,
+    pWmo,
+    bCarbono
+  };
+}
+
+/**
+ * Avalia o Índice de Risco de Raios com base na fórmula de segurança:
+ * Score = P_CAPE + P_WMO + B_carbono
+ *
+ * Retorna os 4 cards visuais:
+ * - 'baixo': Score <= 2 -> Card Normal (como está no site)
+ * - 'medio': Score 3 a 4 -> Card Laranja com tag "Possibilidade isolada de raios"
+ * - 'alto': Score 5 a 7 ou WMO 95/97 -> Card Vermelho com alerta para varas de carbono
+ * - 'altissimo': Score >= 8 ou WMO 96/99 -> Card com Bordas Interditadas (Praia Interditada · Risco de Vida)
  *
  * @param {Object} window - Janela de pesca
  * @param {Object} weather - Dados meteorológicos do Open-Meteo
- * @returns {{ level: 'baixo'|'medio'|'alto'|'altissimo', label: 'Baixo'|'Médio'|'Alto'|'Altíssimo', tone: string, hasThunder: boolean, maxCape: number, maxProb: number }}
+ * @returns {{ level: 'baixo'|'medio'|'alto'|'altissimo', label: string, tone: string, hasThunder: boolean, isOrange: boolean, isInterdicted: boolean, maxCape: number, minCape: number, capeSamples: number[], maxProb: number, effectiveCode: number, pCape: number, pWmo: number, bCarbono: number, score: number }}
  */
 export function getLightningRiskIndex(window, weather) {
   if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
@@ -283,19 +363,35 @@ export function getLightningRiskIndex(window, weather) {
       if (hasParam) {
         if (paramVal === 'interditado' || paramVal === 'altissimo' || paramVal === 'extremo' || paramVal === 'critico' || Number(paramVal) >= 2400) {
           const c = Number(paramVal) >= 2400 ? Number(paramVal) : 2680;
-          return { level: 'altissimo', label: 'INTERDITADO · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96 };
+          const pCape = calculateCapePoints(c);
+          const pWmo = 5;
+          const bCarbono = 1;
+          const score = pCape + pWmo + bCarbono;
+          return { level: 'altissimo', label: 'INTERDITADO · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96, pCape, pWmo, bCarbono, score };
         }
         if (paramVal === 'laranja' || paramVal === 'medio' || paramVal === 'moderado' || (Number(paramVal) >= 310 && Number(paramVal) < 625)) {
           const c = Number(paramVal) >= 310 ? Number(paramVal) : 380;
-          return { level: 'medio', label: 'Possibilidade isolada de raios', tone: 'warning', hasThunder: false, isOrange: true, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.85), capeSamples: [Math.round(c * 0.85), c], maxProb: 40, effectiveCode: 51 };
+          const pCape = calculateCapePoints(c);
+          const pWmo = 1;
+          const bCarbono = 1;
+          const score = pCape + pWmo + bCarbono;
+          return { level: 'medio', label: 'Possibilidade isolada de raios', tone: 'warning', hasThunder: false, isOrange: true, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.85), capeSamples: [Math.round(c * 0.85), c], maxProb: 40, effectiveCode: 51, pCape, pWmo, bCarbono, score };
         }
         if (paramVal === 'baixo' || paramVal === 'seguro' || paramVal === 'normal' || (Number(paramVal) >= 0 && Number(paramVal) < 310)) {
           const c = Number(paramVal) >= 0 ? Number(paramVal) : 140;
-          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: c, minCape: c, capeSamples: [c], maxProb: 10, effectiveCode: 0 };
+          const pCape = calculateCapePoints(c);
+          const pWmo = 0;
+          const bCarbono = 0;
+          const score = pCape + pWmo + bCarbono;
+          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: c, minCape: c, capeSamples: [c], maxProb: 10, effectiveCode: 0, pCape, pWmo, bCarbono, score };
         }
         // Padrão de ?trovoada ou 'alto'/'vermelho' ou 625-2399
         const c = Number(paramVal) >= 625 ? Number(paramVal) : 850;
-        return { level: 'alto', label: 'ALTO - Risco de vida', tone: 'danger', hasThunder: true, isOrange: false, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.8), capeSamples: [Math.round(c * 0.8), c], maxProb: 75, effectiveCode: 95 };
+        const pCape = calculateCapePoints(c);
+        const pWmo = 4;
+        const bCarbono = 1;
+        const score = pCape + pWmo + bCarbono;
+        return { level: 'alto', label: 'ALTO - Risco de vida', tone: 'danger', hasThunder: true, isOrange: false, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.8), capeSamples: [Math.round(c * 0.8), c], maxProb: 75, effectiveCode: 95, pCape, pWmo, bCarbono, score };
       }
     } catch {}
   }
@@ -382,21 +478,18 @@ export function getLightningRiskIndex(window, weather) {
     if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
   }
 
-  const hasRain = windowSampleCount > 0 ? windowHasRain : (windowHasRain || dailyCode >= 51);
+  // Cálculo da pontuação unificada de segurança para pesca com varas de carbono:
+  // Score = P_CAPE + P_WMO + B_carbono
+  const pCape = calculateCapePoints(effectiveCape);
+  const pWmo = calculateWmoPoints(effectiveCode);
+  const bCarbono = calculateCarbonBonus(pCape, pWmo, effectiveCape);
+  const score = pCape + pWmo + bCarbono;
 
-  // Trava de Céu Limpo: em regiões tropicais (ex: Nordeste), o CAPE térmico do mar fica entre 800 e 1800 J/kg
-  // constantemente devido à água morna (29.5°C). Sem nuvem de tempestade ou chuva convectiva, não há raio.
-  const isConvectiveThunderstorm = [95, 96, 99].includes(effectiveCode) || [95, 96, 99].includes(nextDayCode);
-  const hasConvectiveRain = [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(effectiveCode) || (hasRain && effectiveProb >= 35);
-  const isClearSky = [0, 1, 2].includes(effectiveCode) && effectiveProb < 35 && !isConvectiveThunderstorm;
+  const isSevereThunderBlock = [96, 99].includes(effectiveCode) || [96, 99].includes(nextDayCode);
+  const isActiveThunderstorm = [95, 97].includes(effectiveCode) || [95, 97].includes(nextDayCode);
 
-  // 1. Nível 4: Trovoada com Granizo (WMO 99) OU Trovoada com CAPE Extremo (2400+ J/kg) -> Card com Bordas Interditadas
-  if (
-    effectiveCode === 99 ||
-    nextDayCode === 99 ||
-    (isConvectiveThunderstorm && effectiveCape >= 2400) ||
-    (!isClearSky && effectiveCape >= 2400 && hasConvectiveRain && effectiveProb >= 65)
-  ) {
+  // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99) -> Card com Bordas Interditadas
+  if (score >= 8 || isSevereThunderBlock) {
     return {
       level: 'altissimo',
       label: 'INTERDITADO · RISCO DE VIDA',
@@ -408,15 +501,16 @@ export function getLightningRiskIndex(window, weather) {
       minCape,
       capeSamples,
       maxProb: effectiveProb,
-      effectiveCode
+      effectiveCode,
+      pCape,
+      pWmo,
+      bCarbono,
+      score
     };
   }
 
-  // 2. Nível 3: Trovoada confirmada pelo modelo (WMO 95, 96) OU Chuva convectiva forte com CAPE >= 1200 J/kg -> Card Vermelho
-  if (
-    isConvectiveThunderstorm ||
-    (!isClearSky && effectiveCape >= 1200 && [81, 82, 63, 65].includes(effectiveCode) && effectiveProb >= 60)
-  ) {
+  // 2. Nível 3: Card Vermelho (Score entre 5 e 7 OU Trovoada Ativa WMO 95/97) -> Alerta de Risco para Varas de Carbono
+  if ((score >= 5 && score <= 7) || isActiveThunderstorm) {
     return {
       level: 'alto',
       label: 'ALTO - Risco de vida',
@@ -428,16 +522,16 @@ export function getLightningRiskIndex(window, weather) {
       minCape,
       capeSamples,
       maxProb: effectiveProb,
-      effectiveCode
+      effectiveCode,
+      pCape,
+      pWmo,
+      bCarbono,
+      score
     };
   }
 
-  // 3. Nível 2: Instabilidade e nuvens de chuva com CAPE >= 310 J/kg -> Card Laranja com tag "Possibilidade isolada de raios"
-  if (
-    !isClearSky &&
-    hasConvectiveRain &&
-    effectiveCape >= 310
-  ) {
+  // 3. Nível 2: Card Laranja (Score entre 3 e 4) -> Possibilidade isolada de raios
+  if (score >= 3 && score <= 4) {
     return {
       level: 'medio',
       label: 'Possibilidade isolada de raios',
@@ -449,11 +543,15 @@ export function getLightningRiskIndex(window, weather) {
       minCape,
       capeSamples,
       maxProb: effectiveProb,
-      effectiveCode
+      effectiveCode,
+      pCape,
+      pWmo,
+      bCarbono,
+      score
     };
   }
 
-  // 4. Nível 1: Céu Limpo (0, 1, 2) OU CAPE até 300 J/kg -> Card Normal (como está no site)
+  // 4. Nível 1: Card Normal (Score <= 2) -> Pesca liberada com monitoramento (como está no site)
   return {
     level: 'baixo',
     label: 'Baixo',
@@ -465,7 +563,11 @@ export function getLightningRiskIndex(window, weather) {
     minCape,
     capeSamples,
     maxProb: effectiveProb,
-    effectiveCode
+    effectiveCode,
+    pCape,
+    pWmo,
+    bCarbono,
+    score
   };
 }
 

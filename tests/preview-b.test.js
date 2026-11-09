@@ -1753,7 +1753,38 @@ test('Bússola Náutica e Alerta Crítico de Perigo de Trovoada com Varas de Car
 
 test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de Sizígia + Raios (Interior Vermelho & Borda Sizígia)', async () => {
   const { readFileSync } = await import('node:fs');
-  const { getLightningRiskIndex, checkWindowThunderstorm } = await import('../src/preview-b/model.js');
+  const {
+    getLightningRiskIndex,
+    checkWindowThunderstorm,
+    calculateCapePoints,
+    calculateWmoPoints,
+    calculateCarbonBonus,
+    calculateLightningRiskScore
+  } = await import('../src/preview-b/model.js');
+
+  // Validação das funções de pontuação individual da fórmula Score = P_CAPE + P_WMO + B_carbono
+  assert.equal(calculateCapePoints(150), 0);
+  assert.equal(calculateCapePoints(450), 1);
+  assert.equal(calculateCapePoints(1200), 2);
+  assert.equal(calculateCapePoints(2600), 3);
+  assert.equal(calculateCapePoints(3800), 4);
+
+  assert.equal(calculateWmoPoints(0), 0); // Céu limpo
+  assert.equal(calculateWmoPoints(81), 1); // Pancadas de chuva
+  assert.equal(calculateWmoPoints(91), 3); // Trovoada leve / recente
+  assert.equal(calculateWmoPoints(95), 4); // Trovoada ativa
+  assert.equal(calculateWmoPoints(99), 5); // Trovoada ativa com granizo
+
+  // Bônus de carbono: ativado com chuva convectiva (pWmo >= 1) ou CAPE extremo (>= 2000 J/kg)
+  assert.equal(calculateCarbonBonus(2, 0, 1400), 0); // Céu limpo tropical com CAPE 1400 -> bônus zero (sem falso alarme)
+  assert.equal(calculateCarbonBonus(1, 1, 400), 1);  // Chuva convectiva com CAPE 400 -> bônus 1
+  assert.equal(calculateCarbonBonus(3, 0, 2200), 1); // CAPE 2200 (severo) mesmo céu limpo -> bônus 1
+
+  const calcScore = calculateLightningRiskScore(1200, 81);
+  assert.equal(calcScore.pCape, 2);
+  assert.equal(calcScore.pWmo, 1);
+  assert.equal(calcScore.bCarbono, 1);
+  assert.equal(calcScore.score, 4);
 
   const dummyWindow = {
     start: '2026-11-02T14:00',
