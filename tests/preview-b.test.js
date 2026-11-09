@@ -2166,6 +2166,25 @@ test('Exclusão de conta LGPD/S3, Votação diária de sargaço e Ranking mensal
   assert.equal(voteRes2.agreed, 0);
   assert.equal(voteRes2.disagreed, 1);
   assert.equal(voteRes2.voters['test-fisher-1'], 'disagree');
+  assert.equal(voteRes2.action, 'saved');
+
+  // Clicar novamente no mesmo botão (disagree) remove o voto computado (toggle off / desfaz)
+  const voteRes3 = saveLocalSargassumVote('bessa-jp', mockDate, 'disagree', 'test-fisher-1');
+  assert.equal(voteRes3.agreed, 0);
+  assert.equal(voteRes3.disagreed, 0);
+  assert.equal(voteRes3.voters['test-fisher-1'], undefined);
+  assert.equal(voteRes3.action, 'removed');
+
+  // Vota novamente em agree e cancela em seguida
+  const voteRes4 = saveLocalSargassumVote('bessa-jp', mockDate, 'agree', 'test-fisher-1');
+  assert.equal(voteRes4.agreed, 1);
+  assert.equal(voteRes4.voters['test-fisher-1'], 'agree');
+  assert.equal(voteRes4.action, 'saved');
+
+  const voteRes5 = saveLocalSargassumVote('bessa-jp', mockDate, 'agree', 'test-fisher-1');
+  assert.equal(voteRes5.agreed, 0);
+  assert.equal(voteRes5.voters['test-fisher-1'], undefined);
+  assert.equal(voteRes5.action, 'removed');
 });
 
 test('Google Perspective API popup responsivo, bloqueio de PRO com contagem de dias e exclusão de ranking geral acumulado', async () => {

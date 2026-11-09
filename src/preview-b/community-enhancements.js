@@ -6351,16 +6351,30 @@ export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = nul
       voterId = 'visitor_' + (visitorId || 'guest');
     }
 
-    const previousVoteRaw = dateMap.voters ? dateMap.voters[voterId] : null;
+    if (!dateMap.voters) dateMap.voters = {};
+    const previousVoteRaw = dateMap.voters[voterId];
     const previousVote = typeof previousVoteRaw === 'object' ? previousVoteRaw?.type : previousVoteRaw;
-    if (previousVote === voteType) return dateMap;
 
+    // Se clicar no mesmo botão já computado, cancela e remove o voto (toggle off para corrigir clique errado)
+    if (previousVote === voteType) {
+      if (previousVote === 'agree') dateMap.agreed = Math.max(0, (dateMap.agreed || 1) - 1);
+      if (previousVote === 'disagree') dateMap.disagreed = Math.max(0, (dateMap.disagreed || 1) - 1);
+      delete dateMap.voters[voterId];
+
+      locMap[dateStr] = dateMap;
+      map[locKey] = locMap;
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
+      }
+      return { ...dateMap, action: 'removed' };
+    }
+
+    // Se estava alternando o voto (ex: de agree para disagree)
     if (previousVote) {
       if (previousVote === 'agree') dateMap.agreed = Math.max(0, (dateMap.agreed || 1) - 1);
       if (previousVote === 'disagree') dateMap.disagreed = Math.max(0, (dateMap.disagreed || 1) - 1);
     }
 
-    if (!dateMap.voters) dateMap.voters = {};
     if (voteType === 'agree') dateMap.agreed = (dateMap.agreed || 0) + 1;
     if (voteType === 'disagree') dateMap.disagreed = (dateMap.disagreed || 0) + 1;
     dateMap.voters[voterId] = voteType;
@@ -6370,7 +6384,7 @@ export function saveLocalSargassumVote(locationKey, dateStr, voteType, uid = nul
     if (typeof localStorage !== 'undefined' && localStorage) {
       localStorage.setItem(STORAGE_SARGASSUM_VOTES_KEY, JSON.stringify(map));
     }
-    return dateMap;
+    return { ...dateMap, action: 'saved' };
   } catch {
     return { agreed: 0, disagreed: 0, voters: {} };
   }
@@ -6592,20 +6606,28 @@ export function initSargassumVoting() {
     const voterId = uid || ('visitor_' + visitorId);
     const voterName = auth?.currentUser?.displayName || (uid ? 'Pescador' : 'Visitante');
 
-    // 1. Salva localmente para feedback instantâneo
-    saveLocalSargassumVote(locKey, todayStr, type, voterId);
+    // 1. Salva localmente para feedback instantâneo (com suporte a remoção ao clicar de novo)
+    const result = saveLocalSargassumVote(locKey, todayStr, type, voterId);
     renderSargassumVoting(todayStr, locKey);
 
     // 2. Persiste no Firebase Realtime Database
     try {
-      if (database && typeof set === 'function') {
+      if (database) {
         const voterRef = ref(database, `mareCerta/sargassumVotes/${locKey}/${todayStr}/voters/${voterId}`);
-        await set(voterRef, {
-          type,
-          uid: uid || null,
-          displayName: voterName,
-          votedAt: Date.now()
-        });
+        if (result && result.action === 'removed') {
+          if (typeof remove === 'function') {
+            await remove(voterRef);
+          } else if (typeof set === 'function') {
+            await set(voterRef, null);
+          }
+        } else if (typeof set === 'function') {
+          await set(voterRef, {
+            type,
+            uid: uid || null,
+            displayName: voterName,
+            votedAt: Date.now()
+          });
+        }
       }
     } catch (e) {
       console.warn('Erro ao salvar voto no Firebase:', e);
