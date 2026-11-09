@@ -388,8 +388,8 @@ export function getLightningRiskIndex(window, weather) {
   if (
     [95, 96].includes(effectiveCode) ||
     [95, 96].includes(nextDayCode) ||
-    (effectiveCape >= 1400 && effectiveProb >= 60 && hasRain) ||
-    (effectiveCape >= 1800 && effectiveProb >= 40)
+    (hasRain && effectiveCape >= 1200 && effectiveProb >= 65) ||
+    (effectiveCode >= 80 && effectiveCape >= 1600 && effectiveProb >= 40)
   ) {
     return {
       level: 'alto',
@@ -450,8 +450,8 @@ export function getPreWindowCautionAlert(window, weather) {
   const startEpoch = Date.parse(`${startStr}:00Z`);
   if (!Number.isFinite(startEpoch)) return null;
 
-  // Analisa as 2 horas que antecedem o início da janela
-  const preStartEpoch = startEpoch - (2 * 3600 * 1000);
+  // Analisa as 2 a 3 horas que antecedem o início da janela (chegada e montagem na praia)
+  const preStartEpoch = startEpoch - (3 * 3600 * 1000);
   const times = weather.hourly.time || [];
   const codes = weather.hourly.weather_code || [];
   const capes = weather.hourly.cape || [];
@@ -460,6 +460,7 @@ export function getPreWindowCautionAlert(window, weather) {
   let maxCape = 0;
   let maxProb = 0;
   let maxCode = 0;
+  let hasPreRain = false;
   let peakTimeStr = null;
 
   for (let i = 0; i < times.length; i++) {
@@ -470,6 +471,7 @@ export function getPreWindowCautionAlert(window, weather) {
       const cape = capes[i] || 0;
       const prob = probs[i] || 0;
       if (c > maxCode) maxCode = c;
+      if (c >= 51) hasPreRain = true;
       if (cape > maxCape) {
         maxCape = cape;
         peakTimeStr = t.slice(11, 16);
@@ -479,7 +481,11 @@ export function getPreWindowCautionAlert(window, weather) {
   }
 
   const isThunderCode = [95, 96, 99].includes(maxCode);
-  const isSevereCape = maxCape >= 1600 || (maxCape >= 1350 && maxProb >= 45);
+  const isSevereCape = hasPreRain && (
+    maxCape >= 1600 ||
+    (maxCode >= 53 && maxCape >= 1250 && maxProb >= 40) ||
+    (maxCape >= 1350 && maxProb >= 45 && maxCode >= 53)
+  );
 
   if (isThunderCode || isSevereCape) {
     const timeLabel = peakTimeStr ? `às ${peakTimeStr}` : 'pouco antes da maré';
