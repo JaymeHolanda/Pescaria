@@ -1944,6 +1944,17 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
   assert.equal(geoTambau.facingDeg, 90);
   assert.match(geoTambau.facingShort, /Leste/i);
 
+  // Garante que "Paraíba" não dispara falso positivo de Pará (Costa Norte/35°)
+  const joaoPessoaFull = { name: 'João Pessoa', admin1: 'Paraíba, Brasil', latitude: -7.115, longitude: -34.8631 };
+  const geoJP = resolveCoastOrientation(joaoPessoaFull);
+  assert.equal(geoJP.facingDeg, 90);
+  assert.match(geoJP.facingShort, /Leste/i);
+
+  const copacabana = { name: 'Copacabana', admin1: 'Rio de Janeiro, RJ', latitude: -22.97, longitude: -43.18 };
+  const geoCopa = resolveCoastOrientation(copacabana);
+  assert.equal(geoCopa.facingDeg, 145);
+  assert.match(geoCopa.facingShort, /Sul/i);
+
   const fortaleza = { name: 'Praia de Iracema', admin1: 'Fortaleza, CE', latitude: -3.7172, longitude: -38.5434 };
   const geoFortaleza = resolveCoastOrientation(fortaleza);
   assert.equal(geoFortaleza.facingDeg, 35);
@@ -1998,6 +2009,24 @@ test('Índice de Sargaço Dinâmico: Sazonalidade, Orientação Geográfica e Ve
     highTideLevel: 2.32
   });
   assert.equal(resVeraoSizigia.level, 'Alto');
+
+  // - Cenário Rio de Janeiro (RJ no Verão/Novembro): vento maral traz algas e não fica 100% Inexistente
+  const resRJMaral = calculateSargassumIndex({
+    date: '2026-11-13',
+    location: copacabana,
+    windSpeed: 16,
+    windDirection: 135 // SE maral
+  });
+  assert.equal(resRJMaral.level, 'Moderado');
+  assert.equal(resRJMaral.windRegime, 'maral');
+
+  const resRJForte = calculateSargassumIndex({
+    date: '2026-11-13',
+    location: copacabana,
+    windSpeed: 22,
+    windDirection: 180 // Sul forte
+  });
+  assert.equal(resRJForte.level, 'Alto');
 
   // 3. Cruzamento da Equação: Cenário 2 - Probabilidade BAIXA (Vento Terral mesmo em mês de alta floração)
   const resBaixa = calculateSargassumIndex({
