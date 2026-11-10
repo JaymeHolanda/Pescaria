@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=a40b68e0dd91';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=0ccb4e34e057';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=e2b75e68ead6';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=42ff96db55f6';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -613,12 +613,12 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
       // 4. Card Vermelho com Bordas Interditadas (2400+ J/kg)
       lightningHtml = `
         <div class="window-lightning-row">
-          <span class="tag-interditado-badge"><span aria-hidden="true">⛔</span> PRAIA INTERDITADA · RISCO DE VIDA</span>
+          <span class="tag-interditado-badge"><span aria-hidden="true">⛔</span> PESCA INTERDITADA · RISCO DE VIDA</span>
           <span class="cape-pill-metric">⚡ ${lightningRisk.maxCape} J/kg</span>
         </div>`;
       dangerAlert = `
         <div class="danger-box-interditado" role="alert">
-          <p class="danger-alert-desc"><b class="danger-alert-title">⛔ RISCO EXTREMO À VIDA:</b> Praia e varas são para-raios naturais. Evacue a orla imediatamente.</p>
+          <p class="danger-alert-desc"><b class="danger-alert-title">⛔ RISCO EXTREMO À VIDA:</b> ${isFreshwater ? 'Varas de pesca e margens são para-raios naturais. Saia da água ou da margem imediatamente.' : 'Praia e varas são para-raios naturais. Evacue a orla imediatamente.'}</p>
         </div>`;
     } else if (hasThunder) {
       // 3. Card Vermelho (625 - 2399 J/kg)

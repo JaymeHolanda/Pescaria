@@ -164,10 +164,10 @@ O bônus mede o aumento crítico de risco provocado pelo uso de varas de pesca e
 | 🟢 **1. Card Normal** | $\text{Score} \le 2$ e nenhum código WMO $\in [17, 29, 91\dots99]$ | $CAPE\text{ 400 (1)} + WMO\text{ 0 (0)} + B\text{ 0} = \mathbf{1}$ | **Pesca liberada com monitoramento:** Condições favoráveis e seguras. |
 | 🟠 **2. Isolada de Raios** | $\text{Score } 3\text{ a }4$ | $CAPE\text{ 1200 (2)} + WMO\text{ 81 (1)} + B\text{ 1} = \mathbf{4}$ | **Pesca com atenção redobrada:** Se o céu fechar no mar ou ouvir trovão, recolher as varas imediatamente. |
 | 🔴 **3. Índice de Raios Alto** | $\text{Score } 5\text{ a }7$, **ou** WMO ativo $\in [95, 97]$ | $CAPE\text{ 2400 (3)} + WMO\text{ 91 (3)} + B\text{ 1} = \mathbf{7}$ | **Pesca NÃO recomendada — Risco de vida:** Recolha as varas de carbono da areia, coloque-as deitadas horizontalmente e procure abrigo coberto e fechado. |
-| ⛔ **4. Praia Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO EXTREMO À VIDA:** Evacue a orla imediatamente. Não permaneça na areia nem embaixo de barracas ou coqueiros. |
+| ⛔ **4. Pesca Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO EXTREMO À VIDA:** Evacue o local imediatamente (orla, represa ou margem de rio). Não permaneça ao ar livre nem embaixo de árvores ou tendas. |
 
 #### Regras de Bloqueio Imediato:
-* Se $WMO \in [96, 99]$ (trovoada ativa severa com granizo), o card é forçado imediatamente para **Praia Interditada**, independentemente de qualquer outro fator.
+* Se $WMO \in [96, 99]$ (trovoada ativa severa com granizo), o card é forçado imediatamente para **Pesca Interditada**, independentemente de qualquer outro fator.
 * Se $WMO \in [95, 97]$ (trovoada ativa confirmada), o card é forçado no mínimo para **Card Vermelho (Alto)**.
 
 ---

@@ -1841,7 +1841,8 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   };
   const riskAltissimo = getLightningRiskIndex(dummyWindow, weatherAltissimo);
   assert.equal(riskAltissimo.level, 'altissimo');
-  assert.match(riskAltissimo.label, /Altíssimo|INTERDITADO|RISCO DE VIDA/i);
+  assert.match(riskAltissimo.label, /PESCA INTERDITADA/i);
+  assert.match(riskAltissimo.label, /RISCO DE VIDA/i);
   assert.equal(riskAltissimo.hasThunder, true);
   assert.equal(riskAltissimo.isInterdicted, true);
 

@@ -78,10 +78,10 @@ $$\text{Bônus } B\_carbono = \begin{cases} +1, & \text{se } P\_WMO \ge 1 \text{
 | 🟢 **1c. Card Normal (Energia Bloqueada)** | $\|CIN\| > 50\text{ J/kg}$ com CAPE alto ($\ge 800$) | $CAPE\text{ 1550} + CIN\text{ 75} = \text{Score } \mathbf{0}$ | **Card Normal com chip 👁️ ⚡ Observação (sem J/kg):** *"Energia bloqueada (\|CIN\| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche."* |
 | 🟠 **2. Isolada de Raios** | $\text{Score } 3\text{ a }4$ (desbloqueado com $\|CIN\| \le 50$) | $CAPE\text{ 1200 (2)} + WMO\text{ 81 (1)} + B\text{ 1} = \mathbf{4}$ | **Pesca com atenção redobrada:** Card laranja neon com tag `⚡ Possibilidade isolada de raios` e métrica `⚡ [CAPE] J/kg`. Se fechar o tempo ou ouvir trovão, recolher as varas. |
 | 🔴 **3. Índice de Raios Alto** | $\text{Score } 5\text{ a }7$, **ou** WMO ativo $\in [95, 97]$ | $CAPE\text{ 1400 (2)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{7}$ | **Pesca NÃO recomendada — Risco de vida:** Card vermelho com alerta explícito: *"Perigo com varas de carbono: Atraem raios na areia. Recolha o equipamento e procure abrigo."* |
-| ⛔ **4. Praia Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO CRÍTICO À VIDA:** Borda zebrada hazard (amarela/preta com animação contínua), tag `⛔ PRAIA INTERDITADA · RISCO DE VIDA`. Evacuação imediata da orla. |
+| ⛔ **4. Pesca Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO CRÍTICO À VIDA:** Borda zebrada hazard (amarela/preta com animação contínua), tag `⛔ PESCA INTERDITADA · RISCO DE VIDA`. Evacuação imediata do local (praia, rio ou represa). |
 
 ### Regras de Bloqueio Imediato:
-1. Códigos WMO de trovoada severa com granizo ($96, 99$) forçam **Praia Interditada** imediatamente.
+1. Códigos WMO de trovoada severa com granizo ($96, 99$) forçam **Pesca Interditada** imediatamente.
 2. Códigos WMO de trovoada ativa ($95, 97$) forçam no mínimo **Card Vermelho (Alto)**.
 
 ---
@@ -162,7 +162,7 @@ export function getLightningRiskIndex(window, weather) {
           const pWmo = 5;
           const bCarbono = 1;
           const score = pCape + pWmo + bCarbono;
-          return { level: 'altissimo', label: 'INTERDITADO · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96, pCape, pWmo, bCarbono, score };
+          return { level: 'altissimo', label: 'PESCA INTERDITADA · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96, pCape, pWmo, bCarbono, score };
         }
         if (paramVal === 'laranja' || paramVal === 'medio' || paramVal === 'moderado' || (Number(paramVal) >= 310 && Number(paramVal) < 625)) {
           const c = Number(paramVal) >= 310 ? Number(paramVal) : 380;
@@ -271,11 +271,11 @@ export function getLightningRiskIndex(window, weather) {
   const isSevereThunderBlock = [96, 99].includes(effectiveCode) || [96, 99].includes(nextDayCode);
   const isActiveThunderstorm = [95, 97].includes(effectiveCode) || [95, 97].includes(nextDayCode);
 
-  // 1. Nível 4: Praia Interditada (Score >= 8 OU WMO 96/99)
+  // 1. Nível 4: Pesca Interditada (Score >= 8 OU WMO 96/99)
   if (score >= 8 || isSevereThunderBlock) {
     return {
       level: 'altissimo',
-      label: 'INTERDITADO · RISCO DE VIDA',
+      label: 'PESCA INTERDITADA · RISCO DE VIDA',
       tone: 'extreme',
       hasThunder: true,
       isOrange: false,

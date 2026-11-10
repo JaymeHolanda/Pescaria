@@ -371,7 +371,7 @@ export function calculateLightningRiskScore(cape, code, cin = null) {
  * - |CIN| > 50 J/kg com CAPE alto -> Card Normal (Verde/Azul) com chip 👁️ ⚡ Energia bloqueada (sem J/kg)
  * - Instabilidade real desbloqueada (|CIN| <= 50, WMO 61+, 80+) -> Card Laranja (Possibilidade isolada de raios)
  * - Trovoada ativa (WMO 95/97) -> Card Vermelho (ALTO - Risco de vida)
- * - Trovoada severa ou granizo (WMO 96/99 ou CAPE >= 2500) -> Card Zebrado (PRAIA INTERDITADA)
+ * - Trovoada severa ou granizo (WMO 96/99 ou CAPE >= 2500) -> Card Zebrado (PESCA INTERDITADA)
  *
  * @param {Object} window - Janela de pesca
  * @param {Object} weather - Dados meteorológicos do Open-Meteo
@@ -443,7 +443,7 @@ export function getLightningRiskIndex(window, weather) {
           const score = pCape + pWmo + bCarbono;
           return {
             level: 'altissimo',
-            label: 'INTERDITADO · RISCO DE VIDA',
+            label: 'PESCA INTERDITADA · RISCO DE VIDA',
             tone: 'extreme',
             hasThunder: true,
             isOrange: false,
@@ -670,7 +670,7 @@ export function getLightningRiskIndex(window, weather) {
   const isDrizzleShallow = [51, 53, 55].includes(effectiveCode);
   const isCappedEnergy = effectiveCin !== null && effectiveCin > 50 && effectiveCape >= 800 && !isActiveThunderstorm && !isSevereThunderBlock;
 
-  // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99)
+  // 1. Nível 4: Pesca Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99)
   if (isSevereThunderBlock || (effectiveCape >= 2500 && (effectiveCin === null || effectiveCin <= 100))) {
     const pCape = calculateCapePoints(effectiveCape);
     const pWmo = calculateWmoPoints(effectiveCode) || 4;
@@ -678,7 +678,7 @@ export function getLightningRiskIndex(window, weather) {
     const score = pCape + pWmo + bCarbono;
     return {
       level: 'altissimo',
-      label: 'INTERDITADO · RISCO DE VIDA',
+      label: 'PESCA INTERDITADA · RISCO DE VIDA',
       tone: 'extreme',
       hasThunder: true,
       isOrange: false,
