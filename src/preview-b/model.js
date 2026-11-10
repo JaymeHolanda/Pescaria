@@ -340,7 +340,7 @@ export function calculateLightningRiskScore(cape, code, cin = null) {
   const capeVal = Number(cape) || 0;
   const cinVal = cin !== null && Number.isFinite(Number(cin)) ? Math.abs(Number(cin)) : null;
 
-  if ([51, 53, 55].includes(c)) {
+  if ([51, 53, 55].includes(c) && capeVal < 1200) {
     return { score: 0, pCape: 0, pWmo: 0, bCarbono: 0, blockedReason: 'shallow_convection' };
   }
 
@@ -349,7 +349,7 @@ export function calculateLightningRiskScore(cape, code, cin = null) {
   }
 
   const pCape = calculateCapePoints(capeVal);
-  const pWmo = calculateWmoPoints(c);
+  const pWmo = calculateWmoPoints(c) || ([51, 53, 55].includes(c) ? 1 : 0);
   const bCarbono = calculateCarbonBonus(pCape, pWmo, capeVal);
   return {
     score: pCape + pWmo + bCarbono,
@@ -389,12 +389,12 @@ export function getLightningRiskIndex(window, weather) {
             isInterdicted: false,
             isObservation: true,
             observationType: 'shallow_convection',
-            observationIcon: '👁️',
-            observationText: 'Convecção rasa (garoa passageira). Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+            observationIcon: '🌦️',
+            observationText: 'Convecção rasa: Garoa passageira. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.',
             showCapeMetric: false,
-            maxCape: 1460,
-            minCape: 1130,
-            capeSamples: [1130, 1460],
+            maxCape: 600,
+            minCape: 450,
+            capeSamples: [450, 600],
             effectiveCin: 10,
             maxProb: 40,
             effectiveCode: 51,
@@ -414,8 +414,8 @@ export function getLightningRiskIndex(window, weather) {
             isInterdicted: false,
             isObservation: true,
             observationType: 'capped_energy',
-            observationIcon: '👁️ ⚡',
-            observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+            observationIcon: '⛅ ⚡',
+            observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.',
             showCapeMetric: false,
             maxCape: 1550,
             minCape: 1450,
@@ -578,6 +578,7 @@ export function getLightningRiskIndex(window, weather) {
   const capes = weather.hourly?.cape || [];
   const cins = weather.hourly?.convective_inhibition || weather.hourly?.cin || [];
   const probs = weather.hourly?.precipitation_probability || [];
+  const precips = weather.hourly?.precipitation || [];
 
   const capeSamples = [];
   const cinSamples = [];
@@ -585,6 +586,7 @@ export function getLightningRiskIndex(window, weather) {
   let windowMinCape = Infinity;
   let windowMaxProb = 0;
   let windowMaxCode = 0;
+  let windowMaxPrecip = 0;
   let windowHasRain = false;
   let windowSampleCount = 0;
 
@@ -605,6 +607,7 @@ export function getLightningRiskIndex(window, weather) {
         cinSamples.push(Math.abs(Math.round(cins[i])));
       }
       if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
+      if (Number.isFinite(precips[i]) && precips[i] > windowMaxPrecip) windowMaxPrecip = precips[i];
     }
   }
 
@@ -633,6 +636,7 @@ export function getLightningRiskIndex(window, weather) {
           cinSamples.push(Math.abs(Math.round(cins[i])));
         }
         if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
+        if (Number.isFinite(precips[i]) && precips[i] > windowMaxPrecip) windowMaxPrecip = precips[i];
       }
     }
   }
@@ -652,7 +656,11 @@ export function getLightningRiskIndex(window, weather) {
 
   const isSevereThunderBlock = [96, 99].includes(effectiveCode) || [96, 99].includes(nextDayCode);
   const isActiveThunderstorm = [95, 97].includes(effectiveCode) || [95, 97].includes(nextDayCode);
-  const isDrizzleShallow = [51, 53, 55].includes(effectiveCode);
+
+  // Convecção Rasa (Garoa/Chuvisco) é genuinamente inofensiva se CAPE for moderado (< 1200 J/kg) e chuva fraca (< 0.8 mm).
+  // Se CAPE >= 1200 J/kg ou chuva >= 0.8 mm, há energia/convecção profunda (como trovoadas com raios previstas nos modelos),
+  // e o score não é zerado, gerando o Card Laranja ou Vermelho apropriado.
+  const isDrizzleShallow = [51, 53, 55].includes(effectiveCode) && effectiveCape < 1200 && windowMaxPrecip < 0.8;
   const isCappedEnergy = effectiveCin !== null && effectiveCin > 50 && effectiveCape >= 800 && !isActiveThunderstorm && !isSevereThunderBlock;
 
   // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99)
@@ -711,7 +719,7 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 3. Regra Física Mandatória 1: Convecção Rasa / Garoa / Chuvisco (WMO 51, 53, 55)
+  // 3. Regra Física Mandatória 1: Convecção Rasa / Garoa / Chuvisco (WMO 51, 53, 55 com CAPE < 1200 e chuva fraca)
   // Fisicamente incompatível com raios (nuvem quente < 2000m sem gelo). Card Normal com observação, sem J/kg.
   if (isDrizzleShallow) {
     return {
@@ -723,8 +731,8 @@ export function getLightningRiskIndex(window, weather) {
       isInterdicted: false,
       isObservation: true,
       observationType: 'shallow_convection',
-      observationIcon: '👁️',
-      observationText: 'Convecção rasa (garoa passageira). Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+      observationIcon: '🌦️',
+      observationText: 'Convecção rasa: Garoa passageira. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.',
       showCapeMetric: false,
       maxCape: effectiveCape,
       minCape,
@@ -751,8 +759,8 @@ export function getLightningRiskIndex(window, weather) {
       isInterdicted: false,
       isObservation: true,
       observationType: 'capped_energy',
-      observationIcon: '👁️ ⚡',
-      observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+      observationIcon: '⛅ ⚡',
+      observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.',
       showCapeMetric: false,
       maxCape: effectiveCape,
       minCape,
@@ -768,9 +776,9 @@ export function getLightningRiskIndex(window, weather) {
   }
 
   // 5. Instabilidade Real Desbloqueada (Score P_CAPE + P_WMO + B_carbono)
-  // Ocorre quando não há bloqueio de CIN (|CIN| <= 50 ou ausente) e há convecção real (WMO 61+, 80+)
+  // Ocorre quando não há bloqueio de CIN (|CIN| <= 50 ou ausente) e há convecção real (WMO 61+, 80+ ou WMO 51 com CAPE >= 1200)
   const pCape = calculateCapePoints(effectiveCape);
-  const pWmo = calculateWmoPoints(effectiveCode);
+  const pWmo = calculateWmoPoints(effectiveCode) || ([51, 53, 55].includes(effectiveCode) && (effectiveCape >= 1200 || windowMaxPrecip >= 0.8) ? 1 : 0);
   const bCarbono = calculateCarbonBonus(pCape, pWmo, effectiveCape);
   const score = pCape + pWmo + bCarbono;
 

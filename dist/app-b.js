@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=a40b68e0dd91';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=0ccb4e34e057';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=15c602ebd91e';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=16d26cdb08d9';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -640,19 +640,25 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
           <p class="caution-orange-desc">Instabilidade moderada (${lightningRisk.maxCape} J/kg). Observe se há nuvens escuras no mar.</p>
         </div>`;
     } else if (lightningRisk.isObservation) {
-      // 1b. Card Normal (Verde/Azul) com Observação Preventiva (Convecção Rasa ou Energia Bloqueada)
-      // Conforme especificado: sem exibição numérica de J/kg para evitar alarmismo
-      const icon = lightningRisk.observationIcon || '👁️';
-      const text = lightningRisk.observationText || 'Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.';
+      // 1b. Card Normal (Verde/Azul) com Tarja Preventiva de Alto Contraste (Convecção Rasa ou Energia Bloqueada)
+      // Tag "Observação" removida da parte superior conforme instrução, preservando o layout nativo do card.
+      // Apenas a tarja de observação é exibida com alto contraste, mantendo o texto 'Convecção rasa' e ícone '🌦️'.
       const isCapped = lightningRisk.observationType === 'capped_energy';
+      const icon = isCapped ? '⛅ ⚡' : '🌦️';
+      const title = isCapped ? 'Energia bloqueada:' : 'Convecção rasa:';
+      const desc = isCapped
+        ? 'Nuvens contidas pela brisa (|CIN| > 50 J/kg). Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.'
+        : 'Garoa passageira. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.';
 
-      lightningHtml = `
-        <div class="window-lightning-row">
-          <span class="window-observation-chip${isCapped ? ' is-capped' : ''}"><span aria-hidden="true">${icon}</span> Observação</span>
-        </div>`;
+      syncHtml = isFreshwater
+        ? '<span class="window-solunar-chip">🌟 Pico Solunar Maior</span>'
+        : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>');
+
+      lightningHtml = '';
+
       dangerAlert = `
         <div class="window-observation-box" role="status">
-          <p class="observation-desc"><span aria-hidden="true">${icon}</span> ${text}</p>
+          <p class="observation-desc"><span aria-hidden="true">${icon}</span> <b>${title}</b> ${desc}</p>
         </div>`;
     } else {
       // 1a. Card Normal Estável (0 - 300 J/kg) - como está no site!
