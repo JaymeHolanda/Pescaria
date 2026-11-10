@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="wireMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="35%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#f8fafc" />
+      <stop offset="70%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="brassSwivel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f" />
+      <stop offset="40%" stop-color="#d97706" />
+      <stop offset="70%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+    <filter id="shadowWire" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowWire)" transform="translate(15, 20)">
+    <!-- Swivel at Left (Girador de Rolamento) -->
+    <circle cx="35" cy="100" r="12" fill="none" stroke="url(#brassSwivel)" stroke-width="6" />
+    <circle cx="35" cy="100" r="6" fill="#ffffff" />
+    <rect x="42" y="94" width="16" height="12" rx="3" fill="url(#brassSwivel)" />
+    <rect x="58" y="96" width="10" height="8" rx="2" fill="url(#wireMetal)" />
+    
+    <!-- Crimp Sleeve 1 (Luva Prensada) -->
+    <rect x="70" y="93" width="22" height="14" rx="3" fill="url(#wireMetal)" stroke="#334155" stroke-width="1.5" />
+    <line x1="77" y1="94" x2="77" y2="106" stroke="#475569" stroke-width="1.5" />
+    <line x1="84" y1="94" x2="84" y2="106" stroke="#475569" stroke-width="1.5" />
+
+    <!-- Stranded Steel Wire Cable (Cabo Trançado de Aço Inox) -->
+    <path d="M 92 100 
+             C 120 70, 160 135, 195 95 
+             C 215 72, 235 125, 255 100" 
+          fill="none" stroke="url(#wireMetal)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="3,1" />
+    <path d="M 92 100 
+             C 120 70, 160 135, 195 95 
+             C 215 72, 235 125, 255 100" 
+          fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.75" />
+
+    <!-- Crimp Sleeve 2 (Luva Direita) -->
+    <rect x="252" y="93" width="22" height="14" rx="3" fill="url(#wireMetal)" stroke="#334155" stroke-width="1.5" />
+    <line x1="259" y1="94" x2="259" y2="106" stroke="#475569" stroke-width="1.5" />
+    <line x1="266" y1="94" x2="266" y2="106" stroke="#475569" stroke-width="1.5" />
+
+    <!-- Snap Lock / Grampo de Engate Rápido na Ponta -->
+    <path d="M 274 100 L 290 100 C 298 100, 302 90, 296 82 C 290 75, 280 88, 280 100 L 280 114 C 280 122, 292 122, 292 112" 
+          fill="none" stroke="url(#wireMetal)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <!-- Coiled wire accent for realistic leader look -->
+    <circle cx="160" cy="165" r="32" fill="none" stroke="url(#wireMetal)" stroke-width="4" stroke-dasharray="8,2" opacity="0.4" />
+  </g>
+</svg>

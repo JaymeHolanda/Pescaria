@@ -8360,7 +8360,8 @@ a.profile-social-pill:hover {
 
 /* Card individual */
 .sinker-card,
-.hook-card {
+.hook-card,
+.line-card {
   flex: 0 0 270px;
   scroll-snap-align: start;
   background: linear-gradient(175deg, rgba(16, 42, 67, 0.9) 0%, rgba(10, 25, 41, 0.95) 100%);
@@ -8375,7 +8376,8 @@ a.profile-social-pill:hover {
 }
 @media (hover: hover) and (pointer: fine) {
   .sinker-card:hover,
-  .hook-card:hover {
+  .hook-card:hover,
+  .line-card:hover {
     border-color: #38bdf8;
     transform: translateY(-4px);
     box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
@@ -8383,7 +8385,8 @@ a.profile-social-pill:hover {
 }
 @media (max-width: 640px) {
   .sinker-card,
-  .hook-card {
+  .hook-card,
+  .line-card {
     flex: 0 0 82vw;
     max-width: 290px;
   }
@@ -8437,7 +8440,8 @@ a.profile-social-pill:hover {
 }
 @media (hover: hover) and (pointer: fine) {
   .sinker-card:hover .sinker-img-wrap img,
-  .hook-card:hover .hook-img-wrap img {
+  .hook-card:hover .hook-img-wrap img,
+  .line-card:hover .sinker-img-wrap img {
     transform: scale(1.08);
   }
 }
@@ -8477,6 +8481,41 @@ a.profile-social-pill:hover {
   color: #e2e8f0;
   font-weight: 500;
   line-height: 1.4;
+  margin: 0;
+}
+
+/* Bloco de Vantagens e Desvantagens para Linhas */
+.line-tradeoffs-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: rgba(15, 23, 42, 0.65);
+  border-radius: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.tradeoff-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tradeoff-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tradeoff-row.is-pro .tradeoff-tag {
+  color: #34d399;
+}
+.tradeoff-row.is-con .tradeoff-tag {
+  color: #fbbf24;
+}
+.tradeoff-text {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #cbd5e1;
   margin: 0;
 }
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="fluorRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="40%" stop-color="#94a3b8" />
+      <stop offset="70%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+    <linearGradient id="fluorLine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="20%" stop-color="#e2e8f0" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="80%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <filter id="shadowFluor" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="3" dy="6" stdDeviation="5" flood-color="#1e293b" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowFluor)" transform="translate(45, 20)">
+    <!-- Back Spool Flange (Clear Polycarbonate Style) -->
+    <ellipse cx="115" cy="100" rx="90" ry="75" fill="#0f172a" />
+    <ellipse cx="115" cy="100" rx="86" ry="71" fill="url(#fluorRim)" />
+    <!-- 100% Fluorocarbon Crystal Core -->
+    <rect x="50" y="55" width="130" height="90" rx="14" fill="url(#fluorLine)" stroke="#94a3b8" stroke-width="1.5" />
+    <!-- Glassy Reflection Bands -->
+    <path d="M 50 65 L 180 65 L 180 82 L 50 82 Z" fill="#ffffff" opacity="0.6" />
+    <path d="M 50 115 L 180 115 L 180 128 L 50 128 Z" fill="#ffffff" opacity="0.5" />
+    <line x1="50" y1="95" x2="180" y2="95" stroke="#64748b" stroke-width="1" opacity="0.4" />
+    <!-- Front Hub & Hologram Gold Label -->
+    <ellipse cx="115" cy="100" rx="55" ry="46" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5" />
+    <circle cx="115" cy="100" r="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+    <!-- Label Details -->
+    <text x="115" y="85" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#f59e0b" text-anchor="middle" letter-spacing="1">100% FLUORO</text>
+    <text x="115" y="122" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" fill="#38bdf8" text-anchor="middle">LEADER INVISIBLE</text>
+    <!-- Trailing pure crystal clear line -->
+    <path d="M 180 85 C 205 85, 220 120, 235 110 C 245 102, 255 115, 265 105" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+    <path d="M 180 85 C 205 85, 220 120, 235 110 C 245 102, 255 115, 265 105" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+  </g>
+</svg>

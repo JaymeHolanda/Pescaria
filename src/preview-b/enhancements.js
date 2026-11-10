@@ -886,6 +886,7 @@ if (typeof document !== 'undefined') {
   initPwaInstallExperience();
   initSinkersCarousel();
   initHooksCarousel();
+  initLinesCarousel();
 }
 
 
@@ -1168,6 +1169,21 @@ export function initHooksCarousel() {
   const track = document.getElementById('hooksCarouselTrack');
   const prevBtn = document.getElementById('hooksPrevBtn');
   const nextBtn = document.getElementById('hooksNextBtn');
+  if (!track || !prevBtn || !nextBtn) return;
+
+  prevBtn.addEventListener('click', () => {
+    track.scrollBy({ left: -300, behavior: 'smooth' });
+  });
+  nextBtn.addEventListener('click', () => {
+    track.scrollBy({ left: 300, behavior: 'smooth' });
+  });
+}
+
+export function initLinesCarousel() {
+  if (typeof document === 'undefined') return;
+  const track = document.getElementById('linesCarouselTrack');
+  const prevBtn = document.getElementById('linesPrevBtn');
+  const nextBtn = document.getElementById('linesNextBtn');
   if (!track || !prevBtn || !nextBtn) return;
 
   prevBtn.addEventListener('click', () => {

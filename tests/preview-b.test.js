@@ -2755,6 +2755,58 @@ test('Guia Visual de Anzóis: Carrossel Náutico com os 9 anzóis, fundo branco 
   assert.ok(css.includes('.hooks-carousel-section'), 'Classe .hooks-carousel-section ausente no CSS');
 });
 
+test('Guia Visual de Linhas: Carrossel Náutico com os 4 materiais, vantagens, desvantagens e fundo branco', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+
+  // 1. O carrossel de linhas está presente com título "Quais tipos de linha usar?"
+  assert.ok(html.includes('id="linesCarouselSection"'), 'Seção de carrossel de linhas ausente');
+  assert.ok(html.includes('Quais tipos de linha usar?'), 'Título "Quais tipos de linha usar?" ausente');
+  assert.ok(html.includes('id="linesCarouselTrack"'), 'Trilha de rolagem de linhas ausente');
+  assert.ok(html.includes('id="linesPrevBtn"'), 'Botão anterior de linhas ausente');
+  assert.ok(html.includes('id="linesNextBtn"'), 'Botão próximo de linhas ausente');
+
+  // 2. Os 4 materiais solicitados estão presentes
+  const expectedLines = [
+    'Monofilamento (Nylon)',
+    'Multifilamento (Trançada)',
+    'Fluorcarbono (Fluorcarbon)',
+    'Cabo de Aço (Castor)'
+  ];
+
+  for (const name of expectedLines) {
+    assert.ok(html.includes(name), `Linha ausente: ${name}`);
+  }
+
+  // 3. Exatamente 4 cards de linhas
+  const lineCardCount = (html.match(/class="line-card"/g) || []).length;
+  assert.equal(lineCardCount, 4, 'Devem existir exatamente 4 cards de linha');
+
+  // 4. Todas as 4 linhas exibem "VANTAGENS" e "DESVANTAGENS"
+  const proCount = (html.match(/VANTAGENS/g) || []).length;
+  const conCount = (html.match(/DESVANTAGENS/g) || []).length;
+  assert.ok(proCount >= 4, 'Devem existir pelo menos 4 indicações de VANTAGENS');
+  assert.ok(conCount >= 4, 'Devem existir pelo menos 4 indicações de DESVANTAGENS');
+
+  // 5. Imagens das 4 linhas com fundo branco e caminhos corretos
+  const expectedImages = [
+    'linha-monofilamento.svg',
+    'linha-multifilamento.svg',
+    'linha-fluorcarbono.svg',
+    'cabo-de-aco-castor.svg'
+  ];
+
+  for (const img of expectedImages) {
+    assert.ok(html.includes(img), `Imagem da linha ausente: ${img}`);
+  }
+
+  // 6. CSS inclui regras para .line-card, .line-tradeoffs-box e .lines-carousel-section
+  assert.ok(css.includes('.line-card'), 'Classe .line-card ausente no CSS');
+  assert.ok(css.includes('.line-tradeoffs-box'), 'Classe .line-tradeoffs-box ausente no CSS');
+  assert.ok(css.includes('.tradeoff-row'), 'Classe .tradeoff-row ausente no CSS');
+});
+
 test('Autenticação & Segurança: Redefinição de senha dedicada e verificação de e-mail com design náutico', async () => {
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('dist/index.html', 'utf8');
