@@ -120,14 +120,24 @@ O código meteorológico WMO (*weather code*) reporta a condição do céu e a p
 | Códigos WMO | Significado Meteorológico | Pontos ($P\_WMO$) |
 |---|---|---|
 | **0, 1, 2, 3, 45, 48** | Céu limpo, poucas nuvens, nublado sem chuva ou nevoeiro | **0** |
-| **25 a 27, 51 a 65, 80 a 82** | Chuvisco, chuva leve/moderada, pancadas de chuva (*showers*) | **1** |
+| **51, 53, 55** | Chuvisco/garoa fina (convecção rasa/nuvem quente: fisicamente sem raios) | **0** |
+| **25 a 27, 61 a 65, 80 a 82** | Chuva leve/moderada, pancadas convectivas (*showers*) | **1** |
 | **17, 29, 91 a 94** | Trovão ouvido, trovoada recente na última hora, trovoada leve | **3** |
 | **95, 97** | Trovoada ativa (leve, moderada ou forte) | **4** |
 | **96, 99** | Trovoada ativa severa com queda de granizo | **5** |
 
 ---
 
-### 4.3. Tabela 3: Bônus de Exposição para Varas de Carbono ($B\_carbono$)
+### 4.3. Regras Físicas Mandatórias: Convecção Rasa e Inibição Convectiva (CIN)
+
+1. **Convecção Rasa / Nuvem Quente (WMO 51, 53, 55):**
+   Nuvens estratocúmulo de chuvisco costeiro possuem topo baixo (< 2.000 m) com água líquida (sem gelo). Como a eletrificação exige a isoterma de -10 °C a -20 °C (quase 5.000 m nos trópicos), o risco de raios é **fisicamente nulo**. O card permanece em **Card Normal (Verde/Azul)** com chip `👁️ Observação` e aviso para observar nuvens escuras passageiras (sem exibir J/kg).
+2. **Inibição Convectiva (|CIN| > 50 J/kg):**
+   Mesmo com CAPE elevado (ex: 1.500 J/kg), uma barreira estável (|CIN| > 50 J/kg) bloqueia a convecção profunda. O ar espalha na horizontal gerando céu cinzento sem trovoada. O card permanece em **Card Normal (Verde/Azul)** com chip `👁️ ⚡ Observação` (sem exibir J/kg).
+
+---
+
+### 4.4. Tabela 3: Bônus de Exposição para Varas de Carbono ($B\_carbono$)
 
 O bônus mede o aumento crítico de risco provocado pelo uso de varas de pesca em grafite/carbono na beira da água. Ele só é acionado quando há perigo real presente:
 - Existência de qualquer nuvem de chuva/pancada ($P\_WMO \ge 1$); **OU**

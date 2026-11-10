@@ -9,13 +9,18 @@
 
 ### 1.1. O Problema do "Céu Azul com Alerta de Tempestade" (Falso Alarme Tropical)
 No litoral tropical brasileiro (especialmente no Nordeste, como Paraíba, Pernambuco e Rio Grande do Norte), a água do mar aquecida (28 °C a 30 °C) e a alta radiação solar geram um CAPE (*Convective Available Potential Energy*) de base entre **1.000 e 1.800 J/kg** praticamente todos os dias ensolarados de verão.
-Porém, os ventos alísios criam uma **inversão térmica ("tampa" / *capping inversion*)** que bloqueia a subida do ar quente. Mesmo com alta energia térmica disponível, **o céu permanece 100% limpo, sem formação de nuvens ou raios**.
+Porém, os ventos alísios e a brisa marítima criam uma **inversão térmica ("tampa" / *capping inversion*, com |CIN| > 50 J/kg)** que bloqueia a subida do ar quente. Mesmo com alta energia térmica disponível, **o céu permanece 100% limpo, sem formação de nuvens ou raios**.
 * Se o algoritmo disparar alerta vermelho apenas pelo valor numérico de CAPE $\ge 625$ J/kg, todo dia de sol na praia exibirá um alerta fatal falso, destruindo a credibilidade do aplicativo.
 
 ### 1.2. O Risco Crítico das Varas de Carbono (Surfcasting)
 * Pescadores de praia com varas de carbono de 3,90 m a 4,50 m fincadas no suporte são o **ponto mais alto de uma praia aberta plana** (para-raios natural).
 * O carbono conduz eletricidade de alta voltagem com resistência quase nula.
 * **A regra:** A energia latente da atmosfera só vira perigo imediato para o pescador quando há **nuvens convectivas/chuva ativa** OU quando o CAPE atinge patamares severos ($\ge 2.000$ J/kg) capazes de romper a tampa atmosférica subitamente.
+
+### 1.3. Regras Físicas Mandatórias: Convecção Rasa e Inibição Convectiva (CIN)
+1. **Convecção Rasa / Nuvem Quente (WMO 51, 53, 55 - Garoa/Chuvisco):** São nuvens estratocúmulos baixas (< 2.000 m) onde 100% da água é líquida. Como a eletrificação por colisão de cristais de gelo e *graupel* exige a **isoterma de -10 °C a -20 °C (quase 5.000 m de altitude nos trópicos)**, **é fisicamente impossível gerar raios a partir de garoa/chuvisco**. WMO 51/53/55 tem risco de raios SEMPRE NULO.
+2. **Inibição Convectiva (|CIN| > 50 J/kg):** A energia de barreira (|CIN| > 50 J/kg) impede o ar de romper a convecção profunda. O ar espalha na horizontal gerando nuvens cinzentas passageiras, mas sem trovoada.
+3. **Card Normal com Orientação de Observação (sem métrica J/kg):** Para ambos os casos acima, o visual permanece em **Card Normal (Verde/Azul)**, com chip suave de observação (`👁️` ou `👁️ ⚡`) e orientação para observar nuvens escuras passageiras e retirar varas caso o tempo feche, **sem expor números de J/kg** para não gerar alarmismo desnecessário no pescador.
 
 ---
 
@@ -42,7 +47,8 @@ Captura o estado real da atmosfera na grade horária do modelo (Open-Meteo):
 | Códigos WMO | Significado Meteorológico | Pontos ($P\_WMO$) |
 |---|---|---|
 | **0, 1, 2, 3, 45, 48** | Céu limpo, poucas nuvens, nublado sem chuva ou nevoeiro | **0** |
-| **25 a 27, 51 a 65, 80 a 82** | Chuvisco, chuva leve/moderada, pancadas convectivas (*showers*) | **1** |
+| **51, 53, 55** | Chuvisco/garoa fina (convecção rasa/nuvem quente: fisicamente sem raios) | **0** |
+| **25 a 27, 61 a 65, 80 a 82** | Chuva leve/moderada, pancadas convectivas (*showers*) | **1** |
 | **17, 29, 91 a 94** | Trovão ouvido, trovoada na última hora, trovoada leve | **3** |
 | **95, 97** | Trovoada ativa (leve, moderada ou forte) | **4** |
 | **96, 99** | Trovoada ativa severa com granizo | **5** |
@@ -63,14 +69,16 @@ $$\text{Bônus } B\_carbono = \begin{cases} +1, & \text{se } P\_WMO \ge 1 \text{
 
 ---
 
-## 3. Os 4 Cards Visuais e Regras de Disparo
+## 3. Os Cards Visuais e Regras de Disparo
 
 | Card Visual | Regra de Disparo | Exemplo Numérico | Ação para o Pescador |
 |---|---|---|---|
-| 🟢 **1. Card Normal** | $\text{Score} \le 2$ e nenhum código WMO $\in [17, 29, 91\dots99]$ | $CAPE\text{ 1200 (2)} + WMO\text{ 0 (0)} + B\text{ 0} = \mathbf{2}$ | **Pesca liberada com monitoramento:** Design verde-água/limão nativo do site. |
-| 🟠 **2. Isolada de Raios** | $\text{Score } 3\text{ a }4$ | $CAPE\text{ 1200 (2)} + WMO\text{ 81 (1)} + B\text{ 1} = \mathbf{4}$ | **Pesca com atenção redobrada:** Card laranja neon suave com tag `⚡ Possibilidade isolada de raios` e métrica em J/kg. Se fechar o tempo ou ouvir trovão, recolher as varas. |
-| 🔴 **3. Índice de Raios Alto** | $\text{Score } 5\text{ a }7$, **ou** WMO ativo $\in [95, 97]$ | $CAPE\text{ 2400 (3)} + WMO\text{ 91 (3)} + B\text{ 1} = \mathbf{7}$ | **Pesca NÃO recomendada — Risco de vida:** Card vermelho com alerta explícito: *"Perigo com varas de carbono: Atraem raios na areia. Recolha o equipamento e procure abrigo."* |
-| ⛔ **4. Praia Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO CRÍTICO À VIDA:** Borda zebrada hazard (amarela/preta 3.5px com animação contínua), tag `⛔ PRAIA INTERDITADA · RISCO DE VIDA`. Evacuação imediata da orla. |
+| 🟢 **1a. Card Normal Estável** | $\text{Score} \le 2$ e céu limpo/estável | $CAPE\text{ 140 (0)} + WMO\text{ 0 (0)} + B\text{ 0} = \mathbf{0}$ | **Pesca liberada:** Design verde-água/limão nativo do site com Pico Solunar / Janela Sugerida. |
+| 🟢 **1b. Card Normal (Convecção Rasa)** | $WMO \in [51, 53, 55]$ (garoa/chuvisco) | $CAPE\text{ 1460} + WMO\text{ 51 (0)} = \text{Score } \mathbf{0}$ | **Card Normal com chip 👁️ Observação (sem J/kg):** *"Convecção rasa (garoa passageira). Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche."* |
+| 🟢 **1c. Card Normal (Energia Bloqueada)** | $\|CIN\| > 50\text{ J/kg}$ com CAPE alto ($\ge 800$) | $CAPE\text{ 1550} + CIN\text{ 75} = \text{Score } \mathbf{0}$ | **Card Normal com chip 👁️ ⚡ Observação (sem J/kg):** *"Energia bloqueada (\|CIN\| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche."* |
+| 🟠 **2. Isolada de Raios** | $\text{Score } 3\text{ a }4$ (desbloqueado com $\|CIN\| \le 50$) | $CAPE\text{ 1200 (2)} + WMO\text{ 81 (1)} + B\text{ 1} = \mathbf{4}$ | **Pesca com atenção redobrada:** Card laranja neon com tag `⚡ Possibilidade isolada de raios` e métrica `⚡ [CAPE] J/kg`. Se fechar o tempo ou ouvir trovão, recolher as varas. |
+| 🔴 **3. Índice de Raios Alto** | $\text{Score } 5\text{ a }7$, **ou** WMO ativo $\in [95, 97]$ | $CAPE\text{ 1400 (2)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{7}$ | **Pesca NÃO recomendada — Risco de vida:** Card vermelho com alerta explícito: *"Perigo com varas de carbono: Atraem raios na areia. Recolha o equipamento e procure abrigo."* |
+| ⛔ **4. Praia Interditada** | $\text{Score} \ge 8$, **ou** WMO severo $\in [96, 99]$ | $CAPE\text{ 3600 (4)} + WMO\text{ 95 (4)} + B\text{ 1} = \mathbf{9}$ | **PESCA PROIBIDA — RISCO CRÍTICO À VIDA:** Borda zebrada hazard (amarela/preta com animação contínua), tag `⛔ PRAIA INTERDITADA · RISCO DE VIDA`. Evacuação imediata da orla. |
 
 ### Regras de Bloqueio Imediato:
 1. Códigos WMO de trovoada severa com granizo ($96, 99$) forçam **Praia Interditada** imediatamente.

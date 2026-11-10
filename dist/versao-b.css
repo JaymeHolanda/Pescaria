@@ -7091,6 +7091,51 @@ a.profile-social-pill:hover {
 }
 
 /* ========================================================
+   CHIP E BOX DE OBSERVAÇÃO (Convecção Rasa / Energia Bloqueada)
+   Card Normal (Verde/Azul) com Orientação Preventiva
+   ======================================================== */
+.window-observation-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(38, 166, 154, 0.16);
+  border: 1px solid rgba(38, 166, 154, 0.45);
+  color: #80cbc4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.window-observation-chip.is-capped {
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(20, 184, 166, 0.45);
+  color: #5eead4;
+}
+
+.window-observation-box {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: rgba(13, 29, 37, 0.85);
+  border: 1px solid rgba(38, 166, 154, 0.35);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #b2dfdb;
+  text-align: left;
+}
+
+.window-observation-box .observation-desc {
+  margin: 0;
+  color: #b2dfdb !important;
+}
+
+.window-observation-box b {
+  color: #e0f2f1 !important;
+}
+
+/* ========================================================
    CARD 2400+ J/kg COM BORDAS INTERDITADAS (Fita Zebrada Hazard)
    ======================================================== */
 .window-card.is-interdicted {

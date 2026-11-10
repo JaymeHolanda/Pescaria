@@ -1850,10 +1850,29 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   assert.equal(cape300.level, 'baixo');
   assert.equal(cape300.hasThunder, false);
 
-  const cape380 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [380], weather_code: [51] } });
-  assert.equal(cape380.level, 'medio');
-  assert.equal(cape380.isOrange, true);
-  assert.match(cape380.label, /Possibilidade isolada de raios/i);
+  // Validação da Regra Física Mandatória 1: WMO 51 (Garoa/Chuvisco) é Convecção Rasa -> Card Normal com Observação, sem J/kg
+  const capeGaroa = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1460], weather_code: [51] } });
+  assert.equal(capeGaroa.level, 'baixo');
+  assert.equal(capeGaroa.isObservation, true);
+  assert.equal(capeGaroa.observationType, 'shallow_convection');
+  assert.equal(capeGaroa.showCapeMetric, false);
+  assert.equal(capeGaroa.hasThunder, false);
+  assert.equal(capeGaroa.isOrange, false);
+
+  // Validação da Regra Física Mandatória 2: |CIN| > 50 J/kg com CAPE alto -> Energia Bloqueada -> Card Normal com Observação e Raio, sem J/kg
+  const capeCinBloqueado = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1550], weather_code: [2], convective_inhibition: [-75] } });
+  assert.equal(capeCinBloqueado.level, 'baixo');
+  assert.equal(capeCinBloqueado.isObservation, true);
+  assert.equal(capeCinBloqueado.observationType, 'capped_energy');
+  assert.equal(capeCinBloqueado.showCapeMetric, false);
+  assert.equal(capeCinBloqueado.hasThunder, false);
+  assert.equal(capeCinBloqueado.isOrange, false);
+
+  // Instabilidade real convectiva com pancadas de chuva (WMO 81) -> Card Laranja
+  const cape380Convectivo = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [420], weather_code: [81] } });
+  assert.equal(cape380Convectivo.level, 'medio');
+  assert.equal(cape380Convectivo.isOrange, true);
+  assert.match(cape380Convectivo.label, /Possibilidade isolada de raios/i);
 
   const cape750 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [750], weather_code: [95] } });
   assert.equal(cape750.level, 'alto');

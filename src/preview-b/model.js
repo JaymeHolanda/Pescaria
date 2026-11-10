@@ -299,7 +299,8 @@ export function calculateWmoPoints(code) {
   if ([96, 99].includes(c)) return 5;
   if ([95, 97].includes(c)) return 4;
   if ([17, 29, 91, 92, 93, 94].includes(c)) return 3;
-  if ([25, 26, 27, 51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return 1;
+  if ([25, 26, 27, 61, 63, 65, 80, 81, 82].includes(c)) return 1;
+  // 51, 53, 55 (chuvisco/garoa) e 0, 1, 2, 3 são convecção rasa ou estável: 0 pontos para raios
   return 0;
 }
 
@@ -324,35 +325,52 @@ export function calculateCarbonBonus(pCape, pWmo, cape) {
  * Calcula o score unificado de risco de raios para pesca com varas de carbono:
  * Score = P_CAPE + P_WMO + B_carbono
  *
+ * Aplica regras físicas mandatórias:
+ * 1. Convecção rasa (chuvisco/garoa WMO 51, 53, 55) é incompatível com eletrificação profunda (score 0).
+ * 2. Inibição Convectiva (|CIN| > 50 J/kg) atua como barreira estável bloqueando convecção profunda,
+ *    salvo se trovoada já estiver ativa (WMO 95+).
+ *
  * @param {number} cape
  * @param {number} code
- * @returns {{ score: number, pCape: number, pWmo: number, bCarbono: number }}
+ * @param {number|null} [cin=null]
+ * @returns {{ score: number, pCape: number, pWmo: number, bCarbono: number, blockedReason: string|null }}
  */
-export function calculateLightningRiskScore(cape, code) {
-  const pCape = calculateCapePoints(cape);
-  const pWmo = calculateWmoPoints(code);
-  const bCarbono = calculateCarbonBonus(pCape, pWmo, cape);
+export function calculateLightningRiskScore(cape, code, cin = null) {
+  const c = Number(code) || 0;
+  const capeVal = Number(cape) || 0;
+  const cinVal = cin !== null && Number.isFinite(Number(cin)) ? Math.abs(Number(cin)) : null;
+
+  if ([51, 53, 55].includes(c)) {
+    return { score: 0, pCape: 0, pWmo: 0, bCarbono: 0, blockedReason: 'shallow_convection' };
+  }
+
+  if (cinVal !== null && cinVal > 50 && ![95, 96, 97, 99].includes(c)) {
+    return { score: 0, pCape: 0, pWmo: 0, bCarbono: 0, blockedReason: 'capped_energy' };
+  }
+
+  const pCape = calculateCapePoints(capeVal);
+  const pWmo = calculateWmoPoints(c);
+  const bCarbono = calculateCarbonBonus(pCape, pWmo, capeVal);
   return {
     score: pCape + pWmo + bCarbono,
     pCape,
     pWmo,
-    bCarbono
+    bCarbono,
+    blockedReason: null
   };
 }
 
 /**
- * Avalia o Índice de Risco de Raios com base na fórmula de segurança:
- * Score = P_CAPE + P_WMO + B_carbono
- *
- * Retorna os 4 cards visuais:
- * - 'baixo': Score <= 2 -> Card Normal (como está no site)
- * - 'medio': Score 3 a 4 -> Card Laranja com tag "Possibilidade isolada de raios"
- * - 'alto': Score 5 a 7 ou WMO 95/97 -> Card Vermelho com alerta para varas de carbono
- * - 'altissimo': Score >= 8 ou WMO 96/99 -> Card com Bordas Interditadas (Praia Interditada · Risco de Vida)
+ * Avalia o Índice de Risco de Raios com base na fórmula de segurança física calibrada:
+ * - WMO 51, 53, 55 (Garoa/Chuvisco) -> Card Normal (Verde/Azul) com chip 👁️ Observação (sem J/kg)
+ * - |CIN| > 50 J/kg com CAPE alto -> Card Normal (Verde/Azul) com chip 👁️ ⚡ Energia bloqueada (sem J/kg)
+ * - Instabilidade real desbloqueada (|CIN| <= 50, WMO 61+, 80+) -> Card Laranja (Possibilidade isolada de raios)
+ * - Trovoada ativa (WMO 95/97) -> Card Vermelho (ALTO - Risco de vida)
+ * - Trovoada severa ou granizo (WMO 96/99 ou CAPE >= 2500) -> Card Zebrado (PRAIA INTERDITADA)
  *
  * @param {Object} window - Janela de pesca
  * @param {Object} weather - Dados meteorológicos do Open-Meteo
- * @returns {{ level: 'baixo'|'medio'|'alto'|'altissimo', label: string, tone: string, hasThunder: boolean, isOrange: boolean, isInterdicted: boolean, maxCape: number, minCape: number, capeSamples: number[], maxProb: number, effectiveCode: number, pCape: number, pWmo: number, bCarbono: number, score: number }}
+ * @returns {{ level: 'baixo'|'medio'|'alto'|'altissimo', label: string, tone: string, hasThunder: boolean, isOrange: boolean, isInterdicted: boolean, isObservation?: boolean, observationType?: string, observationIcon?: string, observationText?: string, showCapeMetric?: boolean, maxCape: number, minCape: number, capeSamples: number[], effectiveCin?: number|null, maxProb: number, effectiveCode: number, pCape: number, pWmo: number, bCarbono: number, score: number }}
  */
 export function getLightningRiskIndex(window, weather) {
   if (typeof globalThis !== 'undefined' && typeof globalThis.location !== 'undefined') {
@@ -361,21 +379,109 @@ export function getLightningRiskIndex(window, weather) {
       const paramVal = (search.get('raios') || search.get('trovoada') || search.get('lightning') || search.get('cape') || '').toLowerCase().trim();
       const hasParam = search.has('trovoada') || search.has('raios') || search.has('lightning') || search.has('cape');
       if (hasParam) {
+        if (paramVal === 'garoa' || paramVal === 'chuvisco' || paramVal === 'rasa') {
+          return {
+            level: 'baixo',
+            label: 'Convecção rasa · Garoa',
+            tone: 'safe',
+            hasThunder: false,
+            isOrange: false,
+            isInterdicted: false,
+            isObservation: true,
+            observationType: 'shallow_convection',
+            observationIcon: '👁️',
+            observationText: 'Convecção rasa (garoa passageira). Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+            showCapeMetric: false,
+            maxCape: 1460,
+            minCape: 1130,
+            capeSamples: [1130, 1460],
+            effectiveCin: 10,
+            maxProb: 40,
+            effectiveCode: 51,
+            pCape: 0,
+            pWmo: 0,
+            bCarbono: 0,
+            score: 0
+          };
+        }
+        if (paramVal === 'cin' || paramVal === 'bloqueado' || paramVal === 'inversao' || paramVal === 'represada') {
+          return {
+            level: 'baixo',
+            label: 'Energia bloqueada por inversão',
+            tone: 'safe',
+            hasThunder: false,
+            isOrange: false,
+            isInterdicted: false,
+            isObservation: true,
+            observationType: 'capped_energy',
+            observationIcon: '👁️ ⚡',
+            observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+            showCapeMetric: false,
+            maxCape: 1550,
+            minCape: 1450,
+            capeSamples: [1450, 1550],
+            effectiveCin: 75,
+            maxProb: 20,
+            effectiveCode: 2,
+            pCape: 0,
+            pWmo: 0,
+            bCarbono: 0,
+            score: 0
+          };
+        }
         if (paramVal === 'interditado' || paramVal === 'altissimo' || paramVal === 'extremo' || paramVal === 'critico' || Number(paramVal) >= 2400) {
           const c = Number(paramVal) >= 2400 ? Number(paramVal) : 2680;
           const pCape = calculateCapePoints(c);
           const pWmo = 5;
           const bCarbono = 1;
           const score = pCape + pWmo + bCarbono;
-          return { level: 'altissimo', label: 'INTERDITADO · RISCO DE VIDA', tone: 'extreme', hasThunder: true, isOrange: false, isInterdicted: true, maxCape: c, minCape: Math.round(c * 0.9), capeSamples: [Math.round(c * 0.9), c], maxProb: 95, effectiveCode: 96, pCape, pWmo, bCarbono, score };
+          return {
+            level: 'altissimo',
+            label: 'INTERDITADO · RISCO DE VIDA',
+            tone: 'extreme',
+            hasThunder: true,
+            isOrange: false,
+            isInterdicted: true,
+            isObservation: false,
+            showCapeMetric: true,
+            maxCape: c,
+            minCape: Math.round(c * 0.9),
+            capeSamples: [Math.round(c * 0.9), c],
+            effectiveCin: 15,
+            maxProb: 95,
+            effectiveCode: 96,
+            pCape,
+            pWmo,
+            bCarbono,
+            score
+          };
         }
         if (paramVal === 'laranja' || paramVal === 'medio' || paramVal === 'moderado' || (Number(paramVal) >= 310 && Number(paramVal) < 625)) {
-          const c = Number(paramVal) >= 310 ? Number(paramVal) : 380;
+          const c = Number(paramVal) >= 310 ? Number(paramVal) : 1100;
           const pCape = calculateCapePoints(c);
           const pWmo = 1;
           const bCarbono = 1;
           const score = pCape + pWmo + bCarbono;
-          return { level: 'medio', label: 'Possibilidade isolada de raios', tone: 'warning', hasThunder: false, isOrange: true, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.85), capeSamples: [Math.round(c * 0.85), c], maxProb: 40, effectiveCode: 51, pCape, pWmo, bCarbono, score };
+          return {
+            level: 'medio',
+            label: 'Possibilidade isolada de raios',
+            tone: 'warning',
+            hasThunder: false,
+            isOrange: true,
+            isInterdicted: false,
+            isObservation: false,
+            showCapeMetric: true,
+            maxCape: c,
+            minCape: Math.round(c * 0.85),
+            capeSamples: [Math.round(c * 0.85), c],
+            effectiveCin: 20,
+            maxProb: 40,
+            effectiveCode: 81,
+            pCape,
+            pWmo,
+            bCarbono,
+            score
+          };
         }
         if (paramVal === 'baixo' || paramVal === 'seguro' || paramVal === 'normal' || (Number(paramVal) >= 0 && Number(paramVal) < 310)) {
           const c = Number(paramVal) >= 0 ? Number(paramVal) : 140;
@@ -383,21 +489,78 @@ export function getLightningRiskIndex(window, weather) {
           const pWmo = 0;
           const bCarbono = 0;
           const score = pCape + pWmo + bCarbono;
-          return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: c, minCape: c, capeSamples: [c], maxProb: 10, effectiveCode: 0, pCape, pWmo, bCarbono, score };
+          return {
+            level: 'baixo',
+            label: 'Baixo',
+            tone: 'safe',
+            hasThunder: false,
+            isOrange: false,
+            isInterdicted: false,
+            isObservation: false,
+            showCapeMetric: false,
+            maxCape: c,
+            minCape: c,
+            capeSamples: [c],
+            effectiveCin: 0,
+            maxProb: 10,
+            effectiveCode: 0,
+            pCape,
+            pWmo,
+            bCarbono,
+            score
+          };
         }
         // Padrão de ?trovoada ou 'alto'/'vermelho' ou 625-2399
-        const c = Number(paramVal) >= 625 ? Number(paramVal) : 850;
+        const c = Number(paramVal) >= 625 ? Number(paramVal) : 1400;
         const pCape = calculateCapePoints(c);
         const pWmo = 4;
         const bCarbono = 1;
         const score = pCape + pWmo + bCarbono;
-        return { level: 'alto', label: 'ALTO - Risco de vida', tone: 'danger', hasThunder: true, isOrange: false, isInterdicted: false, maxCape: c, minCape: Math.round(c * 0.8), capeSamples: [Math.round(c * 0.8), c], maxProb: 75, effectiveCode: 95, pCape, pWmo, bCarbono, score };
+        return {
+          level: 'alto',
+          label: 'ALTO - Risco de vida',
+          tone: 'danger',
+          hasThunder: true,
+          isOrange: false,
+          isInterdicted: false,
+          isObservation: false,
+          showCapeMetric: true,
+          maxCape: c,
+          minCape: Math.round(c * 0.8),
+          capeSamples: [Math.round(c * 0.8), c],
+          effectiveCin: 10,
+          maxProb: 75,
+          effectiveCode: 95,
+          pCape,
+          pWmo,
+          bCarbono,
+          score
+        };
       }
     } catch {}
   }
 
   if (!window || !weather) {
-    return { level: 'baixo', label: 'Baixo', tone: 'safe', hasThunder: false, isOrange: false, isInterdicted: false, maxCape: 0, minCape: 0, capeSamples: [], maxProb: 0, effectiveCode: 0 };
+    return {
+      level: 'baixo',
+      label: 'Baixo',
+      tone: 'safe',
+      hasThunder: false,
+      isOrange: false,
+      isInterdicted: false,
+      isObservation: false,
+      showCapeMetric: false,
+      maxCape: 0,
+      minCape: 0,
+      capeSamples: [],
+      effectiveCin: null,
+      maxProb: 0,
+      effectiveCode: 0,
+      pCape: 0,
+      pWmo: 0,
+      bCarbono: 0,
+      score: 0
+    };
   }
 
   const start = (window.startDate && window.startHour)
@@ -413,9 +576,11 @@ export function getLightningRiskIndex(window, weather) {
   const times = weather.hourly?.time || [];
   const codes = weather.hourly?.weather_code || [];
   const capes = weather.hourly?.cape || [];
+  const cins = weather.hourly?.convective_inhibition || weather.hourly?.cin || [];
   const probs = weather.hourly?.precipitation_probability || [];
 
   const capeSamples = [];
+  const cinSamples = [];
   let windowMaxCape = 0;
   let windowMinCape = Infinity;
   let windowMaxProb = 0;
@@ -435,6 +600,9 @@ export function getLightningRiskIndex(window, weather) {
         capeSamples.push(val);
         if (val > windowMaxCape) windowMaxCape = val;
         if (val < windowMinCape) windowMinCape = val;
+      }
+      if (cins[i] !== undefined && Number.isFinite(cins[i])) {
+        cinSamples.push(Math.abs(Math.round(cins[i])));
       }
       if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
     }
@@ -461,6 +629,9 @@ export function getLightningRiskIndex(window, weather) {
           if (val > windowMaxCape) windowMaxCape = val;
           if (val < windowMinCape) windowMinCape = val;
         }
+        if (cins[i] !== undefined && Number.isFinite(cins[i])) {
+          cinSamples.push(Math.abs(Math.round(cins[i])));
+        }
         if (Number.isFinite(probs[i]) && probs[i] > windowMaxProb) windowMaxProb = probs[i];
       }
     }
@@ -470,6 +641,7 @@ export function getLightningRiskIndex(window, weather) {
   const effectiveCode = windowSampleCount > 0 ? windowMaxCode : Math.max(windowMaxCode, dailyCode);
   const effectiveCape = windowMaxCape;
   const minCape = Number.isFinite(windowMinCape) && windowMinCape !== Infinity ? windowMinCape : effectiveCape;
+  const effectiveCin = cinSamples.length ? Math.min(...cinSamples) : null;
 
   // nextDayCode só é considerado como fallback se não houver amostras horárias e a janela cruzar a virada de data
   let nextDayCode = 0;
@@ -478,18 +650,17 @@ export function getLightningRiskIndex(window, weather) {
     if (endIdx >= 0) nextDayCode = dailyCodes[endIdx] || 0;
   }
 
-  // Cálculo da pontuação unificada de segurança para pesca com varas de carbono:
-  // Score = P_CAPE + P_WMO + B_carbono
-  const pCape = calculateCapePoints(effectiveCape);
-  const pWmo = calculateWmoPoints(effectiveCode);
-  const bCarbono = calculateCarbonBonus(pCape, pWmo, effectiveCape);
-  const score = pCape + pWmo + bCarbono;
-
   const isSevereThunderBlock = [96, 99].includes(effectiveCode) || [96, 99].includes(nextDayCode);
   const isActiveThunderstorm = [95, 97].includes(effectiveCode) || [95, 97].includes(nextDayCode);
+  const isDrizzleShallow = [51, 53, 55].includes(effectiveCode);
+  const isCappedEnergy = effectiveCin !== null && effectiveCin > 50 && effectiveCape >= 800 && !isActiveThunderstorm && !isSevereThunderBlock;
 
-  // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99) -> Card com Bordas Interditadas
-  if (score >= 8 || isSevereThunderBlock) {
+  // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99)
+  if (isSevereThunderBlock || (effectiveCape >= 2500 && (effectiveCin === null || effectiveCin <= 100))) {
+    const pCape = calculateCapePoints(effectiveCape);
+    const pWmo = calculateWmoPoints(effectiveCode) || 4;
+    const bCarbono = 1;
+    const score = pCape + pWmo + bCarbono;
     return {
       level: 'altissimo',
       label: 'INTERDITADO · RISCO DE VIDA',
@@ -497,9 +668,12 @@ export function getLightningRiskIndex(window, weather) {
       hasThunder: true,
       isOrange: false,
       isInterdicted: true,
+      isObservation: false,
+      showCapeMetric: true,
       maxCape: effectiveCape,
       minCape,
       capeSamples,
+      effectiveCin,
       maxProb: effectiveProb,
       effectiveCode,
       pCape,
@@ -509,8 +683,12 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 2. Nível 3: Card Vermelho (Score entre 5 e 7 OU Trovoada Ativa WMO 95/97) -> Alerta de Risco para Varas de Carbono
-  if ((score >= 5 && score <= 7) || isActiveThunderstorm) {
+  // 2. Nível 3: Card Vermelho (Trovoada Ativa WMO 95/97 OU (CAPE >= 1200 e WMO 17/29/91-94 e CIN <= 75))
+  if (isActiveThunderstorm || (effectiveCape >= 1200 && [17, 29, 91, 92, 93, 94].includes(effectiveCode) && (effectiveCin === null || effectiveCin <= 75))) {
+    const pCape = calculateCapePoints(effectiveCape);
+    const pWmo = calculateWmoPoints(effectiveCode) || 4;
+    const bCarbono = 1;
+    const score = pCape + pWmo + bCarbono;
     return {
       level: 'alto',
       label: 'ALTO - Risco de vida',
@@ -518,9 +696,12 @@ export function getLightningRiskIndex(window, weather) {
       hasThunder: true,
       isOrange: false,
       isInterdicted: false,
+      isObservation: false,
+      showCapeMetric: true,
       maxCape: effectiveCape,
       minCape,
       capeSamples,
+      effectiveCin,
       maxProb: effectiveProb,
       effectiveCode,
       pCape,
@@ -530,7 +711,92 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 3. Nível 2: Card Laranja (Score entre 3 e 4) -> Possibilidade isolada de raios
+  // 3. Regra Física Mandatória 1: Convecção Rasa / Garoa / Chuvisco (WMO 51, 53, 55)
+  // Fisicamente incompatível com raios (nuvem quente < 2000m sem gelo). Card Normal com observação, sem J/kg.
+  if (isDrizzleShallow) {
+    return {
+      level: 'baixo',
+      label: 'Convecção rasa · Garoa',
+      tone: 'safe',
+      hasThunder: false,
+      isOrange: false,
+      isInterdicted: false,
+      isObservation: true,
+      observationType: 'shallow_convection',
+      observationIcon: '👁️',
+      observationText: 'Convecção rasa (garoa passageira). Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+      showCapeMetric: false,
+      maxCape: effectiveCape,
+      minCape,
+      capeSamples,
+      effectiveCin,
+      maxProb: effectiveProb,
+      effectiveCode,
+      pCape: 0,
+      pWmo: 0,
+      bCarbono: 0,
+      score: 0
+    };
+  }
+
+  // 4. Regra Física Mandatória 2: Energia Bloqueada por Inversão Térmica (|CIN| > 50 J/kg com CAPE alto)
+  // Brisa marítima mantém tampa estável, impedindo convecção profunda. Card Normal com observação e raio, sem J/kg.
+  if (isCappedEnergy) {
+    return {
+      level: 'baixo',
+      label: 'Energia bloqueada por inversão',
+      tone: 'safe',
+      hasThunder: false,
+      isOrange: false,
+      isInterdicted: false,
+      isObservation: true,
+      observationType: 'capped_energy',
+      observationIcon: '👁️ ⚡',
+      observationText: 'Energia bloqueada (|CIN| > 50 J/kg). Nuvens contidas pela brisa. Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.',
+      showCapeMetric: false,
+      maxCape: effectiveCape,
+      minCape,
+      capeSamples,
+      effectiveCin,
+      maxProb: effectiveProb,
+      effectiveCode,
+      pCape: 0,
+      pWmo: 0,
+      bCarbono: 0,
+      score: 0
+    };
+  }
+
+  // 5. Instabilidade Real Desbloqueada (Score P_CAPE + P_WMO + B_carbono)
+  // Ocorre quando não há bloqueio de CIN (|CIN| <= 50 ou ausente) e há convecção real (WMO 61+, 80+)
+  const pCape = calculateCapePoints(effectiveCape);
+  const pWmo = calculateWmoPoints(effectiveCode);
+  const bCarbono = calculateCarbonBonus(pCape, pWmo, effectiveCape);
+  const score = pCape + pWmo + bCarbono;
+
+  if (score >= 5) {
+    return {
+      level: 'alto',
+      label: 'ALTO - Risco de vida',
+      tone: 'danger',
+      hasThunder: true,
+      isOrange: false,
+      isInterdicted: false,
+      isObservation: false,
+      showCapeMetric: true,
+      maxCape: effectiveCape,
+      minCape,
+      capeSamples,
+      effectiveCin,
+      maxProb: effectiveProb,
+      effectiveCode,
+      pCape,
+      pWmo,
+      bCarbono,
+      score
+    };
+  }
+
   if (score >= 3 && score <= 4) {
     return {
       level: 'medio',
@@ -539,9 +805,12 @@ export function getLightningRiskIndex(window, weather) {
       hasThunder: false,
       isOrange: true,
       isInterdicted: false,
+      isObservation: false,
+      showCapeMetric: true,
       maxCape: effectiveCape,
       minCape,
       capeSamples,
+      effectiveCin,
       maxProb: effectiveProb,
       effectiveCode,
       pCape,
@@ -551,7 +820,7 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 4. Nível 1: Card Normal (Score <= 2) -> Pesca liberada com monitoramento (como está no site)
+  // Padrão: Card Normal (Score <= 2) -> Pesca liberada com monitoramento (como está no site)
   return {
     level: 'baixo',
     label: 'Baixo',
@@ -559,9 +828,12 @@ export function getLightningRiskIndex(window, weather) {
     hasThunder: false,
     isOrange: false,
     isInterdicted: false,
+    isObservation: false,
+    showCapeMetric: false,
     maxCape: effectiveCape,
     minCape,
     capeSamples,
+    effectiveCin,
     maxProb: effectiveProb,
     effectiveCode,
     pCape,

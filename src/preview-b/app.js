@@ -219,7 +219,7 @@ async function loadForecast() {
   const currentAborter = state.aborter;
   const { latitude, longitude } = state.location;
   const common = `latitude=${latitude}&longitude=${longitude}&timezone=auto&forecast_days=7`;
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code,cape&current=wind_speed_10m,wind_direction_10m&daily=weather_code,moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?${common}&past_days=1&wind_speed_unit=kmh&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation_probability,precipitation,weather_code,cape,convective_inhibition&current=wind_speed_10m,wind_direction_10m&daily=weather_code,moon_phase,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max,uv_index_max,temperature_2m_min,temperature_2m_max`;
   const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${latitude}&longitude=${longitude}&timezone=auto&past_days=1&forecast_days=8&hourly=sea_level_height_msl,wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature&cell_selection=sea`;
 
   setLoading(true);
@@ -639,15 +639,30 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
         <div class="window-caution-orange-box" role="status">
           <p class="caution-orange-desc">Instabilidade moderada (${lightningRisk.maxCape} J/kg). Observe se há nuvens escuras no mar.</p>
         </div>`;
+    } else if (lightningRisk.isObservation) {
+      // 1b. Card Normal (Verde/Azul) com Observação Preventiva (Convecção Rasa ou Energia Bloqueada)
+      // Conforme especificado: sem exibição numérica de J/kg para evitar alarmismo
+      const icon = lightningRisk.observationIcon || '👁️';
+      const text = lightningRisk.observationText || 'Observe se há nuvens escuras passageiras e retire o equipamento caso o tempo feche.';
+      const isCapped = lightningRisk.observationType === 'capped_energy';
+
+      lightningHtml = `
+        <div class="window-lightning-row">
+          <span class="window-observation-chip${isCapped ? ' is-capped' : ''}"><span aria-hidden="true">${icon}</span> Observação</span>
+        </div>`;
+      dangerAlert = `
+        <div class="window-observation-box" role="status">
+          <p class="observation-desc"><span aria-hidden="true">${icon}</span> ${text}</p>
+        </div>`;
     } else {
-      // 1. Card Normal (0 - 300 J/kg) - como está no site!
+      // 1a. Card Normal Estável (0 - 300 J/kg) - como está no site!
       syncHtml = isFreshwater
         ? '<span class="window-solunar-chip">🌟 Pico Solunar Maior</span>'
         : (sync ? `<span class="window-solunar-chip">⚡ ${sync.badge}</span>` : '<span class="window-solunar-chip is-neutral">🕒 Janela Sugerida</span>');
     }
 
     let variationNote = '';
-    if ((hasThunder || isOrange || isInterdicted) && lightningRisk.capeSamples?.length > 1 && lightningRisk.minCape !== lightningRisk.maxCape) {
+    if ((hasThunder || isOrange || isInterdicted) && lightningRisk.showCapeMetric && lightningRisk.capeSamples?.length > 1 && lightningRisk.minCape !== lightningRisk.maxCape) {
       variationNote = ` · Variação: ${lightningRisk.minCape}–${lightningRisk.maxCape} J/kg`;
     }
 
