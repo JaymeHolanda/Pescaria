@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="trebleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="35%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="shadowTreble" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowTreble)" transform="translate(10, 10)">
+    <!-- Central Eyelet -->
+    <circle cx="150" cy="38" r="14" fill="none" stroke="url(#trebleGrad)" stroke-width="8" />
+    <circle cx="150" cy="38" r="6" fill="#ffffff" />
+    <!-- Central Post/Shank -->
+    <line x1="150" y1="46" x2="150" y2="158" stroke="url(#trebleGrad)" stroke-width="11" stroke-linecap="round" />
+    
+    <!-- Left Hook Branch -->
+    <path d="M 150 150 
+             C 145 185, 115 198, 88 198 
+             C 65 198, 52 178, 52 145 
+             L 52 110" 
+          fill="none" stroke="url(#trebleGrad)" stroke-width="7.5" stroke-linecap="round" />
+    <polygon points="52,110 52,95 47,112" fill="url(#trebleGrad)" />
+    
+    <!-- Right Hook Branch -->
+    <path d="M 150 150 
+             C 155 185, 185 198, 212 198 
+             C 235 198, 248 178, 248 145 
+             L 248 110" 
+          fill="none" stroke="url(#trebleGrad)" stroke-width="7.5" stroke-linecap="round" />
+    <polygon points="248,110 248,95 253,112" fill="url(#trebleGrad)" />
+
+    <!-- Center/Front Hook Tine (Perspective) -->
+    <path d="M 150 150 
+             C 150 190, 160 205, 168 205
+             C 176 205, 180 188, 180 160
+             L 180 135" 
+          fill="none" stroke="url(#trebleGrad)" stroke-width="8" stroke-linecap="round" />
+    <polygon points="180,135 180,122 175,137" fill="url(#trebleGrad)" />
+
+    <!-- Center Shank Specular Line -->
+    <line x1="148" y1="52" x2="148" y2="155" stroke="#ffffff" stroke-width="2" opacity="0.8" />
+  </g>
+</svg>

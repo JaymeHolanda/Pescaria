@@ -2696,6 +2696,65 @@ test('Guia Visual de Chumbadas: Carrossel Náutico Opção 1 com as 9 chumbadas,
   assert.ok(css.includes('touch-action: pan-x'), 'touch-action pan-x ausente no CSS');
 });
 
+test('Guia Visual de Anzóis: Carrossel Náutico com os 9 anzóis, fundo branco e renomeação de chumbadas', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync('dist/index.html', 'utf8');
+  const css = readFileSync('dist/versao-b.css', 'utf8');
+
+  // 1. Título de chumbadas atualizado para "Qual tipo de chumbada usar?"
+  assert.ok(html.includes('Qual tipo de chumbada usar?'), 'Título de chumbadas deve ser "Qual tipo de chumbada usar?"');
+
+  // 2. O carrossel de anzóis está presente com cabeçalho "Quais anzóis usar?"
+  assert.ok(html.includes('id="hooksCarouselSection"'), 'Seção de carrossel de anzóis ausente');
+  assert.ok(html.includes('Quais anzóis usar?'), 'Título "Quais anzóis usar?" ausente');
+  assert.ok(html.includes('id="hooksCarouselTrack"'), 'Trilha de rolagem de anzóis ausente');
+  assert.ok(html.includes('id="hooksPrevBtn"'), 'Botão anterior de anzóis ausente');
+  assert.ok(html.includes('id="hooksNextBtn"'), 'Botão próximo de anzóis ausente');
+
+  // 3. Todos os 9 anzóis solicitados estão presentes
+  const expectedHooks = [
+    'Anzol Maruseigo',
+    'Anzol Chinu',
+    'Circle Hook (Circular)',
+    'Anzol Wide Gap',
+    'Anzol Offset (EWG)',
+    'Anzol J-Hook',
+    'Garatéia (Treble Hook)',
+    'Anzol Baitholder',
+    "Anzol O'Shaughnessy"
+  ];
+
+  for (const name of expectedHooks) {
+    assert.ok(html.includes(name), `Anzol ausente: ${name}`);
+  }
+
+  // 4. Exatamente 9 cards de anzóis
+  const hookCardCount = (html.match(/class="hook-card"/g) || []).length;
+  assert.equal(hookCardCount, 9, 'Devem existir exatamente 9 cards de anzóis');
+
+  // 5. Imagens dos 9 anzóis com fundo branco e caminhos corretos
+  const expectedImages = [
+    'anzol-maruseigo.svg',
+    'anzol-chinu.svg',
+    'anzol-circle-hook.svg',
+    'anzol-wide-gap.svg',
+    'anzol-offset.svg',
+    'anzol-j-hook.svg',
+    'anzol-garateia.svg',
+    'anzol-baitholder.svg',
+    'anzol-oshaughnessy.svg'
+  ];
+
+  for (const img of expectedImages) {
+    assert.ok(html.includes(img), `Imagem do anzol ausente: ${img}`);
+  }
+
+  // 6. CSS inclui regras compartilhadas para .hook-card e .hook-img-wrap
+  assert.ok(css.includes('.hook-card'), 'Classe .hook-card ausente no CSS');
+  assert.ok(css.includes('.hook-img-wrap'), 'Classe .hook-img-wrap ausente no CSS');
+  assert.ok(css.includes('.hooks-carousel-section'), 'Classe .hooks-carousel-section ausente no CSS');
+});
+
 test('Autenticação & Segurança: Redefinição de senha dedicada e verificação de e-mail com design náutico', async () => {
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('dist/index.html', 'utf8');

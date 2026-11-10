@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="circleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="35%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#f8fafc" />
+      <stop offset="70%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="shadowCircle" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowCircle)" transform="translate(15, 12)">
+    <!-- Eyelet -->
+    <circle cx="108" cy="45" r="14" fill="none" stroke="url(#circleGrad)" stroke-width="8" />
+    <circle cx="108" cy="45" r="6" fill="#ffffff" />
+    <!-- Shank, Deep Circular Bend, and 90° inward hook point -->
+    <path d="M 108 55 
+             L 108 120 
+             C 108 185, 155 208, 195 208 
+             C 245 208, 260 170, 260 130 
+             C 260 90, 215 82, 172 82
+             L 178 90
+             L 171 82
+             L 182 96" 
+          fill="none" stroke="url(#circleGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Inward Point & Barb pointing straight to shank -->
+    <polygon points="172,82 155,82 170,91" fill="url(#circleGrad)" />
+    <!-- Circular Highlight -->
+    <path d="M 106 65 L 106 120 C 106 175, 148 199, 195 199 C 240 199, 252 165, 252 130" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.8" />
+  </g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="offsetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="35%" stop-color="#94a3b8" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="shadowOffset" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowOffset)" transform="translate(10, 12)">
+    <!-- Eyelet -->
+    <circle cx="85" cy="46" r="13" fill="none" stroke="url(#offsetGrad)" stroke-width="8" />
+    <circle cx="85" cy="46" r="5" fill="#ffffff" />
+    <!-- Distinctive Z-step neck (Offset) -->
+    <path d="M 85 54 
+             L 85 70 
+             L 105 76 
+             L 105 130 
+             C 105 190, 150 210, 195 210 
+             C 240 210, 255 175, 255 130 
+             L 255 85
+             L 248 94
+             L 254 85
+             L 246 102" 
+          fill="none" stroke="url(#offsetGrad)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Weedless point aligned with eye -->
+    <polygon points="255,85 255,70 249,86" fill="url(#offsetGrad)" />
+    <!-- Highlight -->
+    <path d="M 103 85 L 103 130 C 103 180, 145 201, 195 201 C 235 201, 247 170, 247 130" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.8" />
+  </g>
+</svg>

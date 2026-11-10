@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="chinuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="30%" stop-color="#475569" />
+      <stop offset="55%" stop-color="#cbd5e1" />
+      <stop offset="80%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="shadowChinu" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowChinu)" transform="translate(10, 15)">
+    <!-- Eyelet -->
+    <circle cx="105" cy="52" r="13" fill="none" stroke="url(#chinuGrad)" stroke-width="8.5" stroke-linecap="round" />
+    <circle cx="105" cy="52" r="5.5" fill="#ffffff" />
+    <!-- Short, stout shank and wide belly -->
+    <path d="M 105 60 
+             L 105 125 
+             C 105 178, 140 200, 180 200 
+             C 225 200, 245 175, 245 138 
+             C 245 125, 235 110, 222 105
+             L 218 116
+             L 223 106
+             L 215 122" 
+          fill="none" stroke="url(#chinuGrad)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Beak Point and Barb -->
+    <polygon points="222,105 210,98 217,112" fill="url(#chinuGrad)" />
+    <!-- Specular Highlight -->
+    <path d="M 103 70 L 103 125 C 103 168, 132 192, 180 192" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8" />
+  </g>
+</svg>

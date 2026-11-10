@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="jGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="35%" stop-color="#64748b" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="70%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="shadowJ" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <rect width="320" height="240" fill="#ffffff" />
+  <g filter="url(#shadowJ)" transform="translate(20, 10)">
+    <!-- Eyelet -->
+    <circle cx="115" cy="38" r="14" fill="none" stroke="url(#jGrad)" stroke-width="8" />
+    <circle cx="115" cy="38" r="6" fill="#ffffff" />
+    <!-- Long Straight Shank & Strict J Bend -->
+    <path d="M 115 48 
+             L 115 145 
+             C 115 192, 145 208, 180 208 
+             C 215 208, 230 185, 230 148 
+             L 230 105
+             L 223 114
+             L 229 105
+             L 222 122" 
+          fill="none" stroke="url(#jGrad)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Straight Parallel Spear Point & Barb -->
+    <polygon points="230,105 230,90 224,106" fill="url(#jGrad)" />
+    <!-- Highlight -->
+    <path d="M 113 55 L 113 145 C 113 182, 140 200, 180 200" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.8" />
+  </g>
+</svg>

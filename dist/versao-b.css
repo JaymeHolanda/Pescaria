@@ -8252,6 +8252,10 @@ a.profile-social-pill:hover {
   position: relative;
   overflow: hidden;
 }
+.hooks-carousel-section {
+  margin-top: 20px;
+  margin-bottom: 28px;
+}
 .sinkers-carousel-section::before {
   content: "";
   position: absolute;
@@ -8355,7 +8359,8 @@ a.profile-social-pill:hover {
 }
 
 /* Card individual */
-.sinker-card {
+.sinker-card,
+.hook-card {
   flex: 0 0 270px;
   scroll-snap-align: start;
   background: linear-gradient(175deg, rgba(16, 42, 67, 0.9) 0%, rgba(10, 25, 41, 0.95) 100%);
@@ -8369,21 +8374,24 @@ a.profile-social-pill:hover {
   user-select: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sinker-card:hover {
+  .sinker-card:hover,
+  .hook-card:hover {
     border-color: #38bdf8;
     transform: translateY(-4px);
     box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
   }
 }
 @media (max-width: 640px) {
-  .sinker-card {
+  .sinker-card,
+  .hook-card {
     flex: 0 0 82vw;
     max-width: 290px;
   }
 }
 
 /* Badges temáticas */
-.sinker-badge {
+.sinker-badge,
+.hook-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -8407,7 +8415,8 @@ a.profile-social-pill:hover {
 .badge-quick { background: rgba(45, 212, 191, 0.15); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.35); }
 
 /* Moldura da imagem */
-.sinker-img-wrap {
+.sinker-img-wrap,
+.hook-img-wrap {
   width: 100%;
   height: 155px;
   background: #ffffff;
@@ -8419,19 +8428,22 @@ a.profile-social-pill:hover {
   margin-bottom: 14px;
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.08);
 }
-.sinker-img-wrap img {
+.sinker-img-wrap img,
+.hook-img-wrap img {
   max-width: 86%;
   max-height: 86%;
   object-fit: contain;
   transition: transform 0.3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sinker-card:hover .sinker-img-wrap img {
+  .sinker-card:hover .sinker-img-wrap img,
+  .hook-card:hover .hook-img-wrap img {
     transform: scale(1.08);
   }
 }
 
-.sinker-name {
+.sinker-name,
+.hook-name {
   font-size: 1.05rem;
   font-weight: 700;
   color: #fff;
@@ -8440,7 +8452,8 @@ a.profile-social-pill:hover {
 }
 
 /* Callout da regra curta e direta */
-.sinker-rule-callout {
+.sinker-rule-callout,
+.hook-rule-callout {
   background: rgba(56, 189, 248, 0.08);
   border-left: 3px solid #38bdf8;
   padding: 8px 10px;
@@ -8448,7 +8461,8 @@ a.profile-social-pill:hover {
   margin-bottom: 12px;
   flex-grow: 1;
 }
-.sinker-rule-label {
+.sinker-rule-label,
+.hook-rule-label {
   display: block;
   font-size: 0.68rem;
   text-transform: uppercase;
@@ -8457,7 +8471,8 @@ a.profile-social-pill:hover {
   font-weight: 800;
   margin-bottom: 2px;
 }
-.sinker-rule-text {
+.sinker-rule-text,
+.hook-rule-text {
   font-size: 0.82rem;
   color: #e2e8f0;
   font-weight: 500;
@@ -8465,7 +8480,8 @@ a.profile-social-pill:hover {
   margin: 0;
 }
 
-.sinker-meta-bar {
+.sinker-meta-bar,
+.hook-meta-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
