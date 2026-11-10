@@ -934,6 +934,29 @@ if (els.favLocationBtn) {
   els.favLocationBtn.addEventListener("click", toggleFavoriteCurrentLocation);
 }
 document.addEventListener("click", event => { if (!event.target.closest(".location-wrap")) closeLocationPanel(); });
+
+// Clicar no ícone / marca Maré Certa no canto superior direciona para a home do site
+const brandHomeLinks = document.querySelectorAll(".topbar .brand, a.brand");
+brandHomeLinks.forEach(brand => {
+  brand.addEventListener("click", event => {
+    event.preventDefault();
+    closeLocationPanel();
+    document.querySelectorAll("dialog[open]").forEach(d => { try { d.close(); } catch {} });
+    const forecastTab = $("#forecastTab");
+    if (forecastTab) forecastTab.click();
+    if (state.selectedDay !== 0) {
+      state.selectedDay = 0;
+      renderDays();
+      renderSelectedDay();
+    }
+    if (window.location.hash) {
+      try {
+        history.pushState(null, "", window.location.pathname + window.location.search);
+      } catch {}
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
 els.searchForm.addEventListener("submit", event => { event.preventDefault(); const term = els.locationSearch.value.trim(); if (term.length >= 2) searchLocations(term); });
 els.useGps.addEventListener("click", () => {
   if (!navigator.geolocation) return;

@@ -14,6 +14,7 @@ const baseHtml = read('src/preview-b/base-b.html');
 let html = baseHtml;
 
 html = replace(html, '<meta name="viewport" content="width=device-width, initial-scale=1.0" />', '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />');
+html = replace(html, '<a class="brand" href="#" aria-label="Maré Certa — início">', '<a class="brand" href="./" aria-label="Maré Certa — início">');
 html = replace(html, '<link rel="stylesheet" href="./styles.css" />', '<link rel="manifest" href="./manifest.webmanifest" />\n    <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa-app-icon.jpg" />\n    <meta name="apple-mobile-web-app-capable" content="yes" />\n    <meta name="mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n    <meta name="apple-mobile-web-app-title" content="Maré Certa" />\n    <link rel="stylesheet" href="./styles.css" />\n    <link rel="stylesheet" href="./versao-b.css" />');
 html = replace(
   html,

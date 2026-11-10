@@ -161,6 +161,19 @@ body::before { opacity: .1; background-size: 36px 36px; }
 }
 .topbar .brand {
   margin-right: auto;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.topbar .brand:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+}
+.topbar .brand:active {
+  transform: translateY(0);
+}
+.topbar .brand:hover .brand-mark {
+  border-color: rgba(77, 225, 193, 0.7);
+  box-shadow: 0 0 25px rgba(77, 225, 193, 0.3);
 }
 .brand { font-size: .96rem; letter-spacing: .12em; }
 .brand-mark {

@@ -12,6 +12,26 @@ export function initTabs(doc) {
       if (get(`${tab}Panel`)) get(`${tab}Panel`).hidden = !active;
     }
   }
+  if (typeof doc.querySelectorAll === 'function') {
+    const brandLinks = doc.querySelectorAll('.topbar .brand, a.brand');
+    brandLinks.forEach(brand => {
+      brand.addEventListener('click', event => {
+        if (names.includes('forecast')) {
+          event.preventDefault();
+          select('forecast');
+          if (typeof window !== 'undefined') {
+            if (window.location.hash) {
+              try {
+                history.pushState(null, '', window.location.pathname + window.location.search);
+              } catch {}
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  }
+
   names.forEach((name, index) => {
     get(`${name}Tab`).addEventListener('click', () => select(name));
     get(`${name}Tab`).addEventListener('keydown', event => {

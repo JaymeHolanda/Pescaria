@@ -70,6 +70,33 @@ test('aba Espécies fica entre Dicas e Ranking, separada do painel de dicas', ()
   assert.equal(elements.speciesPanel.hidden, true);
 });
 
+test('clicar na marca/ícone do Maré Certa (.brand) retorna para a home (aba forecast)', () => {
+  const elements = {};
+  for (const name of ['forecast', 'tips', 'species', 'ranking']) {
+    elements[`${name}Tab`] = { attributes: {}, listeners: {}, setAttribute(k, v) { this.attributes[k] = v; }, addEventListener(k, fn) { this.listeners[k] = fn; }, focus() { this.focused = true; } };
+    elements[`${name}Panel`] = { hidden: name !== 'forecast' };
+  }
+  const brandMock = { listeners: {}, addEventListener(k, fn) { this.listeners[k] = fn; } };
+  initTabs({
+    getElementById: id => elements[id],
+    querySelectorAll: selector => selector.includes('brand') ? [brandMock] : []
+  });
+
+  // Simula o usuário navegando para a aba Ranking
+  elements.rankingTab.listeners.click();
+  assert.equal(elements.rankingPanel.hidden, false);
+  assert.equal(elements.forecastPanel.hidden, true);
+
+  // Clica no ícone / marca Maré Certa no cabeçalho
+  let defaultPrevented = false;
+  brandMock.listeners.click({ preventDefault() { defaultPrevented = true; } });
+
+  assert.equal(defaultPrevented, true);
+  assert.equal(elements.forecastPanel.hidden, false);
+  assert.equal(elements.rankingPanel.hidden, true);
+  assert.equal(elements.forecastTab.attributes['aria-selected'], 'true');
+});
+
 test('entradas HTML e dependências usam versões atuais para evitar cache antigo', () => {
   const revision = file => createHash('sha256').update(readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12);
   for (const path of ['../dist/index.html', '../index.html']) {
