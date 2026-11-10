@@ -596,11 +596,14 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
     const hasThunder = !isInterdicted && (lightningRisk.level === 'alto' || lightningRisk.hasThunder || (lightningRisk.score >= 5 && lightningRisk.score <= 7));
     const isOrange = !isInterdicted && !hasThunder && (lightningRisk.isOrange || lightningRisk.level === 'medio' || (lightningRisk.score >= 3 && lightningRisk.score <= 4));
 
-    // Log detalhado no console para conferência e depuração da análise de CAPE e pontuação de segurança
+    // Log detalhado no console para conferência e depuração da análise de CAPE, WMO, CIN e precipitação
     const capeVariationText = (lightningRisk.capeSamples?.length > 1 && lightningRisk.minCape !== lightningRisk.maxCape)
       ? ` [${lightningRisk.minCape}–${lightningRisk.maxCape} J/kg]`
       : '';
-    console.log(`[Maré Certa · Raios] Janela ${window.startHour} — ${window.endHour} (${date}): CAPE máx: ${lightningRisk.maxCape} J/kg${capeVariationText} (P_CAPE=${lightningRisk.pCape ?? 0}) + WMO: ${lightningRisk.effectiveCode ?? '-'} (P_WMO=${lightningRisk.pWmo ?? 0}) + Bônus Carbono: ${lightningRisk.bCarbono ?? 0} = Score ${lightningRisk.score ?? 0} ➔ Nível: ${lightningRisk.level.toUpperCase()} (${lightningRisk.label})`);
+    const cinText = lightningRisk.effectiveCin != null ? ` + CIN: ${lightningRisk.effectiveCin} J/kg` : '';
+    const precipText = (lightningRisk.maxPrecip != null && lightningRisk.maxPrecip > 0) ? ` + Chuva: ${lightningRisk.maxPrecip} mm` : '';
+    const obsText = lightningRisk.isObservation ? ` [Observação: ${lightningRisk.observationType}]` : '';
+    console.log(`[Maré Certa · Raios] Janela ${window.startHour} — ${window.endHour} (${date}): CAPE máx: ${lightningRisk.maxCape} J/kg${capeVariationText} (P_CAPE=${lightningRisk.pCape ?? 0}) + WMO: ${lightningRisk.effectiveCode ?? '-'} (P_WMO=${lightningRisk.pWmo ?? 0})${cinText}${precipText} + Bônus Carbono: ${lightningRisk.bCarbono ?? 0} = Score ${lightningRisk.score ?? 0} ➔ Nível: ${lightningRisk.level.toUpperCase()} (${lightningRisk.label})${obsText}`);
 
     let syncHtml = '';
     let lightningHtml = '';
@@ -637,7 +640,7 @@ function renderWindows(events, moon, date, daySargassum = null, isFreshwater = f
         </div>`;
       dangerAlert = `
         <div class="window-caution-orange-box" role="status">
-          <p class="caution-orange-desc">Instabilidade moderada (${lightningRisk.maxCape} J/kg). Observe se há nuvens escuras no mar.</p>
+          <p class="caution-orange-desc">Observe se há nuvens escuras no mar.</p>
         </div>`;
     } else if (lightningRisk.isObservation) {
       // 1b. Card Normal (Verde/Azul) com Tarja Preventiva de Alto Contraste (Convecção Rasa ou Energia Bloqueada)
