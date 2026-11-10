@@ -1850,20 +1850,15 @@ test('Índice de Raios (Baixo, Médio, Alto, Altíssimo) e Combinação Maré de
   assert.equal(cape300.level, 'baixo');
   assert.equal(cape300.hasThunder, false);
 
-  // Validação da Regra Física Mandatória 1: WMO 51 (Garoa/Chuvisco) é Convecção Rasa quando CAPE < 1200 e chuva fraca -> Card Normal com Observação, sem J/kg
-  const capeGaroa = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [600], weather_code: [51], precipitation: [0.1] } });
-  assert.equal(capeGaroa.level, 'baixo');
-  assert.equal(capeGaroa.isObservation, true);
-  assert.equal(capeGaroa.observationType, 'shallow_convection');
-  assert.equal(capeGaroa.showCapeMetric, false);
-  assert.equal(capeGaroa.hasThunder, false);
-  assert.equal(capeGaroa.isOrange, false);
-
-  // Caso da madrugada de Quarta-feira (Meteoblue 03h com trovoada e 2.1 mm): CAPE 1560 com chuva não é garoa inofensiva -> Card Laranja
-  const capeQuartaMadrugada = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1560], weather_code: [51], precipitation: [2.1] } });
-  assert.equal(capeQuartaMadrugada.level, 'medio');
-  assert.equal(capeQuartaMadrugada.isOrange, true);
-  assert.match(capeQuartaMadrugada.label, /Possibilidade isolada de raios/i);
+  // Validação da Regra Física Mandatória (Veto Absoluto): WMO 51/53/55 (Garoa/Chuvisco) é fisicamente incompatível com raios -> Card Normal com Observação, sem J/kg, Score 0, mesmo com CAPE 1580 J/kg e CIN 4 J/kg
+  const capeGaroa1580 = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1580], weather_code: [53], convective_inhibition: [-4] } });
+  assert.equal(capeGaroa1580.level, 'baixo');
+  assert.equal(capeGaroa1580.isObservation, true);
+  assert.equal(capeGaroa1580.observationType, 'shallow_convection');
+  assert.equal(capeGaroa1580.showCapeMetric, false);
+  assert.equal(capeGaroa1580.score, 0);
+  assert.equal(capeGaroa1580.hasThunder, false);
+  assert.equal(capeGaroa1580.isOrange, false);
 
   // Validação da Regra Física Mandatória 2: |CIN| > 50 J/kg com CAPE alto -> Energia Bloqueada -> Card Normal com Observação e Raio, sem J/kg
   const capeCinBloqueado = getLightningRiskIndex(dummyWindow, { hourly: { time: ['2026-11-02T15:00'], cape: [1550], weather_code: [2], convective_inhibition: [-75] } });

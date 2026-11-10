@@ -340,16 +340,21 @@ export function calculateLightningRiskScore(cape, code, cin = null) {
   const capeVal = Number(cape) || 0;
   const cinVal = cin !== null && Number.isFinite(Number(cin)) ? Math.abs(Number(cin)) : null;
 
-  if ([51, 53, 55].includes(c) && capeVal < 1200) {
+  // VETO ABSOLUTO DETERMINÍSTICO:
+  // A família do chuvisco/garoa (WMO 51, 53, 55) é composta exclusivamente por nuvens quentes estratiformes (< 2000 m).
+  // São fisicamente incapazes de produzir eletrificação e raios.
+  // O risco é forçado a ZERO (NULO) imediatamente, ignorando qualquer valor de CAPE.
+  if ([51, 53, 55].includes(c)) {
     return { score: 0, pCape: 0, pWmo: 0, bCarbono: 0, blockedReason: 'shallow_convection' };
   }
 
+  // Barreira de inversão (|CIN| > 50 J/kg) bloqueia convecção profunda, salvo tempestade ativa (WMO 95+)
   if (cinVal !== null && cinVal > 50 && ![95, 96, 97, 99].includes(c)) {
     return { score: 0, pCape: 0, pWmo: 0, bCarbono: 0, blockedReason: 'capped_energy' };
   }
 
   const pCape = calculateCapePoints(capeVal);
-  const pWmo = calculateWmoPoints(c) || ([51, 53, 55].includes(c) ? 1 : 0);
+  const pWmo = calculateWmoPoints(c);
   const bCarbono = calculateCarbonBonus(pCape, pWmo, capeVal);
   return {
     score: pCape + pWmo + bCarbono,
@@ -392,12 +397,13 @@ export function getLightningRiskIndex(window, weather) {
             observationIcon: '🌦️',
             observationText: 'Convecção rasa: Garoa passageira. Observe se há nuvens escuras no mar e recolha o equipamento caso o tempo feche.',
             showCapeMetric: false,
-            maxCape: 600,
-            minCape: 450,
-            capeSamples: [450, 600],
-            effectiveCin: 10,
+            maxCape: 1580,
+            minCape: 1450,
+            capeSamples: [1450, 1580],
+            effectiveCin: 4,
+            maxPrecip: 0.2,
             maxProb: 40,
-            effectiveCode: 51,
+            effectiveCode: 53,
             pCape: 0,
             pWmo: 0,
             bCarbono: 0,
@@ -658,10 +664,10 @@ export function getLightningRiskIndex(window, weather) {
   const isSevereThunderBlock = [96, 99].includes(effectiveCode) || [96, 99].includes(nextDayCode);
   const isActiveThunderstorm = [95, 97].includes(effectiveCode) || [95, 97].includes(nextDayCode);
 
-  // Convecção Rasa (Garoa/Chuvisco) é genuinamente inofensiva se CAPE for moderado (< 1200 J/kg) e chuva fraca (< 0.8 mm).
-  // Se CAPE >= 1200 J/kg ou chuva >= 0.8 mm, há energia/convecção profunda (como trovoadas com raios previstas nos modelos),
-  // e o score não é zerado, gerando o Card Laranja ou Vermelho apropriado.
-  const isDrizzleShallow = [51, 53, 55].includes(effectiveCode) && effectiveCape < 1200 && windowMaxPrecip < 0.8;
+  // REGRA FÍSICA MANDATÓRIA (VETO ABSOLUTO): Família do Chuvisco / Garoa (WMO 51, 53, 55)
+  // Nuvens quentes estratiformes (< 2.000 m) são FISICAMENTE INCOMPATÍVEIS com a zona de fase mista (-10 °C a 5.000 m).
+  // O risco de raios é FORÇADO A ZERO (NULO) com saída antecipada, ignorando qualquer valor de CAPE.
+  const isDrizzleShallow = [51, 53, 55].includes(effectiveCode);
   const isCappedEnergy = effectiveCin !== null && effectiveCin > 50 && effectiveCape >= 800 && !isActiveThunderstorm && !isSevereThunderBlock;
 
   // 1. Nível 4: Praia Interditada (Score >= 8 OU Trovoada Severa com Granizo WMO 96/99)
@@ -722,8 +728,8 @@ export function getLightningRiskIndex(window, weather) {
     };
   }
 
-  // 3. Regra Física Mandatória 1: Convecção Rasa / Garoa / Chuvisco (WMO 51, 53, 55 com CAPE < 1200 e chuva fraca)
-  // Fisicamente incompatível com raios (nuvem quente < 2000m sem gelo). Card Normal com observação, sem J/kg.
+  // 3. Regra Física Mandatória 1: Veto Absoluto de Garoa / Chuvisco (WMO 51, 53, 55)
+  // Fisicamente incompatível com raios (nuvem quente < 2000m sem gelo). Card Normal com observação, sem J/kg, Score = 0.
   if (isDrizzleShallow) {
     return {
       level: 'baixo',
@@ -781,9 +787,9 @@ export function getLightningRiskIndex(window, weather) {
   }
 
   // 5. Instabilidade Real Desbloqueada (Score P_CAPE + P_WMO + B_carbono)
-  // Ocorre quando não há bloqueio de CIN (|CIN| <= 50 ou ausente) e há convecção real (WMO 61+, 80+ ou WMO 51 com CAPE >= 1200)
+  // Ocorre quando não há veto de garoa (WMO não é 51/53/55) e não há bloqueio de CIN (|CIN| <= 50 ou ausente)
   const pCape = calculateCapePoints(effectiveCape);
-  const pWmo = calculateWmoPoints(effectiveCode) || ([51, 53, 55].includes(effectiveCode) && (effectiveCape >= 1200 || windowMaxPrecip >= 0.8) ? 1 : 0);
+  const pWmo = calculateWmoPoints(effectiveCode);
   const bCarbono = calculateCarbonBonus(pCape, pWmo, effectiveCape);
   const score = pCape + pWmo + bCarbono;
 
