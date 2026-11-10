@@ -2696,7 +2696,7 @@ test('Guia Visual de Chumbadas: Carrossel Náutico Opção 1 com as 9 chumbadas,
   assert.ok(css.includes('touch-action: pan-x'), 'touch-action pan-x ausente no CSS');
 });
 
-test('Guia Visual de Anzóis: Carrossel Náutico com os 9 anzóis, fundo branco e renomeação de chumbadas', async () => {
+test('Guia Visual de Anzóis: Carrossel Náutico com os 8 anzóis com fotos reais, fundo branco e renomeação de chumbadas', async () => {
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('dist/index.html', 'utf8');
   const css = readFileSync('dist/versao-b.css', 'utf8');
@@ -2711,14 +2711,13 @@ test('Guia Visual de Anzóis: Carrossel Náutico com os 9 anzóis, fundo branco 
   assert.ok(html.includes('id="hooksPrevBtn"'), 'Botão anterior de anzóis ausente');
   assert.ok(html.includes('id="hooksNextBtn"'), 'Botão próximo de anzóis ausente');
 
-  // 3. Todos os 9 anzóis solicitados estão presentes
+  // 3. Todos os 8 anzóis solicitados estão presentes (J-Hook removido a pedido)
   const expectedHooks = [
     'Anzol Maruseigo',
     'Anzol Chinu',
     'Circle Hook (Circular)',
     'Anzol Wide Gap',
     'Anzol Offset (EWG)',
-    'Anzol J-Hook',
     'Garatéia (Treble Hook)',
     'Anzol Baitholder',
     "Anzol O'Shaughnessy"
@@ -2727,19 +2726,19 @@ test('Guia Visual de Anzóis: Carrossel Náutico com os 9 anzóis, fundo branco 
   for (const name of expectedHooks) {
     assert.ok(html.includes(name), `Anzol ausente: ${name}`);
   }
+  assert.ok(!html.includes('Anzol J-Hook'), 'Anzol J-Hook deve ter sido removido');
 
-  // 4. Exatamente 9 cards de anzóis
+  // 4. Exatamente 8 cards de anzóis
   const hookCardCount = (html.match(/class="hook-card"/g) || []).length;
-  assert.equal(hookCardCount, 9, 'Devem existir exatamente 9 cards de anzóis');
+  assert.equal(hookCardCount, 8, 'Devem existir exatamente 8 cards de anzóis');
 
-  // 5. Imagens dos 9 anzóis com fundo branco e caminhos corretos
+  // 5. Imagens dos 8 anzóis com fotos reais em fundo branco e caminhos corretos
   const expectedImages = [
     'anzol-maruseigo.svg',
     'anzol-chinu.svg',
     'anzol-circle-hook.svg',
     'anzol-wide-gap.svg',
     'anzol-offset.svg',
-    'anzol-j-hook.svg',
     'anzol-garateia.svg',
     'anzol-baitholder.svg',
     'anzol-oshaughnessy.svg'
