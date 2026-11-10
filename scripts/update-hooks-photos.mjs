@@ -10,10 +10,10 @@ const uploads = [
   },
   {
     id: 'anzol-chinu',
-    src: 'C:/Users/jayme/.gemini/antigravity/brain/4dd7a1aa-3691-4c96-b3a8-633c62738446/.user_uploaded/media_1794338206885_d773c305.png',
+    src: 'C:/Users/jayme/.gemini/antigravity/brain/4dd7a1aa-3691-4c96-b3a8-633c62738446/.user_uploaded/media_1794339774116_9ffc463a.png',
     png: 'dist/assets/anzois/anzol-chinu.png',
-    w: 542,
-    h: 513
+    w: 446,
+    h: 442
   },
   {
     id: 'anzol-circle-hook',
@@ -38,10 +38,10 @@ const uploads = [
   },
   {
     id: 'anzol-garateia',
-    src: 'C:/Users/jayme/.gemini/antigravity/brain/4dd7a1aa-3691-4c96-b3a8-633c62738446/.user_uploaded/media_1794338410075_ebd13e3e.png',
+    src: 'C:/Users/jayme/.gemini/antigravity/brain/4dd7a1aa-3691-4c96-b3a8-633c62738446/.user_uploaded/media_1794339805375_7efd608c.png',
     png: 'dist/assets/anzois/anzol-garateia.png',
-    w: 422,
-    h: 434
+    w: 316,
+    h: 320
   },
   {
     id: 'anzol-baitholder',
