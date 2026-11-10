@@ -8431,6 +8431,11 @@ a.profile-social-pill:hover {
   margin-bottom: 14px;
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.08);
 }
+.hook-img-wrap,
+.hook-card .sinker-img-wrap,
+.hook-card .hook-img-wrap {
+  background: #F7F7F7;
+}
 .sinker-img-wrap img,
 .hook-img-wrap img {
   max-width: 86%;

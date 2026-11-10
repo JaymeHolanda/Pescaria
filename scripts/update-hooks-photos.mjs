@@ -63,7 +63,7 @@ for (const item of uploads) {
   copyFileSync(item.src, item.png);
   const base64 = readFileSync(item.png).toString('base64');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.w} ${item.h}" width="100%" height="100%">
-  <rect width="100%" height="100%" fill="#ffffff" rx="16" />
+  <rect width="100%" height="100%" fill="#F7F7F7" rx="16" />
   <image href="data:image/png;base64,${base64}" width="${item.w}" height="${item.h}" preserveAspectRatio="xMidYMid meet" />
 </svg>
 `;

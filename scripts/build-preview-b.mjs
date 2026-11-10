@@ -671,7 +671,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 1. Maruseigo -->
             <article class="hook-card">
               <span class="sinker-badge badge-distance">⭐ O Mais Versátil</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-maruseigo.svg" alt="Anzol Maruseigo" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol Maruseigo</h3>
@@ -688,7 +688,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 2. Chinu -->
             <article class="hook-card">
               <span class="sinker-badge badge-holding">🛡️ Boca Dura &amp; Dentes Fortes</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-chinu.svg" alt="Anzol Chinu" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol Chinu</h3>
@@ -705,7 +705,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 3. Circle Hook -->
             <article class="hook-card">
               <span class="sinker-badge badge-sensitive">🔄 Fisgada Automática</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-circle-hook.svg" alt="Anzol Circle Hook" loading="lazy" />
               </div>
               <h3 class="sinker-name">Circle Hook (Circular)</h3>
@@ -722,7 +722,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 4. Wide Gap -->
             <article class="hook-card">
               <span class="sinker-badge badge-quick">🦐 Iscas Vivas &amp; Volumosas</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-wide-gap.svg" alt="Anzol Wide Gap" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol Wide Gap</h3>
@@ -739,7 +739,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 5. Offset -->
             <article class="hook-card">
               <span class="sinker-badge badge-rocks">🌿 Anti-Enrosco (Iscas Soft)</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-offset.svg" alt="Anzol Offset EWG" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol Offset (EWG)</h3>
@@ -756,7 +756,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 6. Garatéia -->
             <article class="hook-card">
               <span class="sinker-badge badge-rolling">🎯 Máxima Retenção (3 Pontas)</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-garateia.svg" alt="Garatéia Treble Hook" loading="lazy" />
               </div>
               <h3 class="sinker-name">Garatéia (Treble Hook)</h3>
@@ -773,7 +773,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 7. Baitholder -->
             <article class="hook-card">
               <span class="sinker-badge badge-deep">🪱 Fixação de Iscas Frágeis</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-baitholder.svg" alt="Anzol Baitholder" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol Baitholder</h3>
@@ -790,7 +790,7 @@ const hooksCarouselHtml = `        <!-- GUIA VISUAL DE ANZÓIS · TIPOS & INDICA
             <!-- 8. O'Shaughnessy -->
             <article class="hook-card">
               <span class="sinker-badge badge-shore">⚓ Força Bruta &amp; Mar Aberto</span>
-              <div class="sinker-img-wrap">
+              <div class="hook-img-wrap">
                 <img src="./assets/anzois/anzol-oshaughnessy.svg" alt="Anzol O'Shaughnessy" loading="lazy" />
               </div>
               <h3 class="sinker-name">Anzol O'Shaughnessy</h3>
