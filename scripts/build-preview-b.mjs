@@ -2546,7 +2546,12 @@ import {
   renderTournamentLeaderboard,
   renderTournamentDetailsHeader,
   renderTournamentsMainView
-} from './preview-b/tournaments-view.js';`
+} from './preview-b/tournaments-view.js';
+import {
+  stampCatchTelemetry,
+  DiaryStorage,
+  analyzePersonalPatterns
+} from './secret-diary-model.js';`
 );
 ranking = replace(
   ranking,
@@ -3787,6 +3792,26 @@ const initTournamentsController = () => {
       currentTourn.catchesCount = (currentTourn.catchesCount || 0) + 1;
       currentTourn.participantsCount = Math.max(currentTourn.participantsCount || 0, currentTourn.leaderboard.length);
       saveStoredTournaments(tournaments);
+
+      // Carimba automaticamente a telemetria ambiental e salva no Diário Secreto (alimenta as métricas de 6 meses)
+      try {
+        const stamped = stampCatchTelemetry({
+          uid: user?.uid || 'local-pro-user',
+          species,
+          weight: currentTourn.scoringType === 'weight' ? score : 0,
+          length: currentTourn.scoringType === 'length' ? score : 0,
+          bait,
+          photoUrl: newCatchEntry.photoUrl,
+          spot: { name: currentTourn.location || 'Pesqueiro do Torneio', region: 'Torneio', isSecret: true },
+          userNotes: '🏆 Troféu registrado no torneio: ' + currentTourn.name
+        });
+        stamped.isTournamentEntry = true;
+        stamped.tournamentId = currentTourn.id;
+        stamped.tournamentName = currentTourn.name;
+        DiaryStorage.saveCatch(stamped);
+      } catch (diaryErr) {
+        console.warn('Registro no Diário Secreto:', diaryErr);
+      }
 
       // Fecha modal de envio
       const m = $('modalSubmitCatch');
