@@ -3466,8 +3466,10 @@ const defaultTournamentsData = [
     catchesCount: 14,
     status: 'active',
     creatorName: 'Carlos Robaleiro',
+    requiresApproval: false,
     leaderboard: [
       {
+        fisherUid: 'uid-henrique-costa',
         fisherName: 'Henrique Costa',
         isPro: true,
         score: 72.5,
@@ -3476,6 +3478,7 @@ const defaultTournamentsData = [
         capturedAt: '2026-11-12T06:40:00Z'
       },
       {
+        fisherUid: 'uid-juliana-mar',
         fisherName: 'Juliana Mar',
         isPro: true,
         score: 68.0,
@@ -3484,6 +3487,7 @@ const defaultTournamentsData = [
         capturedAt: '2026-11-11T16:15:00Z'
       },
       {
+        fisherUid: 'uid-carlos-pescador',
         fisherName: 'Carlos Pescador',
         isPro: false,
         score: 64.0,
@@ -3507,8 +3511,30 @@ const defaultTournamentsData = [
     catchesCount: 8,
     status: 'active',
     creatorName: 'Marcelo Surfcasting',
+    requiresApproval: true,
+    pendingRequests: [
+      {
+        uid: 'uid-carlos-pescador',
+        userName: 'Carlos Pescador',
+        requestedAt: '2026-11-12T15:30:00Z'
+      }
+    ],
+    pendingCatches: [
+      {
+        id: 'catch-pampo-audit-1',
+        uid: 'uid-roberto-bessa',
+        fisherName: 'Roberto Bessa',
+        species: 'Pampo Real',
+        score: 2.85,
+        scoreFormatted: '2.85 kg',
+        photoUrl: './assets/torneio-banner.jpg',
+        caughtAt: '2026-11-12T07:10:00Z',
+        bait: 'Tatuíra viva'
+      }
+    ],
     leaderboard: [
       {
+        fisherUid: 'uid-roberto-bessa',
         fisherName: 'Roberto Bessa',
         isPro: true,
         score: 2.85,
@@ -3517,6 +3543,7 @@ const defaultTournamentsData = [
         capturedAt: '2026-11-12T07:10:00Z'
       },
       {
+        fisherUid: 'uid-tiago-cabedelo',
         fisherName: 'Tiago Cabedelo',
         isPro: true,
         score: 2.40,
@@ -3525,6 +3552,7 @@ const defaultTournamentsData = [
         capturedAt: '2026-11-11T09:30:00Z'
       },
       {
+        fisherUid: 'uid-lucas-pb',
         fisherName: 'Lucas PB',
         isPro: false,
         score: 1.95,
@@ -3537,7 +3565,7 @@ const defaultTournamentsData = [
 ];
 
 const initTournamentsController = () => {
-  const TOURN_STORE_KEY = 'mare-certa-tournaments-store-v4';
+  const TOURN_STORE_KEY = 'mare-certa-tournaments-store-v6';
 
   const getStoredTournaments = () => {
     try {
@@ -3560,10 +3588,17 @@ const initTournamentsController = () => {
   let selectedTournId = null;
   let activeLocation = 'all';
 
+  // Extrai dinamicamente apenas as regiões que possuem torneios cadastrados
+  const getDynamicLocations = (list) => {
+    return Array.from(new Set(list.map(t => (t.location || '').trim()).filter(Boolean))).sort();
+  };
+
   const renderCurrentView = () => {
     const container = $('tournamentsContainer');
     if (!container) return;
     const isPro = isUserPro();
+    const curUid = auth?.currentUser?.uid || 'user-pescador-pro';
+    const curName = auth?.currentUser?.displayName || 'Pescador PRO';
 
     if (selectedTournId) {
       if (!isPro) {
@@ -3577,7 +3612,9 @@ const initTournamentsController = () => {
         container.innerHTML = renderTournamentsMainView({
           selectedTournament: tourn,
           leaderboard: tourn.leaderboard || [],
-          isPro: true
+          isPro: true,
+          currentUid: curUid,
+          userName: curName
         });
         bindEventHandlers();
         return;
@@ -3588,13 +3625,17 @@ const initTournamentsController = () => {
       ? tournaments
       : tournaments.filter(t => (t.location || '').toLowerCase().includes(activeLocation.toLowerCase()));
 
+    const dynamicLocs = getDynamicLocations(tournaments);
+
     container.innerHTML = renderTournamentsMainView({
       activeTournaments: filtered,
       selectedTournament: null,
       leaderboard: [],
       isPro,
       selectedLocation: activeLocation,
-      availableLocations: ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
+      availableLocations: dynamicLocs,
+      currentUid: curUid,
+      userName: curName
     });
     bindEventHandlers();
   };
@@ -3609,7 +3650,7 @@ const initTournamentsController = () => {
       });
     });
 
-    // Clique em botão de abrir detalhes / ranking
+    // Clique em botão de abrir detalhes / ranking (SOMENTE no botão explícito!)
     const viewBtns = document.querySelectorAll('[data-action="view-tournament"]');
     viewBtns.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -3625,18 +3666,147 @@ const initTournamentsController = () => {
       });
     });
 
-    // Clique no card do torneio
-    const cards = document.querySelectorAll('.tournament-card');
-    cards.forEach(card => {
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('a') || e.target.closest('button')) return;
+    // Solicitar participação em torneio fechado
+    const reqBtns = document.querySelectorAll('[data-action="request-join-tournament"]');
+    reqBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         if (!isUserPro()) {
-          openProPaywallModal('torneio_ranking');
+          openProPaywallModal('torneios');
           return;
         }
-        selectedTournId = card.dataset.tournamentId;
+        const tournId = btn.dataset.id;
+        const targetTourn = tournaments.find(t => t.id === tournId);
+        if (!targetTourn) return;
+        if (!Array.isArray(targetTourn.pendingRequests)) targetTourn.pendingRequests = [];
+        const myUid = auth?.currentUser?.uid || 'user-pescador-pro';
+        const myName = auth?.currentUser?.displayName || 'Pescador PRO';
+        if (!targetTourn.pendingRequests.some(r => r.uid === myUid)) {
+          targetTourn.pendingRequests.push({ uid: myUid, userName: myName, requestedAt: Date.now() });
+          saveStoredTournaments(tournaments);
+          alert('✅ Solicitação de participação enviada ao organizador com sucesso! Você será avisado assim que ele autorizar sua entrada.');
+          renderCurrentView();
+        }
+      });
+    });
+
+    // Ações do Painel do Organizador: Autorizar entrada
+    const approveReqBtns = document.querySelectorAll('[data-action="approve-join"]');
+    approveReqBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const targetUid = btn.dataset.uid;
+        const t = tournaments.find(x => x.id === tournId);
+        if (!t) return;
+        if (!t.participants) t.participants = {};
+        const req = (t.pendingRequests || []).find(r => r.uid === targetUid);
+        t.participants[targetUid] = {
+          uid: targetUid,
+          name: req?.userName || 'Pescador',
+          joinedAt: Date.now()
+        };
+        t.pendingRequests = (t.pendingRequests || []).filter(r => r.uid !== targetUid);
+        t.participantsCount = Object.keys(t.participants).length;
+        saveStoredTournaments(tournaments);
+        alert('✓ Pescador ' + (req?.userName || '') + ' autorizado com sucesso no torneio!');
         renderCurrentView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Ações do Painel do Organizador: Recusar solicitação
+    const rejectReqBtns = document.querySelectorAll('[data-action="reject-join"]');
+    rejectReqBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const targetUid = btn.dataset.uid;
+        const t = tournaments.find(x => x.id === tournId);
+        if (!t) return;
+        t.pendingRequests = (t.pendingRequests || []).filter(r => r.uid !== targetUid);
+        saveStoredTournaments(tournaments);
+        renderCurrentView();
+      });
+    });
+
+    // Ações do Painel do Organizador: Homologar captura / foto na régua
+    const approveCatchBtns = document.querySelectorAll('[data-action="approve-catch"]');
+    approveCatchBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const catchId = btn.dataset.catchId;
+        const t = tournaments.find(x => x.id === tournId);
+        if (!t) return;
+        const itemIndex = (t.pendingCatches || []).findIndex(c => c.id === catchId);
+        if (itemIndex >= 0) {
+          const approvedCatch = t.pendingCatches[itemIndex];
+          t.pendingCatches.splice(itemIndex, 1);
+          if (!Array.isArray(t.leaderboard)) t.leaderboard = [];
+          t.leaderboard.push({
+            fisherUid: approvedCatch.uid,
+            fisherName: approvedCatch.fisherName,
+            isPro: true,
+            score: approvedCatch.score,
+            species: approvedCatch.species,
+            photoUrl: approvedCatch.photoUrl,
+            capturedAt: new Date(approvedCatch.caughtAt || Date.now()).toISOString()
+          });
+          t.leaderboard.sort((a, b) => b.score - a.score);
+          t.catchesCount = (t.catchesCount || 0) + 1;
+          saveStoredTournaments(tournaments);
+          alert('🏆 Troféu homologado e adicionado ao Pódio oficial do torneio com sucesso!');
+          renderCurrentView();
+        }
+      });
+    });
+
+    // Ações do Painel do Organizador: Recusar captura
+    const rejectCatchBtns = document.querySelectorAll('[data-action="reject-catch"]');
+    rejectCatchBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const catchId = btn.dataset.catchId;
+        const t = tournaments.find(x => x.id === tournId);
+        if (!t) return;
+        t.pendingCatches = (t.pendingCatches || []).filter(c => c.id !== catchId);
+        saveStoredTournaments(tournaments);
+        alert('✕ Foto recusada por inconformidade com as regras.');
+        renderCurrentView();
+      });
+    });
+
+    // Clique em qualquer pescador (pódio, tabela ou lista) abre o Modal de Perfil do Pescador
+    const profileTriggers = document.querySelectorAll('.fisher-profile-trigger');
+    profileTriggers.forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const uid = el.dataset.fisherProfileUid;
+        const name = el.dataset.fisherName;
+        if (!uid && !name) return;
+        const effectiveUid = uid || ('mock-uid-' + encodeURIComponent(name || 'pescador'));
+        const profs = (typeof profiles !== 'undefined' && profiles) ? profiles : {};
+        if (!profs[effectiveUid]) {
+          profs[effectiveUid] = {
+            displayName: name || 'Pescador',
+            email: '',
+            createdAt: Date.now()
+          };
+        }
+        const allCaps = (typeof captures !== 'undefined' && captures) ? captures : {};
+        const curUid = (typeof auth !== 'undefined' && auth?.currentUser?.uid) ? auth.currentUser.uid : null;
+        try {
+          openFisherProfileModal(effectiveUid, profs, allCaps, curUid);
+        } catch (err) {
+          console.warn('Erro ao abrir perfil do pescador:', err);
+        }
       });
     });
 

@@ -1,7 +1,7 @@
 # Relatório de Grafo de Conhecimento · Maré Certa
 
-- **Total de Nós (Símbolos e Módulos):** 880
-- **Total de Conexões (Chamadas e Relações):** 3802
+- **Total de Nós (Símbolos e Módulos):** 885
+- **Total de Conexões (Chamadas e Relações):** 3857
 - **Comunidades de Código:** 5
 
 ### Comunidades do Sistema:

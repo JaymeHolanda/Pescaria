@@ -24,6 +24,7 @@
  */
 export function renderTournamentCard(tournament = {}, options = {}) {
   const isPro = options.isPro ?? true;
+  const currentUid = options.currentUid || '';
   const {
     id = 'tourn-' + Math.random().toString(36).substring(2, 8),
     name = 'Torneio Amador de Pesca',
@@ -38,8 +39,24 @@ export function renderTournamentCard(tournament = {}, options = {}) {
     catchesCount = 0,
     status = 'active', // 'upcoming' | 'active' | 'finished'
     creatorName = 'Organizador',
+    creatorUid = '',
+    requiresApproval = false,
+    participants = {},
+    pendingRequests = [],
     leaderboard = []
   } = tournament;
+
+  const isCreator = Boolean(currentUid && (creatorUid === currentUid || creatorName === options.userName));
+  const isParticipant = Boolean(
+    isCreator || 
+    (currentUid && participants && participants[currentUid]) || 
+    (!requiresApproval)
+  );
+  const isPending = Boolean(
+    currentUid && 
+    Array.isArray(pendingRequests) && 
+    pendingRequests.some(r => r.uid === currentUid)
+  );
 
   const statusMap = {
     active: { label: 'AO VIVO', class: 'status-active' },
@@ -57,6 +74,11 @@ export function renderTournamentCard(tournament = {}, options = {}) {
   };
 
   const scoringLabel = scoringLabels[scoringType] || scoringLabels.weight;
+  const shortScoringLabel = scoringType === 'length' 
+    ? '📏 Régua (cm)' 
+    : (scoringType === 'weight' 
+      ? '⚖️ Peso (kg)' 
+      : (scoringType === 'quantity' ? '🔢 Quantidade' : '🎯 Espécie-Alvo'));
   const periodText = formatTournamentDates(startDate, endDate);
 
   // Cálculo da contagem regressiva para Arena Esportiva
@@ -124,7 +146,9 @@ export function renderTournamentCard(tournament = {}, options = {}) {
               <span class="leader-medal">🥇</span>
               <div class="leader-info">
                 <span class="leader-badge-title">1º Lugar Atual</span>
-                <strong class="leader-fisher-name">${escapeHtml(leader.fisherName || 'Líder')}</strong>
+                <strong class="leader-fisher-name fisher-profile-trigger" data-fisher-profile-uid="${escapeHtml(leader.fisherUid || '')}" data-fisher-name="${escapeHtml(leader.fisherName || 'Líder')}" style="cursor:pointer;" title="Ver perfil de ${escapeHtml(leader.fisherName || 'Líder')}">
+                  ${escapeHtml(leader.fisherName || 'Líder')}
+                </strong>
               </div>
             </div>
             <div class="leader-spotlight-right">
@@ -146,11 +170,14 @@ export function renderTournamentCard(tournament = {}, options = {}) {
           </div>
         `}
 
-        <!-- 5. Grid de Regras e Participantes -->
+        <!-- 5. Grid de Regras e Participantes (Sem quebra indevida) -->
         <div class="tournament-arena-specs-grid">
           <div class="spec-cell" title="${escapeHtml(scoringLabel)}">
             <span class="spec-lbl">Regra:</span>
-            <strong class="spec-val">${escapeHtml(scoringLabel)}</strong>
+            <strong class="spec-val">
+              ${escapeHtml(shortScoringLabel)}
+              <span class="sr-only" style="display:none;">${escapeHtml(scoringLabel)}</span>
+            </strong>
           </div>
           <div class="spec-cell">
             <span class="spec-lbl">Inscritos:</span>
@@ -160,15 +187,33 @@ export function renderTournamentCard(tournament = {}, options = {}) {
 
         <!-- 6. Ações Ergonômicas do Card -->
         <footer class="tournament-card-actions arena-actions">
-          ${isPro ? `
-            <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
-              <span>🏆 Ver Tabela & Disputa</span>
-            </button>
-          ` : `
-            <button type="button" class="btn-view-tournament btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
-              <span>🔒 Ver Tabela & Disputa (PRO)</span>
-            </button>
-          `}
+          ${(requiresApproval && !isParticipant) ? (
+            isPending ? `
+              <button type="button" class="btn-arena-ranking btn-pending-entry" disabled title="Sua solicitação está em análise pelo organizador">
+                <span>⏳ Solicitação Enviada</span>
+              </button>
+            ` : (
+              isPro ? `
+                <button type="button" class="btn-arena-ranking btn-request-entry" data-action="request-join-tournament" data-id="${escapeHtml(id)}">
+                  <span>🔒 Solicitar Participação</span>
+                </button>
+              ` : `
+                <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+                  <span>🔒 Solicitar Participação (PRO)</span>
+                </button>
+              `
+            )
+          ) : (
+            isPro ? `
+              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+                <span>🏆 Ver Tabela & Disputa</span>
+              </button>
+            ` : `
+              <button type="button" class="btn-view-tournament btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+                <span>🔒 Ver Tabela & Disputa (PRO)</span>
+              </button>
+            `
+          )}
 
           ${whatsappLink ? (
             isPro ? `
@@ -273,6 +318,7 @@ export function renderTournamentPodium(top3 = [], scoringType = 'weight') {
  */
 function renderPodiumFisherCard(fisher, position, medalIcon, scoringType) {
   const {
+    fisherUid = '',
     fisherName = 'Pescador',
     avatarUrl = '',
     isPro = false,
@@ -287,7 +333,13 @@ function renderPodiumFisherCard(fisher, position, medalIcon, scoringType) {
 
   return `
     <div class="podium-fisher-card pos-${position}">
-      <div class="podium-trophy-thumb">
+      <div class="podium-trophy-thumb fisher-profile-trigger"
+           data-fisher-profile-uid="${escapeHtml(fisherUid)}"
+           data-fisher-name="${escapeHtml(fisherName)}"
+           role="button"
+           tabindex="0"
+           title="Clique para ver o perfil de ${escapeHtml(fisherName)}"
+           style="cursor: pointer;">
         ${photoUrl ? `
           <img src="${escapeHtml(photoUrl)}" alt="Troféu ${escapeHtml(species)}" class="podium-fish-photo" />
         ` : `
@@ -297,7 +349,13 @@ function renderPodiumFisherCard(fisher, position, medalIcon, scoringType) {
       </div>
 
       <div class="podium-fisher-info">
-        <strong class="podium-fisher-name">
+        <strong class="podium-fisher-name fisher-profile-trigger"
+                data-fisher-profile-uid="${escapeHtml(fisherUid)}"
+                data-fisher-name="${escapeHtml(fisherName)}"
+                role="button"
+                tabindex="0"
+                title="Clique para ver o perfil de ${escapeHtml(fisherName)}"
+                style="cursor: pointer;">
           ${escapeHtml(fisherName)}
           ${isPro ? '<span class="pro-crown-inline" title="Pescador PRO">👑</span>' : ''}
         </strong>
@@ -337,7 +395,13 @@ export function renderTournamentLeaderboard(leaderboard = [], scoringType = 'wei
           <span class="pos-badge">${medalIcon}</span>
         </td>
         <td class="col-fisher">
-          <div class="fisher-cell">
+          <div class="fisher-cell fisher-profile-trigger"
+               data-fisher-profile-uid="${escapeHtml(row.fisherUid || '')}"
+               data-fisher-name="${escapeHtml(row.fisherName || 'Pescador')}"
+               role="button"
+               tabindex="0"
+               title="Clique para ver o perfil de ${escapeHtml(row.fisherName || 'Pescador')}"
+               style="cursor: pointer;">
             <span class="fisher-name">${escapeHtml(row.fisherName || 'Pescador')}</span>
             ${row.isPro ? '<span class="pro-crown-inline" title="Pescador PRO">👑</span>' : ''}
           </div>
@@ -710,6 +774,119 @@ export function renderSubmitCatchModal(tournament = {}) {
 }
 
 /**
+ * Renderiza o Painel de Gestão e Auditoria do Organizador
+ * Permite aprovar/recusar solicitações de entrada e homologar fotos auditadas na régua/balança.
+ * @param {Object} tournament - Dados do torneio
+ * @param {Object} [options] - Opções de controle
+ * @returns {string} HTML do painel do organizador
+ */
+export function renderTournamentOrganizerPanel(tournament = {}, options = {}) {
+  const {
+    id = '',
+    name = '',
+    creatorName = 'Organizador',
+    pendingRequests = [],
+    pendingCatches = []
+  } = tournament;
+
+  const reqCount = Array.isArray(pendingRequests) ? pendingRequests.length : 0;
+  const catchesCount = Array.isArray(pendingCatches) ? pendingCatches.length : 0;
+
+  return `
+    <section class="organizer-management-panel" aria-label="Painel de Moderação do Organizador">
+      <header class="organizer-panel-header">
+        <div class="organizer-panel-title">
+          <span class="organizer-crown">🛡️</span>
+          <div>
+            <strong class="organizer-headline">Painel do Organizador: Auditoria & Moderação</strong>
+            <p class="organizer-subline">Aprovação de participantes e validação oficial de fotos na régua/balança.</p>
+          </div>
+        </div>
+        <span class="organizer-badge-active">👑 Modo Organizador Ativo</span>
+      </header>
+
+      <div class="organizer-panel-grid">
+        <!-- 1. SOLICITAÇÕES DE ENTRADA PENDENTES -->
+        <div class="organizer-card-box">
+          <div class="box-header">
+            <h4>👥 Solicitações de Participação <span class="box-counter">(${reqCount})</span></h4>
+          </div>
+          ${reqCount === 0 ? `
+            <div class="organizer-empty-state">
+              <span>✓ Nenhuma solicitação pendente no momento.</span>
+            </div>
+          ` : `
+            <ul class="organizer-requests-list">
+              ${pendingRequests.map(r => `
+                <li class="organizer-req-item">
+                  <div class="req-fisher-info">
+                    <strong class="req-fisher-name fisher-profile-trigger" data-fisher-profile-uid="${escapeHtml(r.uid)}" data-fisher-name="${escapeHtml(r.userName || 'Pescador')}" style="cursor:pointer;" title="Clique para ver o perfil completo deste pescador">
+                      ${escapeHtml(r.userName || 'Pescador')}
+                    </strong>
+                    <span class="req-time">Solicitou em: ${r.requestedAt ? formatShortDate(r.requestedAt) : 'Hoje'}</span>
+                  </div>
+                  <div class="req-actions">
+                    <button type="button" class="btn-approve-req" data-action="approve-join" data-id="${escapeHtml(id)}" data-uid="${escapeHtml(r.uid)}" title="Autorizar entrada no torneio">
+                      ✓ Autorizar
+                    </button>
+                    <button type="button" class="btn-reject-req" data-action="reject-join" data-id="${escapeHtml(id)}" data-uid="${escapeHtml(r.uid)}" title="Recusar">
+                      ✕ Recusar
+                    </button>
+                  </div>
+                </li>
+              `).join('')}
+            </ul>
+          `}
+        </div>
+
+        <!-- 2. AUDITORIA ESPORTIVA DE FOTOS -->
+        <div class="organizer-card-box">
+          <div class="box-header">
+            <h4>📸 Auditoria de Fotos na Régua/Balança <span class="box-counter">(${catchesCount})</span></h4>
+          </div>
+          ${catchesCount === 0 ? `
+            <div class="organizer-empty-state">
+              <span>✓ Todas as capturas enviadas foram auditadas.</span>
+            </div>
+          ` : `
+            <ul class="organizer-catches-list">
+              ${pendingCatches.map(c => `
+                <li class="organizer-catch-item">
+                  <div class="catch-audit-thumb">
+                    <a href="${escapeHtml(c.photoUrl)}" target="_blank" rel="noopener noreferrer" title="Ampliar foto para checagem da régua/balança">
+                      <img src="${escapeHtml(c.photoUrl)}" alt="Foto da captura" />
+                      <span class="zoom-indicator">🔍</span>
+                    </a>
+                  </div>
+                  <div class="catch-audit-details">
+                    <div class="catch-audit-line">
+                      <strong class="catch-fisher-name fisher-profile-trigger" data-fisher-profile-uid="${escapeHtml(c.uid)}" data-fisher-name="${escapeHtml(c.fisherName || 'Pescador')}" style="cursor:pointer;" title="Ver perfil">
+                        ${escapeHtml(c.fisherName || 'Pescador')}
+                      </strong>
+                      <span class="catch-spec-val">${escapeHtml(c.scoreFormatted || `${c.score}`)}</span>
+                    </div>
+                    <span class="catch-spec-species">🐟 ${escapeHtml(c.species || 'Captura')} ${c.bait ? `· Isca: ${escapeHtml(c.bait)}` : ''}</span>
+                    <span class="catch-spec-date">Horário: ${c.caughtAt ? formatShortDate(c.caughtAt) : 'Hoje'}</span>
+                  </div>
+                  <div class="catch-audit-actions">
+                    <button type="button" class="btn-approve-catch" data-action="approve-catch" data-id="${escapeHtml(id)}" data-catch-id="${escapeHtml(c.id)}" title="Homologar troféu no ranking">
+                      ✓ Validar Troféu
+                    </button>
+                    <button type="button" class="btn-reject-catch" data-action="reject-catch" data-id="${escapeHtml(id)}" data-catch-id="${escapeHtml(c.id)}" title="Recusar foto inconclusiva">
+                      ✕ Recusar
+                    </button>
+                  </div>
+                </li>
+              `).join('')}
+            </ul>
+          `}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/**
  * Renderiza a Tela Completa da Aba de Torneios
  * @param {Object} props
  * @returns {string} HTML completo
@@ -722,12 +899,14 @@ export function renderTournamentsMainView(props = {}) {
     activeFilter = 'active',
     isPro = true,
     selectedLocation = 'all',
-    availableLocations = ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
+    currentUid = '',
+    userName = ''
   } = props;
 
   // Se um torneio específico estiver aberto para visualização
   if (selectedTournament) {
     const heroHtml = renderTournamentDetailsHeader(selectedTournament);
+    const organizerHtml = renderTournamentOrganizerPanel(selectedTournament, { isPro, isCreator: true, currentUid });
     const podiumHtml = renderTournamentPodium(leaderboard.slice(0, 3), selectedTournament.scoringType);
     const tableHtml = renderTournamentLeaderboard(leaderboard, selectedTournament.scoringType);
 
@@ -735,6 +914,7 @@ export function renderTournamentsMainView(props = {}) {
       <div class="tournaments-main-container">
         ${heroHtml}
         <div class="tournament-body-wrap">
+          ${organizerHtml}
           ${podiumHtml}
           ${tableHtml}
         </div>
@@ -742,7 +922,11 @@ export function renderTournamentsMainView(props = {}) {
     `;
   }
 
-  // Barra de filtro por localidade
+  // Barra de filtro por localidade DINÂMICA: exibe apenas regiões que possuem torneios cadastrados!
+  const availableLocations = (Array.isArray(props.availableLocations) && props.availableLocations.length > 0)
+    ? props.availableLocations
+    : Array.from(new Set(activeTournaments.map(t => (t.location || '').trim()).filter(Boolean))).sort();
+
   const locationBarHtml = `
     <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
       <span class="location-bar-icon">📍</span>
@@ -774,7 +958,7 @@ export function renderTournamentsMainView(props = {}) {
 
   // Lista de torneios
   const cardsHtml = activeTournaments.length > 0
-    ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t, { isPro })).join('')}</div>`
+    ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t, { isPro, currentUid, userName })).join('')}</div>`
     : `
       <div class="tournaments-empty-feed">
         <span class="empty-cup-icon">🏆</span>

@@ -165,3 +165,57 @@ test('renderTournamentsMainView monta a tela completa com lista e modo de detalh
   assert.ok(viewHtml.includes('Torneio Amigos do Mangue'), 'card do torneio renderizado');
   assert.ok(viewHtml.includes('btnOpenCreateTournament'), 'botão de criar torneio');
 });
+
+test('renderTournamentCard com requiresApproval exibe Solicitar Participação e status de pendente', () => {
+  const tourn = {
+    id: 'tourn-fechado-1',
+    name: 'Bolão Fechado de Robalo',
+    requiresApproval: true,
+    creatorUid: 'admin-organizador',
+    participants: { 'admin-organizador': { uid: 'admin-organizador' } },
+    pendingRequests: [{ uid: 'user-esperando', userName: 'Pescador Ansioso' }]
+  };
+
+  // Usuário comum que ainda não solicitou
+  const htmlNotRequested = renderTournamentCard(tourn, { currentUid: 'user-novo', isPro: true });
+  assert.ok(htmlNotRequested.includes('Solicitar Participação'), 'botão de solicitar entrada presente');
+  assert.ok(htmlNotRequested.includes('data-action="request-join-tournament"'), 'ação de solicitar');
+
+  // Usuário que já solicitou
+  const htmlPending = renderTournamentCard(tourn, { currentUid: 'user-esperando', isPro: true });
+  assert.ok(htmlPending.includes('Solicitação Enviada'), 'indicação de solicitação enviada');
+
+  // Criador ou participante aprovado vê a tabela diretamente
+  const htmlCreator = renderTournamentCard(tourn, { currentUid: 'admin-organizador', isPro: true });
+  assert.ok(htmlCreator.includes('Ver Tabela & Disputa'), 'organizador vê botão de ver tabela');
+});
+
+test('renderTournamentPodium e renderTournamentLeaderboard tornam pescadores clicáveis para ver perfil', () => {
+  const podiumHtml = renderTournamentPodium([
+    { fisherUid: 'uid-carlos', fisherName: 'Carlos Robaleiro', score: 70, photoUrl: 'https://images.marecerta.com/photo.webp' }
+  ]);
+  assert.ok(podiumHtml.includes('fisher-profile-trigger'), 'trigger de perfil no pódio');
+  assert.ok(podiumHtml.includes('data-fisher-profile-uid="uid-carlos"'), 'uid do pescador no pódio');
+
+  const leaderboardHtml = renderTournamentLeaderboard([
+    { fisherUid: 'uid-juliana', fisherName: 'Juliana Mar', score: 68 }
+  ]);
+  assert.ok(leaderboardHtml.includes('fisher-profile-trigger'), 'trigger de perfil na tabela');
+  assert.ok(leaderboardHtml.includes('data-fisher-profile-uid="uid-juliana"'), 'uid do pescador na tabela');
+});
+
+test('renderTournamentsMainView gera filtro dinâmico apenas com regiões que têm torneios ativos', () => {
+  const viewHtml = renderTournamentsMainView({
+    activeTournaments: [
+      { id: 't1', name: 'Desafio Cabedelo', location: 'Cabedelo · PB' },
+      { id: 't2', name: 'Desafio JP', location: 'João Pessoa · PB' }
+    ]
+  });
+
+  assert.ok(viewHtml.includes('Cabedelo · PB'), 'região de Cabedelo no filtro');
+  assert.ok(viewHtml.includes('João Pessoa · PB'), 'região de João Pessoa no filtro');
+  // Santos e Ubatuba NÃO devem aparecer porque não há torneios lá!
+  assert.ok(!viewHtml.includes('data-location="Santos · SP"'), 'Santos não deve poluir filtro vazio');
+  assert.ok(!viewHtml.includes('data-location="Ubatuba · SP"'), 'Ubatuba não deve poluir filtro vazio');
+});
+

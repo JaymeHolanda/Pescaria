@@ -345,4 +345,65 @@ export class TournamentsStorage {
     await this.saveTournament(t);
     return t;
   }
+
+  async requestJoin(tournamentId, uid, userName = 'Pescador') {
+    const t = await this.getTournament(tournamentId);
+    if (!t) throw new Error('Torneio não encontrado.');
+    if (!Array.isArray(t.pendingRequests)) t.pendingRequests = [];
+    
+    // Evita duplicatas
+    if (!t.pendingRequests.some(r => r.uid === uid)) {
+      t.pendingRequests.push({
+        uid,
+        userName,
+        requestedAt: Date.now()
+      });
+    }
+    await this.saveTournament(t);
+    return t;
+  }
+
+  async approveJoin(tournamentId, uid) {
+    const t = await this.getTournament(tournamentId);
+    if (!t) throw new Error('Torneio não encontrado.');
+    if (!Array.isArray(t.pendingRequests)) t.pendingRequests = [];
+
+    const req = t.pendingRequests.find(r => r.uid === uid);
+    t.pendingRequests = t.pendingRequests.filter(r => r.uid !== uid);
+
+    if (!t.participants) t.participants = {};
+    t.participants[uid] = {
+      uid,
+      name: req ? req.userName : 'Pescador',
+      joinedAt: Date.now(),
+      isCreator: false
+    };
+    t.participantsCount = Object.keys(t.participants).length;
+
+    await this.saveTournament(t);
+    return t;
+  }
+
+  async rejectJoin(tournamentId, uid) {
+    const t = await this.getTournament(tournamentId);
+    if (!t) throw new Error('Torneio não encontrado.');
+    if (!Array.isArray(t.pendingRequests)) t.pendingRequests = [];
+    t.pendingRequests = t.pendingRequests.filter(r => r.uid !== uid);
+    await this.saveTournament(t);
+    return t;
+  }
+
+  async auditCatch(tournamentId, catchId, isApproved = true) {
+    const t = await this.getTournament(tournamentId);
+    if (!t) throw new Error('Torneio não encontrado.');
+    if (!Array.isArray(t.catches)) t.catches = [];
+
+    const item = t.catches.find(c => c.id === catchId);
+    if (item) {
+      item.status = isApproved ? 'approved' : 'rejected';
+      item.auditedAt = Date.now();
+    }
+    await this.saveTournament(t);
+    return t;
+  }
 }

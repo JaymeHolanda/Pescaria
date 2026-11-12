@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-11-12T20:44:54.710Z",
+  "generatedAt": "2026-11-12T20:58:42.949Z",
   "stats": {
-    "totalNodes": 880,
-    "totalEdges": 3802,
+    "totalNodes": 885,
+    "totalEdges": 3857,
     "totalCommunities": 5
   },
   "communities": [
@@ -6897,6 +6897,249 @@
       "degree": 6
     },
     {
+      "id": "file:tests/tournaments-rules.test.js",
+      "label": "tournaments-rules.test.js",
+      "kind": "file",
+      "filePath": "tests/tournaments-rules.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 19
+    },
+    {
+      "id": "import:f76cb8431ebd365d95cededbd630cfef",
+      "label": "node:test",
+      "kind": "import",
+      "filePath": "tests/tournaments-rules.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:5448e82bd7a5c0670ff0c6355863404d",
+      "label": "node:assert/strict",
+      "kind": "import",
+      "filePath": "tests/tournaments-rules.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:8ce86991d66c7795a6dd0a1d6f7db6c6",
+      "label": "../src/tournaments-rules.js",
+      "kind": "import",
+      "filePath": "tests/tournaments-rules.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "file:tests/tournaments-model.test.js",
+      "label": "tournaments-model.test.js",
+      "kind": "file",
+      "filePath": "tests/tournaments-model.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 35
+    },
+    {
+      "id": "import:57e257ce1ed4889b759d2d691a9e035a",
+      "label": "node:test",
+      "kind": "import",
+      "filePath": "tests/tournaments-model.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:8c589ba006636682d3dd0e1d9e2e7ac2",
+      "label": "node:assert/strict",
+      "kind": "import",
+      "filePath": "tests/tournaments-model.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:7238541e30eb626df49d76490a1a3adb",
+      "label": "../src/tournaments-model.js",
+      "kind": "import",
+      "filePath": "tests/tournaments-model.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "file:src/tabs.js",
+      "label": "tabs.js",
+      "kind": "file",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 5
+    },
+    {
+      "id": "constant:5f6f4049df6aee8b40631275f8c5abb1",
+      "label": "TAB_NAMES",
+      "kind": "constant",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "constant:fb396195167ea742f99ffc8a65010c39",
+      "label": "TAB_ORDER",
+      "kind": "constant",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 2
+    },
+    {
+      "id": "function:180446e9b805e3f81a0e4b0e0eb8be00",
+      "label": "initTabs",
+      "kind": "function",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 21
+    },
+    {
+      "id": "function:7f2bfee72f7e732856b1a7b06d0489bc",
+      "label": "get",
+      "kind": "function",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 11
+    },
+    {
+      "id": "function:0b580196538acab801a6a3315d6a4999",
+      "label": "select",
+      "kind": "function",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 13
+    },
+    {
+      "id": "function:a8cd2872e693542e3b366542db4cfea6",
+      "label": "checkUrlTab",
+      "kind": "function",
+      "filePath": "src/tabs.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 7
+    },
+    {
+      "id": "file:src/preview-b/secret-diary-view.js",
+      "label": "secret-diary-view.js",
+      "kind": "file",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 16
+    },
+    {
+      "id": "import:a5895457522cd26dd0bad2e3ca1aa1e6",
+      "label": "../secret-diary-rules.js",
+      "kind": "import",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 1
+    },
+    {
+      "id": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "label": "renderTelemetryBadges",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 10
+    },
+    {
+      "id": "function:6916f1516b969deb5a1cb91822185671",
+      "label": "renderSecretDiaryCard",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 16
+    },
+    {
+      "id": "function:e6a4b794ee064b1f5475e0264634df27",
+      "label": "renderFishingPatternWidget",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 11
+    },
+    {
+      "id": "function:2029cc759479cee33602f8d822127189",
+      "label": "renderSecretDiaryHeaderBar",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 6
+    },
+    {
+      "id": "function:932b644ca895c1489eca33b9eff9924d",
+      "label": "renderFloatingCatchButton",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 6
+    },
+    {
+      "id": "function:696c4583def052ed24d79db2aabcf904",
+      "label": "renderEmptyDiaryState",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 4
+    },
+    {
+      "id": "function:daf4cba56e1d4eec4f58086fc5d48968",
+      "label": "renderSecretDiaryModal",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 4
+    },
+    {
+      "id": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "label": "renderSecretDiaryView",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 9
+    },
+    {
+      "id": "function:72fec1ec612478cf3faa7bd78c633977",
+      "label": "escapeHtml",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 27
+    },
+    {
+      "id": "function:ffc2f53302ca59f95957ed104899d9ba",
+      "label": "formatDiaryDate",
+      "kind": "function",
+      "filePath": "src/preview-b/secret-diary-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 2
+    },
+    {
       "id": "file:src/tournaments-model.js",
       "label": "tournaments-model.js",
       "kind": "file",
@@ -6975,7 +7218,7 @@
       "filePath": "src/tournaments-model.js",
       "community": 1,
       "communityName": "src",
-      "degree": 10
+      "degree": 14
     },
     {
       "id": "method:29c559613981e1afd47c78643fafb8f1",
@@ -6993,7 +7236,7 @@
       "filePath": "src/tournaments-model.js",
       "community": 1,
       "communityName": "src",
-      "degree": 4
+      "degree": 8
     },
     {
       "id": "method:16fef3065a6d6c6df6d0402fbaf22398",
@@ -7002,7 +7245,7 @@
       "filePath": "src/tournaments-model.js",
       "community": 1,
       "communityName": "src",
-      "degree": 3
+      "degree": 7
     },
     {
       "id": "method:02c8bd9f70621c82e6087fa4ff6d4fa5",
@@ -7041,76 +7284,166 @@
       "degree": 3
     },
     {
-      "id": "file:tests/tournaments-rules.test.js",
-      "label": "tournaments-rules.test.js",
+      "id": "method:e118b6669162ebb767f74511d88aedcf",
+      "label": "requestJoin",
+      "kind": "method",
+      "filePath": "src/tournaments-model.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "method:cddd984bd3cc286c1184046aee923e1d",
+      "label": "approveJoin",
+      "kind": "method",
+      "filePath": "src/tournaments-model.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "method:b08f95ae1f5e549000e91ca83c01567c",
+      "label": "rejectJoin",
+      "kind": "method",
+      "filePath": "src/tournaments-model.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "method:9ca960737654f90ca3366e6917be9df2",
+      "label": "auditCatch",
+      "kind": "method",
+      "filePath": "src/tournaments-model.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "file:src/preview-b/tournaments-view.js",
+      "label": "tournaments-view.js",
       "kind": "file",
-      "filePath": "tests/tournaments-rules.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 19
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 15
     },
     {
-      "id": "import:f76cb8431ebd365d95cededbd630cfef",
-      "label": "node:test",
-      "kind": "import",
-      "filePath": "tests/tournaments-rules.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "label": "renderTournamentCard",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 28
     },
     {
-      "id": "import:5448e82bd7a5c0670ff0c6355863404d",
-      "label": "node:assert/strict",
-      "kind": "import",
-      "filePath": "tests/tournaments-rules.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "label": "renderTournamentPodium",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 9
     },
     {
-      "id": "import:8ce86991d66c7795a6dd0a1d6f7db6c6",
-      "label": "../src/tournaments-rules.js",
-      "kind": "import",
-      "filePath": "tests/tournaments-rules.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:9cf135f5788a0753ca3a366808f1c635",
+      "label": "renderPodiumFisherCard",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 16
     },
     {
-      "id": "file:tests/tournaments-model.test.js",
-      "label": "tournaments-model.test.js",
-      "kind": "file",
-      "filePath": "tests/tournaments-model.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 35
+      "id": "function:ea40426ca4345412569267f73caaae61",
+      "label": "renderTournamentLeaderboard",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 16
     },
     {
-      "id": "import:57e257ce1ed4889b759d2d691a9e035a",
-      "label": "node:test",
-      "kind": "import",
-      "filePath": "tests/tournaments-model.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "label": "renderTournamentDetailsHeader",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 10
     },
     {
-      "id": "import:8c589ba006636682d3dd0e1d9e2e7ac2",
-      "label": "node:assert/strict",
-      "kind": "import",
-      "filePath": "tests/tournaments-model.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:2e255cde7efaab1511ed6a80ba2aae8b",
+      "label": "renderCreateTournamentModal",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 5
     },
     {
-      "id": "import:7238541e30eb626df49d76490a1a3adb",
-      "label": "../src/tournaments-model.js",
-      "kind": "import",
-      "filePath": "tests/tournaments-model.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "id": "function:a5517b88106ecc53917843aae1d155b5",
+      "label": "renderSubmitCatchModal",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 7
+    },
+    {
+      "id": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "label": "renderTournamentOrganizerPanel",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 23
+    },
+    {
+      "id": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "label": "renderTournamentsMainView",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 13
+    },
+    {
+      "id": "function:e9198c9cca6026e528cc709e96340b1f",
+      "label": "formatTournamentScore",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 4
+    },
+    {
+      "id": "function:ee6546b6024ec16b8d44a4f5519e2860",
+      "label": "formatTournamentDates",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 3
+    },
+    {
+      "id": "function:438862a3900ea3617dd83861bbdc9471",
+      "label": "formatShortDate",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 4
+    },
+    {
+      "id": "function:765fea4f75a19a85042fa030b693efc1",
+      "label": "escapeHtml",
+      "kind": "function",
+      "filePath": "src/preview-b/tournaments-view.js",
+      "community": 1,
+      "communityName": "src",
+      "degree": 68
     },
     {
       "id": "file:tests/tournaments-view.test.js",
@@ -7119,7 +7452,7 @@
       "filePath": "tests/tournaments-view.test.js",
       "community": 2,
       "communityName": "tests",
-      "degree": 19
+      "degree": 25
     },
     {
       "id": "import:f31ea4e437e098aa7892a5a6d4b608b1",
@@ -7147,69 +7480,6 @@
       "community": 2,
       "communityName": "tests",
       "degree": 1
-    },
-    {
-      "id": "file:src/tabs.js",
-      "label": "tabs.js",
-      "kind": "file",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 5
-    },
-    {
-      "id": "constant:5f6f4049df6aee8b40631275f8c5abb1",
-      "label": "TAB_NAMES",
-      "kind": "constant",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 3
-    },
-    {
-      "id": "constant:fb396195167ea742f99ffc8a65010c39",
-      "label": "TAB_ORDER",
-      "kind": "constant",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 2
-    },
-    {
-      "id": "function:180446e9b805e3f81a0e4b0e0eb8be00",
-      "label": "initTabs",
-      "kind": "function",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 21
-    },
-    {
-      "id": "function:7f2bfee72f7e732856b1a7b06d0489bc",
-      "label": "get",
-      "kind": "function",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 11
-    },
-    {
-      "id": "function:0b580196538acab801a6a3315d6a4999",
-      "label": "select",
-      "kind": "function",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 13
-    },
-    {
-      "id": "function:a8cd2872e693542e3b366542db4cfea6",
-      "label": "checkUrlTab",
-      "kind": "function",
-      "filePath": "src/tabs.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 7
     },
     {
       "id": "file:scripts/build-preview-b.mjs",
@@ -7716,238 +7986,13 @@
       "degree": 1
     },
     {
-      "id": "constant:4592814a2149615c89959e3c232d6c48",
+      "id": "constant:f7c47bb060c1e097a7d09d290b8e20b1",
       "label": "baseOptions",
       "kind": "constant",
       "filePath": "scripts/build-preview-b.mjs",
       "community": 0,
       "communityName": "scripts",
       "degree": 1
-    },
-    {
-      "id": "file:src/preview-b/secret-diary-view.js",
-      "label": "secret-diary-view.js",
-      "kind": "file",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 16
-    },
-    {
-      "id": "import:a5895457522cd26dd0bad2e3ca1aa1e6",
-      "label": "../secret-diary-rules.js",
-      "kind": "import",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 1
-    },
-    {
-      "id": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "label": "renderTelemetryBadges",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 10
-    },
-    {
-      "id": "function:6916f1516b969deb5a1cb91822185671",
-      "label": "renderSecretDiaryCard",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 16
-    },
-    {
-      "id": "function:e6a4b794ee064b1f5475e0264634df27",
-      "label": "renderFishingPatternWidget",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 11
-    },
-    {
-      "id": "function:2029cc759479cee33602f8d822127189",
-      "label": "renderSecretDiaryHeaderBar",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 6
-    },
-    {
-      "id": "function:932b644ca895c1489eca33b9eff9924d",
-      "label": "renderFloatingCatchButton",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 6
-    },
-    {
-      "id": "function:696c4583def052ed24d79db2aabcf904",
-      "label": "renderEmptyDiaryState",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 4
-    },
-    {
-      "id": "function:daf4cba56e1d4eec4f58086fc5d48968",
-      "label": "renderSecretDiaryModal",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 4
-    },
-    {
-      "id": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "label": "renderSecretDiaryView",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 9
-    },
-    {
-      "id": "function:72fec1ec612478cf3faa7bd78c633977",
-      "label": "escapeHtml",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 27
-    },
-    {
-      "id": "function:ffc2f53302ca59f95957ed104899d9ba",
-      "label": "formatDiaryDate",
-      "kind": "function",
-      "filePath": "src/preview-b/secret-diary-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 2
-    },
-    {
-      "id": "file:src/preview-b/tournaments-view.js",
-      "label": "tournaments-view.js",
-      "kind": "file",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 14
-    },
-    {
-      "id": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "label": "renderTournamentCard",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 20
-    },
-    {
-      "id": "function:523eb0318beae4a06afff97c6e764136",
-      "label": "renderTournamentPodium",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 8
-    },
-    {
-      "id": "function:0c43547259547456725195bfcd7fe408",
-      "label": "renderPodiumFisherCard",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 10
-    },
-    {
-      "id": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "label": "renderTournamentLeaderboard",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 12
-    },
-    {
-      "id": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "label": "renderTournamentDetailsHeader",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 10
-    },
-    {
-      "id": "function:e8826e6f575068d88aceaae4961b6a89",
-      "label": "renderCreateTournamentModal",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 5
-    },
-    {
-      "id": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "label": "renderSubmitCatchModal",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 7
-    },
-    {
-      "id": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "label": "renderTournamentsMainView",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 11
-    },
-    {
-      "id": "function:3c72a9f800be91d27677967b65c80d38",
-      "label": "formatTournamentScore",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 4
-    },
-    {
-      "id": "function:5116b3d701f6e7dc60cbbd2b8e575a1f",
-      "label": "formatTournamentDates",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 3
-    },
-    {
-      "id": "function:2d1a0b93e8b680aa6984f0d14e948ae4",
-      "label": "formatShortDate",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 2
-    },
-    {
-      "id": "function:544a43d6453a851eab67cb73336a9ba0",
-      "label": "escapeHtml",
-      "kind": "function",
-      "filePath": "src/preview-b/tournaments-view.js",
-      "community": 1,
-      "communityName": "src",
-      "degree": 35
     }
   ],
   "edges": [
@@ -24227,141 +24272,6 @@
       "kind": "references"
     },
     {
-      "source": "file:src/tournaments-model.js",
-      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/tournaments-model.js",
-      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:29c559613981e1afd47c78643fafb8f1",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:02c8bd9f70621c82e6087fa4ff6d4fa5",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:6b8a22cda35c377e04e8d6762794f23a",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
-      "kind": "contains"
-    },
-    {
-      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "target": "method:88b5ee2c43aa555f743fdd4b90def330",
-      "kind": "contains"
-    },
-    {
-      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
-      "kind": "references"
-    },
-    {
-      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
-      "kind": "references"
-    },
-    {
-      "source": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
-      "kind": "references"
-    },
-    {
-      "source": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
-      "kind": "references"
-    },
-    {
-      "source": "function:53e1a69fd12911227e1aa5d324465dc1",
-      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
-      "kind": "references"
-    },
-    {
-      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
-      "kind": "calls"
-    },
-    {
-      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
-      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
-      "kind": "calls"
-    },
-    {
-      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
-      "target": "method:02c8bd9f70621c82e6087fa4ff6d4fa5",
-      "kind": "calls"
-    },
-    {
-      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
-      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
-      "kind": "calls"
-    },
-    {
-      "source": "method:88b5ee2c43aa555f743fdd4b90def330",
-      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
-      "kind": "calls"
-    },
-    {
-      "source": "method:88b5ee2c43aa555f743fdd4b90def330",
-      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
-      "kind": "calls"
-    },
-    {
       "source": "function:e80c90eb277bc083ea20795b738936b3",
       "target": "function:c4e69195c88739cf0beb158f911f7597",
       "kind": "calls"
@@ -25152,181 +25062,6 @@
       "kind": "contains"
     },
     {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "file:src/tournaments-model.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53def249f668b2b6e6de35ecc3d78095",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
-      "kind": "instantiates"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-model.test.js",
-      "target": "method:6b8a22cda35c377e04e8d6762794f23a",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
-      "kind": "contains"
-    },
-    {
       "source": "file:src/tabs.js",
       "target": "constant:5f6f4049df6aee8b40631275f8c5abb1",
       "kind": "contains"
@@ -25495,6 +25230,1306 @@
       "source": "function:180446e9b805e3f81a0e4b0e0eb8be00",
       "target": "function:a8cd2872e693542e3b366542db4cfea6",
       "kind": "references"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "import:a5895457522cd26dd0bad2e3ca1aa1e6",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:6916f1516b969deb5a1cb91822185671",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:e6a4b794ee064b1f5475e0264634df27",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:2029cc759479cee33602f8d822127189",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:932b644ca895c1489eca33b9eff9924d",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:696c4583def052ed24d79db2aabcf904",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:ffc2f53302ca59f95957ed104899d9ba",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "file:src/preview-b/secret-diary-view.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:6916f1516b969deb5a1cb91822185671",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:6916f1516b969deb5a1cb91822185671",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:e6a4b794ee064b1f5475e0264634df27",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:e6a4b794ee064b1f5475e0264634df27",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:e6a4b794ee064b1f5475e0264634df27",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:2029cc759479cee33602f8d822127189",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:2029cc759479cee33602f8d822127189",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:932b644ca895c1489eca33b9eff9924d",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:932b644ca895c1489eca33b9eff9924d",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:696c4583def052ed24d79db2aabcf904",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:696c4583def052ed24d79db2aabcf904",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/secret-diary-view.test.js",
+      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "kind": "imports"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "file:src/secret-diary-rules.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "constant:503476c033de560d9f05ec0102b4b80f",
+      "kind": "imports"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:223b20c1061ffc7f7a956491dc89f8c1",
+      "kind": "imports"
+    },
+    {
+      "source": "file:src/preview-b/secret-diary-view.js",
+      "target": "function:13fc6057d204c62847c2709317625c9f",
+      "kind": "imports"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:ffc2f53302ca59f95957ed104899d9ba",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:13fc6057d204c62847c2709317625c9f",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:6916f1516b969deb5a1cb91822185671",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e6a4b794ee064b1f5475e0264634df27",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:2029cc759479cee33602f8d822127189",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:2029cc759479cee33602f8d822127189",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:932b644ca895c1489eca33b9eff9924d",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:932b644ca895c1489eca33b9eff9924d",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:daf4cba56e1d4eec4f58086fc5d48968",
+      "target": "function:72fec1ec612478cf3faa7bd78c633977",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:2029cc759479cee33602f8d822127189",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:223b20c1061ffc7f7a956491dc89f8c1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:e6a4b794ee064b1f5475e0264634df27",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:6916f1516b969deb5a1cb91822185671",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:696c4583def052ed24d79db2aabcf904",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
+      "target": "function:932b644ca895c1489eca33b9eff9924d",
+      "kind": "calls"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/tournaments-model.js",
+      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:29c559613981e1afd47c78643fafb8f1",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:02c8bd9f70621c82e6087fa4ff6d4fa5",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:6b8a22cda35c377e04e8d6762794f23a",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:88b5ee2c43aa555f743fdd4b90def330",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:e118b6669162ebb767f74511d88aedcf",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:cddd984bd3cc286c1184046aee923e1d",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:b08f95ae1f5e549000e91ca83c01567c",
+      "kind": "contains"
+    },
+    {
+      "source": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "target": "method:9ca960737654f90ca3366e6917be9df2",
+      "kind": "contains"
+    },
+    {
+      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
+      "kind": "references"
+    },
+    {
+      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
+      "kind": "references"
+    },
+    {
+      "source": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
+      "kind": "references"
+    },
+    {
+      "source": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
+      "kind": "references"
+    },
+    {
+      "source": "function:53e1a69fd12911227e1aa5d324465dc1",
+      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
+      "kind": "references"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "file:src/tournaments-model.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "constant:fcaf69a32212598758c437c5e4bfa290",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "constant:89cc45c42030ad2ff1251bb68ac8b753",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:0710f9e7d9bdc4d6c48aa6f7f12a81c9",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "function:53e1a69fd12911227e1aa5d324465dc1",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "class:cb64f520c4352f78d88e5851d6cb47a5",
+      "kind": "instantiates"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "method:6b8a22cda35c377e04e8d6762794f23a",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-model.test.js",
+      "target": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
+      "kind": "calls"
+    },
+    {
+      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "target": "function:53def249f668b2b6e6de35ecc3d78095",
+      "kind": "calls"
+    },
+    {
+      "source": "function:7493e14dff4f2c4f6096d3729cc6ed44",
+      "target": "function:7cc53e136b2744a32b4bdfa2748dde6c",
+      "kind": "calls"
+    },
+    {
+      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
+      "target": "method:02c8bd9f70621c82e6087fa4ff6d4fa5",
+      "kind": "calls"
+    },
+    {
+      "source": "method:7ffaa3dadcfc2f471f53b7286c2b1842",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "method:88b5ee2c43aa555f743fdd4b90def330",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:88b5ee2c43aa555f743fdd4b90def330",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "method:e118b6669162ebb767f74511d88aedcf",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:e118b6669162ebb767f74511d88aedcf",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "method:cddd984bd3cc286c1184046aee923e1d",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:cddd984bd3cc286c1184046aee923e1d",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "method:b08f95ae1f5e549000e91ca83c01567c",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:b08f95ae1f5e549000e91ca83c01567c",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "method:9ca960737654f90ca3366e6917be9df2",
+      "target": "method:16fef3065a6d6c6df6d0402fbaf22398",
+      "kind": "calls"
+    },
+    {
+      "source": "method:9ca960737654f90ca3366e6917be9df2",
+      "target": "method:fb3976aa2a7aec3fbb85fca906880453",
+      "kind": "calls"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:9cf135f5788a0753ca3a366808f1c635",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:ea40426ca4345412569267f73caaae61",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:2e255cde7efaab1511ed6a80ba2aae8b",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:a5517b88106ecc53917843aae1d155b5",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:e9198c9cca6026e528cc709e96340b1f",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:ee6546b6024ec16b8d44a4f5519e2860",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:438862a3900ea3617dd83861bbdc9471",
+      "kind": "contains"
+    },
+    {
+      "source": "file:src/preview-b/tournaments-view.js",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "contains"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:ee6546b6024ec16b8d44a4f5519e2860",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:e9198c9cca6026e528cc709e96340b1f",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "target": "function:9cf135f5788a0753ca3a366808f1c635",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "target": "function:9cf135f5788a0753ca3a366808f1c635",
+      "kind": "calls"
+    },
+    {
+      "source": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "target": "function:9cf135f5788a0753ca3a366808f1c635",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:e9198c9cca6026e528cc709e96340b1f",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:9cf135f5788a0753ca3a366808f1c635",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:e9198c9cca6026e528cc709e96340b1f",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:438862a3900ea3617dd83861bbdc9471",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:ea40426ca4345412569267f73caaae61",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:ee6546b6024ec16b8d44a4f5519e2860",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:a5517b88106ecc53917843aae1d155b5",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:a5517b88106ecc53917843aae1d155b5",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:438862a3900ea3617dd83861bbdc9471",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:438862a3900ea3617dd83861bbdc9471",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:57b6e3275dcb9627e8297b384b10fcbd",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:ea40426ca4345412569267f73caaae61",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:765fea4f75a19a85042fa030b693efc1",
+      "kind": "calls"
+    },
+    {
+      "source": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "file:src/preview-b/tournaments-view.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ea40426ca4345412569267f73caaae61",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:2e255cde7efaab1511ed6a80ba2aae8b",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:a5517b88106ecc53917843aae1d155b5",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ea40426ca4345412569267f73caaae61",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:1a8a625a7fe7d1f8c05d5684f66696c9",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:2e255cde7efaab1511ed6a80ba2aae8b",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:a5517b88106ecc53917843aae1d155b5",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e8846f6d1fbbe5dbf8d0c81988347ee1",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ea40426ca4345412569267f73caaae61",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
+      "kind": "calls"
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
@@ -25773,7 +26808,7 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "constant:4592814a2149615c89959e3c232d6c48",
+      "target": "constant:f7c47bb060c1e097a7d09d290b8e20b1",
       "kind": "contains"
     },
     {
@@ -25822,168 +26857,23 @@
       "kind": "references"
     },
     {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "import:a5895457522cd26dd0bad2e3ca1aa1e6",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:6916f1516b969deb5a1cb91822185671",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:e6a4b794ee064b1f5475e0264634df27",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:2029cc759479cee33602f8d822127189",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:932b644ca895c1489eca33b9eff9924d",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:696c4583def052ed24d79db2aabcf904",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:ffc2f53302ca59f95957ed104899d9ba",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "file:src/preview-b/secret-diary-view.js",
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "file:src/preview-b/tournaments-view.js",
       "kind": "imports"
     },
     {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
       "kind": "imports"
     },
     {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:6916f1516b969deb5a1cb91822185671",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:6916f1516b969deb5a1cb91822185671",
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:2e255cde7efaab1511ed6a80ba2aae8b",
       "kind": "imports"
     },
     {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:e6a4b794ee064b1f5475e0264634df27",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:e6a4b794ee064b1f5475e0264634df27",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:e6a4b794ee064b1f5475e0264634df27",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:2029cc759479cee33602f8d822127189",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:2029cc759479cee33602f8d822127189",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:932b644ca895c1489eca33b9eff9924d",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:932b644ca895c1489eca33b9eff9924d",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:696c4583def052ed24d79db2aabcf904",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:696c4583def052ed24d79db2aabcf904",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:daf4cba56e1d4eec4f58086fc5d48968",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/secret-diary-view.test.js",
-      "target": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "kind": "imports"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "file:src/secret-diary-rules.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "constant:503476c033de560d9f05ec0102b4b80f",
-      "kind": "imports"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:223b20c1061ffc7f7a956491dc89f8c1",
-      "kind": "imports"
-    },
-    {
-      "source": "file:src/preview-b/secret-diary-view.js",
-      "target": "function:13fc6057d204c62847c2709317625c9f",
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:a5517b88106ecc53917843aae1d155b5",
       "kind": "imports"
     },
     {
@@ -26157,8 +27047,8 @@
       "kind": "calls"
     },
     {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:bb16dee984db0af80f0331f28e32e3cb",
+      "source": "constant:f8976656c7f912f9b27516403eeca214",
+      "target": "function:b52d09dc32a4def83e1c2182c1cf3606",
       "kind": "calls"
     },
     {
@@ -26179,6 +27069,21 @@
     {
       "source": "file:scripts/build-preview-b.mjs",
       "target": "function:bb16dee984db0af80f0331f28e32e3cb",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:bb16dee984db0af80f0331f28e32e3cb",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:2e255cde7efaab1511ed6a80ba2aae8b",
+      "kind": "calls"
+    },
+    {
+      "source": "file:scripts/build-preview-b.mjs",
+      "target": "function:a5517b88106ecc53917843aae1d155b5",
       "kind": "calls"
     },
     {
@@ -26374,591 +27279,6 @@
     {
       "source": "file:scripts/build-preview-b.mjs",
       "target": "function:288fa0de91fb3fd99a8e557a7f24d59d",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:ffc2f53302ca59f95957ed104899d9ba",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:13fc6057d204c62847c2709317625c9f",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:3bce32e65c29173ff7bbada4d8ab799b",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:6916f1516b969deb5a1cb91822185671",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e6a4b794ee064b1f5475e0264634df27",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:2029cc759479cee33602f8d822127189",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:2029cc759479cee33602f8d822127189",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:932b644ca895c1489eca33b9eff9924d",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:932b644ca895c1489eca33b9eff9924d",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:daf4cba56e1d4eec4f58086fc5d48968",
-      "target": "function:72fec1ec612478cf3faa7bd78c633977",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:2029cc759479cee33602f8d822127189",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:223b20c1061ffc7f7a956491dc89f8c1",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:e6a4b794ee064b1f5475e0264634df27",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:6916f1516b969deb5a1cb91822185671",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:696c4583def052ed24d79db2aabcf904",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e3ab7d0b566a8119b333966d436af1ef",
-      "target": "function:932b644ca895c1489eca33b9eff9924d",
-      "kind": "calls"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:523eb0318beae4a06afff97c6e764136",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:0c43547259547456725195bfcd7fe408",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:e8826e6f575068d88aceaae4961b6a89",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:3c72a9f800be91d27677967b65c80d38",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:5116b3d701f6e7dc60cbbd2b8e575a1f",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:2d1a0b93e8b680aa6984f0d14e948ae4",
-      "kind": "contains"
-    },
-    {
-      "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "file:src/preview-b/tournaments-view.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "file:src/preview-b/tournaments-view.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:523eb0318beae4a06afff97c6e764136",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:523eb0318beae4a06afff97c6e764136",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:523eb0318beae4a06afff97c6e764136",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:e8826e6f575068d88aceaae4961b6a89",
-      "kind": "calls"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:e8826e6f575068d88aceaae4961b6a89",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:e8826e6f575068d88aceaae4961b6a89",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:e8826e6f575068d88aceaae4961b6a89",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "kind": "calls"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "kind": "calls"
-    },
-    {
-      "source": "constant:f8976656c7f912f9b27516403eeca214",
-      "target": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "kind": "imports"
-    },
-    {
-      "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "kind": "imports"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:5116b3d701f6e7dc60cbbd2b8e575a1f",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:3c72a9f800be91d27677967b65c80d38",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:523eb0318beae4a06afff97c6e764136",
-      "target": "function:0c43547259547456725195bfcd7fe408",
-      "kind": "calls"
-    },
-    {
-      "source": "function:523eb0318beae4a06afff97c6e764136",
-      "target": "function:0c43547259547456725195bfcd7fe408",
-      "kind": "calls"
-    },
-    {
-      "source": "function:523eb0318beae4a06afff97c6e764136",
-      "target": "function:0c43547259547456725195bfcd7fe408",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:3c72a9f800be91d27677967b65c80d38",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0c43547259547456725195bfcd7fe408",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:3c72a9f800be91d27677967b65c80d38",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:2d1a0b93e8b680aa6984f0d14e948ae4",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:5116b3d701f6e7dc60cbbd2b8e575a1f",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:b0269eddc8ac74c1494bc97ceb33d6db",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:da19c39b057e6f54ee2525fc9d9fe4ec",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:523eb0318beae4a06afff97c6e764136",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:0ee9d0019ed57e7f0e58425c79eb8630",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:544a43d6453a851eab67cb73336a9ba0",
-      "kind": "calls"
-    },
-    {
-      "source": "function:e855f0f707b912bcad60dbf03a4e3ead",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
       "kind": "calls"
     }
   ]
