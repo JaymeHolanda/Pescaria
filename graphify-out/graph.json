@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-11-12T22:43:52.095Z",
+  "generatedAt": "2026-11-12T22:51:24.948Z",
   "stats": {
     "totalNodes": 885,
-    "totalEdges": 3873,
+    "totalEdges": 3882,
     "totalCommunities": 5
   },
   "communities": [
@@ -7335,10 +7335,10 @@
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 38
+      "degree": 42
     },
     {
-      "id": "function:362a684c77ff7909a4af2377976015bc",
+      "id": "function:6178485f354d98a563b2591b28c2c792",
       "label": "renderTournamentPodium",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7347,7 +7347,7 @@
       "degree": 9
     },
     {
-      "id": "function:8cc6c520dc6d0d3e18780843dedc4298",
+      "id": "function:10de7264eb07b7da470ff67669321609",
       "label": "renderPodiumFisherCard",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7356,7 +7356,7 @@
       "degree": 16
     },
     {
-      "id": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "id": "function:e1f7358221388f271043210534d563d7",
       "label": "renderTournamentLeaderboard",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7365,16 +7365,16 @@
       "degree": 16
     },
     {
-      "id": "function:c873d6713fd13f1c905a2a0f61e9af56",
+      "id": "function:39845dc57783ff22fc9c3f5500c50927",
       "label": "renderTournamentDetailsHeader",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 13
+      "degree": 15
     },
     {
-      "id": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "id": "function:702ce85a9d588ccc9b4ca4c481cd483a",
       "label": "renderCreateTournamentModal",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7383,7 +7383,7 @@
       "degree": 6
     },
     {
-      "id": "function:68b3feb92adcb40ec23670f5074858be",
+      "id": "function:dae96c1180322255d99571a7722e6702",
       "label": "renderSubmitCatchModal",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7392,16 +7392,16 @@
       "degree": 7
     },
     {
-      "id": "function:f47f1158844868eb0727e06c9ff95d42",
+      "id": "function:a3c896f870a1af93194b12aa88eaa05e",
       "label": "renderTournamentOrganizerPanel",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 23
+      "degree": 26
     },
     {
-      "id": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "id": "function:d9458ed1592f2707e14aaba901ba240e",
       "label": "renderTournamentsMainView",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7410,7 +7410,7 @@
       "degree": 14
     },
     {
-      "id": "function:f69326c085f450a0f9595be2dd7176da",
+      "id": "function:7ee31c20b4471ef5ff1c00f9a0619f77",
       "label": "formatTournamentScore",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7419,7 +7419,7 @@
       "degree": 4
     },
     {
-      "id": "function:0de77e0221904112d10cc024005df608",
+      "id": "function:05228c73a1b2aa56f56deac82981bba6",
       "label": "formatTournamentDates",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7428,7 +7428,7 @@
       "degree": 3
     },
     {
-      "id": "function:f0f1a5dd04719c30eb908555bdd91f05",
+      "id": "function:dd3b91d1bda28ee54f01d2c37791187a",
       "label": "formatShortDate",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
@@ -7437,49 +7437,13 @@
       "degree": 4
     },
     {
-      "id": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "id": "function:f6414ee1679cf4af0c3ba25821b78997",
       "label": "escapeHtml",
       "kind": "function",
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 76
-    },
-    {
-      "id": "file:tests/tournaments-view.test.js",
-      "label": "tournaments-view.test.js",
-      "kind": "file",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 32
-    },
-    {
-      "id": "import:f31ea4e437e098aa7892a5a6d4b608b1",
-      "label": "node:test",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
-    },
-    {
-      "id": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
-      "label": "node:assert/strict",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
-    },
-    {
-      "id": "import:6cff415825ec0e53ac508db5cbb73be7",
-      "label": "../src/preview-b/tournaments-view.js",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
+      "degree": 80
     },
     {
       "id": "file:scripts/build-preview-b.mjs",
@@ -7986,12 +7950,48 @@
       "degree": 1
     },
     {
-      "id": "constant:a3a917a5fceffc00dd7867811fc69d6e",
+      "id": "constant:6dba1260c7cffe3388ac6c49e1c0d086",
       "label": "baseOptions",
       "kind": "constant",
       "filePath": "scripts/build-preview-b.mjs",
       "community": 0,
       "communityName": "scripts",
+      "degree": 1
+    },
+    {
+      "id": "file:tests/tournaments-view.test.js",
+      "label": "tournaments-view.test.js",
+      "kind": "file",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 37
+    },
+    {
+      "id": "import:f31ea4e437e098aa7892a5a6d4b608b1",
+      "label": "node:test",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
+      "label": "node:assert/strict",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:6cff415825ec0e53ac508db5cbb73be7",
+      "label": "../src/preview-b/tournaments-view.js",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
       "degree": 1
     }
   ],
@@ -25938,676 +25938,536 @@
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:8cc6c520dc6d0d3e18780843dedc4298",
+      "target": "function:10de7264eb07b7da470ff67669321609",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "target": "function:e1f7358221388f271043210534d563d7",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
+      "target": "function:39845dc57783ff22fc9c3f5500c50927",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
+      "target": "function:dae96c1180322255d99571a7722e6702",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:f47f1158844868eb0727e06c9ff95d42",
+      "target": "function:a3c896f870a1af93194b12aa88eaa05e",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:f69326c085f450a0f9595be2dd7176da",
+      "target": "function:7ee31c20b4471ef5ff1c00f9a0619f77",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:0de77e0221904112d10cc024005df608",
+      "target": "function:05228c73a1b2aa56f56deac82981bba6",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:f0f1a5dd04719c30eb908555bdd91f05",
+      "target": "function:dd3b91d1bda28ee54f01d2c37791187a",
       "kind": "contains"
     },
     {
       "source": "file:src/preview-b/tournaments-view.js",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "contains"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:0de77e0221904112d10cc024005df608",
+      "target": "function:05228c73a1b2aa56f56deac82981bba6",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:f69326c085f450a0f9595be2dd7176da",
+      "target": "function:7ee31c20b4471ef5ff1c00f9a0619f77",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:362a684c77ff7909a4af2377976015bc",
-      "target": "function:8cc6c520dc6d0d3e18780843dedc4298",
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:362a684c77ff7909a4af2377976015bc",
-      "target": "function:8cc6c520dc6d0d3e18780843dedc4298",
+      "source": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:362a684c77ff7909a4af2377976015bc",
-      "target": "function:8cc6c520dc6d0d3e18780843dedc4298",
+      "source": "function:6178485f354d98a563b2591b28c2c792",
+      "target": "function:10de7264eb07b7da470ff67669321609",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:f69326c085f450a0f9595be2dd7176da",
+      "source": "function:6178485f354d98a563b2591b28c2c792",
+      "target": "function:10de7264eb07b7da470ff67669321609",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:6178485f354d98a563b2591b28c2c792",
+      "target": "function:10de7264eb07b7da470ff67669321609",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:7ee31c20b4471ef5ff1c00f9a0619f77",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:8cc6c520dc6d0d3e18780843dedc4298",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:f69326c085f450a0f9595be2dd7176da",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:f0f1a5dd04719c30eb908555bdd91f05",
+      "source": "function:10de7264eb07b7da470ff67669321609",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:7ee31c20b4471ef5ff1c00f9a0619f77",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:dd3b91d1bda28ee54f01d2c37791187a",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:0de77e0221904112d10cc024005df608",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:e1f7358221388f271043210534d563d7",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:05228c73a1b2aa56f56deac82981bba6",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:68b3feb92adcb40ec23670f5074858be",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:68b3feb92adcb40ec23670f5074858be",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:39845dc57783ff22fc9c3f5500c50927",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:dae96c1180322255d99571a7722e6702",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:dae96c1180322255d99571a7722e6702",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:f0f1a5dd04719c30eb908555bdd91f05",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:dd3b91d1bda28ee54f01d2c37791187a",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:f0f1a5dd04719c30eb908555bdd91f05",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:f47f1158844868eb0727e06c9ff95d42",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:dd3b91d1bda28ee54f01d2c37791187a",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:f47f1158844868eb0727e06c9ff95d42",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "source": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:39845dc57783ff22fc9c3f5500c50927",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:ae6fdcb0d552bb3aa00428970e7fd763",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:a3c896f870a1af93194b12aa88eaa05e",
       "kind": "calls"
     },
     {
-      "source": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
       "kind": "calls"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "file:src/preview-b/tournaments-view.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:e1f7358221388f271043210534d563d7",
       "kind": "calls"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
+      "target": "function:f6414ee1679cf4af0c3ba25821b78997",
       "kind": "calls"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
+      "source": "function:d9458ed1592f2707e14aaba901ba240e",
       "target": "function:ed996fc9162e6cd0519270d9eada8d73",
       "kind": "calls"
     },
@@ -26888,7 +26748,7 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "constant:a3a917a5fceffc00dd7867811fc69d6e",
+      "target": "constant:6dba1260c7cffe3388ac6c49e1c0d086",
       "kind": "contains"
     },
     {
@@ -26943,17 +26803,17 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
       "kind": "imports"
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
       "kind": "imports"
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
+      "target": "function:dae96c1180322255d99571a7722e6702",
       "kind": "imports"
     },
     {
@@ -27128,7 +26988,7 @@
     },
     {
       "source": "constant:b4a4e4c7b48f20876ce365db2ec0f5dd",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
       "kind": "calls"
     },
     {
@@ -27158,12 +27018,12 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
       "kind": "calls"
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
+      "target": "function:dae96c1180322255d99571a7722e6702",
       "kind": "calls"
     },
     {
@@ -27359,6 +27219,191 @@
     {
       "source": "file:scripts/build-preview-b.mjs",
       "target": "function:288fa0de91fb3fd99a8e557a7f24d59d",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "file:src/preview-b/tournaments-view.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e1f7358221388f271043210534d563d7",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:39845dc57783ff22fc9c3f5500c50927",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:dae96c1180322255d99571a7722e6702",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:a3c896f870a1af93194b12aa88eaa05e",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e1f7358221388f271043210534d563d7",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:39845dc57783ff22fc9c3f5500c50927",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:dae96c1180322255d99571a7722e6702",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:6178485f354d98a563b2591b28c2c792",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:e1f7358221388f271043210534d563d7",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d9458ed1592f2707e14aaba901ba240e",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:702ce85a9d588ccc9b4ca4c481cd483a",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:39845dc57783ff22fc9c3f5500c50927",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:a3c896f870a1af93194b12aa88eaa05e",
       "kind": "calls"
     }
   ]

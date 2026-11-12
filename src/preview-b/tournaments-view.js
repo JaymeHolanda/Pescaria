@@ -245,6 +245,12 @@ export function renderTournamentCard(tournament = {}, options = {}) {
                   </button>
                 `
               ) : ''}
+
+              ${isCreator ? `
+                <button type="button" class="btn-cancel-tournament" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar este torneio">
+                  <span>🗑️ Cancelar Torneio</span>
+                </button>
+              ` : ''}
             `
           ) : (
             // Grupo Aberto: qualquer um pode entrar ou sair
@@ -302,7 +308,11 @@ export function renderTournamentCard(tournament = {}, options = {}) {
                 <button type="button" class="btn-leave-tournament" data-action="leave-tournament" data-id="${escapeHtml(id)}" title="Sair deste torneio aberto">
                   <span>🚪 Sair do Torneio</span>
                 </button>
-              ` : ''}
+              ` : `
+                <button type="button" class="btn-cancel-tournament" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar este torneio">
+                  <span>🗑️ Cancelar Torneio</span>
+                </button>
+              `}
             `
           )}
         </footer>
@@ -614,6 +624,12 @@ export function renderTournamentDetailsHeader(tournament = {}, options = {}) {
                 <span>🚪 Sair do Torneio</span>
               </button>
             ` : ''}
+
+            ${isCreator ? `
+              <button type="button" class="btn-cancel-tournament-hero" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar e encerrar este torneio">
+                <span>🗑️ Cancelar Torneio</span>
+              </button>
+            ` : ''}
           `}
         </div>
       </div>
@@ -914,7 +930,12 @@ export function renderTournamentOrganizerPanel(tournament = {}, options = {}) {
             <p class="organizer-subline">Aprovação de participantes e validação oficial de fotos na régua/balança.</p>
           </div>
         </div>
-        <span class="organizer-badge-active">👑 Modo Organizador Ativo</span>
+        <div class="organizer-header-actions">
+          <span class="organizer-badge-active">👑 Modo Organizador Ativo</span>
+          <button type="button" class="btn-cancel-tournament" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar e encerrar este torneio">
+            <span>🗑️ Cancelar Torneio</span>
+          </button>
+        </div>
       </header>
 
       <div class="organizer-panel-grid">

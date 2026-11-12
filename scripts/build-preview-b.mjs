@@ -3676,6 +3676,56 @@ const initTournamentsController = () => {
       });
     });
 
+    // Cancelar / Excluir torneio (exclusivo para o organizador/criador)
+    const cancelBtns = document.querySelectorAll('[data-action="cancel-tournament"]');
+    cancelBtns.forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const targetTourn = tournaments.find(t => t.id === tournId);
+        if (!targetTourn) return;
+        const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
+        const myUid = curUser ? curUser.uid : '';
+        const myName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : '')) : '';
+        const isCreator = Boolean(
+          (myUid && targetTourn.creatorUid && targetTourn.creatorUid === myUid) ||
+          (myName && targetTourn.creatorName && targetTourn.creatorName === myName)
+        );
+        if (!isCreator) {
+          alert('Apenas o organizador que criou este torneio pode cancelá-lo.');
+          return;
+        }
+
+        const confirmMsg = 'Deseja realmente cancelar e excluir o torneio "' + targetTourn.name + '"?\\n\\nEsta ação é definitiva: o ranking, fotos e resenha serão encerrados.';
+        if (!confirm(confirmMsg)) return;
+
+        // Remove do array em memória e salva
+        tournaments = tournaments.filter(t => t.id !== tournId);
+        saveStoredTournaments(tournaments);
+
+        // Remove do nó específico no Firebase Realtime Database
+        if (typeof database !== 'undefined' && database && typeof remove === 'function' && typeof ref === 'function') {
+          try {
+            await remove(ref(database, activeCloudPath + '/' + tournId));
+          } catch {}
+          try {
+            await remove(ref(database, TOURN_CLOUD_PRIMARY + '/' + tournId));
+          } catch {}
+          try {
+            await remove(ref(database, TOURN_CLOUD_FALLBACK + '/' + tournId));
+          } catch {}
+        }
+
+        if (selectedTournId === tournId) {
+          selectedTournId = null;
+        }
+
+        alert('✓ O torneio "' + targetTourn.name + '" foi cancelado com sucesso.');
+        renderCurrentView();
+      });
+    });
+
     // Ações do Painel do Organizador: Autorizar entrada
     const approveReqBtns = document.querySelectorAll('[data-action="approve-join"]');
     approveReqBtns.forEach(btn => {

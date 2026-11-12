@@ -8,7 +8,8 @@ import {
   renderTournamentDetailsHeader,
   renderCreateTournamentModal,
   renderSubmitCatchModal,
-  renderTournamentsMainView
+  renderTournamentsMainView,
+  renderTournamentOrganizerPanel
 } from '../src/preview-b/tournaments-view.js';
 
 test('renderTournamentCard renderiza card com foto, badge ao vivo e botão de WhatsApp', () => {
@@ -307,6 +308,39 @@ test('renderTournamentCard diferencia Grupo Fechado e Grupo Aberto no fluxo de W
   const htmlOneFisher = renderTournamentCard({ ...tournOpen, participantsCount: 1 }, { currentUid: 'admin-organizador', isPro: true });
   assert.ok(htmlOneFisher.includes('1</b> pescador</strong>'), 'singular para 1 pescador');
 });
+
+test('renderTournamentCard, renderTournamentDetailsHeader e renderTournamentOrganizerPanel exibem opção de Cancelar Torneio para o organizador', () => {
+  const tourn = {
+    id: 'tourn-cancelar-1',
+    name: 'Torneio Cancelamento Teste',
+    creatorUid: 'meu-organizador-uid',
+    creatorName: 'Jayme Holanda',
+    accessMode: 'closed',
+    requiresApproval: true,
+    whatsappLink: 'https://chat.whatsapp.com/teste',
+    participants: { 'meu-organizador-uid': { uid: 'meu-organizador-uid' } }
+  };
+
+  // 1. No card para o criador: exibe botão Cancelar Torneio
+  const cardHtmlCreator = renderTournamentCard(tourn, { currentUid: 'meu-organizador-uid', isPro: true });
+  assert.ok(cardHtmlCreator.includes('Cancelar Torneio'), 'card exibe botão de cancelar para o criador');
+  assert.ok(cardHtmlCreator.includes('data-action="cancel-tournament"'), 'ação de cancelar no card');
+
+  // Não criador NÃO deve ver o botão de cancelar no card
+  const cardHtmlOther = renderTournamentCard(tourn, { currentUid: 'outro-pescador', isPro: true });
+  assert.ok(!cardHtmlOther.includes('Cancelar Torneio'), 'não criador não vê botão de cancelar');
+
+  // 2. No Header Hero dos detalhes do torneio
+  const heroHtml = renderTournamentDetailsHeader(tourn, { isCreator: true, isParticipant: true, isPro: true });
+  assert.ok(heroHtml.includes('Cancelar Torneio'), 'hero exibe botão de cancelar para o organizador');
+  assert.ok(heroHtml.includes('btn-cancel-tournament-hero'), 'classe do botão de cancelar no hero');
+
+  // 3. No Painel de Moderação do Organizador
+  const panelHtml = renderTournamentOrganizerPanel(tourn, { isCreator: true });
+  assert.ok(panelHtml.includes('Cancelar Torneio'), 'painel do organizador possui botão de cancelar');
+  assert.ok(panelHtml.includes('data-action="cancel-tournament"'), 'ação de cancelar no painel');
+});
+
 
 
 
