@@ -302,6 +302,10 @@ test('renderTournamentCard diferencia Grupo Fechado e Grupo Aberto no fluxo de W
   assert.ok(htmlOpenParticipant.includes('Entrar no Grupo do WhatsApp'), 'vê botão de WhatsApp');
   assert.ok(htmlOpenParticipant.includes('Sair do Torneio'), 'vê botão de sair do torneio aberto');
   assert.ok(htmlOpenParticipant.includes('data-action="leave-tournament"'), 'ação de sair do torneio');
+
+  // 4. Pluralização correta de participantes (1 pescador vs N pescadores)
+  const htmlOneFisher = renderTournamentCard({ ...tournOpen, participantsCount: 1 }, { currentUid: 'admin-organizador', isPro: true });
+  assert.ok(htmlOneFisher.includes('1</b> pescador</strong>'), 'singular para 1 pescador');
 });
 
 

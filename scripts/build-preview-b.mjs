@@ -2414,7 +2414,7 @@ ranking = replace(
 ranking = replace(
   ranking,
   "import { ref, runTransaction, onValue, push, remove, serverTimestamp } from 'firebase/database';",
-  "import { ref, runTransaction, onValue, push, remove, serverTimestamp, update } from 'firebase/database';"
+  "import { ref, runTransaction, onValue, push, remove, serverTimestamp, update, set, get } from 'firebase/database';"
 );
 ranking = replace(
   ranking,
@@ -3316,8 +3316,53 @@ const setupTournamentAndDiaryModals = () => {
 
   $('btnCloseCreateTournamentModal')?.addEventListener('click', closeCreate);
   $('btnCancelCreateModal')?.addEventListener('click', closeCreate);
+  $('btnCancelCreateTournament')?.addEventListener('click', closeCreate);
   $('modalCreateTournament')?.addEventListener('click', (e) => {
     if (e.target === $('modalCreateTournament')) closeCreate();
+  });
+
+  // Preview e compressão da foto de auditoria no envio de peixe para o torneio
+  window.__pendingTournamentAuditPhoto = '';
+  const auditInput = $('inputAuditPhoto');
+  if (auditInput) {
+    auditInput.addEventListener('change', async (e) => {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressTrophyPhoto(file);
+        window.__pendingTournamentAuditPhoto = compressed;
+        const prev = $('imgAuditPreview');
+        if (prev) prev.src = compressed;
+        const wrap = $('auditPreviewWrap');
+        if (wrap) wrap.style.display = 'block';
+        const prompt = $('auditUploadPrompt');
+        if (prompt) prompt.style.display = 'none';
+      } catch {
+        const reader = new FileReader();
+        reader.onload = () => {
+          window.__pendingTournamentAuditPhoto = String(reader.result || '');
+          const prev = $('imgAuditPreview');
+          if (prev) prev.src = window.__pendingTournamentAuditPhoto;
+          const wrap = $('auditPreviewWrap');
+          if (wrap) wrap.style.display = 'block';
+          const prompt = $('auditUploadPrompt');
+          if (prompt) prompt.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+  $('btnRemoveAuditPhoto')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.__pendingTournamentAuditPhoto = '';
+    if (auditInput) auditInput.value = '';
+    const prev = $('imgAuditPreview');
+    if (prev) prev.src = '';
+    const wrap = $('auditPreviewWrap');
+    if (wrap) wrap.style.display = 'none';
+    const prompt = $('auditUploadPrompt');
+    if (prompt) prompt.style.display = 'flex';
   });
 
   $('btnCloseDiaryModal')?.addEventListener('click', closeDiary);
@@ -3386,6 +3431,39 @@ const defaultTournamentsData = [];
 
 const initTournamentsController = () => {
   const TOURN_STORE_KEY = 'mare-certa-tournaments-store-v8';
+  const TOURN_CLOUD_PRIMARY = 'mareCerta/tournaments';
+  const TOURN_CLOUD_FALLBACK = 'mareCerta/moderation/tournamentsRegistry';
+  let activeCloudPath = TOURN_CLOUD_PRIMARY;
+  let cloudFallbackActivated = false;
+  let tournBroadcast = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      tournBroadcast = new BroadcastChannel('mare-certa-tournaments-sync');
+    }
+  } catch {}
+
+  const normalizeTournamentItem = (t) => {
+    if (!t || typeof t !== 'object' || !t.id || !t.name) return null;
+    const toArr = (v) => Array.isArray(v)
+      ? v.filter(Boolean)
+      : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
+    return {
+      ...t,
+      participants: (t.participants && typeof t.participants === 'object' && !Array.isArray(t.participants)) ? t.participants : {},
+      pendingRequests: toArr(t.pendingRequests),
+      pendingCatches: toArr(t.pendingCatches),
+      leaderboard: toArr(t.leaderboard)
+    };
+  };
+
+  const normalizeCloudMapToList = (val) => {
+    if (!val || typeof val !== 'object') return [];
+    const rawList = Array.isArray(val) ? val : Object.values(val);
+    return rawList
+      .map(normalizeTournamentItem)
+      .filter(Boolean)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  };
 
   const getStoredTournaments = () => {
     try {
@@ -3395,16 +3473,44 @@ const initTournamentsController = () => {
       const raw = localStorage.getItem(TOURN_STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) return parsed.map(normalizeTournamentItem).filter(Boolean);
       }
     } catch {}
     return defaultTournamentsData;
   };
 
-  const saveStoredTournaments = (tourns) => {
+  const syncCloudTournaments = async (tourns) => {
+    if (typeof database === 'undefined' || !database || typeof set !== 'function' || typeof ref !== 'function') return;
+    const cleanMap = { _meta: { updatedAt: Date.now() } };
+    (Array.isArray(tourns) ? tourns : []).forEach(t => {
+      if (t && t.id && t.name) {
+        cleanMap[t.id] = JSON.parse(JSON.stringify(t));
+      }
+    });
     try {
-      localStorage.setItem(TOURN_STORE_KEY, JSON.stringify(tourns));
+      await set(ref(database, activeCloudPath), cleanMap);
+    } catch {
+      if (activeCloudPath === TOURN_CLOUD_PRIMARY) {
+        activeCloudPath = TOURN_CLOUD_FALLBACK;
+        cloudFallbackActivated = true;
+        try {
+          await set(ref(database, activeCloudPath), cleanMap);
+        } catch {}
+      }
+    }
+  };
+
+  const saveStoredTournaments = (tourns, opts = {}) => {
+    const normalized = (Array.isArray(tourns) ? tourns : []).map(normalizeTournamentItem).filter(Boolean);
+    try {
+      localStorage.setItem(TOURN_STORE_KEY, JSON.stringify(normalized));
+      if (tournBroadcast && !opts.skipBroadcast) {
+        tournBroadcast.postMessage({ type: 'tournaments-updated', list: normalized });
+      }
     } catch {}
+    if (!opts.skipCloud) {
+      syncCloudTournaments(normalized);
+    }
   };
 
   let tournaments = getStoredTournaments();
@@ -3758,8 +3864,8 @@ const initTournamentsController = () => {
       const whatsappLink = $('inputTournWhatsapp')?.value?.trim();
       const scoringType = $('selectScoringType')?.value || 'length';
       const targetSpecies = $('inputTargetSpecies')?.value?.trim() || 'Todas as espécies';
-      const startDate = $('inputTournStart')?.value || new Date().toISOString().slice(0, 10);
-      const endDate = $('inputTournEnd')?.value || new Date(Date.now() + 86400000 * 7).toISOString().slice(0, 10);
+      const startDate = $('inputStartDate')?.value || $('inputTournStart')?.value || new Date().toISOString().slice(0, 10);
+      const endDate = $('inputEndDate')?.value || $('inputTournEnd')?.value || new Date(Date.now() + 86400000 * 7).toISOString().slice(0, 10);
 
       if (!name) return alert('Por favor, informe o nome do torneio.');
       if (!whatsappLink || !whatsappLink.includes('whatsapp.com')) {
@@ -3772,8 +3878,9 @@ const initTournamentsController = () => {
       const user = auth.currentUser;
       const myUid = user?.uid || ('creator-' + Date.now().toString(36));
       const creatorName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Pescador PRO');
+      const nowMs = Date.now();
       const newTourn = {
-        id: 'tourn-' + Date.now().toString(36),
+        id: 'tourn-' + nowMs.toString(36),
         name,
         location,
         whatsappLink,
@@ -3786,12 +3893,13 @@ const initTournamentsController = () => {
         requiresApproval,
         creatorUid: myUid,
         creatorName,
+        createdAt: nowMs,
         participantsCount: 1,
         participants: {
           [myUid]: {
             uid: myUid,
             name: creatorName,
-            joinedAt: Date.now()
+            joinedAt: nowMs
           }
         },
         pendingRequests: [],
@@ -3812,6 +3920,10 @@ const initTournamentsController = () => {
         m.classList.remove('is-open');
       }
       formCreate.reset();
+      document.querySelectorAll('.access-mode-card').forEach(c => {
+        const inp = c.querySelector('input[type="radio"]');
+        c.classList.toggle('is-selected', Boolean(inp && inp.checked));
+      });
 
       // Abre diretamente o torneio recém-criado
       selectedTournId = newTourn.id;
@@ -3832,41 +3944,64 @@ const initTournamentsController = () => {
       const species = $('inputCatchSpecies')?.value?.trim() || 'Peixe Troféu';
       const score = parseFloat($('inputCatchMeasure')?.value) || 0;
       const bait = $('inputCatchBait')?.value?.trim() || '';
+      const photoUrl = window.__pendingTournamentAuditPhoto || './assets/torneio-banner.jpg';
 
       const user = auth.currentUser;
+      const fisherUid = user?.uid || 'local-pro-user';
       const fisherName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Pescador Competidor');
+      const isOrganizerSubmitting = Boolean(
+        (currentTourn.creatorUid && currentTourn.creatorUid === fisherUid) ||
+        (!currentTourn.creatorUid && currentTourn.creatorName === fisherName)
+      );
 
-      const newCatchEntry = {
-        fisherName,
-        isPro: true,
-        species,
-        score,
-        photoUrl: './assets/torneio-banner.jpg',
-        capturedAt: new Date().toISOString(),
-        bait
-      };
+      if (isOrganizerSubmitting) {
+        const newCatchEntry = {
+          fisherUid,
+          fisherName,
+          isPro: true,
+          species,
+          score,
+          photoUrl,
+          capturedAt: new Date().toISOString(),
+          bait
+        };
 
-      if (!currentTourn.leaderboard) currentTourn.leaderboard = [];
-      currentTourn.leaderboard.push(newCatchEntry);
+        if (!currentTourn.leaderboard) currentTourn.leaderboard = [];
+        currentTourn.leaderboard.push(newCatchEntry);
 
-      currentTourn.leaderboard.sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime();
-      });
+        currentTourn.leaderboard.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime();
+        });
 
-      currentTourn.catchesCount = (currentTourn.catchesCount || 0) + 1;
-      currentTourn.participantsCount = Math.max(currentTourn.participantsCount || 0, currentTourn.leaderboard.length);
+        currentTourn.catchesCount = (currentTourn.catchesCount || 0) + 1;
+        currentTourn.participantsCount = Math.max(currentTourn.participantsCount || 0, currentTourn.leaderboard.length);
+      } else {
+        if (!Array.isArray(currentTourn.pendingCatches)) currentTourn.pendingCatches = [];
+        const unitSuffix = currentTourn.scoringType === 'weight' ? ' kg' : (currentTourn.scoringType === 'length' ? ' cm' : ' un.');
+        currentTourn.pendingCatches.push({
+          id: 'catch-' + Date.now().toString(36),
+          uid: fisherUid,
+          fisherName,
+          species,
+          score,
+          scoreFormatted: String(score) + unitSuffix,
+          photoUrl,
+          caughtAt: new Date().toISOString(),
+          bait
+        });
+      }
       saveStoredTournaments(tournaments);
 
       // Carimba automaticamente a telemetria ambiental e salva no Diário Secreto (alimenta as métricas de 6 meses)
       try {
         const stamped = stampCatchTelemetry({
-          uid: user?.uid || 'local-pro-user',
+          uid: fisherUid,
           species,
           weight: currentTourn.scoringType === 'weight' ? score : 0,
           length: currentTourn.scoringType === 'length' ? score : 0,
           bait,
-          photoUrl: newCatchEntry.photoUrl,
+          photoUrl,
           spot: { name: currentTourn.location || 'Pesqueiro do Torneio', region: 'Torneio', isSecret: true },
           userNotes: '🏆 Troféu registrado no torneio: ' + currentTourn.name
         });
@@ -3878,7 +4013,15 @@ const initTournamentsController = () => {
         console.warn('Registro no Diário Secreto:', diaryErr);
       }
 
-      // Fecha modal de envio
+      // Fecha modal de envio e limpa preview
+      window.__pendingTournamentAuditPhoto = '';
+      const wrap = $('auditPreviewWrap');
+      if (wrap) wrap.style.display = 'none';
+      const prompt = $('auditUploadPrompt');
+      if (prompt) prompt.style.display = 'flex';
+      const prev = $('imgAuditPreview');
+      if (prev) prev.src = '';
+
       const m = $('modalSubmitCatch');
       if (m) {
         m.hidden = true;
@@ -3888,7 +4031,51 @@ const initTournamentsController = () => {
       formSubmitCatch.reset();
 
       renderCurrentView();
-      alert('🎉 Troféu enviado para o torneio! O ranking e pódio foram atualizados.');
+      if (isOrganizerSubmitting) {
+        alert('🎉 Troféu homologado no torneio! O ranking e pódio foram atualizados.');
+      } else {
+        alert('📸 Foto enviada para a Auditoria do Organizador! Assim que ele aprovar na régua/balança, sua marca entra no Pódio oficial.');
+      }
+    });
+  }
+
+  // Sincronização em tempo real na nuvem (Firebase RTDB) para que todas as contas e navegadores vejam os mesmos torneios
+  const subscribeCloudTournaments = (path) => {
+    if (typeof database === 'undefined' || !database || typeof onValue !== 'function' || typeof ref !== 'function') return;
+    try {
+      onValue(ref(database, path), (snap) => {
+        const val = snap.val();
+        if (val !== null && val !== undefined) {
+          const remoteList = normalizeCloudMapToList(val);
+          tournaments = remoteList;
+          saveStoredTournaments(remoteList, { skipCloud: true, skipBroadcast: true });
+          renderCurrentView();
+        }
+      }, () => {
+        if (path === TOURN_CLOUD_PRIMARY && !cloudFallbackActivated) {
+          cloudFallbackActivated = true;
+          activeCloudPath = TOURN_CLOUD_FALLBACK;
+          subscribeCloudTournaments(TOURN_CLOUD_FALLBACK);
+        }
+      });
+    } catch {}
+  };
+  subscribeCloudTournaments(activeCloudPath);
+
+  if (tournBroadcast) {
+    tournBroadcast.onmessage = (ev) => {
+      if (ev?.data?.type === 'tournaments-updated' && Array.isArray(ev.data.list)) {
+        tournaments = ev.data.list.map(normalizeTournamentItem).filter(Boolean);
+        renderCurrentView();
+      }
+    };
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === TOURN_STORE_KEY) {
+        tournaments = getStoredTournaments();
+        renderCurrentView();
+      }
     });
   }
 

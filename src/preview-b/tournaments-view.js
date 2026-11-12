@@ -187,7 +187,7 @@ export function renderTournamentCard(tournament = {}, options = {}) {
           </div>
           <div class="spec-cell">
             <span class="spec-lbl">Inscritos:</span>
-            <strong class="spec-val"><b>${Number(participantsCount)}</b> pescadores</strong>
+            <strong class="spec-val"><b>${Number(participantsCount)}</b> ${Number(participantsCount) === 1 ? 'pescador' : 'pescadores'}</strong>
           </div>
         </div>
 

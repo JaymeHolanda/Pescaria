@@ -1,9 +1,9 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-11-12T22:04:21.961Z",
+  "generatedAt": "2026-11-12T22:20:40.398Z",
   "stats": {
     "totalNodes": 885,
-    "totalEdges": 3868,
+    "totalEdges": 3873,
     "totalCommunities": 5
   },
   "communities": [
@@ -7320,42 +7320,6 @@
       "degree": 12
     },
     {
-      "id": "file:tests/tournaments-view.test.js",
-      "label": "tournaments-view.test.js",
-      "kind": "file",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 27
-    },
-    {
-      "id": "import:f31ea4e437e098aa7892a5a6d4b608b1",
-      "label": "node:test",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
-    },
-    {
-      "id": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
-      "label": "node:assert/strict",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
-    },
-    {
-      "id": "import:6cff415825ec0e53ac508db5cbb73be7",
-      "label": "../src/preview-b/tournaments-view.js",
-      "kind": "import",
-      "filePath": "tests/tournaments-view.test.js",
-      "community": 2,
-      "communityName": "tests",
-      "degree": 1
-    },
-    {
       "id": "file:src/preview-b/tournaments-view.js",
       "label": "tournaments-view.js",
       "kind": "file",
@@ -7371,7 +7335,7 @@
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 34
+      "degree": 38
     },
     {
       "id": "function:362a684c77ff7909a4af2377976015bc",
@@ -7416,7 +7380,7 @@
       "filePath": "src/preview-b/tournaments-view.js",
       "community": 1,
       "communityName": "src",
-      "degree": 5
+      "degree": 6
     },
     {
       "id": "function:68b3feb92adcb40ec23670f5074858be",
@@ -7480,6 +7444,42 @@
       "community": 1,
       "communityName": "src",
       "degree": 76
+    },
+    {
+      "id": "file:tests/tournaments-view.test.js",
+      "label": "tournaments-view.test.js",
+      "kind": "file",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 32
+    },
+    {
+      "id": "import:f31ea4e437e098aa7892a5a6d4b608b1",
+      "label": "node:test",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
+      "label": "node:assert/strict",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
+    },
+    {
+      "id": "import:6cff415825ec0e53ac508db5cbb73be7",
+      "label": "../src/preview-b/tournaments-view.js",
+      "kind": "import",
+      "filePath": "tests/tournaments-view.test.js",
+      "community": 2,
+      "communityName": "tests",
+      "degree": 1
     },
     {
       "id": "file:scripts/build-preview-b.mjs",
@@ -7986,7 +7986,7 @@
       "degree": 1
     },
     {
-      "id": "constant:889671649082c1f1e4b1c7ca53d3ae2b",
+      "id": "constant:678df68fdc19c00134295c79167ab2a5",
       "label": "baseOptions",
       "kind": "constant",
       "filePath": "scripts/build-preview-b.mjs",
@@ -21572,21 +21572,6 @@
       "kind": "calls"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
-      "kind": "contains"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
-      "kind": "contains"
-    },
-    {
       "source": "file:src/preview-b/community-enhancements.js",
       "target": "file:src/preview-b/model.js",
       "kind": "imports"
@@ -26012,126 +25997,6 @@
       "kind": "contains"
     },
     {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "file:src/preview-b/tournaments-view.js",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:362a684c77ff7909a4af2377976015bc",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:68b3feb92adcb40ec23670f5074858be",
-      "kind": "imports"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "calls"
-    },
-    {
-      "source": "file:tests/tournaments-view.test.js",
-      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
-      "kind": "imports"
-    },
-    {
       "source": "function:ed996fc9162e6cd0519270d9eada8d73",
       "target": "function:0de77e0221904112d10cc024005df608",
       "kind": "calls"
@@ -26587,6 +26452,166 @@
       "kind": "calls"
     },
     {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:f31ea4e437e098aa7892a5a6d4b608b1",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:8c8c5d401c04f40d9178bfef4bd4abe8",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "import:6cff415825ec0e53ac508db5cbb73be7",
+      "kind": "contains"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "file:src/preview-b/tournaments-view.js",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:68b3feb92adcb40ec23670f5074858be",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "kind": "imports"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:c873d6713fd13f1c905a2a0f61e9af56",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:68b3feb92adcb40ec23670f5074858be",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:362a684c77ff7909a4af2377976015bc",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:5b77e9e15f17af4e399c731a45ebb9e5",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:7a5ceed7310960cc9b231fe4ecd2aa16",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:d448e73e76a63fae12f491a95dd51aaf",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
+      "source": "file:tests/tournaments-view.test.js",
+      "target": "function:ed996fc9162e6cd0519270d9eada8d73",
+      "kind": "calls"
+    },
+    {
       "source": "file:scripts/build-preview-b.mjs",
       "target": "import:800b89ce98c46a275d1f4279520a8bea",
       "kind": "contains"
@@ -26863,7 +26888,7 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "constant:889671649082c1f1e4b1c7ca53d3ae2b",
+      "target": "constant:678df68fdc19c00134295c79167ab2a5",
       "kind": "contains"
     },
     {
