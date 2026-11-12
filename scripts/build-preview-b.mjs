@@ -1212,8 +1212,9 @@ html = replace(html, '<label>Local<input name="location" maxlength="100" require
 const defaultTournaments = [
   {
     id: 'tourn-robalo-1',
-    name: '1º Torneio Costeiro de Robalo · Amigos da Praia',
-    coverPhotoUrl: './assets/valoes-praia.jpg',
+    name: '1º Desafio de Robalo de Cabedelo',
+    location: 'Cabedelo · PB',
+    coverPhotoUrl: './assets/torneio-banner.jpg',
     whatsappLink: 'https://chat.whatsapp.com/GpoRobaleirosMareCerta',
     scoringType: 'length',
     targetSpecies: 'Robalo Flecha/Peva',
@@ -1222,12 +1223,39 @@ const defaultTournaments = [
     participantsCount: 24,
     catchesCount: 14,
     status: 'active',
-    creatorName: 'Carlos Robaleiro'
+    creatorName: 'Carlos Robaleiro',
+    leaderboard: [
+      {
+        fisherName: 'Henrique Costa',
+        isPro: true,
+        score: 72.5,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/torneio-banner.jpg',
+        capturedAt: '2026-11-12T06:40:00Z'
+      },
+      {
+        fisherName: 'Juliana Mar',
+        isPro: true,
+        score: 68.0,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/valoes-praia.jpg',
+        capturedAt: '2026-11-11T16:15:00Z'
+      },
+      {
+        fisherName: 'Carlos Pescador',
+        isPro: false,
+        score: 64.0,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/chumbada-oficial-banner.png',
+        capturedAt: '2026-11-10T08:20:00Z'
+      }
+    ]
   },
   {
     id: 'tourn-pampo-2',
     name: 'Bolão Surfcasting · Pampo de Ouro 2026',
-    coverPhotoUrl: './assets/chumbada-oficial-banner.png',
+    location: 'João Pessoa · PB',
+    coverPhotoUrl: './assets/torneio-banner.jpg',
     whatsappLink: 'https://chat.whatsapp.com/GpoSurfcastingPampo',
     scoringType: 'weight',
     targetSpecies: 'Pampo',
@@ -1236,7 +1264,33 @@ const defaultTournaments = [
     participantsCount: 19,
     catchesCount: 8,
     status: 'active',
-    creatorName: 'Marcelo Surfcasting'
+    creatorName: 'Marcelo Surfcasting',
+    leaderboard: [
+      {
+        fisherName: 'Roberto Bessa',
+        isPro: true,
+        score: 2.85,
+        species: 'Pampo Real',
+        photoUrl: './assets/torneio-banner.jpg',
+        capturedAt: '2026-11-12T07:10:00Z'
+      },
+      {
+        fisherName: 'Tiago Cabedelo',
+        isPro: true,
+        score: 2.40,
+        species: 'Pampo Galhudo',
+        photoUrl: './assets/valoes-praia.jpg',
+        capturedAt: '2026-11-11T09:30:00Z'
+      },
+      {
+        fisherName: 'Lucas PB',
+        isPro: false,
+        score: 1.95,
+        species: 'Pampo',
+        photoUrl: './assets/chumbada-oficial-banner.png',
+        capturedAt: '2026-11-10T11:00:00Z'
+      }
+    ]
   }
 ];
 
@@ -1244,7 +1298,10 @@ const tournamentsInitialHtml = renderTournamentsMainView({
   activeTournaments: defaultTournaments,
   selectedTournament: null,
   leaderboard: [],
-  activeFilter: 'active'
+  activeFilter: 'active',
+  isPro: true,
+  selectedLocation: 'all',
+  availableLocations: ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
 });
 
 const tournamentsPanelHtml = `\n\n      <!-- Aba Torneios Privados entre Seguidores (Zero Chat / Link de WhatsApp Integrado) -->
@@ -2482,7 +2539,14 @@ import {
   getSelectedRankingPeriod,
   initRankingPeriodSelector,
   updateRankingSeasonHeader
-} from './preview-b/community-enhancements.js';`
+} from './preview-b/community-enhancements.js';
+import {
+  renderTournamentCard,
+  renderTournamentPodium,
+  renderTournamentLeaderboard,
+  renderTournamentDetailsHeader,
+  renderTournamentsMainView
+} from './preview-b/tournaments-view.js';`
 );
 ranking = replace(
   ranking,
@@ -3380,6 +3444,385 @@ const setupTournamentAndDiaryModals = () => {
 
 if (typeof document !== 'undefined') {
   setupTournamentAndDiaryModals();
+}
+
+const defaultTournamentsData = [
+  {
+    id: 'tourn-robalo-1',
+    name: '1º Desafio de Robalo de Cabedelo',
+    location: 'Cabedelo · PB',
+    coverPhotoUrl: './assets/torneio-banner.jpg',
+    whatsappLink: 'https://chat.whatsapp.com/GpoRobaleirosMareCerta',
+    scoringType: 'length',
+    targetSpecies: 'Robalo Flecha/Peva',
+    startDate: '2026-11-01T00:00:00Z',
+    endDate: '2026-11-30T23:59:59Z',
+    participantsCount: 24,
+    catchesCount: 14,
+    status: 'active',
+    creatorName: 'Carlos Robaleiro',
+    leaderboard: [
+      {
+        fisherName: 'Henrique Costa',
+        isPro: true,
+        score: 72.5,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/torneio-banner.jpg',
+        capturedAt: '2026-11-12T06:40:00Z'
+      },
+      {
+        fisherName: 'Juliana Mar',
+        isPro: true,
+        score: 68.0,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/valoes-praia.jpg',
+        capturedAt: '2026-11-11T16:15:00Z'
+      },
+      {
+        fisherName: 'Carlos Pescador',
+        isPro: false,
+        score: 64.0,
+        species: 'Robalo Flecha',
+        photoUrl: './assets/chumbada-oficial-banner.png',
+        capturedAt: '2026-11-10T08:20:00Z'
+      }
+    ]
+  },
+  {
+    id: 'tourn-pampo-2',
+    name: 'Bolão Surfcasting · Pampo de Ouro 2026',
+    location: 'João Pessoa · PB',
+    coverPhotoUrl: './assets/torneio-banner.jpg',
+    whatsappLink: 'https://chat.whatsapp.com/GpoSurfcastingPampo',
+    scoringType: 'weight',
+    targetSpecies: 'Pampo',
+    startDate: '2026-11-10T00:00:00Z',
+    endDate: '2026-11-20T23:59:59Z',
+    participantsCount: 19,
+    catchesCount: 8,
+    status: 'active',
+    creatorName: 'Marcelo Surfcasting',
+    leaderboard: [
+      {
+        fisherName: 'Roberto Bessa',
+        isPro: true,
+        score: 2.85,
+        species: 'Pampo Real',
+        photoUrl: './assets/torneio-banner.jpg',
+        capturedAt: '2026-11-12T07:10:00Z'
+      },
+      {
+        fisherName: 'Tiago Cabedelo',
+        isPro: true,
+        score: 2.40,
+        species: 'Pampo Galhudo',
+        photoUrl: './assets/valoes-praia.jpg',
+        capturedAt: '2026-11-11T09:30:00Z'
+      },
+      {
+        fisherName: 'Lucas PB',
+        isPro: false,
+        score: 1.95,
+        species: 'Pampo',
+        photoUrl: './assets/chumbada-oficial-banner.png',
+        capturedAt: '2026-11-10T11:00:00Z'
+      }
+    ]
+  }
+];
+
+const initTournamentsController = () => {
+  const TOURN_STORE_KEY = 'mare-certa-tournaments-store-v4';
+
+  const getStoredTournaments = () => {
+    try {
+      const raw = localStorage.getItem(TOURN_STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return defaultTournamentsData;
+  };
+
+  const saveStoredTournaments = (tourns) => {
+    try {
+      localStorage.setItem(TOURN_STORE_KEY, JSON.stringify(tourns));
+    } catch {}
+  };
+
+  let tournaments = getStoredTournaments();
+  let selectedTournId = null;
+  let activeLocation = 'all';
+
+  const renderCurrentView = () => {
+    const container = $('tournamentsContainer');
+    if (!container) return;
+    const isPro = isUserPro();
+
+    if (selectedTournId) {
+      if (!isPro) {
+        selectedTournId = null;
+        openProPaywallModal('torneio_ranking');
+        renderCurrentView();
+        return;
+      }
+      const tourn = tournaments.find(t => t.id === selectedTournId);
+      if (tourn) {
+        container.innerHTML = renderTournamentsMainView({
+          selectedTournament: tourn,
+          leaderboard: tourn.leaderboard || [],
+          isPro: true
+        });
+        bindEventHandlers();
+        return;
+      }
+    }
+
+    const filtered = activeLocation === 'all'
+      ? tournaments
+      : tournaments.filter(t => (t.location || '').toLowerCase().includes(activeLocation.toLowerCase()));
+
+    container.innerHTML = renderTournamentsMainView({
+      activeTournaments: filtered,
+      selectedTournament: null,
+      leaderboard: [],
+      isPro,
+      selectedLocation: activeLocation,
+      availableLocations: ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
+    });
+    bindEventHandlers();
+  };
+
+  const bindEventHandlers = () => {
+    // Filtros de localidade
+    const chipBtns = document.querySelectorAll('#tournamentsLocationChips .location-chip');
+    chipBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLocation = btn.dataset.location || 'all';
+        renderCurrentView();
+      });
+    });
+
+    // Clique em botão de abrir detalhes / ranking
+    const viewBtns = document.querySelectorAll('[data-action="view-tournament"]');
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isUserPro()) {
+          openProPaywallModal('torneio_ranking');
+          return;
+        }
+        selectedTournId = btn.dataset.id;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Clique no card do torneio
+    const cards = document.querySelectorAll('.tournament-card');
+    cards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a') || e.target.closest('button')) return;
+        if (!isUserPro()) {
+          openProPaywallModal('torneio_ranking');
+          return;
+        }
+        selectedTournId = card.dataset.tournamentId;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Voltar para a lista
+    const backBtn = $('btnBackToTournaments');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        selectedTournId = null;
+        renderCurrentView();
+      });
+    }
+
+    // Botões PRO bloqueados
+    const proLockedElements = document.querySelectorAll('[data-pro-action]');
+    proLockedElements.forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const reason = el.dataset.proAction || 'torneios';
+        openProPaywallModal(reason);
+      });
+    });
+
+    // Botão de submeter peixe
+    const submitTrophyBtn = $('btnOpenSubmitCatchModal');
+    if (submitTrophyBtn) {
+      submitTrophyBtn.addEventListener('click', () => {
+        if (!isUserPro()) {
+          openProPaywallModal('torneios');
+          return;
+        }
+        const m = $('modalSubmitCatch');
+        if (m) {
+          m.hidden = false;
+          m.classList.remove('is-closed');
+          m.classList.add('is-open');
+        }
+      });
+    }
+
+    // Botões de criar torneio
+    const createBtns = document.querySelectorAll('#btnOpenCreateTournament, #btnHeaderOpenCreateModal, #btnEmptyCreateTourn');
+    createBtns.forEach(b => {
+      b.addEventListener('click', () => {
+        if (!isUserPro()) {
+          openProPaywallModal('criar_torneio');
+          return;
+        }
+        const m = $('modalCreateTournament');
+        if (m) {
+          m.hidden = false;
+          m.classList.remove('is-closed');
+          m.classList.add('is-open');
+        }
+      });
+    });
+  };
+
+  // Submissão do formulário de criação de torneio
+  const formCreate = $('formCreateTournament');
+  if (formCreate) {
+    formCreate.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isUserPro()) {
+        openProPaywallModal('criar_torneio');
+        return;
+      }
+      const name = $('inputTournName')?.value?.trim();
+      const location = $('inputTournLocation')?.value?.trim() || 'Cabedelo · PB';
+      const whatsappLink = $('inputTournWhatsapp')?.value?.trim();
+      const scoringType = $('selectScoringType')?.value || 'length';
+      const targetSpecies = $('inputTargetSpecies')?.value?.trim() || 'Todas as espécies';
+      const startDate = $('inputTournStart')?.value || new Date().toISOString().slice(0, 10);
+      const endDate = $('inputTournEnd')?.value || new Date(Date.now() + 86400000 * 7).toISOString().slice(0, 10);
+
+      if (!name) return alert('Por favor, informe o nome do torneio.');
+      if (!whatsappLink || !whatsappLink.includes('whatsapp.com')) {
+        return alert('Informe um link válido de grupo do WhatsApp (ex: https://chat.whatsapp.com/...).');
+      }
+
+      const user = auth.currentUser;
+      const creatorName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Pescador PRO');
+      const newTourn = {
+        id: 'tourn-' + Date.now().toString(36),
+        name,
+        location,
+        whatsappLink,
+        scoringType,
+        targetSpecies,
+        startDate: new Date(startDate).toISOString(),
+        endDate: new Date(endDate).toISOString(),
+        coverPhotoUrl: './assets/torneio-banner.jpg',
+        participantsCount: 1,
+        catchesCount: 0,
+        status: 'active',
+        creatorName,
+        leaderboard: []
+      };
+
+      tournaments.unshift(newTourn);
+      saveStoredTournaments(tournaments);
+
+      // Fecha o modal
+      const m = $('modalCreateTournament');
+      if (m) {
+        m.hidden = true;
+        m.classList.add('is-closed');
+        m.classList.remove('is-open');
+      }
+      formCreate.reset();
+
+      // Abre diretamente o torneio recém-criado
+      selectedTournId = newTourn.id;
+      renderCurrentView();
+      alert('🏆 Torneio criado com sucesso! O ranking e pódio já estão ativos.');
+    });
+  }
+
+  // Submissão do envio de troféu para o torneio
+  const formSubmitCatch = $('formSubmitTournamentCatch');
+  if (formSubmitCatch) {
+    formSubmitCatch.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!selectedTournId) return;
+      const currentTourn = tournaments.find(t => t.id === selectedTournId);
+      if (!currentTourn) return;
+
+      const species = $('inputCatchSpecies')?.value?.trim() || 'Peixe Troféu';
+      const score = parseFloat($('inputCatchMeasure')?.value) || 0;
+      const bait = $('inputCatchBait')?.value?.trim() || '';
+
+      const user = auth.currentUser;
+      const fisherName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Pescador Competidor');
+
+      const newCatchEntry = {
+        fisherName,
+        isPro: true,
+        species,
+        score,
+        photoUrl: './assets/torneio-banner.jpg',
+        capturedAt: new Date().toISOString(),
+        bait
+      };
+
+      if (!currentTourn.leaderboard) currentTourn.leaderboard = [];
+      currentTourn.leaderboard.push(newCatchEntry);
+
+      currentTourn.leaderboard.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return new Date(a.capturedAt).getTime() - new Date(b.capturedAt).getTime();
+      });
+
+      currentTourn.catchesCount = (currentTourn.catchesCount || 0) + 1;
+      currentTourn.participantsCount = Math.max(currentTourn.participantsCount || 0, currentTourn.leaderboard.length);
+      saveStoredTournaments(tournaments);
+
+      // Fecha modal de envio
+      const m = $('modalSubmitCatch');
+      if (m) {
+        m.hidden = true;
+        m.classList.add('is-closed');
+        m.classList.remove('is-open');
+      }
+      formSubmitCatch.reset();
+
+      renderCurrentView();
+      alert('🎉 Troféu enviado para o torneio! O ranking e pódio foram atualizados.');
+    });
+  }
+
+  // Ouvinte de mudança de conta/status PRO (ex: usuário fez login PRO)
+  if (typeof auth !== 'undefined' && auth.onAuthStateChanged) {
+    auth.onAuthStateChanged(() => {
+      renderCurrentView();
+    });
+  }
+
+  // Ouvinte de clique na aba Torneios para re-renderizar garantindo estado fresco
+  const tournTab = $('tournamentsTab');
+  if (tournTab) {
+    tournTab.addEventListener('click', () => {
+      renderCurrentView();
+    });
+  }
+
+  // Inicialização inicial
+  renderCurrentView();
+};
+
+if (typeof document !== 'undefined') {
+  initTournamentsController();
 }
 `;
 

@@ -23,11 +23,13 @@
  * @returns {string} HTML do card
  */
 export function renderTournamentCard(tournament = {}, options = {}) {
+  const isPro = options.isPro ?? true;
   const {
     id = 'tourn-' + Math.random().toString(36).substring(2, 8),
     name = 'Torneio Amador de Pesca',
     coverPhotoUrl = '',
     whatsappLink = '',
+    location = 'Cabedelo · PB',
     scoringType = 'weight', // 'weight' | 'length' | 'quantity' | 'target_species'
     targetSpecies = 'Geral',
     startDate = new Date().toISOString(),
@@ -72,8 +74,13 @@ export function renderTournamentCard(tournament = {}, options = {}) {
       <div class="tournament-card-content">
         <header class="tournament-card-header">
           <div class="tournament-meta-row">
+            <span class="tournament-location-pill">📍 ${escapeHtml(location || 'Litoral Geral')}</span>
             <span class="tournament-scoring-pill">${escapeHtml(scoringLabel)}</span>
-            <span class="tournament-dates">📅 ${escapeHtml(periodText)}</span>
+            ${isPro ? `
+              <span class="tournament-dates">📅 ${escapeHtml(periodText)}</span>
+            ` : `
+              <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
+            `}
           </div>
           <h3 class="tournament-title">${escapeHtml(name)}</h3>
           <small class="tournament-creator">Organizado por: <b>${escapeHtml(creatorName)}</b></small>
@@ -91,21 +98,39 @@ export function renderTournamentCard(tournament = {}, options = {}) {
         </div>
 
         <footer class="tournament-card-actions">
-          ${whatsappLink ? `
-            <a 
-              href="${escapeHtml(whatsappLink)}" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="btn-whatsapp-tournament" 
-              title="Entrar no Grupo do WhatsApp oficial da turma"
-            >
-              <span class="wa-icon">💬</span>
-              <span>Grupo do WhatsApp</span>
-            </a>
-          ` : ''}
-          <button type="button" class="btn-view-tournament" data-action="view-tournament" data-id="${escapeHtml(id)}">
-            <span>Ver Ranking & Troféus</span>
-          </button>
+          ${whatsappLink ? (
+            isPro ? `
+              <a 
+                href="${escapeHtml(whatsappLink)}" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                class="btn-whatsapp-tournament" 
+                title="Entrar no Grupo do WhatsApp oficial da turma"
+              >
+                <span class="wa-icon">💬</span>
+                <span>Grupo do WhatsApp</span>
+              </a>
+            ` : `
+              <button 
+                type="button" 
+                class="btn-whatsapp-tournament is-pro-locked" 
+                data-pro-action="torneios"
+                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
+              >
+                <span class="wa-icon">🔒</span>
+                <span>Grupo WhatsApp (PRO)</span>
+              </button>
+            `
+          ) : ''}
+          ${isPro ? `
+            <button type="button" class="btn-view-tournament" data-action="view-tournament" data-id="${escapeHtml(id)}">
+              <span>Ver Ranking & Troféus</span>
+            </button>
+          ` : `
+            <button type="button" class="btn-view-tournament is-pro-locked" data-pro-action="torneio_ranking">
+              <span>🔒 Ver Ranking & Troféus (PRO)</span>
+            </button>
+          `}
         </footer>
       </div>
     </article>
@@ -417,6 +442,20 @@ export function renderCreateTournamentModal() {
             </div>
 
             <div class="form-group">
+              <label for="inputTournLocation">Localização / Região do Torneio *</label>
+              <input 
+                type="text" 
+                id="inputTournLocation" 
+                name="location" 
+                required 
+                list="coastalSpotsDatalist"
+                placeholder="Ex: Cabedelo · PB ou Santos · SP" 
+                class="diary-input" 
+              />
+              <small class="field-hint">Praia ou município da disputa para os filtros regionais.</small>
+            </div>
+
+            <div class="form-group">
               <label for="inputTournWhatsapp">Link do Grupo do WhatsApp da Turma *</label>
               <input 
                 type="url" 
@@ -617,7 +656,10 @@ export function renderTournamentsMainView(props = {}) {
     activeTournaments = [],
     selectedTournament = null,
     leaderboard = [],
-    activeFilter = 'active'
+    activeFilter = 'active',
+    isPro = true,
+    selectedLocation = 'all',
+    availableLocations = ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
   } = props;
 
   // Se um torneio específico estiver aberto para visualização
@@ -637,15 +679,45 @@ export function renderTournamentsMainView(props = {}) {
     `;
   }
 
+  // Barra de filtro por localidade
+  const locationBarHtml = `
+    <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
+      <span class="location-bar-icon">📍</span>
+      <span class="location-bar-label">Região:</span>
+      <div class="location-chips-wrap" id="tournamentsLocationChips">
+        <button type="button" class="location-chip ${selectedLocation === 'all' ? 'is-active' : ''}" data-location="all">Todas as Regiões</button>
+        ${availableLocations.map(loc => `
+          <button type="button" class="location-chip ${selectedLocation === loc ? 'is-active' : ''}" data-location="${escapeHtml(loc)}">${escapeHtml(loc)}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Banner PRO para usuários gratuitos
+  const proBannerHtml = !isPro ? `
+    <div class="tournaments-pro-banner" role="banner">
+      <div class="pro-banner-left">
+        <span class="pro-banner-crown">👑</span>
+        <div>
+          <strong>Torneios Privados é um recurso do Clube Maré Certa PRO</strong>
+          <p>Assine para criar disputas com sua turma, entrar no grupo de WhatsApp, ver o pódio com fotos de troféus e auditar o ranking.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-pro-unlock-tourn" data-pro-action="torneios">
+        Desbloquear com o PRO
+      </button>
+    </div>
+  ` : '';
+
   // Lista de torneios
   const cardsHtml = activeTournaments.length > 0
-    ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t)).join('')}</div>`
+    ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t, { isPro })).join('')}</div>`
     : `
       <div class="tournaments-empty-feed">
         <span class="empty-cup-icon">🏆</span>
-        <h3>Nenhum Torneio Ativo no Momento</h3>
+        <h3>Nenhum Torneio Ativo nesta Região</h3>
         <p>Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!</p>
-        <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary">
+        <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary ${!isPro ? 'is-pro-locked' : ''}" ${!isPro ? 'data-pro-action="criar_torneio"' : ''}>
           <span>🏆 Criar Meu Torneio de Pesca</span>
         </button>
       </div>
@@ -666,12 +738,15 @@ export function renderTournamentsMainView(props = {}) {
         </div>
 
         <div class="tournaments-header-actions">
-          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary">
+          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary ${!isPro ? 'is-pro-locked' : ''}" ${!isPro ? 'data-pro-action="criar_torneio"' : ''}>
             <span class="btn-icon">➕</span>
             <span class="btn-text">Criar Novo Torneio</span>
           </button>
         </div>
       </div>
+
+      ${proBannerHtml}
+      ${locationBarHtml}
 
       <!-- Feed dos Torneios -->
       <section class="tournaments-feed-section">
