@@ -9600,7 +9600,7 @@ a.profile-social-pill:hover {
   margin: 0 auto;
 }
 
-/* MODAL DE CADASTRO */
+/* MODAL DE CADASTRO, DIÁRIO E TORNEIOS */
 .diary-modal-backdrop {
   position: fixed;
   top: 0;
@@ -9610,10 +9610,20 @@ a.profile-social-pill:hover {
   background: rgba(4, 19, 29, 0.82);
   backdrop-filter: blur(12px);
   z-index: 1000;
-  display: flex;
+  display: none !important;
   align-items: center;
   justify-content: center;
   padding: 16px;
+}
+
+.diary-modal-backdrop.is-open,
+.diary-modal-backdrop:not([hidden]):not(.is-closed) {
+  display: flex !important;
+}
+
+.diary-modal-backdrop[hidden],
+.diary-modal-backdrop.is-closed {
+  display: none !important;
 }
 .diary-modal-window {
   background: #08212e;
@@ -9830,4 +9840,547 @@ a.profile-social-pill:hover {
   padding: 10px 20px;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(77, 225, 193, 0.4);
+}
+
+
+/* ============================================================
+   TORNEIOS PRIVADOS ENTRE AMIGOS (WHATSAPP COMMUNITY)
+   Pódio visual Top 3, tabela de auditoria e botão de WhatsApp
+   ============================================================ */
+.tournaments-main-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 12px 90px;
+  box-sizing: border-box;
+}
+
+.tournaments-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 16px;
+  padding: 18px 24px;
+  box-shadow: var(--shadow);
+}
+.title-with-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-cup-icon {
+  font-size: 1.6rem;
+}
+.tournaments-main-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+}
+.tournaments-main-sub {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #9ec3d2;
+}
+
+/* CARDS DE TORNEIO NO FEED */
+.tournaments-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.tournament-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.tournament-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(77, 225, 193, 0.6);
+}
+
+.tournament-card-cover {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  background: #061924;
+}
+.tournament-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tournament-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--gold);
+  background: radial-gradient(circle, rgba(247, 201, 109, 0.15), transparent 70%);
+}
+.tournament-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.tournament-status-badge.status-active {
+  background: rgba(230, 57, 70, 0.9);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(230, 57, 70, 0.6);
+}
+.tournament-status-badge.status-upcoming {
+  background: rgba(247, 201, 109, 0.9);
+  color: #04131d;
+}
+.tournament-status-badge.status-finished {
+  background: rgba(100, 116, 139, 0.9);
+  color: #fff;
+}
+
+.tournament-card-content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.tournament-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+}
+.tournament-scoring-pill {
+  background: rgba(77, 225, 193, 0.12);
+  color: var(--aqua);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.tournament-dates {
+  color: #8bb5c7;
+}
+.tournament-title {
+  margin: 6px 0 2px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+}
+.tournament-creator {
+  font-size: 0.74rem;
+  color: #79a8bc;
+}
+
+.tournament-stats-bar {
+  display: flex;
+  gap: 16px;
+  padding: 8px 12px;
+  background: rgba(4, 19, 29, 0.55);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #d0e8f2;
+}
+
+.tournament-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.btn-whatsapp-tournament {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 9px 14px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex: 1;
+  justify-content: center;
+}
+.btn-whatsapp-tournament:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+}
+.btn-view-tournament {
+  background: #081f2c;
+  border: 1px solid var(--line-bright);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 9px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex: 1;
+}
+.btn-view-tournament:hover {
+  background: #0e3348;
+}
+
+/* PÓDIO VISUAL TOP 3 */
+.tournament-podium-container {
+  background: radial-gradient(ellipse at 50% 10%, rgba(32, 114, 130, 0.45), transparent 70%),
+              linear-gradient(180deg, #092330 0%, #04141e 100%);
+  border: 1px solid var(--line-bright);
+  border-radius: 20px;
+  padding: 24px 16px 0;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.podium-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.podium-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  max-width: 220px;
+}
+.podium-pillar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  font-weight: 900;
+}
+.pillar-1 {
+  height: 140px;
+  background: linear-gradient(180deg, #f7c96d 0%, #aa7e22 100%);
+  color: #04131d;
+  box-shadow: 0 0 30px rgba(247, 201, 109, 0.4);
+}
+.pillar-2 {
+  height: 105px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+  color: #04131d;
+}
+.pillar-3 {
+  height: 75px;
+  background: linear-gradient(180deg, #d97706 0%, #78350f 100%);
+  color: #fff;
+}
+.pillar-crown {
+  font-size: 1.4rem;
+  margin-bottom: 2px;
+}
+.pillar-number {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.podium-fisher-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 12px;
+  width: 100%;
+}
+.podium-trophy-thumb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  overflow: hidden;
+  background: #08222f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.pos-2 .podium-trophy-thumb {
+  border-color: #cbd5e1;
+}
+.pos-3 .podium-trophy-thumb {
+  border-color: #d97706;
+}
+.podium-fish-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.podium-medal-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 1.1rem;
+}
+.podium-fisher-info {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.podium-fisher-name {
+  font-size: 0.86rem;
+  color: #fff;
+}
+.podium-species-label {
+  font-size: 0.72rem;
+  color: #8cb6c8;
+}
+.podium-score-pill {
+  background: rgba(4, 19, 29, 0.8);
+  border: 1px solid var(--line-bright);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--gold);
+  margin-top: 3px;
+}
+
+.podium-slot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+  color: #64748b;
+}
+.empty-medal {
+  font-size: 1.6rem;
+}
+.empty-label {
+  font-size: 0.7rem;
+}
+
+/* TABELA DE CLASSIFICAÇÃO */
+.tournament-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--surface-glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.tournament-leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.tournament-leaderboard-table th, 
+.tournament-leaderboard-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.tournament-leaderboard-table th {
+  background: rgba(4, 19, 29, 0.7);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #8cb6c8;
+  letter-spacing: 0.05em;
+}
+.col-pos {
+  width: 50px;
+  text-align: center;
+}
+.pos-badge {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.top-three-row.pos-1 {
+  background: rgba(247, 201, 109, 0.06);
+}
+.table-trophy-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--line-bright);
+}
+.trophy-preview-link {
+  position: relative;
+  display: inline-block;
+}
+.audit-check-icon {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: #25d366;
+  color: #04131d;
+  font-size: 0.65rem;
+  font-weight: 900;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.score-highlight {
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+/* HERO DETALHADO DO TORNEIO */
+.tournament-details-hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #061924;
+  border: 1px solid var(--line-bright);
+  padding: 32px 24px;
+}
+.hero-cover-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.35;
+}
+.hero-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(6, 25, 36, 0.65) 0%, rgba(4, 19, 29, 0.95) 100%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hero-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-back-nav {
+  background: rgba(4, 19, 29, 0.6);
+  border: 1px solid var(--line);
+  color: #9ec3d2;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.hero-scoring-badge {
+  background: rgba(77, 225, 193, 0.15);
+  border: 1px solid rgba(77, 225, 193, 0.4);
+  color: var(--aqua);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.hero-tournament-title {
+  margin: 4px 0 0;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+}
+.hero-period-label {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #b0d4e4;
+}
+
+/* GUARDRAIL JURÍDICO BANNER */
+.hero-legal-callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(37, 211, 102, 0.08);
+  border: 1px solid rgba(37, 211, 102, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 6px 0;
+}
+.callout-shield-icon {
+  font-size: 1.5rem;
+}
+.callout-headline {
+  font-size: 0.84rem;
+  color: #25d366;
+}
+.callout-desc {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #d0f0e0;
+}
+
+.hero-actions-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.btn-whatsapp-large {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4);
+}
+.btn-submit-trophy-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4de1c1 0%, #159577 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(77, 225, 193, 0.4);
+}
+
+.modal-legal-warning {
+  display: flex;
+  gap: 10px;
+  background: rgba(4, 19, 29, 0.7);
+  border-left: 3px solid var(--aqua);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: #c8e6f2;
+}
+.audit-rules-list {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  font-size: 0.76rem;
+  color: #e4f4f8;
 }

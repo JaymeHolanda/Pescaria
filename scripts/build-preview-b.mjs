@@ -3294,6 +3294,93 @@ if (googleBtn) {
     }
   });
 }
+
+// Listeners e controle dos modais de Torneios e Diário Secreto
+const setupTournamentAndDiaryModals = () => {
+  const closeSubmit = () => {
+    const m = $('modalSubmitCatch');
+    if (m) {
+      m.hidden = true;
+      m.classList.add('is-closed');
+      m.classList.remove('is-open');
+    }
+  };
+  const closeCreate = () => {
+    const m = $('modalCreateTournament');
+    if (m) {
+      m.hidden = true;
+      m.classList.add('is-closed');
+      m.classList.remove('is-open');
+    }
+  };
+  const closeDiary = () => {
+    const m = $('modalSecretDiary');
+    if (m) {
+      m.hidden = true;
+      m.classList.add('is-closed');
+      m.classList.remove('is-open');
+    }
+  };
+
+  $('btnCloseSubmitModal')?.addEventListener('click', closeSubmit);
+  $('btnCancelSubmitModal')?.addEventListener('click', closeSubmit);
+  $('modalSubmitCatch')?.addEventListener('click', (e) => {
+    if (e.target === $('modalSubmitCatch')) closeSubmit();
+  });
+
+  $('btnCloseCreateTournamentModal')?.addEventListener('click', closeCreate);
+  $('btnCancelCreateModal')?.addEventListener('click', closeCreate);
+  $('modalCreateTournament')?.addEventListener('click', (e) => {
+    if (e.target === $('modalCreateTournament')) closeCreate();
+  });
+
+  $('btnCloseDiaryModal')?.addEventListener('click', closeDiary);
+  $('btnCancelDiaryModal')?.addEventListener('click', closeDiary);
+  $('modalSecretDiary')?.addEventListener('click', (e) => {
+    if (e.target === $('modalSecretDiary')) closeDiary();
+  });
+
+  // Botões de abertura de modal
+  const openCreateTourn = () => {
+    const m = $('modalCreateTournament');
+    if (m) {
+      m.hidden = false;
+      m.classList.remove('is-closed');
+      m.classList.add('is-open');
+    }
+  };
+  $('btnHeaderOpenCreateModal')?.addEventListener('click', openCreateTourn);
+  $('btnEmptyCreateTourn')?.addEventListener('click', openCreateTourn);
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target) return;
+    if (target.closest && (target.closest('#btnHeaderOpenCreateModal') || target.closest('#btnEmptyCreateTourn'))) {
+      openCreateTourn();
+    }
+    const submitBtn = target.closest && target.closest('.btn-open-submit-catch, [data-action="open-submit-catch"]');
+    if (submitBtn) {
+      const m = $('modalSubmitCatch');
+      if (m) {
+        m.hidden = false;
+        m.classList.remove('is-closed');
+        m.classList.add('is-open');
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeSubmit();
+      closeCreate();
+      closeDiary();
+    }
+  });
+};
+
+if (typeof document !== 'undefined') {
+  setupTournamentAndDiaryModals();
+}
 `;
 
 const baseOptions = { bundle: true, format: 'esm', minify: true, logLevel: 'silent' };

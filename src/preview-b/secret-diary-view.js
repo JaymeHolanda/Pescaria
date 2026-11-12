@@ -498,7 +498,7 @@ export function renderSecretDiaryModal(currentConditions = {}) {
   } = currentConditions;
 
   return `
-    <div id="modalSecretDiary" class="diary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDiaryTitle">
+    <div id="modalSecretDiary" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="modalDiaryTitle" hidden>
       <div class="diary-modal-window">
         <!-- Barra de Topo do Modal -->
         <header class="diary-modal-header">

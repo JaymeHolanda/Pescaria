@@ -384,7 +384,7 @@ export function renderTournamentDetailsHeader(tournament = {}) {
  */
 export function renderCreateTournamentModal() {
   return `
-    <div id="modalCreateTournament" class="diary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
+    <div id="modalCreateTournament" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle" hidden>
       <div class="diary-modal-window tournament-modal-window">
         <header class="diary-modal-header">
           <div class="modal-title-wrap">
@@ -515,7 +515,7 @@ export function renderSubmitCatchModal(tournament = {}) {
   const isWeight = scoringType === 'weight';
 
   return `
-    <div id="modalSubmitCatch" class="diary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalSubmitTitle">
+    <div id="modalSubmitCatch" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="modalSubmitTitle" hidden>
       <div class="diary-modal-window">
         <header class="diary-modal-header">
           <div class="modal-title-wrap">
