@@ -4047,20 +4047,46 @@ const initTournamentsController = () => {
         const val = snap.val();
         if (val !== null && val !== undefined) {
           const remoteList = normalizeCloudMapToList(val);
-          tournaments = remoteList;
-          saveStoredTournaments(remoteList, { skipCloud: true, skipBroadcast: true });
-          renderCurrentView();
+          if (remoteList.length > 0) {
+            tournaments = remoteList;
+            saveStoredTournaments(remoteList, { skipCloud: true, skipBroadcast: true });
+            renderCurrentView();
+          } else {
+            // Nuvem vazia: se este usuário tiver torneios locais, sobe para o Firebase agora
+            const local = getStoredTournaments();
+            if (local.length > 0) {
+              tournaments = local;
+              syncCloudTournaments(local);
+              renderCurrentView();
+            }
+          }
+        } else {
+          // Nó ainda não criado no Firebase: se tivermos torneios locais, sobe para o Firebase
+          const local = getStoredTournaments();
+          if (local.length > 0) {
+            tournaments = local;
+            syncCloudTournaments(local);
+            renderCurrentView();
+          }
         }
-      }, () => {
+      }, (err) => {
+        console.warn('Leitura de torneios no Firebase (' + path + '):', err);
         if (path === TOURN_CLOUD_PRIMARY && !cloudFallbackActivated) {
           cloudFallbackActivated = true;
           activeCloudPath = TOURN_CLOUD_FALLBACK;
           subscribeCloudTournaments(TOURN_CLOUD_FALLBACK);
         }
       });
-    } catch {}
+    } catch (e) {
+      console.warn('Erro ao assinar torneios no Firebase:', e);
+    }
   };
   subscribeCloudTournaments(activeCloudPath);
+
+  // Se já temos torneios locais gravados (ex: criados offline ou antes da regra), tenta subir para a nuvem
+  if (tournaments.length > 0) {
+    syncCloudTournaments(tournaments);
+  }
 
   if (tournBroadcast) {
     tournBroadcast.onmessage = (ev) => {
@@ -4081,7 +4107,10 @@ const initTournamentsController = () => {
 
   // Ouvinte de mudança de conta/status PRO (ex: usuário fez login PRO)
   if (typeof auth !== 'undefined' && auth.onAuthStateChanged) {
-    auth.onAuthStateChanged(() => {
+    auth.onAuthStateChanged((user) => {
+      if (user && tournaments.length > 0) {
+        syncCloudTournaments(tournaments);
+      }
       renderCurrentView();
     });
   }

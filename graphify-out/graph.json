@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-11-12T22:20:40.398Z",
+  "generatedAt": "2026-11-12T22:43:52.095Z",
   "stats": {
     "totalNodes": 885,
     "totalEdges": 3873,
@@ -7986,7 +7986,7 @@
       "degree": 1
     },
     {
-      "id": "constant:678df68fdc19c00134295c79167ab2a5",
+      "id": "constant:a3a917a5fceffc00dd7867811fc69d6e",
       "label": "baseOptions",
       "kind": "constant",
       "filePath": "scripts/build-preview-b.mjs",
@@ -26888,7 +26888,7 @@
     },
     {
       "source": "file:scripts/build-preview-b.mjs",
-      "target": "constant:678df68fdc19c00134295c79167ab2a5",
+      "target": "constant:a3a917a5fceffc00dd7867811fc69d6e",
       "kind": "contains"
     },
     {
