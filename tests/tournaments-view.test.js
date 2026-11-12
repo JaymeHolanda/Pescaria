@@ -247,4 +247,62 @@ test('renderTournamentsMainView e renderTournamentCard bloqueiam ações para co
   assert.ok(cardHtml.includes('arena-whatsapp-link is-pro-locked'), 'classe is-pro-locked no link whatsapp');
 });
 
+test('renderCreateTournamentModal inclui seletor clicável de Modo de Acesso (Grupo Fechado vs Grupo Aberto)', () => {
+  const html = renderCreateTournamentModal();
+  assert.ok(html.includes('id="accessModeClosed"'), 'radio grupo fechado presente');
+  assert.ok(html.includes('id="accessModeOpen"'), 'radio grupo aberto presente');
+  assert.ok(html.includes('Grupo Fechado (Padrão)'), 'rótulo grupo fechado');
+  assert.ok(html.includes('Grupo Aberto'), 'rótulo grupo aberto');
+  assert.ok(html.includes('access-mode-selector'), 'container do seletor estilizado');
+});
+
+test('renderTournamentCard diferencia Grupo Fechado e Grupo Aberto no fluxo de WhatsApp, entrar e sair', () => {
+  const tournClosed = {
+    id: 'tourn-c1',
+    name: 'Desafio Fechado Robalo',
+    accessMode: 'closed',
+    requiresApproval: true,
+    creatorUid: 'admin-organizador',
+    whatsappLink: 'https://chat.whatsapp.com/grupoFechado',
+    participants: { 'admin-organizador': { uid: 'admin-organizador' } },
+    pendingRequests: []
+  };
+
+  // 1. Grupo Fechado para não participante: NÃO deve exibir botão do WhatsApp
+  const htmlClosedNonPart = renderTournamentCard(tournClosed, { currentUid: 'outro-user', isPro: true });
+  assert.ok(htmlClosedNonPart.includes('Solicitar Participação'), 'deve exibir solicitar participação');
+  assert.ok(!htmlClosedNonPart.includes('Entrar no Grupo do WhatsApp'), 'NÃO deve exibir botão de WhatsApp antes da aprovação');
+
+  // 2. Grupo Aberto para não participante: deve exibir "Entrar no Torneio", sem botão de WhatsApp
+  const tournOpen = {
+    id: 'tourn-o1',
+    name: 'Bolão Aberto de Surfcasting',
+    accessMode: 'open',
+    requiresApproval: false,
+    creatorUid: 'admin-organizador',
+    whatsappLink: 'https://chat.whatsapp.com/grupoAberto',
+    participants: { 'admin-organizador': { uid: 'admin-organizador' } }
+  };
+  const htmlOpenNonPart = renderTournamentCard(tournOpen, { currentUid: 'outro-user', isPro: true });
+  assert.ok(htmlOpenNonPart.includes('Entrar no Torneio'), 'deve exibir botão de entrar no torneio aberto');
+  assert.ok(htmlOpenNonPart.includes('data-action="join-open-tournament"'), 'ação de entrar no torneio');
+  assert.ok(!htmlOpenNonPart.includes('Entrar no Grupo do WhatsApp'), 'WhatsApp oculto até entrar no torneio');
+  assert.ok(!htmlOpenNonPart.includes('Sair do Torneio'), 'não pode exibir sair se ainda não entrou');
+
+  // 3. Grupo Aberto para participante já inscrito: deve exibir WhatsApp e botão "Sair do Torneio"
+  const tournOpenWithUser = {
+    ...tournOpen,
+    participants: {
+      'admin-organizador': { uid: 'admin-organizador' },
+      'meu-uid': { uid: 'meu-uid' }
+    }
+  };
+  const htmlOpenParticipant = renderTournamentCard(tournOpenWithUser, { currentUid: 'meu-uid', isPro: true });
+  assert.ok(htmlOpenParticipant.includes('Ver Tabela & Disputa'), 'vê tabela e disputa');
+  assert.ok(htmlOpenParticipant.includes('Entrar no Grupo do WhatsApp'), 'vê botão de WhatsApp');
+  assert.ok(htmlOpenParticipant.includes('Sair do Torneio'), 'vê botão de sair do torneio aberto');
+  assert.ok(htmlOpenParticipant.includes('data-action="leave-tournament"'), 'ação de sair do torneio');
+});
+
+
 

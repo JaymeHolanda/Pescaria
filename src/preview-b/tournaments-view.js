@@ -46,11 +46,16 @@ export function renderTournamentCard(tournament = {}, options = {}) {
     leaderboard = []
   } = tournament;
 
-  const isCreator = Boolean(currentUid && (creatorUid === currentUid || creatorName === options.userName));
+  const isClosed = tournament.accessMode ? tournament.accessMode === 'closed' : Boolean(requiresApproval);
+  const isOpen = !isClosed;
+  const isCreator = Boolean(
+    (currentUid && creatorUid && creatorUid === currentUid) ||
+    (options.userName && creatorName === options.userName)
+  );
   const isParticipant = Boolean(
     isCreator || 
-    (currentUid && participants && participants[currentUid]) || 
-    (!requiresApproval)
+    (currentUid && participants && participants[currentUid]) ||
+    (!currentUid && !isClosed)
   );
   const isPending = Boolean(
     currentUid && 
@@ -123,6 +128,7 @@ export function renderTournamentCard(tournament = {}, options = {}) {
         `}
         <div class="arena-cover-overlay"></div>
         <span class="tournament-arena-location-tag">📍 ${escapeHtml(location || 'Litoral Geral')}</span>
+        <span class="tournament-arena-mode-tag ${isClosed ? 'tag-closed' : 'tag-open'}">${isClosed ? '🔒 Grupo Fechado' : '🌐 Grupo Aberto'}</span>
       </div>
 
       <!-- 3. Conteúdo Principal do Card -->
@@ -187,58 +193,118 @@ export function renderTournamentCard(tournament = {}, options = {}) {
 
         <!-- 6. Ações Ergonômicas do Card -->
         <footer class="tournament-card-actions arena-actions">
-          ${(requiresApproval && !isParticipant) ? (
-            isPending ? `
-              <button type="button" class="btn-arena-ranking btn-pending-entry" disabled title="Sua solicitação está em análise pelo organizador">
-                <span>⏳ Solicitação Enviada</span>
-              </button>
-            ` : (
-              isPro ? `
-                <button type="button" class="btn-arena-ranking btn-request-entry" data-action="request-join-tournament" data-id="${escapeHtml(id)}">
-                  <span>🔒 Solicitar Participação</span>
+          ${isClosed ? (
+            !isParticipant ? (
+              isPending ? `
+                <button type="button" class="btn-arena-ranking btn-pending-entry" disabled title="Sua solicitação está em análise pelo organizador">
+                  <span>⏳ Solicitação Enviada (Aguardando)</span>
+                </button>
+              ` : (
+                isPro ? `
+                  <button type="button" class="btn-arena-ranking btn-request-entry" data-action="request-join-tournament" data-id="${escapeHtml(id)}" title="Solicitar entrada para o organizador">
+                    <span>🔒 Solicitar Participação</span>
+                  </button>
+                ` : `
+                  <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking" title="Exclusivo para membros PRO">
+                    <span>🔒 Solicitar Participação (PRO)</span>
+                  </button>
+                `
+              )
+            ) : `
+              ${isPro ? `
+                <button type="button" class="btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+                  <span>🏆 Ver Tabela & Disputa</span>
                 </button>
               ` : `
                 <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
-                  <span>🔒 Solicitar Participação (PRO)</span>
+                  <span>🔒 Ver Tabela & Disputa (PRO)</span>
                 </button>
-              `
-            )
+              `}
+
+              ${whatsappLink ? (
+                isPro ? `
+                  <a 
+                    href="${escapeHtml(whatsappLink)}" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="btn-whatsapp-tournament arena-whatsapp-link" 
+                    title="Entrar no Grupo do WhatsApp oficial da turma"
+                  >
+                    <span class="wa-icon">💬</span>
+                    <span>Entrar no Grupo do WhatsApp</span>
+                  </a>
+                ` : `
+                  <button 
+                    type="button" 
+                    class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked" 
+                    data-pro-action="torneios"
+                    title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
+                  >
+                    <span class="wa-icon">🔒</span>
+                    <span>Entrar no Grupo do WhatsApp (PRO)</span>
+                  </button>
+                `
+              ) : ''}
+            `
           ) : (
-            isPro ? `
-              <button type="button" class="btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+            // Grupo Aberto: qualquer um pode entrar ou sair
+            !isParticipant ? `
+              ${isPro ? `
+                <button type="button" class="btn-arena-ranking btn-join-open" data-action="join-open-tournament" data-id="${escapeHtml(id)}" title="Entrar no torneio aberto imediatamente">
+                  <span>🎣 Entrar no Torneio</span>
+                </button>
+              ` : `
+                <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneios">
+                  <span>🔒 Entrar no Torneio (PRO)</span>
+                </button>
+              `}
+
+              <button type="button" class="arena-whatsapp-link btn-preview-table ${!isPro ? 'is-pro-locked' : ''}" ${isPro ? `data-action="view-tournament" data-id="${escapeHtml(id)}"` : 'data-pro-action="torneio_ranking"'} title="Ver tabela do torneio">
                 <span>🏆 Ver Tabela & Disputa</span>
               </button>
             ` : `
-              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
-                <span>🔒 Ver Tabela & Disputa (PRO)</span>
-              </button>
+              ${isPro ? `
+                <button type="button" class="btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+                  <span>🏆 Ver Tabela & Disputa</span>
+                </button>
+              ` : `
+                <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+                  <span>🔒 Ver Tabela & Disputa (PRO)</span>
+                </button>
+              `}
+
+              ${whatsappLink ? (
+                isPro ? `
+                  <a 
+                    href="${escapeHtml(whatsappLink)}" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="btn-whatsapp-tournament arena-whatsapp-link" 
+                    title="Entrar no Grupo do WhatsApp oficial da turma"
+                  >
+                    <span class="wa-icon">💬</span>
+                    <span>Entrar no Grupo do WhatsApp</span>
+                  </a>
+                ` : `
+                  <button 
+                    type="button" 
+                    class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked" 
+                    data-pro-action="torneios"
+                    title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
+                  >
+                    <span class="wa-icon">🔒</span>
+                    <span>Entrar no Grupo do WhatsApp (PRO)</span>
+                  </button>
+                `
+              ) : ''}
+
+              ${!isCreator ? `
+                <button type="button" class="btn-leave-tournament" data-action="leave-tournament" data-id="${escapeHtml(id)}" title="Sair deste torneio aberto">
+                  <span>🚪 Sair do Torneio</span>
+                </button>
+              ` : ''}
             `
           )}
-
-          ${whatsappLink ? (
-            isPro ? `
-              <a 
-                href="${escapeHtml(whatsappLink)}" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                class="btn-whatsapp-tournament arena-whatsapp-link" 
-                title="Entrar no Grupo do WhatsApp oficial da turma"
-              >
-                <span class="wa-icon">💬</span>
-                <span>Entrar no Grupo do WhatsApp</span>
-              </a>
-            ` : `
-              <button 
-                type="button" 
-                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked" 
-                data-pro-action="torneios"
-                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
-              >
-                <span class="wa-icon">🔒</span>
-                <span>Entrar no Grupo do WhatsApp (PRO)</span>
-              </button>
-            `
-          ) : ''}
         </footer>
       </div>
     </article>
@@ -453,9 +519,10 @@ export function renderTournamentLeaderboard(leaderboard = [], scoringType = 'wei
 /**
  * Renderiza o Header Hero Detalhado de um Torneio Selecionado
  * @param {Object} tournament
+ * @param {Object} [options]
  * @returns {string} HTML do Hero
  */
-export function renderTournamentDetailsHeader(tournament = {}) {
+export function renderTournamentDetailsHeader(tournament = {}, options = {}) {
   const {
     id = '',
     name = 'Torneio',
@@ -466,8 +533,16 @@ export function renderTournamentDetailsHeader(tournament = {}) {
     startDate = '',
     endDate = '',
     rules = '',
-    participantsCount = 0
+    participantsCount = 0,
+    accessMode = 'closed',
+    requiresApproval = false
   } = tournament;
+
+  const isPro = options.isPro ?? true;
+  const isClosed = accessMode ? accessMode === 'closed' : Boolean(requiresApproval);
+  const isOpen = !isClosed;
+  const isParticipant = options.isParticipant ?? true;
+  const isCreator = options.isCreator ?? false;
 
   const scoringLabels = {
     weight: '⚖️ Disputa por Maior Peso (kg)',
@@ -507,23 +582,39 @@ export function renderTournamentDetailsHeader(tournament = {}) {
         </div>
 
         <div class="hero-actions-row">
-          ${whatsappLink ? `
-            <a 
-              href="${escapeHtml(whatsappLink)}" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="btn-whatsapp-large" 
-              title="Abrir Grupo do WhatsApp da Turma"
-            >
-              <span class="wa-large-icon">💬</span>
-              <span>Entrar no Grupo do WhatsApp</span>
-            </a>
-          ` : ''}
+          ${isClosed && !isParticipant ? `
+            <button type="button" class="btn-arena-ranking btn-request-entry" data-action="request-join-tournament" data-id="${escapeHtml(id)}">
+              <span>🔒 Solicitar Participação para Liberar o WhatsApp e Troféus</span>
+            </button>
+          ` : isOpen && !isParticipant ? `
+            <button type="button" class="btn-arena-ranking btn-join-open" data-action="join-open-tournament" data-id="${escapeHtml(id)}">
+              <span>🎣 Entrar no Torneio para Liberar o WhatsApp e Troféus</span>
+            </button>
+          ` : `
+            ${whatsappLink ? `
+              <a 
+                href="${escapeHtml(whatsappLink)}" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                class="btn-whatsapp-large" 
+                title="Abrir Grupo do WhatsApp da Turma"
+              >
+                <span class="wa-large-icon">💬</span>
+                <span>Entrar no Grupo do WhatsApp</span>
+              </a>
+            ` : ''}
 
-          <button type="button" id="btnOpenSubmitCatchModal" class="btn-submit-trophy-action">
-            <span class="btn-trophy-icon">📸</span>
-            <span>Enviar Meu Peixe para a Disputa</span>
-          </button>
+            <button type="button" id="btnOpenSubmitCatchModal" class="btn-submit-trophy-action">
+              <span class="btn-trophy-icon">📸</span>
+              <span>Enviar Meu Peixe para a Disputa</span>
+            </button>
+
+            ${isOpen && !isCreator ? `
+              <button type="button" class="btn-leave-tournament" data-action="leave-tournament" data-id="${escapeHtml(id)}" title="Sair deste torneio aberto">
+                <span>🚪 Sair do Torneio</span>
+              </button>
+            ` : ''}
+          `}
         </div>
       </div>
     </header>
@@ -630,15 +721,36 @@ export function renderCreateTournamentModal() {
             </div>
 
             <div class="form-group">
-              <label for="inputEntryCode">Código de Acesso / Senha da Turma (Opcional)</label>
-              <input 
-                type="text" 
-                id="inputEntryCode" 
-                name="entryCode" 
-                placeholder="Ex: ROBALO2026 (deixe em branco se for aberto a todos os seguidores)" 
-                class="diary-input" 
-              />
-              <small class="field-hint">Passe esse código para os amigos no grupo do WhatsApp para liberá-los.</small>
+              <label class="form-label-bold">Modo de Acesso ao Torneio *</label>
+              <div class="access-mode-selector" id="tournAccessModeSelector">
+                <label class="access-mode-card is-selected" for="accessModeClosed">
+                  <input type="radio" id="accessModeClosed" name="accessMode" value="closed" checked />
+                  <div class="access-mode-info">
+                    <div class="access-mode-title-row">
+                      <span class="mode-icon">🔒</span>
+                      <strong class="mode-title">Grupo Fechado (Padrão)</strong>
+                      <span class="mode-badge-closed">Requer Aprovação</span>
+                    </div>
+                    <p class="mode-desc">
+                      Os pescadores devem <b>solicitar participação</b>. O link do WhatsApp e a tabela de disputa só são liberados após aprovação do organizador.
+                    </p>
+                  </div>
+                </label>
+
+                <label class="access-mode-card" for="accessModeOpen">
+                  <input type="radio" id="accessModeOpen" name="accessMode" value="open" />
+                  <div class="access-mode-info">
+                    <div class="access-mode-title-row">
+                      <span class="mode-icon">🌐</span>
+                      <strong class="mode-title">Grupo Aberto</strong>
+                      <span class="mode-badge-open">Entrada Livre</span>
+                    </div>
+                    <p class="mode-desc">
+                      Qualquer pescador PRO pode entrar e sair do torneio a qualquer momento, acessando o WhatsApp e o ranking imediatamente.
+                    </p>
+                  </div>
+                </label>
+              </div>
             </div>
 
             <div class="form-group">
@@ -905,8 +1017,20 @@ export function renderTournamentsMainView(props = {}) {
 
   // Se um torneio específico estiver aberto para visualização
   if (selectedTournament) {
-    const heroHtml = renderTournamentDetailsHeader(selectedTournament);
-    const organizerHtml = renderTournamentOrganizerPanel(selectedTournament, { isPro, isCreator: true, currentUid });
+    const isClosed = selectedTournament.accessMode ? selectedTournament.accessMode === 'closed' : Boolean(selectedTournament.requiresApproval);
+    const isOpen = !isClosed;
+    const isCreator = Boolean(
+      (currentUid && selectedTournament.creatorUid && selectedTournament.creatorUid === currentUid) ||
+      (userName && selectedTournament.creatorName === userName)
+    );
+    const isParticipant = Boolean(
+      isCreator ||
+      (currentUid && selectedTournament.participants && selectedTournament.participants[currentUid]) ||
+      (!currentUid && !isClosed)
+    );
+
+    const heroHtml = renderTournamentDetailsHeader(selectedTournament, { isParticipant, isClosed, isOpen, isCreator, isPro });
+    const organizerHtml = isCreator ? renderTournamentOrganizerPanel(selectedTournament, { isPro, isCreator: true, currentUid }) : '';
     const podiumHtml = renderTournamentPodium(leaderboard.slice(0, 3), selectedTournament.scoringType);
     const tableHtml = renderTournamentLeaderboard(leaderboard, selectedTournament.scoringType);
 

@@ -10267,6 +10267,134 @@ a.profile-social-pill:hover {
   color: #fef08a !important;
 }
 
+/* BADGES DE MODO DE ACESSO DO TORNEIO (FECHADO vs ABERTO) */
+.tournament-arena-mode-tag {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  background: rgba(4, 19, 29, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.tournament-arena-mode-tag.tag-closed {
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+.tournament-arena-mode-tag.tag-open {
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+/* BOTÃO ENTRAR NO TORNEIO ABERTO */
+.btn-arena-ranking.btn-join-open {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+.btn-arena-ranking.btn-join-open:hover {
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5) !important;
+}
+
+/* BOTÃO SAIR DO TORNEIO ABERTO */
+.btn-leave-tournament {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.btn-leave-tournament:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* SELETOR INTERATIVO DE MODO DE ACESSO NO MODAL DE CRIAÇÃO */
+.access-mode-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.access-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(4, 19, 29, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.access-mode-card:hover {
+  background: rgba(14, 45, 66, 0.55);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+.access-mode-card.is-selected {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: #0284c7;
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.15);
+}
+.access-mode-card input[type="radio"] {
+  margin-top: 3px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+.access-mode-info {
+  flex: 1;
+}
+.access-mode-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mode-title {
+  color: #ffffff;
+  font-size: 0.88rem;
+}
+.mode-badge-closed {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.mode-badge-open {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.mode-desc {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin: 4px 0 0;
+  line-height: 1.35;
+}
+
 /* GATILHO DE PERFIL DO PESCADOR */
 .fisher-profile-trigger {
   cursor: pointer;

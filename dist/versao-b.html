@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./versao-b.css?v=269c23cda587" />
+    <link rel="stylesheet" href="./versao-b.css?v=b4dd7ca742d8" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -1211,185 +1211,22 @@
       <div class="location-chips-wrap" id="tournamentsLocationChips">
         <button type="button" class="location-chip is-active" data-location="all">Todas as Regiões</button>
 
-          <button type="button" class="location-chip " data-location="Cabedelo · PB">Cabedelo · PB</button>
-
-          <button type="button" class="location-chip " data-location="João Pessoa · PB">João Pessoa · PB</button>
-
       </div>
     </div>
 
 
       <!-- Feed dos Torneios -->
       <section class="tournaments-feed-section">
-        <div class="tournaments-cards-grid">
-    <article class="tournament-card tournament-card-arena status-active" data-tournament-id="tourn-robalo-1">
-      <!-- 1. Barra Superior Arena: Contagem Regressiva e Status -->
-      <div class="tournament-arena-topbar">
-        <span class="arena-countdown">⚡ Faltam 19 Dias</span>
-        <span class="arena-status-pill status-active">AO VIVO</span>
+
+      <div class="tournaments-empty-feed">
+        <span class="empty-cup-icon">🏆</span>
+        <h3>Nenhum Torneio Ativo nesta Região</h3>
+        <p>Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!</p>
+        <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary is-pro-locked" data-pro-action="criar_torneio">
+          <span>🔒 Criar Meu Torneio (PRO)</span>
+        </button>
       </div>
 
-      <!-- 2. Capa do Torneio com Localização Fixada -->
-      <div class="tournament-card-cover arena-cover">
-
-          <img src="./assets/torneio-banner.jpg" alt="1º Desafio de Robalo de Cabedelo" class="tournament-cover-img" loading="lazy" />
-
-        <div class="arena-cover-overlay"></div>
-        <span class="tournament-arena-location-tag">📍 Cabedelo · PB</span>
-      </div>
-
-      <!-- 3. Conteúdo Principal do Card -->
-      <div class="tournament-card-content arena-content">
-        <header class="tournament-card-header">
-          <h3 class="tournament-title arena-title">1º Desafio de Robalo de Cabedelo</h3>
-          <div class="arena-header-sub">
-            <small class="tournament-creator">Organizado por: <b>Carlos Robaleiro</b></small>
-
-              <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
-
-          </div>
-        </header>
-
-        <!-- 4. Spotlight do Líder Atual (Gamificação & Competição) -->
-
-          <div class="tournament-arena-leader-spotlight">
-            <div class="leader-spotlight-left">
-              <span class="leader-medal">🥇</span>
-              <div class="leader-info">
-                <span class="leader-badge-title">1º Lugar Atual</span>
-                <strong class="leader-fisher-name fisher-profile-trigger" data-fisher-profile-uid="" data-fisher-name="Henrique Costa" style="cursor:pointer;" title="Ver perfil de Henrique Costa">
-                  Henrique Costa
-                </strong>
-              </div>
-            </div>
-            <div class="leader-spotlight-right">
-              <span class="leader-score-val">72.5 cm</span>
-            </div>
-          </div>
-
-
-        <!-- 5. Grid de Regras e Participantes (Sem quebra indevida) -->
-        <div class="tournament-arena-specs-grid">
-          <div class="spec-cell" title="📏 Maior Comprimento (cm na régua)">
-            <span class="spec-lbl">Regra:</span>
-            <strong class="spec-val">
-              📏 Régua (cm)
-              <span class="sr-only" style="display:none;">📏 Maior Comprimento (cm na régua)</span>
-            </strong>
-          </div>
-          <div class="spec-cell">
-            <span class="spec-lbl">Inscritos:</span>
-            <strong class="spec-val"><b>24</b> pescadores</strong>
-          </div>
-        </div>
-
-        <!-- 6. Ações Ergonômicas do Card -->
-        <footer class="tournament-card-actions arena-actions">
-
-              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
-                <span>🔒 Ver Tabela & Disputa (PRO)</span>
-              </button>
-
-
-
-              <button
-                type="button"
-                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked"
-                data-pro-action="torneios"
-                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
-              >
-                <span class="wa-icon">🔒</span>
-                <span>Entrar no Grupo do WhatsApp (PRO)</span>
-              </button>
-
-        </footer>
-      </div>
-    </article>
-
-    <article class="tournament-card tournament-card-arena status-active" data-tournament-id="tourn-pampo-2">
-      <!-- 1. Barra Superior Arena: Contagem Regressiva e Status -->
-      <div class="tournament-arena-topbar">
-        <span class="arena-countdown">⚡ Faltam 9 Dias</span>
-        <span class="arena-status-pill status-active">AO VIVO</span>
-      </div>
-
-      <!-- 2. Capa do Torneio com Localização Fixada -->
-      <div class="tournament-card-cover arena-cover">
-
-          <img src="./assets/torneio-banner.jpg" alt="Bolão Surfcasting · Pampo de Ouro 2026" class="tournament-cover-img" loading="lazy" />
-
-        <div class="arena-cover-overlay"></div>
-        <span class="tournament-arena-location-tag">📍 João Pessoa · PB</span>
-      </div>
-
-      <!-- 3. Conteúdo Principal do Card -->
-      <div class="tournament-card-content arena-content">
-        <header class="tournament-card-header">
-          <h3 class="tournament-title arena-title">Bolão Surfcasting · Pampo de Ouro 2026</h3>
-          <div class="arena-header-sub">
-            <small class="tournament-creator">Organizado por: <b>Marcelo Surfcasting</b></small>
-
-              <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
-
-          </div>
-        </header>
-
-        <!-- 4. Spotlight do Líder Atual (Gamificação & Competição) -->
-
-          <div class="tournament-arena-leader-spotlight">
-            <div class="leader-spotlight-left">
-              <span class="leader-medal">🥇</span>
-              <div class="leader-info">
-                <span class="leader-badge-title">1º Lugar Atual</span>
-                <strong class="leader-fisher-name fisher-profile-trigger" data-fisher-profile-uid="" data-fisher-name="Roberto Bessa" style="cursor:pointer;" title="Ver perfil de Roberto Bessa">
-                  Roberto Bessa
-                </strong>
-              </div>
-            </div>
-            <div class="leader-spotlight-right">
-              <span class="leader-score-val">2.85 kg</span>
-            </div>
-          </div>
-
-
-        <!-- 5. Grid de Regras e Participantes (Sem quebra indevida) -->
-        <div class="tournament-arena-specs-grid">
-          <div class="spec-cell" title="⚖️ Maior Peso (kg)">
-            <span class="spec-lbl">Regra:</span>
-            <strong class="spec-val">
-              ⚖️ Peso (kg)
-              <span class="sr-only" style="display:none;">⚖️ Maior Peso (kg)</span>
-            </strong>
-          </div>
-          <div class="spec-cell">
-            <span class="spec-lbl">Inscritos:</span>
-            <strong class="spec-val"><b>19</b> pescadores</strong>
-          </div>
-        </div>
-
-        <!-- 6. Ações Ergonômicas do Card -->
-        <footer class="tournament-card-actions arena-actions">
-
-              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
-                <span>🔒 Ver Tabela & Disputa (PRO)</span>
-              </button>
-
-
-
-              <button
-                type="button"
-                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked"
-                data-pro-action="torneios"
-                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
-              >
-                <span class="wa-icon">🔒</span>
-                <span>Entrar no Grupo do WhatsApp (PRO)</span>
-              </button>
-
-        </footer>
-      </div>
-    </article>
-  </div>
       </section>
     </div>
 
@@ -2203,15 +2040,36 @@
             </div>
 
             <div class="form-group">
-              <label for="inputEntryCode">Código de Acesso / Senha da Turma (Opcional)</label>
-              <input
-                type="text"
-                id="inputEntryCode"
-                name="entryCode"
-                placeholder="Ex: ROBALO2026 (deixe em branco se for aberto a todos os seguidores)"
-                class="diary-input"
-              />
-              <small class="field-hint">Passe esse código para os amigos no grupo do WhatsApp para liberá-los.</small>
+              <label class="form-label-bold">Modo de Acesso ao Torneio *</label>
+              <div class="access-mode-selector" id="tournAccessModeSelector">
+                <label class="access-mode-card is-selected" for="accessModeClosed">
+                  <input type="radio" id="accessModeClosed" name="accessMode" value="closed" checked />
+                  <div class="access-mode-info">
+                    <div class="access-mode-title-row">
+                      <span class="mode-icon">🔒</span>
+                      <strong class="mode-title">Grupo Fechado (Padrão)</strong>
+                      <span class="mode-badge-closed">Requer Aprovação</span>
+                    </div>
+                    <p class="mode-desc">
+                      Os pescadores devem <b>solicitar participação</b>. O link do WhatsApp e a tabela de disputa só são liberados após aprovação do organizador.
+                    </p>
+                  </div>
+                </label>
+
+                <label class="access-mode-card" for="accessModeOpen">
+                  <input type="radio" id="accessModeOpen" name="accessMode" value="open" />
+                  <div class="access-mode-info">
+                    <div class="access-mode-title-row">
+                      <span class="mode-icon">🌐</span>
+                      <strong class="mode-title">Grupo Aberto</strong>
+                      <span class="mode-badge-open">Entrada Livre</span>
+                    </div>
+                    <p class="mode-desc">
+                      Qualquer pescador PRO pode entrar e sair do torneio a qualquer momento, acessando o WhatsApp e o ranking imediatamente.
+                    </p>
+                  </div>
+                </label>
+              </div>
             </div>
 
             <div class="form-group">
@@ -2439,6 +2297,6 @@
     </div>
     <script type="module" src="./app-b.js?v=1c5c8bc9b268"></script>
     <script type="module" src="./tabs.js?v=841f470dc49e"></script>
-    <script type="module" src="./ranking-b.js?v=5d6ff298fffe"></script>
+    <script type="module" src="./ranking-b.js?v=607847aa7831"></script>
   </body>
 </html>
