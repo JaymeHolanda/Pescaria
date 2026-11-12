@@ -965,7 +965,7 @@ export function renderTournamentsMainView(props = {}) {
         <h3>Nenhum Torneio Ativo nesta Região</h3>
         <p>Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!</p>
         <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary ${!isPro ? 'is-pro-locked' : ''}" ${!isPro ? 'data-pro-action="criar_torneio"' : ''}>
-          <span>🏆 Criar Meu Torneio de Pesca</span>
+          <span>${isPro ? '🏆 Criar Meu Torneio de Pesca' : '🔒 Criar Meu Torneio (PRO)'}</span>
         </button>
       </div>
     `;
@@ -986,8 +986,8 @@ export function renderTournamentsMainView(props = {}) {
 
         <div class="tournaments-header-actions">
           <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary ${!isPro ? 'is-pro-locked' : ''}" ${!isPro ? 'data-pro-action="criar_torneio"' : ''}>
-            <span class="btn-icon">➕</span>
-            <span class="btn-text">Criar Novo Torneio</span>
+            <span class="btn-icon">${isPro ? '➕' : '🔒'}</span>
+            <span class="btn-text">${isPro ? 'Criar Novo Torneio' : 'Criar Torneio (PRO)'}</span>
           </button>
         </div>
       </div>

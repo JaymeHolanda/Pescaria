@@ -3593,12 +3593,19 @@ const initTournamentsController = () => {
     return Array.from(new Set(list.map(t => (t.location || '').trim()).filter(Boolean))).sort();
   };
 
+  // Verificação estrita de assinatura PRO para a conta atualmente conectada
+  const checkProStatus = () => {
+    const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
+    return curUser ? isUserPro(curUser.uid, curUser.email) : isUserPro();
+  };
+
   const renderCurrentView = () => {
     const container = $('tournamentsContainer');
     if (!container) return;
-    const isPro = isUserPro();
-    const curUid = auth?.currentUser?.uid || 'user-pescador-pro';
-    const curName = auth?.currentUser?.displayName || 'Pescador PRO';
+    const isPro = checkProStatus();
+    const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
+    const curUid = curUser ? curUser.uid : '';
+    const curName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : 'Pescador')) : 'Pescador';
 
     if (selectedTournId) {
       if (!isPro) {
@@ -3656,7 +3663,7 @@ const initTournamentsController = () => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!isUserPro()) {
+        if (!checkProStatus()) {
           openProPaywallModal('torneio_ranking');
           return;
         }
@@ -3672,7 +3679,7 @@ const initTournamentsController = () => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (!isUserPro()) {
+        if (!checkProStatus()) {
           openProPaywallModal('torneios');
           return;
         }
@@ -3680,8 +3687,9 @@ const initTournamentsController = () => {
         const targetTourn = tournaments.find(t => t.id === tournId);
         if (!targetTourn) return;
         if (!Array.isArray(targetTourn.pendingRequests)) targetTourn.pendingRequests = [];
-        const myUid = auth?.currentUser?.uid || 'user-pescador-pro';
-        const myName = auth?.currentUser?.displayName || 'Pescador PRO';
+        const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
+        const myUid = curUser ? curUser.uid : 'anon-user';
+        const myName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : 'Pescador')) : 'Pescador';
         if (!targetTourn.pendingRequests.some(r => r.uid === myUid)) {
           targetTourn.pendingRequests.push({ uid: myUid, userName: myName, requestedAt: Date.now() });
           saveStoredTournaments(tournaments);

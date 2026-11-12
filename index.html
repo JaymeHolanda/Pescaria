@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./dist/styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./dist/versao-b.css?v=37fa91393486" />
+    <link rel="stylesheet" href="./dist/versao-b.css?v=c36dc51af6db" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -140,6 +140,7 @@
         <button id="tipsTab" role="tab" aria-controls="tipsPanel" aria-selected="false" tabindex="-1" type="button">Dicas de pesca</button>
         <button id="speciesTab" role="tab" aria-controls="speciesPanel" aria-selected="false" tabindex="-1" type="button">Espécies</button>
         <button id="rankingTab" role="tab" aria-controls="rankingPanel" aria-selected="false" tabindex="-1" type="button"><span>Ranking & capturas</span><span id="rankingTabBadge" class="ranking-tab-badge" hidden>0</span></button>
+        <button id="tournamentsTab" role="tab" aria-controls="tournamentsPanel" aria-selected="false" tabindex="-1" type="button"><span>🏆 Torneios</span></button>
         <button id="accountButton" class="account-button" type="button">Entrar / cadastrar</button>
       </nav>
       <main id="forecastPanel" role="tabpanel" aria-labelledby="forecastTab">
@@ -209,9 +210,9 @@
               <p class="eyebrow">JANELAS DE PESCA</p>
               <h2 id="windowTitle">Janelas sugeridas pela maré.</h2>
             </div>
-            <span class="window-rule-pill">3h antes da maré alta</span>
+            <span class="window-rule-pill">4h antes da maré alta</span>
           </div>
-          <p class="window-subnote">Cada janela começa três horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
+          <p class="window-subnote">Cada janela começa quatro horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
           <div id="fishingWindows" class="window-list">
             <div class="window-card skeleton"></div><div class="window-card skeleton"></div>
           </div>
@@ -250,7 +251,7 @@
               <div id="chartTooltip" class="b-chart-tooltip" hidden></div>
             </div>
 
-            <div id="chartTools" class="b-chart-tools" hidden><div class="b-chart-readout"><label for="chartScrub">Explore a maré hora a hora</label><output id="chartReadout" for="chartScrub">—</output></div><input id="chartScrub" type="range" min="0" max="1" value="0" step="1" aria-label="Horário na curva de maré"><div class="b-chart-legend"><span><i></i> Janelas sugeridas (3h antes da alta)</span><span><i class="solunar-bar-icon"></i> Período Solunar Maior</span><span>Toque na curva ou deslize</span></div></div>
+            <div id="chartTools" class="b-chart-tools" hidden><div class="b-chart-readout"><label for="chartScrub">Explore a maré hora a hora</label><output id="chartReadout" for="chartScrub">—</output></div><input id="chartScrub" type="range" min="0" max="1" value="0" step="1" aria-label="Horário na curva de maré"><div class="b-chart-legend"><span><i></i> Janelas sugeridas (4h antes da alta)</span><span><i class="solunar-bar-icon"></i> Período Solunar Maior</span><span>Toque na curva ou deslize</span></div></div>
             <div class="tide-events" id="tideEvents"></div>
             <p id="tideSource" class="chart-note">Curva estimada da API, não uma tábua oficial. Use como apoio ao planejamento, nunca para navegação.</p>
           </article>
@@ -371,7 +372,7 @@
                 </svg>
               </div>
               <div class="marine-rating-copy"><p class="eyebrow">PESCA DE PRAIA · ÍNDICE EXPERIMENTAL</p><h3 id="marineRatingLabel">Calculando</h3><p id="marineRatingNote"></p><p class="marine-rating-limit">Estima a facilidade para pescar da areia. Não mede chance de captura nem segurança.</p>
-                <details class="marine-score-details"><summary>Como a nota é calculada?</summary><p>A nota de cada janela é a média das notas dos horários previstos dentro daquele intervalo de três horas. Cada horário combina ondas (até 50 pontos), vento (até 35) e rajadas (até 15).</p><p>Usamos as amostras horárias dentro do intervalo, incluindo o dia anterior quando necessário. A nota exige todos os horários completos; campos com lacunas ficam indisponíveis. Ondas ≥ 2 m, vento &gt; 28 km/h, rajadas ≥ 40 km/h ou trovoadas em qualquer horário da janela destacam atenção.</p><p>Período, direção, pressão e temperatura dão contexto e não somam pontos. O índice é experimental; não mede chance de captura nem segurança.</p><p id="marineScoreBreakdown"></p></details>
+                <details class="marine-score-details"><summary>Como a nota é calculada?</summary><p>A nota de cada janela é a média das notas dos horários previstos dentro daquele intervalo de quatro horas. Cada horário combina ondas (até 50 pontos), vento (até 35) e rajadas (até 15).</p><p>Usamos as amostras horárias dentro do intervalo, incluindo o dia anterior quando necessário. A nota exige todos os horários completos; campos com lacunas ficam indisponíveis. Ondas ≥ 2 m, vento &gt; 28 km/h, rajadas ≥ 40 km/h ou trovoadas em qualquer horário da janela destacam atenção.</p><p>Período, direção, pressão e temperatura dão contexto e não somam pontos. O índice é experimental; não mede chance de captura nem segurança.</p><p id="marineScoreBreakdown"></p></details>
               </div>
             </div>
             <div id="marineMetrics" class="marine-metrics" aria-live="polite"></div>
@@ -1164,6 +1165,236 @@
         <section class="card catches-card" aria-labelledby="catchesTitle"><div class="card-heading"><div><p class="eyebrow">FEED SOCIAL DA COMUNIDADE · TROFÉUS, RESPOSTAS & SEGUIDORES</p><h2 id="catchesTitle">Feed de capturas & troféus</h2></div></div><div id="recentCatches" class="recent-catches"></div></section>
       </main>
 
+      <!-- Aba Torneios Privados entre Seguidores (Zero Chat / Link de WhatsApp Integrado) -->
+      <main id="tournamentsPanel" role="tabpanel" aria-labelledby="tournamentsTab" hidden>
+        <div id="tournamentsContainer">
+
+    <div class="tournaments-main-container">
+      <div class="tournaments-header-bar">
+        <div class="tournaments-title-block">
+          <div class="title-with-chip">
+            <span class="header-cup-icon">🏆</span>
+            <h1 class="tournaments-main-title">Torneios Privados entre Amigos</h1>
+            <span class="diary-pro-chip">PRO</span>
+          </div>
+          <p class="tournaments-main-sub">
+            Crie disputas fechadas, acompanhe o pódio oficial e resenhe no grupo do WhatsApp da sua turma!
+          </p>
+        </div>
+
+        <div class="tournaments-header-actions">
+          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary " >
+            <span class="btn-icon">➕</span>
+            <span class="btn-text">Criar Novo Torneio</span>
+          </button>
+        </div>
+      </div>
+
+
+
+    <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
+      <span class="location-bar-icon">📍</span>
+      <span class="location-bar-label">Região:</span>
+      <div class="location-chips-wrap" id="tournamentsLocationChips">
+        <button type="button" class="location-chip is-active" data-location="all">Todas as Regiões</button>
+
+          <button type="button" class="location-chip " data-location="Cabedelo · PB">Cabedelo · PB</button>
+
+          <button type="button" class="location-chip " data-location="João Pessoa · PB">João Pessoa · PB</button>
+
+          <button type="button" class="location-chip " data-location="Santos · SP">Santos · SP</button>
+
+          <button type="button" class="location-chip " data-location="Ubatuba · SP">Ubatuba · SP</button>
+
+          <button type="button" class="location-chip " data-location="Recife · PE">Recife · PE</button>
+
+          <button type="button" class="location-chip " data-location="Rio de Janeiro · RJ">Rio de Janeiro · RJ</button>
+
+          <button type="button" class="location-chip " data-location="Salvador · BA">Salvador · BA</button>
+
+      </div>
+    </div>
+
+
+      <!-- Feed dos Torneios -->
+      <section class="tournaments-feed-section">
+        <div class="tournaments-cards-grid">
+    <article class="tournament-card tournament-card-arena status-active" data-tournament-id="tourn-robalo-1">
+      <!-- 1. Barra Superior Arena: Contagem Regressiva e Status -->
+      <div class="tournament-arena-topbar">
+        <span class="arena-countdown">⚡ Faltam 19 Dias</span>
+        <span class="arena-status-pill status-active">AO VIVO</span>
+      </div>
+
+      <!-- 2. Capa do Torneio com Localização Fixada -->
+      <div class="tournament-card-cover arena-cover">
+
+          <img src="./dist/assets/torneio-banner.jpg" alt="1º Desafio de Robalo de Cabedelo" class="tournament-cover-img" loading="lazy" />
+
+        <div class="arena-cover-overlay"></div>
+        <span class="tournament-arena-location-tag">📍 Cabedelo · PB</span>
+      </div>
+
+      <!-- 3. Conteúdo Principal do Card -->
+      <div class="tournament-card-content arena-content">
+        <header class="tournament-card-header">
+          <h3 class="tournament-title arena-title">1º Desafio de Robalo de Cabedelo</h3>
+          <div class="arena-header-sub">
+            <small class="tournament-creator">Organizado por: <b>Carlos Robaleiro</b></small>
+
+              <span class="tournament-dates arena-dates-text">📅 31/10 até 30/11</span>
+
+          </div>
+        </header>
+
+        <!-- 4. Spotlight do Líder Atual (Gamificação & Competição) -->
+
+          <div class="tournament-arena-leader-spotlight">
+            <div class="leader-spotlight-left">
+              <span class="leader-medal">🥇</span>
+              <div class="leader-info">
+                <span class="leader-badge-title">1º Lugar Atual</span>
+                <strong class="leader-fisher-name fisher-profile-trigger" data-fisher-profile-uid="" data-fisher-name="Henrique Costa" style="cursor:pointer;" title="Ver perfil de Henrique Costa">
+                  Henrique Costa
+                </strong>
+              </div>
+            </div>
+            <div class="leader-spotlight-right">
+              <span class="leader-score-val">72.5 cm</span>
+            </div>
+          </div>
+
+
+        <!-- 5. Grid de Regras e Participantes (Sem quebra indevida) -->
+        <div class="tournament-arena-specs-grid">
+          <div class="spec-cell" title="📏 Maior Comprimento (cm na régua)">
+            <span class="spec-lbl">Regra:</span>
+            <strong class="spec-val">
+              📏 Régua (cm)
+              <span class="sr-only" style="display:none;">📏 Maior Comprimento (cm na régua)</span>
+            </strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-lbl">Inscritos:</span>
+            <strong class="spec-val"><b>24</b> pescadores</strong>
+          </div>
+        </div>
+
+        <!-- 6. Ações Ergonômicas do Card -->
+        <footer class="tournament-card-actions arena-actions">
+
+              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="tourn-robalo-1">
+                <span>🏆 Ver Tabela & Disputa</span>
+              </button>
+
+
+
+              <a
+                href="https://chat.whatsapp.com/GpoRobaleirosMareCerta"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-whatsapp-tournament arena-whatsapp-link"
+                title="Entrar no Grupo do WhatsApp oficial da turma"
+              >
+                <span class="wa-icon">💬</span>
+                <span>Entrar no Grupo do WhatsApp</span>
+              </a>
+
+        </footer>
+      </div>
+    </article>
+
+    <article class="tournament-card tournament-card-arena status-active" data-tournament-id="tourn-pampo-2">
+      <!-- 1. Barra Superior Arena: Contagem Regressiva e Status -->
+      <div class="tournament-arena-topbar">
+        <span class="arena-countdown">⚡ Faltam 9 Dias</span>
+        <span class="arena-status-pill status-active">AO VIVO</span>
+      </div>
+
+      <!-- 2. Capa do Torneio com Localização Fixada -->
+      <div class="tournament-card-cover arena-cover">
+
+          <img src="./dist/assets/torneio-banner.jpg" alt="Bolão Surfcasting · Pampo de Ouro 2026" class="tournament-cover-img" loading="lazy" />
+
+        <div class="arena-cover-overlay"></div>
+        <span class="tournament-arena-location-tag">📍 João Pessoa · PB</span>
+      </div>
+
+      <!-- 3. Conteúdo Principal do Card -->
+      <div class="tournament-card-content arena-content">
+        <header class="tournament-card-header">
+          <h3 class="tournament-title arena-title">Bolão Surfcasting · Pampo de Ouro 2026</h3>
+          <div class="arena-header-sub">
+            <small class="tournament-creator">Organizado por: <b>Marcelo Surfcasting</b></small>
+
+              <span class="tournament-dates arena-dates-text">📅 09/11 até 20/11</span>
+
+          </div>
+        </header>
+
+        <!-- 4. Spotlight do Líder Atual (Gamificação & Competição) -->
+
+          <div class="tournament-arena-leader-spotlight">
+            <div class="leader-spotlight-left">
+              <span class="leader-medal">🥇</span>
+              <div class="leader-info">
+                <span class="leader-badge-title">1º Lugar Atual</span>
+                <strong class="leader-fisher-name fisher-profile-trigger" data-fisher-profile-uid="" data-fisher-name="Roberto Bessa" style="cursor:pointer;" title="Ver perfil de Roberto Bessa">
+                  Roberto Bessa
+                </strong>
+              </div>
+            </div>
+            <div class="leader-spotlight-right">
+              <span class="leader-score-val">2.85 kg</span>
+            </div>
+          </div>
+
+
+        <!-- 5. Grid de Regras e Participantes (Sem quebra indevida) -->
+        <div class="tournament-arena-specs-grid">
+          <div class="spec-cell" title="⚖️ Maior Peso (kg)">
+            <span class="spec-lbl">Regra:</span>
+            <strong class="spec-val">
+              ⚖️ Peso (kg)
+              <span class="sr-only" style="display:none;">⚖️ Maior Peso (kg)</span>
+            </strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-lbl">Inscritos:</span>
+            <strong class="spec-val"><b>19</b> pescadores</strong>
+          </div>
+        </div>
+
+        <!-- 6. Ações Ergonômicas do Card -->
+        <footer class="tournament-card-actions arena-actions">
+
+              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="tourn-pampo-2">
+                <span>🏆 Ver Tabela & Disputa</span>
+              </button>
+
+
+
+              <a
+                href="https://chat.whatsapp.com/GpoSurfcastingPampo"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-whatsapp-tournament arena-whatsapp-link"
+                title="Entrar no Grupo do WhatsApp oficial da turma"
+              >
+                <span class="wa-icon">💬</span>
+                <span>Entrar no Grupo do WhatsApp</span>
+              </a>
+
+        </footer>
+      </div>
+    </article>
+  </div>
+      </section>
+    </div>
+
+        </div>
+      </main>
+
       <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountTitle">
         <button id="closeAccount" class="close-dialog" type="button" aria-label="Fechar">×</button>
         <div id="authForms">
@@ -1877,6 +2108,225 @@
         </div>
       </dialog>
 
+    <div id="modalCreateTournament" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle" hidden>
+      <div class="diary-modal-window tournament-modal-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">🏆 TORNEIO PRIVADO ENTRE AMIGOS</span>
+            <h2 id="modalCreateTitle" class="modal-main-title">Criar Novo Torneio de Pesca</h2>
+          </div>
+          <button type="button" id="btnCloseCreateTournamentModal" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+
+        <form id="formCreateTournament" class="diary-modal-form">
+          <!-- Alerta de Guardrail Jurídico -->
+          <div class="modal-legal-warning">
+            <span class="warning-icon">ℹ️</span>
+            <div class="warning-text">
+              <b>Diretriz de Conformidade:</b> O Maré Certa fornece a plataforma de validação de fotos e cálculo automático do pódio. A comunicação e resenha dos participantes ocorrem exclusivamente no grupo de WhatsApp da sua turma.
+            </div>
+          </div>
+
+          <div class="diary-form-fields">
+            <div class="form-group">
+              <label for="inputTournName">Nome do Torneio *</label>
+              <input
+                type="text"
+                id="inputTournName"
+                name="name"
+                required
+                placeholder="Ex: 1º Desafio Robaleiros de Cabedelo"
+                class="diary-input"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="inputTournLocation">Localização / Região do Torneio *</label>
+              <input
+                type="text"
+                id="inputTournLocation"
+                name="location"
+                required
+                list="coastalSpotsDatalist"
+                placeholder="Ex: Cabedelo · PB ou Santos · SP"
+                class="diary-input"
+              />
+              <small class="field-hint">Praia ou município da disputa para os filtros regionais.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="inputTournWhatsapp">Link do Grupo do WhatsApp da Turma *</label>
+              <input
+                type="url"
+                id="inputTournWhatsapp"
+                name="whatsappLink"
+                required
+                placeholder="https://chat.whatsapp.com/ExemploDoSeuGrupo"
+                class="diary-input"
+              />
+              <small class="field-hint">Os participantes clicarão neste link para entrar na resenha do WhatsApp.</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="selectScoringType">Critério de Disputa *</label>
+                <select id="selectScoringType" name="scoringType" class="diary-input">
+                  <option value="weight">⚖️ Maior Peso (kg)</option>
+                  <option value="length">📏 Maior Comprimento (cm na régua)</option>
+                  <option value="quantity">🔢 Quantidade Total de Peixes</option>
+                  <option value="target_species">🎯 Espécie-Alvo Específica</option>
+                </select>
+              </div>
+
+              <div class="form-group flex-1" id="groupTargetSpecies">
+                <label for="inputTargetSpecies">Espécie-Alvo</label>
+                <input
+                  type="text"
+                  id="inputTargetSpecies"
+                  name="targetSpecies"
+                  placeholder="Ex: Robalo Flecha, Pampo..."
+                  class="diary-input"
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="inputStartDate">Data de Início *</label>
+                <input type="datetime-local" id="inputStartDate" name="startDate" required class="diary-input" />
+              </div>
+              <div class="form-group flex-1">
+                <label for="inputEndDate">Data de Término *</label>
+                <input type="datetime-local" id="inputEndDate" name="endDate" required class="diary-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputEntryCode">Código de Acesso / Senha da Turma (Opcional)</label>
+              <input
+                type="text"
+                id="inputEntryCode"
+                name="entryCode"
+                placeholder="Ex: ROBALO2026 (deixe em branco se for aberto a todos os seguidores)"
+                class="diary-input"
+              />
+              <small class="field-hint">Passe esse código para os amigos no grupo do WhatsApp para liberá-los.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="inputTournRules">Regras Específicas / Observações da Turma</label>
+              <textarea
+                id="inputTournRules"
+                name="rules"
+                rows="3"
+                placeholder="Ex: Obrigatório foto nítida do peixe esticado na régua oficial ao lado da isca..."
+                class="diary-textarea"
+              ></textarea>
+            </div>
+          </div>
+
+          <footer class="diary-modal-actions">
+            <button type="button" id="btnCancelCreateTournament" class="btn-diary-cancel">Cancelar</button>
+            <button type="submit" id="btnSubmitCreateTournament" class="btn-diary-submit">
+              <span>Criar Torneio & Gerar Ranking</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+
+    <div id="modalSubmitCatch" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="modalSubmitTitle" hidden>
+      <div class="diary-modal-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">📸 AUDITORIA ESPORTIVA</span>
+            <h2 id="modalSubmitTitle" class="modal-main-title">Submeter Peixe para o Torneio</h2>
+            <small class="modal-sub-tourn">Torneio</small>
+          </div>
+          <button type="button" id="btnCloseSubmitModal" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+
+        <form id="formSubmitTournamentCatch" class="diary-modal-form">
+          <div class="modal-telemetry-preview">
+            <div class="telemetry-preview-title">
+              <span>⚠️ Regras Obrigatórias para Validação da Foto:</span>
+            </div>
+            <ul class="audit-rules-list">
+              <li>A foto deve mostrar o peixe inteiro na régua oficial ou visor da balança.</li>
+              <li>A captura deve ter ocorrido dentro da janela de horário do torneio.</li>
+            </ul>
+          </div>
+
+          <!-- Upload da foto do peixe na régua/balança -->
+          <div class="diary-photo-upload-zone" id="auditPhotoUploadZone">
+            <input type="file" id="inputAuditPhoto" accept="image/*" capture="environment" required class="diary-hidden-file-input" />
+            <div class="upload-prompt" id="auditUploadPrompt">
+              <span class="upload-camera-icon">📏</span>
+              <strong class="upload-prompt-text">Foto do Peixe na Régua ou Balança Digital</strong>
+              <small class="upload-prompt-sub">Compressão instantânea WebP (otimizada para avaliação rápida)</small>
+            </div>
+            <div class="upload-preview-wrap" id="auditPreviewWrap" style="display: none;">
+              <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
+              <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo" title="Trocar foto">✕</button>
+            </div>
+          </div>
+
+          <div class="diary-form-fields">
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="inputCatchSpecies">Espécie do Peixe *</label>
+                <input
+                  type="text"
+                  id="inputCatchSpecies"
+                  name="species"
+                  required
+                  value=""
+                  placeholder="Ex: Robalo Flecha"
+                  class="diary-input"
+                />
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="inputCatchMeasure">
+                  Peso Auditado (kg) *
+                </label>
+                <input
+                  type="number"
+                  id="inputCatchMeasure"
+                  name="score"
+                  step="0.01"
+                  min="0.1"
+                  required
+                  placeholder="Ex: 3.42"
+                  class="diary-input"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputCatchBait">Isca Utilizada / Montagem</label>
+              <input
+                type="text"
+                id="inputCatchBait"
+                name="bait"
+                placeholder="Ex: Camarão vivo na galhada com Jighead 14g"
+                class="diary-input"
+              />
+            </div>
+          </div>
+
+          <footer class="diary-modal-actions">
+            <button type="button" id="btnCancelSubmitModal" class="btn-diary-cancel">Cancelar</button>
+            <button type="submit" id="btnConfirmSubmitCatch" class="btn-diary-submit">
+              <span>Validar e Entrar no Ranking</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+
       <div id="locationLoader" class="loc-loader" role="status" aria-live="polite" hidden>
         <div class="loc-loader-card">
           <div class="loc-loader-scene" aria-hidden="true">
@@ -1986,8 +2436,8 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./dist/app-b.js?v=06fe032c01c2"></script>
-    <script type="module" src="./dist/tabs.js?v=51301d2f8cc6"></script>
-    <script type="module" src="./dist/ranking-b.js?v=17cdbadfcf1c"></script>
+    <script type="module" src="./dist/app-b.js?v=1c5c8bc9b268"></script>
+    <script type="module" src="./dist/tabs.js?v=841f470dc49e"></script>
+    <script type="module" src="./dist/ranking-b.js?v=4cf322d93292"></script>
   </body>
 </html>

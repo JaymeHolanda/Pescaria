@@ -2409,8 +2409,8 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
     if (sub && typeof sub === 'object') {
       // Impede que o cache local de uma conta (ex: conta de teste na aba anônima) vaze para outra conta logada
       const subUid = String(sub.uid || '').trim();
-      const uidMismatch = subUid && subUid !== 'local-current-user' && targetUid && targetUid !== 'local-current-user' && subUid !== targetUid;
-      if (!uidMismatch) {
+      const isMismatch = Boolean(targetUid && targetUid !== 'local-current-user' && subUid !== targetUid);
+      if (!isMismatch) {
         const hasExpiry = sub.expiresAt && Number.isFinite(sub.expiresAt);
         const isExpired = Boolean(hasExpiry && now >= sub.expiresAt);
         const isActive = sub.active === true && !isExpired;
@@ -2436,10 +2436,13 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
 }
 
 export function isUserPro(uid = null, email = null, now = Date.now()) {
-  const mod = getUserModerationStatus(uid, email, now);
+  const currentAuthUser = (typeof auth !== 'undefined' && auth?.currentUser) || adminContext.currentUser || null;
+  const effectiveUid = uid || currentAuthUser?.uid || null;
+  const effectiveEmail = email || currentAuthUser?.email || null;
+  const mod = getUserModerationStatus(effectiveUid, effectiveEmail, now);
   if (mod.isRestricted) return false;
-  if (isUserAdminGrantedPro(uid, email, now)) return true;
-  return canUseProSocialFeature(getProSubscription(uid, email, now), now);
+  if (isUserAdminGrantedPro(effectiveUid, effectiveEmail, now)) return true;
+  return canUseProSocialFeature(getProSubscription(effectiveUid, effectiveEmail, now), now);
 }
 
 export function setProSubscription(active, planId = 'annual', customNow = Date.now(), options = {}) {

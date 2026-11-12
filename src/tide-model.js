@@ -24,7 +24,7 @@ export function findTideEvents(points) {
   }
   return events;
 }
-export function fishingWindow(event, hours = 3) {
+export function fishingWindow(event, hours = 4) {
   if (event?.startHour && event?.endHour && event?.isSolunar) {
     const date = event.time ? event.time.slice(0, 10) : '';
     return { startDate: date, startHour: event.startHour, endDate: date, endHour: event.endHour, previousDay: false, isSolunar: true };

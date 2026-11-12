@@ -2686,7 +2686,7 @@ export function buildAdaptiveSeoMetadata({
 
   const heading = `Tábua da Maré em ${cityName} (${region}) — Hoje e Amanhã`;
   const summaryParagraph = events && events.length
-    ? `Consulte a tábua da maré atualizada para ${cityName} (${region}). Para a data selecionada${dateString ? ` (${dateString.split('-').reverse().join('/')})` : ''}, temos ${highSummary} e ${lowSummary}${moonText}. As melhores janelas de pesca costeira e surfcasting iniciam 3 horas antes de cada preamar.`
+    ? `Consulte a tábua da maré atualizada para ${cityName} (${region}). Para a data selecionada${dateString ? ` (${dateString.split('-').reverse().join('/')})` : ''}, temos ${highSummary} e ${lowSummary}${moonText}. As melhores janelas de pesca costeira e surfcasting iniciam 4 horas antes de cada preamar.`
     : `Consulte gratuitamente a tábua da maré em ${cityName} (${region}) para hoje, amanhã e próximos 7 dias, com horários oficiais de preamar e baixa-mar, atividade solunar, altura de ondas e vento na costa.`;
 
   const jsonLd = {
@@ -2731,7 +2731,7 @@ export function buildAdaptiveSeoMetadata({
             name: `Qual o melhor horário para pescar na praia em ${cityName}?`,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `Em ${cityName}, as janelas mais produtivas para pesca de praia (surfcasting) começam 3 horas antes do pico da maré alta (preamar), especialmente quando coincidem com os períodos solunares maiores.`
+              text: `Em ${cityName}, as janelas mais produtivas para pesca de praia (surfcasting) começam 4 horas antes do pico da maré alta (preamar), especialmente quando coincidem com os períodos solunares maiores.`
             }
           }
         ]

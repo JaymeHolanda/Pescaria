@@ -25,17 +25,17 @@ const day = (...times) => ({ events: times.map(time => ({ time, type: 'high' }))
 test('próxima janela usa o horário do local e reconhece a janela em andamento', () => {
   const days = [day('2026-10-21T13:00', '2026-10-21T23:00')];
   const active = nextFishingWindow(days, -10800, Date.parse('2026-10-21T15:00Z'));
-  assert.equal(active.startHour, '10:00'); assert.equal(active.active, true);
+  assert.equal(active.startHour, '09:00'); assert.equal(active.active, true);
   assert.ok(active.progress >= 0 && active.progress <= 100);
   const later = nextFishingWindow(days, -10800, Date.parse('2026-10-21T16:00Z'));
-  assert.equal(later.startHour, '20:00'); assert.equal(later.active, false);
+  assert.equal(later.startHour, '19:00'); assert.equal(later.active, false);
   assert.equal(forecastNow(Date.parse('2026-10-22T01:00Z'), -10800), '2026-10-21T22:00');
 });
 
 test('próxima janela atravessa a meia-noite e encerra exatamente na maré alta', () => {
   const days = [day('2026-10-22T01:00')];
   const window = nextFishingWindow(days, -10800, Date.parse('2026-10-22T02:00Z'));
-  assert.equal(window.startDate, '2026-10-21'); assert.equal(window.startHour, '22:00'); assert.equal(window.active, true);
+  assert.equal(window.startDate, '2026-10-21'); assert.equal(window.startHour, '21:00'); assert.equal(window.active, true);
   assert.equal(nextFishingWindow(days, -10800, Date.parse('2026-10-22T04:00Z')), null);
   assert.equal(nextFishingWindow([], -10800), null);
   assert.equal(countdownText(135 * 60000), '2h 15min');
@@ -52,7 +52,7 @@ test('filtros combinam espécie, local e intervalo de datas sem mudar os registr
 
 test('faixas do gráfico incluem os dois lados de uma janela que atravessa meia-noite', () => {
   const event = { time: '2026-10-22T01:00', type: 'high' };
-  assert.deepEqual(dayWindowRange(event, '2026-10-21'), { start: 1320, end: 1440 });
+  assert.deepEqual(dayWindowRange(event, '2026-10-21'), { start: 1260, end: 1440 });
   assert.deepEqual(dayWindowRange(event, '2026-10-22'), { start: 0, end: 60 });
   assert.equal(dayWindowRange(event, '2026-10-23'), null);
 });
@@ -2077,7 +2077,7 @@ test('Layout e alinhamento original limpo das janelas sugeridas pela maré', asy
   const html = readFileSync('dist/index.html', 'utf8');
   assert.match(html, /<div class="card-heading window-head">/);
   assert.match(html, /<h2 id="windowTitle">Janelas sugeridas pela maré\.<\/h2>/);
-  assert.match(html, /<span class="window-rule-pill">3h antes da maré alta<\/span>/);
+  assert.match(html, /<span class="window-rule-pill">4h antes da maré alta<\/span>/);
   assert.equal(html.includes('windowDayContext'), false, 'Não deve conter selo de contexto de data poluindo o topo');
   assert.equal(html.includes('windowCompletedBanner'), false, 'Não deve conter banner extra de janelas encerradas');
 
