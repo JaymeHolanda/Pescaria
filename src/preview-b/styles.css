@@ -9038,3 +9038,796 @@ a.profile-social-pill:hover {
 
 
 
+
+
+/* ============================================================
+   DIÁRIO SECRETO DE CAPTURAS PRO (OFFLINE-FIRST)
+   Design náutico premium, selo 100% privado e telemetria congelada
+   ============================================================ */
+.secret-diary-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 12px 90px;
+  box-sizing: border-box;
+}
+
+.diary-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 24px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.diary-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.diary-main-icon {
+  font-size: 1.5rem;
+}
+.diary-main-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.diary-pro-chip {
+  background: linear-gradient(135deg, #f7c96d 0%, #e5a93c 100%);
+  color: #04131d;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(247, 201, 109, 0.4);
+}
+.diary-main-sub {
+  margin: 4px 0 0 0;
+  font-size: 0.86rem;
+  color: #a0c4d2;
+}
+
+.diary-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.diary-filter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diary-filter-label {
+  font-size: 0.82rem;
+  color: #a0c4d2;
+  font-weight: 600;
+}
+.diary-species-select {
+  background: #081d2a;
+  color: #fff;
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  outline: none;
+  cursor: pointer;
+}
+.btn-primary-diary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4de1c1 0%, #20b896 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(77, 225, 193, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary-diary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(77, 225, 193, 0.5);
+}
+
+/* WIDGET PADRÃO DE PESCA (RETENÇÃO PRO) */
+.diary-pattern-widget {
+  background: radial-gradient(ellipse at 80% 20%, rgba(32, 114, 130, 0.45), transparent 60%),
+              linear-gradient(180deg, #0b2b3b 0%, #061924 100%);
+  border: 1px solid rgba(247, 201, 109, 0.35);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+.pattern-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pattern-badge-pro {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.pattern-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+}
+.pattern-subtitle {
+  font-size: 0.8rem;
+  color: #90b8c8;
+}
+.badge-accent {
+  background: rgba(247, 201, 109, 0.12);
+  border: 1px solid rgba(247, 201, 109, 0.35);
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.pattern-insight-box {
+  display: flex;
+  gap: 12px;
+  background: rgba(4, 19, 29, 0.65);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.insight-lamp-icon {
+  font-size: 1.3rem;
+}
+.insight-headline {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.insight-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #e4f4f7;
+}
+
+.pattern-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.pattern-metric-card {
+  background: rgba(11, 41, 55, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.metric-icon-wrap {
+  font-size: 1.4rem;
+}
+.metric-data {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.metric-label {
+  font-size: 0.72rem;
+  color: #8bb3c4;
+  text-transform: uppercase;
+}
+.metric-highlight {
+  font-size: 0.92rem;
+  color: #fff;
+  margin: 2px 0 6px;
+}
+.metric-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4de1c1, #f7c96d);
+  border-radius: 999px;
+}
+.metric-stat {
+  font-size: 0.75rem;
+  color: #79a8bc;
+}
+.pattern-footer-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #79a8bc;
+}
+
+/* CARDS DO DIÁRIO SECRETO */
+.diary-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.diary-secret-card {
+  position: relative;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.diary-secret-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(77, 225, 193, 0.6);
+}
+
+.diary-card-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #10382e 0%, #0b221a 100%);
+  border-bottom: 1px solid rgba(77, 225, 193, 0.4);
+  color: var(--aqua-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+}
+.ribbon-lock-icon {
+  font-size: 0.85rem;
+}
+
+.diary-card-header {
+  padding: 14px 16px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.diary-species-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+}
+.diary-date-label {
+  font-size: 0.76rem;
+  color: #8cb5c6;
+}
+.diary-metrics-wrap {
+  display: flex;
+  gap: 6px;
+}
+.metric-pill {
+  background: rgba(4, 19, 29, 0.7);
+  border: 1px solid var(--line-bright);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: #fff;
+}
+.weight-pill b {
+  color: var(--gold);
+}
+.length-pill b {
+  color: var(--aqua);
+}
+
+.diary-photo-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #061924;
+  overflow: hidden;
+}
+.diary-trophy-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.diary-secret-card:hover .diary-trophy-img {
+  transform: scale(1.03);
+}
+.diary-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #79a8bc;
+  gap: 6px;
+}
+.placeholder-icon {
+  font-size: 2.2rem;
+}
+.diary-spot-privacy-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 19, 29, 0.92) 100%);
+  padding: 18px 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #c0e0ec;
+}
+
+.diary-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.diary-stamp-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.diary-stamp-header .stamp-magic-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--aqua);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.diary-stamp-header .stamp-magic-sub {
+  font-size: 0.7rem;
+  color: #7aa5b7;
+}
+
+/* GRADE DE TELEMETRIA */
+.diary-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.diary-stamp-badge {
+  background: rgba(4, 19, 29, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diary-stamp-badge .stamp-icon {
+  font-size: 1.1rem;
+}
+.diary-stamp-badge .stamp-data {
+  display: flex;
+  flex-direction: column;
+}
+.diary-stamp-badge .stamp-title {
+  font-size: 0.65rem;
+  color: #7fa8ba;
+  text-transform: uppercase;
+}
+.diary-stamp-badge .stamp-val {
+  font-size: 0.8rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diary-stamp-badge.stamp-bait {
+  grid-column: span 2;
+}
+
+.diary-secret-notes {
+  background: rgba(4, 19, 29, 0.5);
+  border-left: 3px solid var(--aqua);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: #d0e8f2;
+}
+.diary-secret-notes .notes-text {
+  margin: 0;
+}
+.diary-tactical-tip {
+  display: flex;
+  gap: 6px;
+  background: rgba(247, 201, 109, 0.08);
+  border: 1px dashed rgba(247, 201, 109, 0.3);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: #ffe8b2;
+}
+
+.diary-card-footer {
+  padding: 10px 16px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.74rem;
+}
+.diary-sync-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.diary-sync-badge.status-synced {
+  color: var(--aqua);
+}
+.diary-sync-badge.status-pending {
+  color: var(--gold);
+}
+.diary-card-actions {
+  display: flex;
+  gap: 8px;
+}
+.diary-btn-action {
+  background: #081e2b;
+  border: 1px solid var(--line-bright);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.diary-btn-action:hover {
+  background: #0f354a;
+}
+.btn-delete-catch:hover {
+  border-color: #f76d6d;
+}
+
+/* FAB FLUTUANTE */
+.diary-floating-action-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99;
+}
+.diary-floating-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #4de1c1 0%, #159577 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(77, 225, 193, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.diary-floating-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(77, 225, 193, 0.6);
+}
+.fab-offline-badge {
+  background: rgba(4, 19, 29, 0.35);
+  color: #04131d;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ESTADO VAZIO */
+.diary-empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--surface-glass);
+  border: 1px dashed var(--line-bright);
+  border-radius: 20px;
+  max-width: 640px;
+  margin: 20px auto;
+}
+.empty-icon-halo {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+.empty-title {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+  color: #fff;
+}
+.empty-desc {
+  font-size: 0.9rem;
+  color: #90b8c8;
+  line-height: 1.5;
+  margin: 0 auto 20px;
+}
+.empty-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  max-width: 440px;
+  margin: 0 auto 24px;
+}
+.empty-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: #d0e8f2;
+  background: rgba(4, 19, 29, 0.5);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.empty-cta-btn {
+  margin: 0 auto;
+}
+
+/* MODAL DE CADASTRO */
+.diary-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(4, 19, 29, 0.82);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.diary-modal-window {
+  background: #08212e;
+  border: 1px solid var(--line-bright);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+.diary-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-lock-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+.modal-main-title {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+  color: #fff;
+}
+.diary-modal-close {
+  background: transparent;
+  border: none;
+  color: #8cb5c6;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.diary-modal-form {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.modal-telemetry-preview {
+  background: rgba(4, 19, 29, 0.7);
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.telemetry-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--aqua);
+  text-transform: uppercase;
+}
+.telemetry-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.telemetry-preview-chips .chip {
+  background: #0b2f42;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.76rem;
+  color: #e4f4f7;
+}
+.telemetry-note {
+  font-size: 0.7rem;
+  color: #79a8bc;
+}
+
+.diary-photo-upload-zone {
+  border: 2px dashed var(--line-bright);
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(4, 19, 29, 0.4);
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s ease;
+}
+.diary-photo-upload-zone:hover {
+  border-color: var(--aqua);
+}
+.diary-hidden-file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.upload-camera-icon {
+  font-size: 2.2rem;
+}
+.upload-prompt-text {
+  font-size: 0.95rem;
+  color: #fff;
+}
+.upload-prompt-sub {
+  font-size: 0.75rem;
+  color: var(--aqua);
+}
+.upload-preview-wrap {
+  position: relative;
+  max-height: 220px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.upload-preview-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+.btn-remove-photo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #fff;
+  color: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.diary-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group.flex-1 { flex: 1; }
+.form-group.flex-2 { flex: 2; }
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b0d4e3;
+}
+.diary-input, .diary-textarea {
+  background: #04141f;
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 0.88rem;
+  outline: none;
+}
+.diary-input:focus, .diary-textarea:focus {
+  border-color: var(--aqua);
+}
+.field-hint {
+  font-size: 0.72rem;
+  color: var(--aqua-soft);
+}
+
+.diary-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.privacy-guarantee {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #79a8bc;
+}
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+.btn-diary-cancel {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: #8cb5c6;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.btn-diary-submit {
+  background: linear-gradient(135deg, #4de1c1 0%, #179e7f 100%);
+  border: none;
+  color: #04131d;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(77, 225, 193, 0.4);
+}
