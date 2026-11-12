@@ -1,0 +1,738 @@
+/**
+ * tournaments-view.js · Maré Certa PRO
+ * Interface visual da aba "Torneios Privados entre Seguidores/Amigos".
+ * 
+ * 🚨 GUARDRAIL JURÍDICO OBRIGATÓRIO:
+ * NÃO HÁ CHAT NEM MENSAGERIA INTERNA NA APLICAÇÃO.
+ * Toda a resenha e interação social acontecem exclusivamente no Grupo do WhatsApp
+ * dos organizadores através de links diretos verificados.
+ * 
+ * Funcionalidades Visuais:
+ * 1. Feed de torneios ativos, em breve e encerrados com foto de capa e regras.
+ * 2. Botão oficial do WhatsApp destacado ("💬 Grupo do WhatsApp").
+ * 3. Pódio visual Top 3 (🥇 Ouro, 🥈 Prata, 🥉 Bronze) com fotos dos troféus validados.
+ * 4. Tabela de classificação com ordenação por critério esportivo e desempate.
+ * 5. Modal de criação de torneio com link do grupo de WhatsApp e regras.
+ * 6. Modal de envio de captura com foto na régua/balança para auditoria.
+ */
+
+/**
+ * Renderiza um card de resumo de torneio para o feed da aba
+ * @param {Object} tournament - Dados do torneio
+ * @param {Object} [options] - Opções de renderização
+ * @returns {string} HTML do card
+ */
+export function renderTournamentCard(tournament = {}, options = {}) {
+  const {
+    id = 'tourn-' + Math.random().toString(36).substring(2, 8),
+    name = 'Torneio Amador de Pesca',
+    coverPhotoUrl = '',
+    whatsappLink = '',
+    scoringType = 'weight', // 'weight' | 'length' | 'quantity' | 'target_species'
+    targetSpecies = 'Geral',
+    startDate = new Date().toISOString(),
+    endDate = new Date(Date.now() + 86400000 * 3).toISOString(),
+    participantsCount = 0,
+    catchesCount = 0,
+    status = 'active', // 'upcoming' | 'active' | 'finished'
+    creatorName = 'Organizador'
+  } = tournament;
+
+  const statusMap = {
+    active: { label: '🔴 AO VIVO', class: 'status-active' },
+    upcoming: { label: '⏳ EM BREVE', class: 'status-upcoming' },
+    finished: { label: '🏁 ENCERRADO', class: 'status-finished' }
+  };
+
+  const statusBadge = statusMap[status] || statusMap.active;
+
+  const scoringLabels = {
+    weight: '⚖️ Maior Peso (kg)',
+    length: '📏 Maior Comprimento (cm na régua)',
+    quantity: '🔢 Maior Quantidade de Peixes',
+    target_species: `🎯 Espécie-Alvo: ${targetSpecies}`
+  };
+
+  const scoringLabel = scoringLabels[scoringType] || scoringLabels.weight;
+  const periodText = formatTournamentDates(startDate, endDate);
+
+  return `
+    <article class="tournament-card ${statusBadge.class}" data-tournament-id="${escapeHtml(id)}">
+      <div class="tournament-card-cover">
+        ${coverPhotoUrl ? `
+          <img src="${escapeHtml(coverPhotoUrl)}" alt="${escapeHtml(name)}" class="tournament-cover-img" loading="lazy" />
+        ` : `
+          <div class="tournament-cover-fallback">
+            <span class="fallback-icon">🏆</span>
+          </div>
+        `}
+        <span class="tournament-status-badge ${statusBadge.class}">${statusBadge.label}</span>
+      </div>
+
+      <div class="tournament-card-content">
+        <header class="tournament-card-header">
+          <div class="tournament-meta-row">
+            <span class="tournament-scoring-pill">${escapeHtml(scoringLabel)}</span>
+            <span class="tournament-dates">📅 ${escapeHtml(periodText)}</span>
+          </div>
+          <h3 class="tournament-title">${escapeHtml(name)}</h3>
+          <small class="tournament-creator">Organizado por: <b>${escapeHtml(creatorName)}</b></small>
+        </header>
+
+        <div class="tournament-stats-bar">
+          <div class="stat-item">
+            <span class="stat-icon">👥</span>
+            <span class="stat-val"><b>${Number(participantsCount)}</b> pescadores</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-icon">🎣</span>
+            <span class="stat-val"><b>${Number(catchesCount)}</b> troféus</span>
+          </div>
+        </div>
+
+        <footer class="tournament-card-actions">
+          ${whatsappLink ? `
+            <a 
+              href="${escapeHtml(whatsappLink)}" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="btn-whatsapp-tournament" 
+              title="Entrar no Grupo do WhatsApp oficial da turma"
+            >
+              <span class="wa-icon">💬</span>
+              <span>Grupo do WhatsApp</span>
+            </a>
+          ` : ''}
+          <button type="button" class="btn-view-tournament" data-action="view-tournament" data-id="${escapeHtml(id)}">
+            <span>Ver Ranking & Troféus</span>
+          </button>
+        </footer>
+      </div>
+    </article>
+  `;
+}
+
+/**
+ * Renderiza o Pódio Visual dos Top 3 do Torneio
+ * @param {Array} top3 - Array com os 3 primeiros colocados
+ * @param {string} [scoringType='weight'] - Critério de pontuação
+ * @returns {string} HTML do pódio visual
+ */
+export function renderTournamentPodium(top3 = [], scoringType = 'weight') {
+  if (!Array.isArray(top3) || top3.length === 0) {
+    return `
+      <div class="tournament-podium-empty">
+        <span class="podium-empty-icon">🥇</span>
+        <h4 class="podium-empty-title">Pódio em Aberto!</h4>
+        <p class="podium-empty-desc">Nenhum peixe validado ainda. Envie sua captura na régua ou balança e assuma a liderança!</p>
+      </div>
+    `;
+  }
+
+  const first = top3[0] || null;
+  const second = top3[1] || null;
+  const third = top3[2] || null;
+
+  return `
+    <section class="tournament-podium-container" aria-label="Pódio do Torneio">
+      <div class="podium-stage">
+        <!-- 2º LUGAR (PRATA) -->
+        <div class="podium-step podium-step-2 ${second ? 'has-fisher' : 'empty-step'}">
+          ${second ? renderPodiumFisherCard(second, 2, '🥈', scoringType) : `
+            <div class="podium-slot-empty">
+              <span class="empty-medal">🥈</span>
+              <span class="empty-label">2º Lugar Vago</span>
+            </div>
+          `}
+          <div class="podium-pillar pillar-2">
+            <span class="pillar-number">2</span>
+          </div>
+        </div>
+
+        <!-- 1º LUGAR (OURO - CENTRO MAIS ALTO) -->
+        <div class="podium-step podium-step-1 ${first ? 'has-fisher' : 'empty-step'}">
+          ${first ? renderPodiumFisherCard(first, 1, '🥇', scoringType) : `
+            <div class="podium-slot-empty">
+              <span class="empty-medal">🥇</span>
+              <span class="empty-label">1º Lugar Vago</span>
+            </div>
+          `}
+          <div class="podium-pillar pillar-1">
+            <span class="pillar-crown">👑</span>
+            <span class="pillar-number">1</span>
+          </div>
+        </div>
+
+        <!-- 3º LUGAR (BRONZE) -->
+        <div class="podium-step podium-step-3 ${third ? 'has-fisher' : 'empty-step'}">
+          ${third ? renderPodiumFisherCard(third, 3, '🥉', scoringType) : `
+            <div class="podium-slot-empty">
+              <span class="empty-medal">🥉</span>
+              <span class="empty-label">3º Lugar Vago</span>
+            </div>
+          `}
+          <div class="podium-pillar pillar-3">
+            <span class="pillar-number">3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/**
+ * Renderiza o card individual de um pescador no pódio
+ */
+function renderPodiumFisherCard(fisher, position, medalIcon, scoringType) {
+  const {
+    fisherName = 'Pescador',
+    avatarUrl = '',
+    isPro = false,
+    score = 0,
+    scoreFormatted = '',
+    species = '',
+    photoUrl = '',
+    submissionTime = ''
+  } = fisher;
+
+  const displayScore = scoreFormatted || formatTournamentScore(score, scoringType);
+
+  return `
+    <div class="podium-fisher-card pos-${position}">
+      <div class="podium-trophy-thumb">
+        ${photoUrl ? `
+          <img src="${escapeHtml(photoUrl)}" alt="Troféu ${escapeHtml(species)}" class="podium-fish-photo" />
+        ` : `
+          <span class="thumb-fish-icon">🐟</span>
+        `}
+        <span class="podium-medal-badge">${medalIcon}</span>
+      </div>
+
+      <div class="podium-fisher-info">
+        <strong class="podium-fisher-name">
+          ${escapeHtml(fisherName)}
+          ${isPro ? '<span class="pro-crown-inline" title="Pescador PRO">👑</span>' : ''}
+        </strong>
+        <span class="podium-species-label">${escapeHtml(species || 'Captura')}</span>
+        <div class="podium-score-pill">
+          <b>${escapeHtml(displayScore)}</b>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Renderiza a Tabela de Classificação do Torneio
+ * @param {Array} leaderboard - Lista ordenada de colocações
+ * @param {string} [scoringType='weight'] - Critério de pontuação
+ * @returns {string} HTML da tabela
+ */
+export function renderTournamentLeaderboard(leaderboard = [], scoringType = 'weight') {
+  if (!Array.isArray(leaderboard) || leaderboard.length === 0) {
+    return `
+      <div class="leaderboard-empty">
+        <p>Ainda não há troféus computados neste torneio. Seja o primeiro a registrar!</p>
+      </div>
+    `;
+  }
+
+  const rows = leaderboard.map((row, idx) => {
+    const pos = idx + 1;
+    const medalIcon = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : `#${pos}`;
+    const scoreText = row.scoreFormatted || formatTournamentScore(row.score, scoringType);
+    const dateFormatted = row.capturedAt ? formatShortDate(row.capturedAt) : 'Registrado';
+
+    return `
+      <tr class="leaderboard-row ${pos <= 3 ? 'top-three-row pos-' + pos : ''}">
+        <td class="col-pos">
+          <span class="pos-badge">${medalIcon}</span>
+        </td>
+        <td class="col-fisher">
+          <div class="fisher-cell">
+            <span class="fisher-name">${escapeHtml(row.fisherName || 'Pescador')}</span>
+            ${row.isPro ? '<span class="pro-crown-inline" title="Pescador PRO">👑</span>' : ''}
+          </div>
+        </td>
+        <td class="col-species">
+          <span class="species-tag">${escapeHtml(row.species || 'Troféu')}</span>
+        </td>
+        <td class="col-trophy-photo">
+          ${row.photoUrl ? `
+            <a href="${escapeHtml(row.photoUrl)}" target="_blank" rel="noopener noreferrer" class="trophy-preview-link" title="Visualizar foto auditada com régua/balança">
+              <img src="${escapeHtml(row.photoUrl)}" alt="Troféu" class="table-trophy-thumb" />
+              <span class="audit-check-icon" title="Foto auditada">✓</span>
+            </a>
+          ` : `
+            <span class="no-photo-dash">—</span>
+          `}
+        </td>
+        <td class="col-score">
+          <strong class="score-highlight">${escapeHtml(scoreText)}</strong>
+        </td>
+        <td class="col-date">
+          <span class="date-text">${escapeHtml(dateFormatted)}</span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div class="tournament-table-wrap">
+      <table class="tournament-leaderboard-table" aria-label="Classificação Geral do Torneio">
+        <thead>
+          <tr>
+            <th class="col-pos">Pos.</th>
+            <th class="col-fisher">Pescador</th>
+            <th class="col-species">Espécie</th>
+            <th class="col-trophy-photo">Foto Auditada</th>
+            <th class="col-score">Marca Oficial</th>
+            <th class="col-date">Horário</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/**
+ * Renderiza o Header Hero Detalhado de um Torneio Selecionado
+ * @param {Object} tournament
+ * @returns {string} HTML do Hero
+ */
+export function renderTournamentDetailsHeader(tournament = {}) {
+  const {
+    id = '',
+    name = 'Torneio',
+    coverPhotoUrl = '',
+    whatsappLink = '',
+    scoringType = 'weight',
+    targetSpecies = 'Geral',
+    startDate = '',
+    endDate = '',
+    rules = '',
+    participantsCount = 0
+  } = tournament;
+
+  const scoringLabels = {
+    weight: '⚖️ Disputa por Maior Peso (kg)',
+    length: '📏 Disputa por Comprimento (cm na régua)',
+    quantity: '🔢 Disputa por Quantidade de Peixes',
+    target_species: `🎯 Espécie-Alvo Exclusiva: ${targetSpecies}`
+  };
+
+  const periodText = formatTournamentDates(startDate, endDate);
+
+  return `
+    <header class="tournament-details-hero">
+      <div class="hero-cover-bg" style="${coverPhotoUrl ? `background-image: url('${escapeHtml(coverPhotoUrl)}');` : ''}">
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-top-bar">
+          <button type="button" id="btnBackToTournaments" class="btn-back-nav" aria-label="Voltar para a lista de torneios">
+            ← Todos os Torneios
+          </button>
+          <span class="hero-scoring-badge">${escapeHtml(scoringLabels[scoringType] || scoringLabels.weight)}</span>
+        </div>
+
+        <h1 class="hero-tournament-title">${escapeHtml(name)}</h1>
+        <p class="hero-period-label">📅 Período Oficial: <b>${escapeHtml(periodText)}</b> · ${Number(participantsCount)} inscritos</p>
+
+        <!-- Guardrail Jurídico Exclusivo: Toda resenha no WhatsApp -->
+        <div class="hero-legal-callout">
+          <span class="callout-shield-icon">🛡️</span>
+          <div class="callout-text-wrap">
+            <strong class="callout-headline">Ambiente Oficial de Resenha & Conversa:</strong>
+            <p class="callout-desc">
+              Não possuímos chat interno. Para resenhar, combinar caronas e tirar dúvidas, acesse o grupo oficial do WhatsApp da turma abaixo:
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-actions-row">
+          ${whatsappLink ? `
+            <a 
+              href="${escapeHtml(whatsappLink)}" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="btn-whatsapp-large" 
+              title="Abrir Grupo do WhatsApp da Turma"
+            >
+              <span class="wa-large-icon">💬</span>
+              <span>Entrar no Grupo do WhatsApp</span>
+            </a>
+          ` : ''}
+
+          <button type="button" id="btnOpenSubmitCatchModal" class="btn-submit-trophy-action">
+            <span class="btn-trophy-icon">📸</span>
+            <span>Enviar Meu Peixe para a Disputa</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+/**
+ * Renderiza o Modal de Criação de Novo Torneio entre Amigos
+ * @returns {string} HTML do modal
+ */
+export function renderCreateTournamentModal() {
+  return `
+    <div id="modalCreateTournament" class="diary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCreateTitle">
+      <div class="diary-modal-window tournament-modal-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">🏆 TORNEIO PRIVADO ENTRE AMIGOS</span>
+            <h2 id="modalCreateTitle" class="modal-main-title">Criar Novo Torneio de Pesca</h2>
+          </div>
+          <button type="button" id="btnCloseCreateTournamentModal" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+
+        <form id="formCreateTournament" class="diary-modal-form">
+          <!-- Alerta de Guardrail Jurídico -->
+          <div class="modal-legal-warning">
+            <span class="warning-icon">ℹ️</span>
+            <div class="warning-text">
+              <b>Diretriz de Conformidade:</b> O Maré Certa fornece a plataforma de validação de fotos e cálculo automático do pódio. A comunicação e resenha dos participantes ocorrem exclusivamente no grupo de WhatsApp da sua turma.
+            </div>
+          </div>
+
+          <div class="diary-form-fields">
+            <div class="form-group">
+              <label for="inputTournName">Nome do Torneio *</label>
+              <input 
+                type="text" 
+                id="inputTournName" 
+                name="name" 
+                required 
+                placeholder="Ex: 1º Desafio Robaleiros de Cabedelo" 
+                class="diary-input" 
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="inputTournWhatsapp">Link do Grupo do WhatsApp da Turma *</label>
+              <input 
+                type="url" 
+                id="inputTournWhatsapp" 
+                name="whatsappLink" 
+                required 
+                placeholder="https://chat.whatsapp.com/ExemploDoSeuGrupo" 
+                class="diary-input" 
+              />
+              <small class="field-hint">Os participantes clicarão neste link para entrar na resenha do WhatsApp.</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="selectScoringType">Critério de Disputa *</label>
+                <select id="selectScoringType" name="scoringType" class="diary-input">
+                  <option value="weight">⚖️ Maior Peso (kg)</option>
+                  <option value="length">📏 Maior Comprimento (cm na régua)</option>
+                  <option value="quantity">🔢 Quantidade Total de Peixes</option>
+                  <option value="target_species">🎯 Espécie-Alvo Específica</option>
+                </select>
+              </div>
+
+              <div class="form-group flex-1" id="groupTargetSpecies">
+                <label for="inputTargetSpecies">Espécie-Alvo</label>
+                <input 
+                  type="text" 
+                  id="inputTargetSpecies" 
+                  name="targetSpecies" 
+                  placeholder="Ex: Robalo Flecha, Pampo..." 
+                  class="diary-input" 
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="inputStartDate">Data de Início *</label>
+                <input type="datetime-local" id="inputStartDate" name="startDate" required class="diary-input" />
+              </div>
+              <div class="form-group flex-1">
+                <label for="inputEndDate">Data de Término *</label>
+                <input type="datetime-local" id="inputEndDate" name="endDate" required class="diary-input" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputEntryCode">Código de Acesso / Senha da Turma (Opcional)</label>
+              <input 
+                type="text" 
+                id="inputEntryCode" 
+                name="entryCode" 
+                placeholder="Ex: ROBALO2026 (deixe em branco se for aberto a todos os seguidores)" 
+                class="diary-input" 
+              />
+              <small class="field-hint">Passe esse código para os amigos no grupo do WhatsApp para liberá-los.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="inputTournRules">Regras Específicas / Observações da Turma</label>
+              <textarea 
+                id="inputTournRules" 
+                name="rules" 
+                rows="3" 
+                placeholder="Ex: Obrigatório foto nítida do peixe esticado na régua oficial ao lado da isca..." 
+                class="diary-textarea"
+              ></textarea>
+            </div>
+          </div>
+
+          <footer class="diary-modal-actions">
+            <button type="button" id="btnCancelCreateTournament" class="btn-diary-cancel">Cancelar</button>
+            <button type="submit" id="btnSubmitCreateTournament" class="btn-diary-submit">
+              <span>Criar Torneio & Gerar Ranking</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Renderiza o Modal para envio de foto de captura auditada para o torneio
+ * @param {Object} tournament
+ * @returns {string} HTML do modal
+ */
+export function renderSubmitCatchModal(tournament = {}) {
+  const {
+    id = '',
+    name = 'Torneio',
+    scoringType = 'weight',
+    targetSpecies = ''
+  } = tournament;
+
+  const isWeight = scoringType === 'weight';
+
+  return `
+    <div id="modalSubmitCatch" class="diary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalSubmitTitle">
+      <div class="diary-modal-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">📸 AUDITORIA ESPORTIVA</span>
+            <h2 id="modalSubmitTitle" class="modal-main-title">Submeter Peixe para o Torneio</h2>
+            <small class="modal-sub-tourn">${escapeHtml(name)}</small>
+          </div>
+          <button type="button" id="btnCloseSubmitModal" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+
+        <form id="formSubmitTournamentCatch" class="diary-modal-form">
+          <div class="modal-telemetry-preview">
+            <div class="telemetry-preview-title">
+              <span>⚠️ Regras Obrigatórias para Validação da Foto:</span>
+            </div>
+            <ul class="audit-rules-list">
+              <li>A foto deve mostrar o peixe inteiro na régua oficial ou visor da balança.</li>
+              <li>A captura deve ter ocorrido dentro da janela de horário do torneio.</li>
+            </ul>
+          </div>
+
+          <!-- Upload da foto do peixe na régua/balança -->
+          <div class="diary-photo-upload-zone" id="auditPhotoUploadZone">
+            <input type="file" id="inputAuditPhoto" accept="image/*" capture="environment" required class="diary-hidden-file-input" />
+            <div class="upload-prompt" id="auditUploadPrompt">
+              <span class="upload-camera-icon">📏</span>
+              <strong class="upload-prompt-text">Foto do Peixe na Régua ou Balança Digital</strong>
+              <small class="upload-prompt-sub">Compressão instantânea WebP (otimizada para avaliação rápida)</small>
+            </div>
+            <div class="upload-preview-wrap" id="auditPreviewWrap" style="display: none;">
+              <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
+              <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo" title="Trocar foto">✕</button>
+            </div>
+          </div>
+
+          <div class="diary-form-fields">
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="inputCatchSpecies">Espécie do Peixe *</label>
+                <input 
+                  type="text" 
+                  id="inputCatchSpecies" 
+                  name="species" 
+                  required 
+                  value="${escapeHtml(targetSpecies)}" 
+                  placeholder="Ex: Robalo Flecha" 
+                  class="diary-input" 
+                />
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="inputCatchMeasure">
+                  ${isWeight ? 'Peso Auditado (kg) *' : 'Comprimento (cm) *'}
+                </label>
+                <input 
+                  type="number" 
+                  id="inputCatchMeasure" 
+                  name="score" 
+                  step="${isWeight ? '0.01' : '0.5'}" 
+                  min="0.1" 
+                  required 
+                  placeholder="${isWeight ? 'Ex: 3.42' : 'Ex: 58.5'}" 
+                  class="diary-input" 
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputCatchBait">Isca Utilizada / Montagem</label>
+              <input 
+                type="text" 
+                id="inputCatchBait" 
+                name="bait" 
+                placeholder="Ex: Camarão vivo na galhada com Jighead 14g" 
+                class="diary-input" 
+              />
+            </div>
+          </div>
+
+          <footer class="diary-modal-actions">
+            <button type="button" id="btnCancelSubmitModal" class="btn-diary-cancel">Cancelar</button>
+            <button type="submit" id="btnConfirmSubmitCatch" class="btn-diary-submit">
+              <span>Validar e Entrar no Ranking</span>
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Renderiza a Tela Completa da Aba de Torneios
+ * @param {Object} props
+ * @returns {string} HTML completo
+ */
+export function renderTournamentsMainView(props = {}) {
+  const {
+    activeTournaments = [],
+    selectedTournament = null,
+    leaderboard = [],
+    activeFilter = 'active'
+  } = props;
+
+  // Se um torneio específico estiver aberto para visualização
+  if (selectedTournament) {
+    const heroHtml = renderTournamentDetailsHeader(selectedTournament);
+    const podiumHtml = renderTournamentPodium(leaderboard.slice(0, 3), selectedTournament.scoringType);
+    const tableHtml = renderTournamentLeaderboard(leaderboard, selectedTournament.scoringType);
+
+    return `
+      <div class="tournaments-main-container">
+        ${heroHtml}
+        <div class="tournament-body-wrap">
+          ${podiumHtml}
+          ${tableHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // Lista de torneios
+  const cardsHtml = activeTournaments.length > 0
+    ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t)).join('')}</div>`
+    : `
+      <div class="tournaments-empty-feed">
+        <span class="empty-cup-icon">🏆</span>
+        <h3>Nenhum Torneio Ativo no Momento</h3>
+        <p>Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!</p>
+        <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary">
+          <span>🏆 Criar Meu Torneio de Pesca</span>
+        </button>
+      </div>
+    `;
+
+  return `
+    <div class="tournaments-main-container">
+      <div class="tournaments-header-bar">
+        <div class="tournaments-title-block">
+          <div class="title-with-chip">
+            <span class="header-cup-icon">🏆</span>
+            <h1 class="tournaments-main-title">Torneios Privados entre Amigos</h1>
+            <span class="diary-pro-chip">PRO</span>
+          </div>
+          <p class="tournaments-main-sub">
+            Crie disputas fechadas, acompanhe o pódio oficial e resenhe no grupo do WhatsApp da sua turma!
+          </p>
+        </div>
+
+        <div class="tournaments-header-actions">
+          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary">
+            <span class="btn-icon">➕</span>
+            <span class="btn-text">Criar Novo Torneio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed dos Torneios -->
+      <section class="tournaments-feed-section">
+        ${cardsHtml}
+      </section>
+    </div>
+  `;
+}
+
+/**
+ * Formata score de acordo com a modalidade
+ */
+function formatTournamentScore(score, scoringType) {
+  const n = Number(score) || 0;
+  if (scoringType === 'weight') return `${n.toFixed(2)} kg`;
+  if (scoringType === 'length') return `${n.toFixed(1)} cm`;
+  if (scoringType === 'quantity') return `${Math.round(n)} peixes`;
+  return `${n}`;
+}
+
+/**
+ * Formata período em string legível
+ */
+function formatTournamentDates(startStr, endStr) {
+  try {
+    const s = new Date(startStr);
+    const e = new Date(endStr);
+    const sFormatted = s.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    const eFormatted = e.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    return `${sFormatted} até ${eFormatted}`;
+  } catch {
+    return 'Datas oficiais';
+  }
+}
+
+/**
+ * Formata data curta
+ */
+function formatShortDate(dateStr) {
+  try {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch {
+    return String(dateStr);
+  }
+}
+
+/**
+ * Escape HTML
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}

@@ -1,6 +1,6 @@
 export const TAB_NAMES = ['forecast', 'tips', 'ranking'];
 // Abas opcionais só entram na navegação se existirem no HTML (a versão A não tem "Espécies").
-const TAB_ORDER = ['forecast', 'tips', 'species', 'ranking'];
+const TAB_ORDER = ['forecast', 'tips', 'species', 'ranking', 'tournaments'];
 export function initTabs(doc) {
   const get = id => doc.getElementById(id);
   const names = TAB_ORDER.filter(name => TAB_NAMES.includes(name) || (get(`${name}Tab`) && get(`${name}Panel`)));
@@ -56,6 +56,8 @@ export function initTabs(doc) {
           if (names.includes('tips')) select('tips');
         } else if (tab === 'species' || hash === '#especies' || hash === '#species') {
           if (names.includes('species')) select('species');
+        } else if (tab === 'tournaments' || tab === 'torneios' || hash === '#torneios' || hash === '#tournaments') {
+          if (names.includes('tournaments')) select('tournaments');
         }
       } catch {}
     };

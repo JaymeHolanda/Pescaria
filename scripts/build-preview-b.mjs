@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
+import { renderTournamentsMainView, renderCreateTournamentModal, renderSubmitCatchModal } from '../src/preview-b/tournaments-view.js';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const protectedFiles = ['src/preview-b/base-a.html', 'src/preview-b/base-b.html', 'dist/styles.css', 'src/ranking.js', 'src/marine-view.js'];
@@ -93,11 +94,11 @@ html = replace(
         </div>`
 );
 
-// Ranking Tab com Badge de Notificações
+// Ranking Tab com Badge de Notificações + Aba Torneios
 html = replace(
   html,
   '<button id="rankingTab" role="tab" aria-controls="rankingPanel" aria-selected="false" tabindex="-1" type="button">Ranking & capturas</button>',
-  '<button id="rankingTab" role="tab" aria-controls="rankingPanel" aria-selected="false" tabindex="-1" type="button"><span>Ranking & capturas</span><span id="rankingTabBadge" class="ranking-tab-badge" hidden>0</span></button>'
+  '<button id="rankingTab" role="tab" aria-controls="rankingPanel" aria-selected="false" tabindex="-1" type="button"><span>Ranking & capturas</span><span id="rankingTabBadge" class="ranking-tab-badge" hidden>0</span></button>\n        <button id="tournamentsTab" role="tab" aria-controls="tournamentsPanel" aria-selected="false" tabindex="-1" type="button"><span>🏆 Torneios</span></button>'
 );
 
 // Smart App Banner & Quick Spot Bar right below topbar
@@ -251,9 +252,9 @@ const upgradedWindowsHtml = `<section id="windowsB" class="window-section card" 
               <p class="eyebrow">JANELAS DE PESCA</p>
               <h2 id="windowTitle">Janelas sugeridas pela maré.</h2>
             </div>
-            <span class="window-rule-pill">3h antes da maré alta</span>
+            <span class="window-rule-pill">4h antes da maré alta</span>
           </div>
-          <p class="window-subnote">Cada janela começa três horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
+          <p class="window-subnote">Cada janela começa quatro horas antes do pico da maré alta. A nota combina vento, ondas e rajadas para indicar a facilidade da pescaria da areia.</p>
           <div id="fishingWindows" class="window-list">
             <div class="window-card skeleton"></div><div class="window-card skeleton"></div>
           </div>
@@ -398,7 +399,7 @@ html = replace(
 
 html = replace(html, '<div class="legend"><span class="dot high"></span> Alta <span class="dot low"></span> Baixa</div>', '<div class="legend"><span id="tideAmplitudeBadge" class="amplitude-badge" hidden></span><span class="dot high"></span> Alta <span class="dot low"></span> Baixa</div>');
 html = html.replace(/(<svg id="tideChart"[^>]*><\/svg>)/, '$1\n              <div id="chartTooltip" class="b-chart-tooltip" hidden></div>');
-html = replace(html, '<div class="tide-events"', `<div id="chartTools" class="b-chart-tools" hidden><div class="b-chart-readout"><label for="chartScrub">Explore a maré hora a hora</label><output id="chartReadout" for="chartScrub">—</output></div><input id="chartScrub" type="range" min="0" max="1" value="0" step="1" aria-label="Horário na curva de maré"><div class="b-chart-legend"><span><i></i> Janelas sugeridas (3h antes da alta)</span><span><i class="solunar-bar-icon"></i> Período Solunar Maior</span><span>Toque na curva ou deslize</span></div></div>\n            <div class="tide-events"`);
+html = replace(html, '<div class="tide-events"', `<div id="chartTools" class="b-chart-tools" hidden><div class="b-chart-readout"><label for="chartScrub">Explore a maré hora a hora</label><output id="chartReadout" for="chartScrub">—</output></div><input id="chartScrub" type="range" min="0" max="1" value="0" step="1" aria-label="Horário na curva de maré"><div class="b-chart-legend"><span><i></i> Janelas sugeridas (4h antes da alta)</span><span><i class="solunar-bar-icon"></i> Período Solunar Maior</span><span>Toque na curva ou deslize</span></div></div>\n            <div class="tide-events"`);
 
 // Interactive Species & Bait Catalog in its own #speciesPanel
 const speciesCatalogHtml = `
@@ -1206,6 +1207,54 @@ const coastalDatalistHtml = `<datalist id="coastalSpotsDatalist">
 </datalist>`;
 
 html = replace(html, '<label>Local<input name="location" maxlength="100" required placeholder="Praia, rio ou cidade" /></label>', `<label>Local<input name="location" list="coastalSpotsDatalist" maxlength="100" required placeholder="Praia, rio ou cidade (busque a praia)" /></label>${coastalDatalistHtml}`);
+
+// Aba Torneios Privados entre Seguidores (Zero Chat / Link de WhatsApp Integrado)
+const defaultTournaments = [
+  {
+    id: 'tourn-robalo-1',
+    name: '1º Torneio Costeiro de Robalo · Amigos da Praia',
+    coverPhotoUrl: './assets/valoes-praia.jpg',
+    whatsappLink: 'https://chat.whatsapp.com/GpoRobaleirosMareCerta',
+    scoringType: 'length',
+    targetSpecies: 'Robalo Flecha/Peva',
+    startDate: '2026-11-01T00:00:00Z',
+    endDate: '2026-11-30T23:59:59Z',
+    participantsCount: 24,
+    catchesCount: 14,
+    status: 'active',
+    creatorName: 'Carlos Robaleiro'
+  },
+  {
+    id: 'tourn-pampo-2',
+    name: 'Bolão Surfcasting · Pampo de Ouro 2026',
+    coverPhotoUrl: './assets/chumbada-oficial-banner.png',
+    whatsappLink: 'https://chat.whatsapp.com/GpoSurfcastingPampo',
+    scoringType: 'weight',
+    targetSpecies: 'Pampo',
+    startDate: '2026-11-10T00:00:00Z',
+    endDate: '2026-11-20T23:59:59Z',
+    participantsCount: 19,
+    catchesCount: 8,
+    status: 'active',
+    creatorName: 'Marcelo Surfcasting'
+  }
+];
+
+const tournamentsInitialHtml = renderTournamentsMainView({
+  activeTournaments: defaultTournaments,
+  selectedTournament: null,
+  leaderboard: [],
+  activeFilter: 'active'
+});
+
+const tournamentsPanelHtml = `\n\n      <!-- Aba Torneios Privados entre Seguidores (Zero Chat / Link de WhatsApp Integrado) -->
+      <main id="tournamentsPanel" role="tabpanel" aria-labelledby="tournamentsTab" hidden>
+        <div id="tournamentsContainer">
+          ${tournamentsInitialHtml}
+        </div>
+      </main>`;
+
+html = replace(html, '</section>\n      </main>\n\n      <dialog id="accountDialog"', `</section>\n      </main>${tournamentsPanelHtml}\n\n      <dialog id="accountDialog"`);
 
 // Upgrade #accountProfile inside #accountDialog into a Complete Fisherman Profile
 const richAccountProfileHtml = `<div id="accountProfile" class="rich-account-profile" hidden>
@@ -2120,7 +2169,7 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
         </div>
       </dialog>`;
 
-html = replace(html, '</dialog>', `</dialog>${shareAndPaywallDialogsHtml}`);
+html = replace(html, '</dialog>', `</dialog>${shareAndPaywallDialogsHtml}\n${renderCreateTournamentModal()}\n${renderSubmitCatchModal()}`);
 
 html = replace(html, 'src="./app.js"', 'src="./app-b.js"');
 html = replace(html, 'src="./ranking.js"', 'src="./ranking-b.js"');
@@ -2128,7 +2177,7 @@ html = replace(html, 'id="marineTitle">Condições médias do dia.', 'id="marine
 html = replace(html, '<p id="marineEmpty"', '<div id="marineWindowTabs" class="marine-window-tabs" role="tablist" aria-label="Condições marítimas por janela"></div>\n          <p id="marineEmpty"');
 html = replace(html, 'Calculando médias de vento e mar…', 'Calculando as condições de cada janela…');
 html = replace(html, '<div id="marineContent" hidden>', '<div id="marineContent" role="tabpanel" hidden>');
-html = html.replace(/<details class="marine-score-details">[\s\S]*?<\/details>/, '<details class="marine-score-details"><summary>Como a nota é calculada?</summary><p>A nota de cada janela é a média das notas dos horários previstos dentro daquele intervalo de três horas. Cada horário combina ondas (até 50 pontos), vento (até 35) e rajadas (até 15).</p><p>Usamos as amostras horárias dentro do intervalo, incluindo o dia anterior quando necessário. A nota exige todos os horários completos; campos com lacunas ficam indisponíveis. Ondas ≥ 2 m, vento &gt; 28 km/h, rajadas ≥ 40 km/h ou trovoadas em qualquer horário da janela destacam atenção.</p><p>Período, direção, pressão e temperatura dão contexto e não somam pontos. O índice é experimental; não mede chance de captura nem segurança.</p><p id="marineScoreBreakdown"></p></details>');
+html = html.replace(/<details class="marine-score-details">[\s\S]*?<\/details>/, '<details class="marine-score-details"><summary>Como a nota é calculada?</summary><p>A nota de cada janela é a média das notas dos horários previstos dentro daquele intervalo de quatro horas. Cada horário combina ondas (até 50 pontos), vento (até 35) e rajadas (até 15).</p><p>Usamos as amostras horárias dentro do intervalo, incluindo o dia anterior quando necessário. A nota exige todos os horários completos; campos com lacunas ficam indisponíveis. Ondas ≥ 2 m, vento &gt; 28 km/h, rajadas ≥ 40 km/h ou trovoadas em qualquer horário da janela destacam atenção.</p><p>Período, direção, pressão e temperatura dão contexto e não somam pontos. O índice é experimental; não mede chance de captura nem segurança.</p><p id="marineScoreBreakdown"></p></details>');
 
 // Painel Admin: removido da página pública e movido para dist/admin.html (página isolada com login)
 const adminBlockMatch = html.match(/\s*<!-- Painel Administrativo[\s\S]*?<\/dialog>/);
