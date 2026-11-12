@@ -9038,3 +9038,1708 @@ a.profile-social-pill:hover {
 
 
 
+
+
+/* ============================================================
+   DIÁRIO SECRETO DE CAPTURAS PRO (OFFLINE-FIRST)
+   Design náutico premium, selo 100% privado e telemetria congelada
+   ============================================================ */
+.secret-diary-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 12px 90px;
+  box-sizing: border-box;
+}
+
+.diary-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 24px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.diary-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.diary-main-icon {
+  font-size: 1.5rem;
+}
+.diary-main-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.diary-pro-chip {
+  background: linear-gradient(135deg, #f7c96d 0%, #e5a93c 100%);
+  color: #04131d;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(247, 201, 109, 0.4);
+}
+.diary-main-sub {
+  margin: 4px 0 0 0;
+  font-size: 0.86rem;
+  color: #a0c4d2;
+}
+
+.diary-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.diary-filter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diary-filter-label {
+  font-size: 0.82rem;
+  color: #a0c4d2;
+  font-weight: 600;
+}
+.diary-species-select {
+  background: #081d2a;
+  color: #fff;
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  outline: none;
+  cursor: pointer;
+}
+.btn-primary-diary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4de1c1 0%, #20b896 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(77, 225, 193, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary-diary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(77, 225, 193, 0.5);
+}
+
+/* WIDGET PADRÃO DE PESCA (RETENÇÃO PRO) */
+.diary-pattern-widget {
+  background: radial-gradient(ellipse at 80% 20%, rgba(32, 114, 130, 0.45), transparent 60%),
+              linear-gradient(180deg, #0b2b3b 0%, #061924 100%);
+  border: 1px solid rgba(247, 201, 109, 0.35);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+}
+.pattern-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pattern-badge-pro {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.pattern-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+}
+.pattern-subtitle {
+  font-size: 0.8rem;
+  color: #90b8c8;
+}
+.badge-accent {
+  background: rgba(247, 201, 109, 0.12);
+  border: 1px solid rgba(247, 201, 109, 0.35);
+  color: var(--gold);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.pattern-insight-box {
+  display: flex;
+  gap: 12px;
+  background: rgba(4, 19, 29, 0.65);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.insight-lamp-icon {
+  font-size: 1.3rem;
+}
+.insight-headline {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.insight-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #e4f4f7;
+}
+
+.pattern-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.pattern-metric-card {
+  background: rgba(11, 41, 55, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.metric-icon-wrap {
+  font-size: 1.4rem;
+}
+.metric-data {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.metric-label {
+  font-size: 0.72rem;
+  color: #8bb3c4;
+  text-transform: uppercase;
+}
+.metric-highlight {
+  font-size: 0.92rem;
+  color: #fff;
+  margin: 2px 0 6px;
+}
+.metric-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4de1c1, #f7c96d);
+  border-radius: 999px;
+}
+.metric-stat {
+  font-size: 0.75rem;
+  color: #79a8bc;
+}
+.pattern-footer-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #79a8bc;
+}
+
+/* CARDS DO DIÁRIO SECRETO */
+.diary-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.diary-secret-card {
+  position: relative;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.diary-secret-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(77, 225, 193, 0.6);
+}
+
+.diary-card-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #10382e 0%, #0b221a 100%);
+  border-bottom: 1px solid rgba(77, 225, 193, 0.4);
+  color: var(--aqua-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+}
+.ribbon-lock-icon {
+  font-size: 0.85rem;
+}
+
+.diary-card-header {
+  padding: 14px 16px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.diary-species-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+}
+.diary-date-label {
+  font-size: 0.76rem;
+  color: #8cb5c6;
+}
+.diary-metrics-wrap {
+  display: flex;
+  gap: 6px;
+}
+.metric-pill {
+  background: rgba(4, 19, 29, 0.7);
+  border: 1px solid var(--line-bright);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: #fff;
+}
+.weight-pill b {
+  color: var(--gold);
+}
+.length-pill b {
+  color: var(--aqua);
+}
+
+.diary-photo-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #061924;
+  overflow: hidden;
+}
+.diary-trophy-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.diary-secret-card:hover .diary-trophy-img {
+  transform: scale(1.03);
+}
+.diary-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #79a8bc;
+  gap: 6px;
+}
+.placeholder-icon {
+  font-size: 2.2rem;
+}
+.diary-spot-privacy-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 19, 29, 0.92) 100%);
+  padding: 18px 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #c0e0ec;
+}
+
+.diary-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.diary-stamp-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.diary-stamp-header .stamp-magic-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--aqua);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.diary-stamp-header .stamp-magic-sub {
+  font-size: 0.7rem;
+  color: #7aa5b7;
+}
+
+/* GRADE DE TELEMETRIA */
+.diary-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.diary-stamp-badge {
+  background: rgba(4, 19, 29, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diary-stamp-badge .stamp-icon {
+  font-size: 1.1rem;
+}
+.diary-stamp-badge .stamp-data {
+  display: flex;
+  flex-direction: column;
+}
+.diary-stamp-badge .stamp-title {
+  font-size: 0.65rem;
+  color: #7fa8ba;
+  text-transform: uppercase;
+}
+.diary-stamp-badge .stamp-val {
+  font-size: 0.8rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.diary-stamp-badge.stamp-bait {
+  grid-column: span 2;
+}
+
+.diary-secret-notes {
+  background: rgba(4, 19, 29, 0.5);
+  border-left: 3px solid var(--aqua);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: #d0e8f2;
+}
+.diary-secret-notes .notes-text {
+  margin: 0;
+}
+.diary-tactical-tip {
+  display: flex;
+  gap: 6px;
+  background: rgba(247, 201, 109, 0.08);
+  border: 1px dashed rgba(247, 201, 109, 0.3);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  color: #ffe8b2;
+}
+
+.diary-card-footer {
+  padding: 10px 16px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.74rem;
+}
+.diary-sync-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.diary-sync-badge.status-synced {
+  color: var(--aqua);
+}
+.diary-sync-badge.status-pending {
+  color: var(--gold);
+}
+.diary-card-actions {
+  display: flex;
+  gap: 8px;
+}
+.diary-btn-action {
+  background: #081e2b;
+  border: 1px solid var(--line-bright);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.diary-btn-action:hover {
+  background: #0f354a;
+}
+.btn-delete-catch:hover {
+  border-color: #f76d6d;
+}
+
+/* FAB FLUTUANTE */
+.diary-floating-action-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99;
+}
+.diary-floating-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #4de1c1 0%, #159577 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(77, 225, 193, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.diary-floating-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(77, 225, 193, 0.6);
+}
+.fab-offline-badge {
+  background: rgba(4, 19, 29, 0.35);
+  color: #04131d;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ESTADO VAZIO */
+.diary-empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--surface-glass);
+  border: 1px dashed var(--line-bright);
+  border-radius: 20px;
+  max-width: 640px;
+  margin: 20px auto;
+}
+.empty-icon-halo {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+.empty-title {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+  color: #fff;
+}
+.empty-desc {
+  font-size: 0.9rem;
+  color: #90b8c8;
+  line-height: 1.5;
+  margin: 0 auto 20px;
+}
+.empty-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  max-width: 440px;
+  margin: 0 auto 24px;
+}
+.empty-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: #d0e8f2;
+  background: rgba(4, 19, 29, 0.5);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.empty-cta-btn {
+  margin: 0 auto;
+}
+
+/* MODAL DE CADASTRO, DIÁRIO E TORNEIOS */
+.diary-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(4, 19, 29, 0.82);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.diary-modal-backdrop.is-open,
+.diary-modal-backdrop:not([hidden]):not(.is-closed) {
+  display: flex !important;
+}
+
+.diary-modal-backdrop[hidden],
+.diary-modal-backdrop.is-closed {
+  display: none !important;
+}
+.diary-modal-window {
+  background: #08212e;
+  border: 1px solid var(--line-bright);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+}
+.diary-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-lock-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+.modal-main-title {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+  color: #fff;
+}
+.diary-modal-close {
+  background: transparent;
+  border: none;
+  color: #8cb5c6;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.diary-modal-form {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.modal-telemetry-preview {
+  background: rgba(4, 19, 29, 0.7);
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.telemetry-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--aqua);
+  text-transform: uppercase;
+}
+.telemetry-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.telemetry-preview-chips .chip {
+  background: #0b2f42;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.76rem;
+  color: #e4f4f7;
+}
+.telemetry-note {
+  font-size: 0.7rem;
+  color: #79a8bc;
+}
+
+.diary-photo-upload-zone {
+  border: 2px dashed var(--line-bright);
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(4, 19, 29, 0.4);
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.2s ease;
+}
+.diary-photo-upload-zone:hover {
+  border-color: var(--aqua);
+}
+.diary-hidden-file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-prompt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.upload-camera-icon {
+  font-size: 2.2rem;
+}
+.upload-prompt-text {
+  font-size: 0.95rem;
+  color: #fff;
+}
+.upload-prompt-sub {
+  font-size: 0.75rem;
+  color: var(--aqua);
+}
+.upload-preview-wrap {
+  position: relative;
+  max-height: 220px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.upload-preview-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+.btn-remove-photo {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #fff;
+  color: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.diary-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-group.flex-1 { flex: 1; }
+.form-group.flex-2 { flex: 2; }
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b0d4e3;
+}
+.diary-input, .diary-textarea {
+  background: #04141f;
+  border: 1px solid var(--line-bright);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 0.88rem;
+  outline: none;
+}
+.diary-input:focus, .diary-textarea:focus {
+  border-color: var(--aqua);
+}
+.field-hint {
+  font-size: 0.72rem;
+  color: var(--aqua-soft);
+}
+
+.diary-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.privacy-guarantee {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: #79a8bc;
+}
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+.btn-diary-cancel {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: #8cb5c6;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.btn-diary-submit {
+  background: linear-gradient(135deg, #4de1c1 0%, #179e7f 100%);
+  border: none;
+  color: #04131d;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(77, 225, 193, 0.4);
+}
+
+
+/* ============================================================
+   TORNEIOS PRIVADOS ENTRE AMIGOS (WHATSAPP COMMUNITY)
+   Pódio visual Top 3, tabela de auditoria e botão de WhatsApp
+   ============================================================ */
+.tournaments-main-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 12px 90px;
+  box-sizing: border-box;
+}
+
+.tournaments-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 16px;
+  padding: 18px 24px;
+  box-shadow: var(--shadow);
+}
+.title-with-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-cup-icon {
+  font-size: 1.6rem;
+}
+.tournaments-main-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+}
+.tournaments-main-sub {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #9ec3d2;
+}
+
+/* CARDS DE TORNEIO NO FEED */
+.tournaments-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.tournament-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line-bright);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.tournament-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+/* ARENA ESPORTIVA: TOPBAR COM CONTAGEM REGRESSIVA */
+.tournament-arena-topbar {
+  background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+  color: #030a10;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 5px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.arena-countdown {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.arena-status-pill {
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(3, 10, 16, 0.75);
+  color: #fff;
+  letter-spacing: 0.06em;
+}
+.arena-status-pill.status-active {
+  background: rgba(225, 29, 72, 0.9);
+  color: #fff;
+}
+.arena-status-pill.status-upcoming {
+  background: rgba(3, 10, 16, 0.85);
+  color: #fde68a;
+}
+.arena-status-pill.status-finished {
+  background: rgba(100, 116, 139, 0.85);
+  color: #fff;
+}
+
+.tournament-card-cover {
+  position: relative;
+  width: 100%;
+  height: 155px;
+  background: #061924;
+  overflow: hidden;
+}
+.arena-cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, transparent 40%, rgba(4, 19, 29, 0.9) 100%);
+  pointer-events: none;
+}
+.tournament-arena-location-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  background: rgba(4, 19, 29, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.tournament-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tournament-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--gold);
+  background: radial-gradient(circle, rgba(247, 201, 109, 0.15), transparent 70%);
+}
+.tournament-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.tournament-status-badge.status-active {
+  background: rgba(230, 57, 70, 0.9);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(230, 57, 70, 0.6);
+}
+.tournament-status-badge.status-upcoming {
+  background: rgba(247, 201, 109, 0.9);
+  color: #04131d;
+}
+.tournament-status-badge.status-finished {
+  background: rgba(100, 116, 139, 0.9);
+  color: #fff;
+}
+
+.tournament-card-content {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.tournament-title {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.25;
+}
+.arena-header-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: #79a8bc;
+}
+.tournament-creator {
+  font-size: 0.74rem;
+  color: #79a8bc;
+}
+.tournament-creator b {
+  color: #d0e8f2;
+}
+.arena-dates-text {
+  color: #94a3b8;
+  font-size: 0.72rem;
+}
+
+/* SPOTLIGHT DO LÍDER ATUAL */
+.tournament-arena-leader-spotlight {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: inset 0 0 16px rgba(245, 158, 11, 0.05);
+}
+.tournament-arena-leader-spotlight.is-open {
+  background: rgba(14, 165, 233, 0.06);
+  border-color: rgba(14, 165, 233, 0.3);
+}
+.leader-spotlight-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.leader-medal {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.leader-info {
+  display: flex;
+  flex-direction: column;
+}
+.leader-badge-title {
+  font-size: 0.65rem;
+  color: #fbbf24;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.tournament-arena-leader-spotlight.is-open .leader-badge-title {
+  color: #38bdf8;
+}
+.leader-fisher-name {
+  font-size: 0.85rem;
+  color: #ffffff;
+  font-weight: 700;
+}
+.tournament-arena-leader-spotlight.is-open .leader-fisher-name {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+.leader-spotlight-right {
+  text-align: right;
+}
+.leader-score-val {
+  font-size: 1.1rem;
+  color: #fbbf24;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.leader-action-hint {
+  font-size: 0.72rem;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+/* GRID DE SPECS ARENA */
+.tournament-arena-specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.spec-cell {
+  background: rgba(4, 19, 29, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spec-lbl {
+  font-size: 0.65rem;
+  color: #79a8bc;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.spec-val {
+  color: #e2e8f0;
+  font-weight: 700;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spec-val b {
+  color: #38bdf8;
+}
+
+.tournament-card-actions.arena-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.btn-arena-ranking {
+  width: 100%;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #030a10;
+  font-weight: 900;
+  font-size: 0.85rem;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-arena-ranking:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
+}
+.arena-whatsapp-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #34d399;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.arena-whatsapp-link:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+.tournament-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+}
+.tournament-scoring-pill {
+  background: rgba(77, 225, 193, 0.12);
+  color: var(--aqua);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.tournament-dates {
+  color: #8bb5c7;
+}
+
+.tournament-stats-bar {
+  display: flex;
+  gap: 16px;
+  padding: 8px 12px;
+  background: rgba(4, 19, 29, 0.55);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #d0e8f2;
+}
+
+.tournament-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.btn-whatsapp-tournament {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 9px 14px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex: 1;
+  justify-content: center;
+}
+.btn-whatsapp-tournament:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45);
+}
+.btn-view-tournament {
+  background: #081f2c;
+  border: 1px solid var(--line-bright);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 9px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex: 1;
+}
+.btn-view-tournament:hover {
+  background: #0e3348;
+}
+
+/* PÓDIO VISUAL TOP 3 */
+.tournament-podium-container {
+  background: radial-gradient(ellipse at 50% 10%, rgba(32, 114, 130, 0.45), transparent 70%),
+              linear-gradient(180deg, #092330 0%, #04141e 100%);
+  border: 1px solid var(--line-bright);
+  border-radius: 20px;
+  padding: 24px 16px 0;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.podium-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.podium-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  max-width: 220px;
+}
+.podium-pillar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  font-weight: 900;
+}
+.pillar-1 {
+  height: 140px;
+  background: linear-gradient(180deg, #f7c96d 0%, #aa7e22 100%);
+  color: #04131d;
+  box-shadow: 0 0 30px rgba(247, 201, 109, 0.4);
+}
+.pillar-2 {
+  height: 105px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+  color: #04131d;
+}
+.pillar-3 {
+  height: 75px;
+  background: linear-gradient(180deg, #d97706 0%, #78350f 100%);
+  color: #fff;
+}
+.pillar-crown {
+  font-size: 1.4rem;
+  margin-bottom: 2px;
+}
+.pillar-number {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.podium-fisher-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 12px;
+  width: 100%;
+}
+.podium-trophy-thumb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  overflow: hidden;
+  background: #08222f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.pos-2 .podium-trophy-thumb {
+  border-color: #cbd5e1;
+}
+.pos-3 .podium-trophy-thumb {
+  border-color: #d97706;
+}
+.podium-fish-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.podium-medal-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 1.1rem;
+}
+.podium-fisher-info {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.podium-fisher-name {
+  font-size: 0.86rem;
+  color: #fff;
+}
+.podium-species-label {
+  font-size: 0.72rem;
+  color: #8cb6c8;
+}
+.podium-score-pill {
+  background: rgba(4, 19, 29, 0.8);
+  border: 1px solid var(--line-bright);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--gold);
+  margin-top: 3px;
+}
+
+.podium-slot-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+  color: #64748b;
+}
+.empty-medal {
+  font-size: 1.6rem;
+}
+.empty-label {
+  font-size: 0.7rem;
+}
+
+/* TABELA DE CLASSIFICAÇÃO */
+.tournament-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--surface-glass);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.tournament-leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.tournament-leaderboard-table th, 
+.tournament-leaderboard-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.tournament-leaderboard-table th {
+  background: rgba(4, 19, 29, 0.7);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #8cb6c8;
+  letter-spacing: 0.05em;
+}
+.col-pos {
+  width: 50px;
+  text-align: center;
+}
+.pos-badge {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.top-three-row.pos-1 {
+  background: rgba(247, 201, 109, 0.06);
+}
+.table-trophy-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--line-bright);
+}
+.trophy-preview-link {
+  position: relative;
+  display: inline-block;
+}
+.audit-check-icon {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: #25d366;
+  color: #04131d;
+  font-size: 0.65rem;
+  font-weight: 900;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.score-highlight {
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+/* HERO DETALHADO DO TORNEIO */
+.tournament-details-hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #061924;
+  border: 1px solid var(--line-bright);
+  padding: 32px 24px;
+}
+.hero-cover-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.35;
+}
+.hero-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(6, 25, 36, 0.65) 0%, rgba(4, 19, 29, 0.95) 100%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hero-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-back-nav {
+  background: rgba(4, 19, 29, 0.6);
+  border: 1px solid var(--line);
+  color: #9ec3d2;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.hero-scoring-badge {
+  background: rgba(77, 225, 193, 0.15);
+  border: 1px solid rgba(77, 225, 193, 0.4);
+  color: var(--aqua);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.hero-tournament-title {
+  margin: 4px 0 0;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+}
+.hero-period-label {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #b0d4e4;
+}
+
+/* GUARDRAIL JURÍDICO BANNER */
+.hero-legal-callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(37, 211, 102, 0.08);
+  border: 1px solid rgba(37, 211, 102, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 6px 0;
+}
+.callout-shield-icon {
+  font-size: 1.5rem;
+}
+.callout-headline {
+  font-size: 0.84rem;
+  color: #25d366;
+}
+.callout-desc {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #d0f0e0;
+}
+
+.hero-actions-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.btn-whatsapp-large {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4);
+}
+.btn-submit-trophy-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4de1c1 0%, #159577 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(77, 225, 193, 0.4);
+}
+
+.modal-legal-warning {
+  display: flex;
+  gap: 10px;
+  background: rgba(4, 19, 29, 0.7);
+  border-left: 3px solid var(--aqua);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: #c8e6f2;
+}
+.audit-rules-list {
+  margin: 6px 0 0 18px;
+  padding: 0;
+  font-size: 0.76rem;
+  color: #e4f4f8;
+}
+
+/* FILTRO DE LOCALIZAÇÃO DOS TORNEIOS */
+.tournaments-location-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(8, 33, 46, 0.7);
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+.location-bar-icon {
+  font-size: 1.1rem;
+}
+.location-bar-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #79a8bc;
+  white-space: nowrap;
+}
+.location-chips-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.location-chip {
+  background: #061822;
+  border: 1px solid rgba(77, 225, 193, 0.2);
+  color: #c8e6f2;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.location-chip:hover {
+  background: #0d2b3c;
+  border-color: var(--aqua);
+  color: #fff;
+}
+.location-chip.is-active {
+  background: linear-gradient(135deg, #1b6d7a 0%, #114b55 100%);
+  border-color: var(--aqua);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(77, 225, 193, 0.3);
+}
+
+.tournament-location-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #4de1c1;
+  background: rgba(77, 225, 193, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(77, 225, 193, 0.25);
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* BANNER EXCLUSIVO PRO NOS TORNEIOS */
+.tournaments-pro-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(230, 161, 37, 0.18) 0%, rgba(13, 44, 60, 0.85) 100%);
+  border: 1px solid rgba(230, 161, 37, 0.45);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.pro-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pro-banner-crown {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 8px rgba(230, 161, 37, 0.5));
+}
+.pro-banner-left strong {
+  display: block;
+  font-size: 0.98rem;
+  color: #ffd700;
+  margin-bottom: 4px;
+}
+.pro-banner-left p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #d8edf5;
+}
+.btn-pro-unlock-tourn {
+  background: linear-gradient(135deg, #ffd700 0%, #e6a125 100%);
+  color: #04131d;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(230, 161, 37, 0.4);
+  transition: transform 0.2s ease;
+}
+.btn-pro-unlock-tourn:hover {
+  transform: translateY(-2px);
+}
+
+/* ESTILOS DE ELEMENTOS BLOQUEADOS PARA NÃO-PRO */
+.is-pro-locked {
+  cursor: pointer !important;
+  opacity: 0.95;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.is-pro-locked:hover {
+  opacity: 1;
+  transform: scale(1.02);
+}
+.btn-whatsapp-tournament.is-pro-locked {
+  background: linear-gradient(135deg, #3a5563 0%, #223744 100%) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  color: #ffd700 !important;
+}
+.tournament-dates.is-pro-locked {
+  color: #ffd700 !important;
+  font-weight: 700;
+}

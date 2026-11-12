@@ -37,13 +37,14 @@ export function renderTournamentCard(tournament = {}, options = {}) {
     participantsCount = 0,
     catchesCount = 0,
     status = 'active', // 'upcoming' | 'active' | 'finished'
-    creatorName = 'Organizador'
+    creatorName = 'Organizador',
+    leaderboard = []
   } = tournament;
 
   const statusMap = {
-    active: { label: '🔴 AO VIVO', class: 'status-active' },
-    upcoming: { label: '⏳ EM BREVE', class: 'status-upcoming' },
-    finished: { label: '🏁 ENCERRADO', class: 'status-finished' }
+    active: { label: 'AO VIVO', class: 'status-active' },
+    upcoming: { label: 'EM BREVE', class: 'status-upcoming' },
+    finished: { label: 'ENCERRADO', class: 'status-finished' }
   };
 
   const statusBadge = statusMap[status] || statusMap.active;
@@ -58,9 +59,39 @@ export function renderTournamentCard(tournament = {}, options = {}) {
   const scoringLabel = scoringLabels[scoringType] || scoringLabels.weight;
   const periodText = formatTournamentDates(startDate, endDate);
 
+  // Cálculo da contagem regressiva para Arena Esportiva
+  let countdownText = 'Ao Vivo';
+  try {
+    const diffMs = new Date(endDate).getTime() - Date.now();
+    if (diffMs > 0) {
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      countdownText = days === 1 ? 'Último Dia!' : `Faltam ${days} Dias`;
+    } else {
+      countdownText = 'Encerrado';
+    }
+  } catch {
+    countdownText = 'Ao Vivo';
+  }
+
+  // Identificação do Líder Atual da Disputa
+  const leader = (Array.isArray(leaderboard) && leaderboard.length > 0)
+    ? leaderboard[0]
+    : (tournament.leader || null);
+
+  const leaderScoreText = leader
+    ? (leader.scoreFormatted || formatTournamentScore(leader.score, scoringType))
+    : '';
+
   return `
-    <article class="tournament-card ${statusBadge.class}" data-tournament-id="${escapeHtml(id)}">
-      <div class="tournament-card-cover">
+    <article class="tournament-card tournament-card-arena ${statusBadge.class}" data-tournament-id="${escapeHtml(id)}">
+      <!-- 1. Barra Superior Arena: Contagem Regressiva e Status -->
+      <div class="tournament-arena-topbar">
+        <span class="arena-countdown">⚡ ${escapeHtml(countdownText)}</span>
+        <span class="arena-status-pill ${statusBadge.class}">${statusBadge.label}</span>
+      </div>
+
+      <!-- 2. Capa do Torneio com Localização Fixada -->
+      <div class="tournament-card-cover arena-cover">
         ${coverPhotoUrl ? `
           <img src="${escapeHtml(coverPhotoUrl)}" alt="${escapeHtml(name)}" class="tournament-cover-img" loading="lazy" />
         ` : `
@@ -68,69 +99,101 @@ export function renderTournamentCard(tournament = {}, options = {}) {
             <span class="fallback-icon">🏆</span>
           </div>
         `}
-        <span class="tournament-status-badge ${statusBadge.class}">${statusBadge.label}</span>
+        <div class="arena-cover-overlay"></div>
+        <span class="tournament-arena-location-tag">📍 ${escapeHtml(location || 'Litoral Geral')}</span>
       </div>
 
-      <div class="tournament-card-content">
+      <!-- 3. Conteúdo Principal do Card -->
+      <div class="tournament-card-content arena-content">
         <header class="tournament-card-header">
-          <div class="tournament-meta-row">
-            <span class="tournament-location-pill">📍 ${escapeHtml(location || 'Litoral Geral')}</span>
-            <span class="tournament-scoring-pill">${escapeHtml(scoringLabel)}</span>
+          <h3 class="tournament-title arena-title">${escapeHtml(name)}</h3>
+          <div class="arena-header-sub">
+            <small class="tournament-creator">Organizado por: <b>${escapeHtml(creatorName)}</b></small>
             ${isPro ? `
-              <span class="tournament-dates">📅 ${escapeHtml(periodText)}</span>
+              <span class="tournament-dates arena-dates-text">📅 ${escapeHtml(periodText)}</span>
             ` : `
               <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
             `}
           </div>
-          <h3 class="tournament-title">${escapeHtml(name)}</h3>
-          <small class="tournament-creator">Organizado por: <b>${escapeHtml(creatorName)}</b></small>
         </header>
 
-        <div class="tournament-stats-bar">
-          <div class="stat-item">
-            <span class="stat-icon">👥</span>
-            <span class="stat-val"><b>${Number(participantsCount)}</b> pescadores</span>
+        <!-- 4. Spotlight do Líder Atual (Gamificação & Competição) -->
+        ${leader ? `
+          <div class="tournament-arena-leader-spotlight">
+            <div class="leader-spotlight-left">
+              <span class="leader-medal">🥇</span>
+              <div class="leader-info">
+                <span class="leader-badge-title">1º Lugar Atual</span>
+                <strong class="leader-fisher-name">${escapeHtml(leader.fisherName || 'Líder')}</strong>
+              </div>
+            </div>
+            <div class="leader-spotlight-right">
+              <span class="leader-score-val">${escapeHtml(leaderScoreText)}</span>
+            </div>
           </div>
-          <div class="stat-item">
-            <span class="stat-icon">🎣</span>
-            <span class="stat-val"><b>${Number(catchesCount)}</b> troféus</span>
+        ` : `
+          <div class="tournament-arena-leader-spotlight is-open">
+            <div class="leader-spotlight-left">
+              <span class="leader-medal">🥇</span>
+              <div class="leader-info">
+                <span class="leader-badge-title">1º Lugar em Aberto</span>
+                <strong class="leader-fisher-name">Envie seu peixe e assuma a ponta!</strong>
+              </div>
+            </div>
+            <div class="leader-spotlight-right">
+              <span class="leader-action-hint">Disputa Aberta</span>
+            </div>
+          </div>
+        `}
+
+        <!-- 5. Grid de Regras e Participantes -->
+        <div class="tournament-arena-specs-grid">
+          <div class="spec-cell" title="${escapeHtml(scoringLabel)}">
+            <span class="spec-lbl">Regra:</span>
+            <strong class="spec-val">${escapeHtml(scoringLabel)}</strong>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-lbl">Inscritos:</span>
+            <strong class="spec-val"><b>${Number(participantsCount)}</b> pescadores</strong>
           </div>
         </div>
 
-        <footer class="tournament-card-actions">
+        <!-- 6. Ações Ergonômicas do Card -->
+        <footer class="tournament-card-actions arena-actions">
+          ${isPro ? `
+            <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+              <span>🏆 Ver Tabela & Disputa</span>
+            </button>
+          ` : `
+            <button type="button" class="btn-view-tournament btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+              <span>🔒 Ver Tabela & Disputa (PRO)</span>
+            </button>
+          `}
+
           ${whatsappLink ? (
             isPro ? `
               <a 
                 href="${escapeHtml(whatsappLink)}" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                class="btn-whatsapp-tournament" 
+                class="btn-whatsapp-tournament arena-whatsapp-link" 
                 title="Entrar no Grupo do WhatsApp oficial da turma"
               >
                 <span class="wa-icon">💬</span>
-                <span>Grupo do WhatsApp</span>
+                <span>Entrar no Grupo do WhatsApp</span>
               </a>
             ` : `
               <button 
                 type="button" 
-                class="btn-whatsapp-tournament is-pro-locked" 
+                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked" 
                 data-pro-action="torneios"
                 title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
               >
                 <span class="wa-icon">🔒</span>
-                <span>Grupo WhatsApp (PRO)</span>
+                <span>Entrar no Grupo do WhatsApp (PRO)</span>
               </button>
             `
           ) : ''}
-          ${isPro ? `
-            <button type="button" class="btn-view-tournament" data-action="view-tournament" data-id="${escapeHtml(id)}">
-              <span>Ver Ranking & Troféus</span>
-            </button>
-          ` : `
-            <button type="button" class="btn-view-tournament is-pro-locked" data-pro-action="torneio_ranking">
-              <span>🔒 Ver Ranking & Troféus (PRO)</span>
-            </button>
-          `}
         </footer>
       </div>
     </article>
