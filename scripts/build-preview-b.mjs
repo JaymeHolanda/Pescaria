@@ -1299,9 +1299,9 @@ const tournamentsInitialHtml = renderTournamentsMainView({
   selectedTournament: null,
   leaderboard: [],
   activeFilter: 'active',
-  isPro: true,
+  isPro: false,
   selectedLocation: 'all',
-  availableLocations: ['Cabedelo · PB', 'João Pessoa · PB', 'Santos · SP', 'Ubatuba · SP', 'Recife · PE', 'Rio de Janeiro · RJ', 'Salvador · BA']
+  availableLocations: ['Cabedelo · PB', 'João Pessoa · PB']
 });
 
 const tournamentsPanelHtml = `\n\n      <!-- Aba Torneios Privados entre Seguidores (Zero Chat / Link de WhatsApp Integrado) -->
@@ -3596,7 +3596,8 @@ const initTournamentsController = () => {
   // Verificação estrita de assinatura PRO para a conta atualmente conectada
   const checkProStatus = () => {
     const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
-    return curUser ? isUserPro(curUser.uid, curUser.email) : isUserPro();
+    if (!curUser) return false;
+    return isUserPro(curUser.uid, curUser.email);
   };
 
   const renderCurrentView = () => {
@@ -3842,7 +3843,7 @@ const initTournamentsController = () => {
     const submitTrophyBtn = $('btnOpenSubmitCatchModal');
     if (submitTrophyBtn) {
       submitTrophyBtn.addEventListener('click', () => {
-        if (!isUserPro()) {
+        if (!checkProStatus()) {
           openProPaywallModal('torneios');
           return;
         }
@@ -3859,7 +3860,7 @@ const initTournamentsController = () => {
     const createBtns = document.querySelectorAll('#btnOpenCreateTournament, #btnHeaderOpenCreateModal, #btnEmptyCreateTourn');
     createBtns.forEach(b => {
       b.addEventListener('click', () => {
-        if (!isUserPro()) {
+        if (!checkProStatus()) {
           openProPaywallModal('criar_torneio');
           return;
         }
@@ -3878,7 +3879,7 @@ const initTournamentsController = () => {
   if (formCreate) {
     formCreate.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!isUserPro()) {
+      if (!checkProStatus()) {
         openProPaywallModal('criar_torneio');
         return;
       }
@@ -4008,6 +4009,11 @@ const initTournamentsController = () => {
   // Ouvinte de mudança de conta/status PRO (ex: usuário fez login PRO)
   if (typeof auth !== 'undefined' && auth.onAuthStateChanged) {
     auth.onAuthStateChanged(() => {
+      renderCurrentView();
+    });
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('mare-certa:pro-changed', () => {
       renderCurrentView();
     });
   }

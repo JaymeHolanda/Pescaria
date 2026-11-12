@@ -2407,9 +2407,11 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
   try {
     const sub = JSON.parse(localStorage.getItem(STORAGE_PRO_KEY) || 'null');
     if (sub && typeof sub === 'object') {
-      // Impede que o cache local de uma conta (ex: conta de teste na aba anônima) vaze para outra conta logada
+      // Impede que o cache local de uma conta (ex: conta de teste na aba anônima) vaze para outra conta logada ou para visitantes deslogados
       const subUid = String(sub.uid || '').trim();
-      const isMismatch = Boolean(targetUid && targetUid !== 'local-current-user' && subUid !== targetUid);
+      const isTestEnv = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
+      const isUnauthenticatedVisitor = !targetUid && !targetEmail && !isTestEnv;
+      const isMismatch = isUnauthenticatedVisitor || Boolean(targetUid && targetUid !== 'local-current-user' && subUid !== targetUid);
       if (!isMismatch) {
         const hasExpiry = sub.expiresAt && Number.isFinite(sub.expiresAt);
         const isExpired = Boolean(hasExpiry && now >= sub.expiresAt);

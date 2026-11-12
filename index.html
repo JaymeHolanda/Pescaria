@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./dist/styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./dist/versao-b.css?v=c36dc51af6db" />
+    <link rel="stylesheet" href="./dist/versao-b.css?v=269c23cda587" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -1183,13 +1183,26 @@
         </div>
 
         <div class="tournaments-header-actions">
-          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary " >
-            <span class="btn-icon">➕</span>
-            <span class="btn-text">Criar Novo Torneio</span>
+          <button type="button" id="btnOpenCreateTournament" class="btn-primary-diary is-pro-locked" data-pro-action="criar_torneio">
+            <span class="btn-icon">🔒</span>
+            <span class="btn-text">Criar Torneio (PRO)</span>
           </button>
         </div>
       </div>
 
+
+    <div class="tournaments-pro-banner" role="banner">
+      <div class="pro-banner-left">
+        <span class="pro-banner-crown">👑</span>
+        <div>
+          <strong>Torneios Privados é um recurso do Clube Maré Certa PRO</strong>
+          <p>Assine para criar disputas com sua turma, entrar no grupo de WhatsApp, ver o pódio com fotos de troféus e auditar o ranking.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-pro-unlock-tourn" data-pro-action="torneios">
+        Desbloquear com o PRO
+      </button>
+    </div>
 
 
     <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
@@ -1201,16 +1214,6 @@
           <button type="button" class="location-chip " data-location="Cabedelo · PB">Cabedelo · PB</button>
 
           <button type="button" class="location-chip " data-location="João Pessoa · PB">João Pessoa · PB</button>
-
-          <button type="button" class="location-chip " data-location="Santos · SP">Santos · SP</button>
-
-          <button type="button" class="location-chip " data-location="Ubatuba · SP">Ubatuba · SP</button>
-
-          <button type="button" class="location-chip " data-location="Recife · PE">Recife · PE</button>
-
-          <button type="button" class="location-chip " data-location="Rio de Janeiro · RJ">Rio de Janeiro · RJ</button>
-
-          <button type="button" class="location-chip " data-location="Salvador · BA">Salvador · BA</button>
 
       </div>
     </div>
@@ -1242,7 +1245,7 @@
           <div class="arena-header-sub">
             <small class="tournament-creator">Organizado por: <b>Carlos Robaleiro</b></small>
 
-              <span class="tournament-dates arena-dates-text">📅 31/10 até 30/11</span>
+              <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
 
           </div>
         </header>
@@ -1283,22 +1286,21 @@
         <!-- 6. Ações Ergonômicas do Card -->
         <footer class="tournament-card-actions arena-actions">
 
-              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="tourn-robalo-1">
-                <span>🏆 Ver Tabela & Disputa</span>
+              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+                <span>🔒 Ver Tabela & Disputa (PRO)</span>
               </button>
 
 
 
-              <a
-                href="https://chat.whatsapp.com/GpoRobaleirosMareCerta"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-whatsapp-tournament arena-whatsapp-link"
-                title="Entrar no Grupo do WhatsApp oficial da turma"
+              <button
+                type="button"
+                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked"
+                data-pro-action="torneios"
+                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
               >
-                <span class="wa-icon">💬</span>
-                <span>Entrar no Grupo do WhatsApp</span>
-              </a>
+                <span class="wa-icon">🔒</span>
+                <span>Entrar no Grupo do WhatsApp (PRO)</span>
+              </button>
 
         </footer>
       </div>
@@ -1327,7 +1329,7 @@
           <div class="arena-header-sub">
             <small class="tournament-creator">Organizado por: <b>Marcelo Surfcasting</b></small>
 
-              <span class="tournament-dates arena-dates-text">📅 09/11 até 20/11</span>
+              <span class="tournament-dates is-pro-locked" data-pro-action="torneios" title="Datas completas exclusivas para membros PRO">🔒 Datas no PRO</span>
 
           </div>
         </header>
@@ -1368,22 +1370,21 @@
         <!-- 6. Ações Ergonômicas do Card -->
         <footer class="tournament-card-actions arena-actions">
 
-              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="tourn-pampo-2">
-                <span>🏆 Ver Tabela & Disputa</span>
+              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+                <span>🔒 Ver Tabela & Disputa (PRO)</span>
               </button>
 
 
 
-              <a
-                href="https://chat.whatsapp.com/GpoSurfcastingPampo"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-whatsapp-tournament arena-whatsapp-link"
-                title="Entrar no Grupo do WhatsApp oficial da turma"
+              <button
+                type="button"
+                class="btn-whatsapp-tournament arena-whatsapp-link is-pro-locked"
+                data-pro-action="torneios"
+                title="Grupo do WhatsApp exclusivo para assinantes Maré Certa PRO"
               >
-                <span class="wa-icon">💬</span>
-                <span>Entrar no Grupo do WhatsApp</span>
-              </a>
+                <span class="wa-icon">🔒</span>
+                <span>Entrar no Grupo do WhatsApp (PRO)</span>
+              </button>
 
         </footer>
       </div>
@@ -2438,6 +2439,6 @@
     </div>
     <script type="module" src="./dist/app-b.js?v=1c5c8bc9b268"></script>
     <script type="module" src="./dist/tabs.js?v=841f470dc49e"></script>
-    <script type="module" src="./dist/ranking-b.js?v=4cf322d93292"></script>
+    <script type="module" src="./dist/ranking-b.js?v=5d6ff298fffe"></script>
   </body>
 </html>

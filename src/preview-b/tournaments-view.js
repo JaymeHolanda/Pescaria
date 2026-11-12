@@ -205,11 +205,11 @@ export function renderTournamentCard(tournament = {}, options = {}) {
             )
           ) : (
             isPro ? `
-              <button type="button" class="btn-view-tournament btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
+              <button type="button" class="btn-arena-ranking" data-action="view-tournament" data-id="${escapeHtml(id)}">
                 <span>🏆 Ver Tabela & Disputa</span>
               </button>
             ` : `
-              <button type="button" class="btn-view-tournament btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
+              <button type="button" class="btn-arena-ranking is-pro-locked" data-pro-action="torneio_ranking">
                 <span>🔒 Ver Tabela & Disputa (PRO)</span>
               </button>
             `

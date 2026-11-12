@@ -219,3 +219,32 @@ test('renderTournamentsMainView gera filtro dinâmico apenas com regiões que t�
   assert.ok(!viewHtml.includes('data-location="Ubatuba · SP"'), 'Ubatuba não deve poluir filtro vazio');
 });
 
+test('renderTournamentsMainView e renderTournamentCard bloqueiam ações para conta gratuita e visitante (isPro: false)', () => {
+  const tourn = {
+    id: 't-free',
+    name: 'Torneio Exclusivo PRO',
+    location: 'Cabedelo · PB',
+    whatsappLink: 'https://chat.whatsapp.com/test',
+    scoringType: 'length'
+  };
+
+  const mainViewHtml = renderTournamentsMainView({
+    activeTournaments: [tourn],
+    isPro: false
+  });
+
+  // Botão do topo deve estar travado com PRO
+  assert.ok(mainViewHtml.includes('Criar Torneio (PRO)'), 'botão de criar deve indicar PRO');
+  assert.ok(mainViewHtml.includes('data-pro-action="criar_torneio"'), 'gatilho do modal PRO para criar torneio');
+  assert.ok(mainViewHtml.includes('tournaments-pro-banner'), 'banner de aviso PRO deve estar visível');
+
+  // Card do torneio deve travar ranking, tabela e whatsapp
+  const cardHtml = renderTournamentCard(tourn, { isPro: false });
+  assert.ok(cardHtml.includes('Ver Tabela & Disputa (PRO)'), 'botão de ranking travado com PRO');
+  assert.ok(cardHtml.includes('data-pro-action="torneio_ranking"'), 'gatilho do modal PRO para ver ranking');
+  assert.ok(cardHtml.includes('Entrar no Grupo do WhatsApp (PRO)'), 'botão de WhatsApp travado com PRO');
+  assert.ok(cardHtml.includes('data-pro-action="torneios"'), 'gatilho do modal PRO para whatsapp');
+  assert.ok(cardHtml.includes('arena-whatsapp-link is-pro-locked'), 'classe is-pro-locked no link whatsapp');
+});
+
+
