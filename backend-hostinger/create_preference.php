@@ -39,9 +39,9 @@ $externalReference = $uid . '__' . $planId;
 
 // Se o token atual for do Vendedor de Teste (3806448974), usa o e-mail do Comprador de Teste oficial
 $isTestSellerToken = substr(MP_ACCESS_TOKEN, -10) === '3806448974';
-$payerEmail = $isTestSellerToken
-    ? 'test_user_4665524128243257713@testuser.com'
-    : (!empty($email) ? $email : 'cliente@marecerta.com.br');
+$payerEmail = (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL))
+    ? $email
+    : ($isTestSellerToken ? 'test_user_4665524128243257713@testuser.com' : 'cliente@marecerta.com.br');
 
 $preferencePayload = [
     'items' => [

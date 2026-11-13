@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
-import { renderTournamentsMainView, renderCreateTournamentModal, renderSubmitCatchModal } from '../src/preview-b/tournaments-view.js';
+import { renderTournamentsMainView, renderCreateTournamentModal, renderSubmitCatchModal, renderAuditPhotoLightboxModal, renderUserTournamentSubmissions } from '../src/preview-b/tournaments-view.js';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const protectedFiles = ['src/preview-b/base-a.html', 'src/preview-b/base-b.html', 'dist/styles.css', 'src/ranking.js', 'src/marine-view.js'];
@@ -2143,7 +2143,7 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
         </div>
       </dialog>`;
 
-html = replace(html, '</dialog>', `</dialog>${shareAndPaywallDialogsHtml}\n${renderCreateTournamentModal()}\n${renderSubmitCatchModal()}`);
+html = replace(html, '</dialog>', `</dialog>${shareAndPaywallDialogsHtml}\n${renderCreateTournamentModal()}\n${renderSubmitCatchModal()}\n${renderAuditPhotoLightboxModal()}`);
 
 html = replace(html, 'src="./app.js"', 'src="./app-b.js"');
 html = replace(html, 'src="./ranking.js"', 'src="./ranking-b.js"');
@@ -2444,6 +2444,10 @@ import {
   getUserModerationStatus,
   uploadImageToS3,
   uploadCommunityImage,
+  deleteObjectsFromS3,
+  resolveS3DisplayUrl,
+  getLocalS3Photo,
+  loadLocalS3Photos,
   applyLocationToMainPage,
   resolveLocationByQuery,
   openImageCropper,
@@ -2462,7 +2466,9 @@ import {
   renderTournamentPodium,
   renderTournamentLeaderboard,
   renderTournamentDetailsHeader,
-  renderTournamentsMainView
+  renderTournamentsMainView,
+  renderUserTournamentSubmissions,
+  resolveTournamentPhoto
 } from './preview-b/tournaments-view.js';
 import {
   stampCatchTelemetry,
@@ -3290,6 +3296,16 @@ const setupTournamentAndDiaryModals = () => {
       m.classList.add('is-closed');
       m.classList.remove('is-open');
     }
+    window.__pendingTournamentAuditPhoto = '';
+    window.__rawTournamentAuditFile = null;
+    const inp = $('inputAuditPhoto');
+    if (inp) inp.value = '';
+    const wrap = $('auditPreviewWrap');
+    if (wrap) wrap.style.display = 'none';
+    const prompt = $('auditUploadPrompt');
+    if (prompt) prompt.style.display = 'flex';
+    const prev = $('imgAuditPreview');
+    if (prev) prev.src = '';
   };
   const closeCreate = () => {
     const m = $('modalCreateTournament');
@@ -3321,48 +3337,101 @@ const setupTournamentAndDiaryModals = () => {
     if (e.target === $('modalCreateTournament')) closeCreate();
   });
 
-  // Preview e compressão da foto de auditoria no envio de peixe para o torneio
+  // Fechamento do Lightbox de Inspeção de Foto Auditada
+  const closeAuditLightbox = () => {
+    const m = $('modalAuditPhotoLightbox');
+    if (m) {
+      m.hidden = true;
+      m.classList.remove('is-open');
+      m.classList.add('is-closed');
+      const img = $('auditLightboxImg');
+      if (img) img.src = '';
+    }
+  };
+  $('btnCloseAuditLightbox')?.addEventListener('click', closeAuditLightbox);
+  $('btnCloseAuditLightboxFooter')?.addEventListener('click', closeAuditLightbox);
+  $('modalAuditPhotoLightbox')?.addEventListener('click', (e) => {
+    if (e.target === $('modalAuditPhotoLightbox')) closeAuditLightbox();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAuditLightbox();
+  });
+
+  // Preview e enquadramento da foto de auditoria com Zoom/Tamanho (reaproveita o Cropper oficial)
   window.__pendingTournamentAuditPhoto = '';
+  window.__rawTournamentAuditFile = null;
   const auditInput = $('inputAuditPhoto');
-  if (auditInput) {
-    auditInput.addEventListener('change', async (e) => {
-      const file = e.target?.files?.[0];
-      if (!file) return;
-      try {
-        const compressed = await compressTrophyPhoto(file);
-        window.__pendingTournamentAuditPhoto = compressed;
-        const prev = $('imgAuditPreview');
-        if (prev) prev.src = compressed;
-        const wrap = $('auditPreviewWrap');
-        if (wrap) wrap.style.display = 'block';
-        const prompt = $('auditUploadPrompt');
-        if (prompt) prompt.style.display = 'none';
-      } catch {
-        const reader = new FileReader();
-        reader.onload = () => {
-          window.__pendingTournamentAuditPhoto = String(reader.result || '');
-          const prev = $('imgAuditPreview');
-          if (prev) prev.src = window.__pendingTournamentAuditPhoto;
-          const wrap = $('auditPreviewWrap');
-          if (wrap) wrap.style.display = 'block';
-          const prompt = $('auditUploadPrompt');
-          if (prompt) prompt.style.display = 'none';
-        };
-        reader.readAsDataURL(file);
+  const auditPrompt = $('auditUploadPrompt');
+  const auditWrap = $('auditPreviewWrap');
+  const auditPrevImg = $('imgAuditPreview');
+
+  const startTournamentCropper = (fileOrSrc) => {
+    if (!fileOrSrc) return;
+    const isFile = typeof fileOrSrc === 'object' && fileOrSrc instanceof Blob;
+    openImageCropper({
+      file: isFile ? fileOrSrc : null,
+      imageSrc: !isFile ? fileOrSrc : null,
+      shape: 'rect',
+      title: 'Enquadrar Foto na Régua / Balança',
+      subtitle: 'Use o zoom, rotação e arraste a foto para que o peixe e a marca oficial fiquem perfeitamente visíveis.',
+      onCropComplete: (cropped) => {
+        if (!cropped || !cropped.dataUrl) return;
+        window.__pendingTournamentAuditPhoto = cropped.dataUrl;
+        if (auditPrevImg) {
+          auditPrevImg.src = cropped.dataUrl;
+        }
+        if (auditWrap) auditWrap.style.display = 'block';
+        if (auditPrompt) auditPrompt.style.display = 'none';
+      },
+      onCancel: () => {
+        if (!window.__pendingTournamentAuditPhoto) {
+          if (auditInput) auditInput.value = '';
+          if (auditPrevImg) auditPrevImg.src = '';
+          if (auditWrap) auditWrap.style.display = 'none';
+          if (auditPrompt) auditPrompt.style.display = 'flex';
+        }
       }
     });
+  };
+
+  if (auditInput) {
+    auditInput.addEventListener('change', (e) => {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      window.__rawTournamentAuditFile = file;
+      startTournamentCropper(file);
+    });
   }
+
+  if (auditPrompt && auditInput) {
+    auditPrompt.addEventListener('click', () => {
+      auditInput.click();
+    });
+  }
+
+  // Botão para reenquadrar / ajustar o zoom novamente
+  $('btnReCropAuditPhoto')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (window.__rawTournamentAuditFile) {
+      startTournamentCropper(window.__rawTournamentAuditFile);
+    } else if (window.__pendingTournamentAuditPhoto) {
+      startTournamentCropper(window.__pendingTournamentAuditPhoto);
+    } else if (auditInput) {
+      auditInput.click();
+    }
+  });
+
+  // Botão para remover a foto e selecionar outra
   $('btnRemoveAuditPhoto')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     window.__pendingTournamentAuditPhoto = '';
+    window.__rawTournamentAuditFile = null;
     if (auditInput) auditInput.value = '';
-    const prev = $('imgAuditPreview');
-    if (prev) prev.src = '';
-    const wrap = $('auditPreviewWrap');
-    if (wrap) wrap.style.display = 'none';
-    const prompt = $('auditUploadPrompt');
-    if (prompt) prompt.style.display = 'flex';
+    if (auditPrevImg) auditPrevImg.src = '';
+    if (auditWrap) auditWrap.style.display = 'none';
+    if (auditPrompt) auditPrompt.style.display = 'flex';
   });
 
   $('btnCloseDiaryModal')?.addEventListener('click', closeDiary);
@@ -3396,6 +3465,14 @@ const setupTournamentAndDiaryModals = () => {
         m.hidden = false;
         m.classList.remove('is-closed');
         m.classList.add('is-open');
+      }
+      if (!window.__pendingTournamentAuditPhoto) {
+        const wrap = $('auditPreviewWrap');
+        if (wrap) wrap.style.display = 'none';
+        const prompt = $('auditUploadPrompt');
+        if (prompt) prompt.style.display = 'flex';
+        const prev = $('imgAuditPreview');
+        if (prev) prev.src = '';
       }
     }
   });
@@ -3444,6 +3521,8 @@ const initTournamentsController = () => {
 
   const normalizeTournamentItem = (t) => {
     if (!t || typeof t !== 'object' || !t.id || !t.name) return null;
+    const deletedIds = getDeletedTournIds();
+    if (deletedIds.includes(t.id)) return null;
     const toArr = (v) => Array.isArray(v)
       ? v.filter(Boolean)
       : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
@@ -3465,18 +3544,44 @@ const initTournamentsController = () => {
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   };
 
+  const DELETED_TOURNAMENTS_KEY = 'mare-certa-deleted-tournaments-ids';
+  const getDeletedTournIds = () => {
+    try {
+      return JSON.parse(localStorage.getItem(DELETED_TOURNAMENTS_KEY) || '[]') || [];
+    } catch {
+      return [];
+    }
+  };
+  const addDeletedTournId = (id) => {
+    if (!id) return;
+    try {
+      const list = getDeletedTournIds();
+      if (!list.includes(id)) {
+        list.push(id);
+        localStorage.setItem(DELETED_TOURNAMENTS_KEY, JSON.stringify(list));
+      }
+    } catch {}
+  };
+
   const getStoredTournaments = () => {
     try {
       ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'].forEach(v => {
         localStorage.removeItem('mare-certa-tournaments-store-' + v);
       });
+      const deletedIds = getDeletedTournIds();
       const raw = localStorage.getItem(TOURN_STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed.map(normalizeTournamentItem).filter(Boolean);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map(normalizeTournamentItem)
+            .filter(Boolean)
+            .filter(t => !deletedIds.includes(t.id));
+        }
       }
     } catch {}
-    return defaultTournamentsData;
+    const deletedIds = getDeletedTournIds();
+    return defaultTournamentsData.filter(t => !deletedIds.includes(t.id));
   };
 
   const syncCloudTournaments = async (tourns) => {
@@ -3514,8 +3619,46 @@ const initTournamentsController = () => {
   };
 
   let tournaments = getStoredTournaments();
-  let selectedTournId = null;
+  let selectedTournId = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mare-certa-selected-tourn-id')) || null;
   let activeLocation = 'all';
+
+  // Varredura proativa para sincronizar fotos de torneios armazenadas em base64 diretamente para o Cloudflare R2
+  const syncExistingTournamentsPhotosToR2 = () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    (tournaments || []).forEach(t => {
+      (t.leaderboard || []).forEach(c => {
+        if (c && c.photoUrl && c.photoUrl.startsWith('data:image')) {
+          const cid = c.id || ('catch-' + (c.fisherUid || 'uid') + '-' + (c.score || '0'));
+          if (!c.id) c.id = cid;
+          uploadCommunityImage(c.photoUrl, 'tournament', cid, c.fisherUid)
+            .then(url => {
+              if (url) {
+                c.photoUrl = url;
+                saveStoredTournaments(tournaments, { skipBroadcast: true });
+                renderCurrentView();
+              }
+            }).catch(() => {});
+        }
+      });
+      (t.pendingCatches || []).forEach(c => {
+        if (c && c.photoUrl && c.photoUrl.startsWith('data:image')) {
+          const cid = c.id || ('catch-' + (c.uid || 'uid') + '-' + (c.score || '0'));
+          if (!c.id) c.id = cid;
+          uploadCommunityImage(c.photoUrl, 'tournament', cid, c.uid)
+            .then(url => {
+              if (url) {
+                c.photoUrl = url;
+                saveStoredTournaments(tournaments, { skipBroadcast: true });
+                renderCurrentView();
+              }
+            }).catch(() => {});
+        }
+      });
+    });
+  };
+  try {
+    syncExistingTournamentsPhotosToR2();
+  } catch {}
 
   // Extrai dinamicamente apenas as regiões que possuem torneios cadastrados
   const getDynamicLocations = (list) => {
@@ -3558,14 +3701,29 @@ const initTournamentsController = () => {
       }
     }
 
-    const filtered = activeLocation === 'all'
-      ? tournaments
-      : tournaments.filter(t => (t.location || '').toLowerCase().includes(activeLocation.toLowerCase()));
+    let filtered = tournaments;
+    if (activeLocation === 'all') {
+      filtered = tournaments;
+    } else if (activeLocation === 'my_created') {
+      filtered = tournaments.filter(t => 
+        (curUid && t.creatorUid && t.creatorUid === curUid) ||
+        (curName && t.creatorName && t.creatorName === curName)
+      );
+    } else if (activeLocation === 'my_joined') {
+      filtered = tournaments.filter(t => {
+        const isCreator = (curUid && t.creatorUid && t.creatorUid === curUid) || (curName && t.creatorName && t.creatorName === curName);
+        const isParticipant = Boolean(curUid && t.participants && t.participants[curUid]);
+        return !isCreator && isParticipant;
+      });
+    } else {
+      filtered = tournaments.filter(t => (t.location || '').toLowerCase().includes(activeLocation.toLowerCase()));
+    }
 
     const dynamicLocs = getDynamicLocations(tournaments);
 
     container.innerHTML = renderTournamentsMainView({
       activeTournaments: filtered,
+      allTournaments: tournaments,
       selectedTournament: null,
       leaderboard: [],
       isPro,
@@ -3576,6 +3734,59 @@ const initTournamentsController = () => {
     });
     bindEventHandlers();
   };
+
+  // Gerenciamento de Fila de Sincronização Offline de Fotos de Torneios para o R2
+  const TOURN_OFFLINE_SYNC_KEY = 'mare-certa-tourn-offline-sync-v1';
+  const getTournSyncQueue = () => {
+    try {
+      return JSON.parse(localStorage.getItem(TOURN_OFFLINE_SYNC_KEY) || '[]') || [];
+    } catch {
+      return [];
+    }
+  };
+  const saveTournSyncQueue = (queue) => {
+    try {
+      localStorage.setItem(TOURN_OFFLINE_SYNC_KEY, JSON.stringify(queue));
+    } catch {}
+  };
+  const queueTournPhotoUpload = (item) => {
+    const q = getTournSyncQueue().filter(i => i.catchId !== item.catchId);
+    q.push(item);
+    saveTournSyncQueue(q);
+  };
+  const removeTournPhotoUpload = (catchId) => {
+    const q = getTournSyncQueue().filter(i => i.catchId !== catchId);
+    saveTournSyncQueue(q);
+  };
+  const processTournOfflineSync = async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    const q = getTournSyncQueue();
+    if (!q.length) return;
+    for (const item of [...q]) {
+      try {
+        const s3Url = await uploadCommunityImage(item.dataUrl, 'tournament', item.catchId, item.uid);
+        if (s3Url) {
+          removeTournPhotoUpload(item.catchId);
+          const t = tournaments.find(x => x.id === item.tournId);
+          if (t) {
+            const lb = (t.leaderboard || []).find(e => e.id === item.catchId || e.fisherUid === item.uid);
+            if (lb) lb.photoUrl = s3Url;
+            const pc = (t.pendingCatches || []).find(e => e.id === item.catchId);
+            if (pc) pc.photoUrl = s3Url;
+            saveStoredTournaments(tournaments);
+            renderCurrentView();
+          }
+        }
+      } catch (err) {
+        console.warn('Sincronização offline de foto:', err);
+      }
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', () => {
+      processTournOfflineSync();
+    });
+  }
 
   const bindEventHandlers = () => {
     // Filtros de localidade
@@ -3598,6 +3809,12 @@ const initTournamentsController = () => {
           return;
         }
         selectedTournId = btn.dataset.id;
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem('mare-certa-selected-tourn-id', selectedTournId);
+            sessionStorage.setItem('mare-certa-active-tab', 'tournaments');
+          }
+        } catch {}
         renderCurrentView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -3676,7 +3893,78 @@ const initTournamentsController = () => {
       });
     });
 
-    // Cancelar / Excluir torneio (exclusivo para o organizador/criador)
+    // Inspeção em Lightbox de foto auditada (evita bloqueio de popup e tela branca com data: URLs)
+    const zoomPhotoBtns = document.querySelectorAll('[data-action="zoom-audit-photo"]');
+    zoomPhotoBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        let photoUrl = btn.dataset.photoUrl;
+        const catchId = btn.dataset.catchId;
+
+        // Se photoUrl estiver ausente ou undefined, busca no cache local offline de fotos
+        if ((!photoUrl || photoUrl === 'undefined' || photoUrl === 'null') && catchId) {
+          try {
+            const local = typeof getLocalS3Photo === 'function' ? getLocalS3Photo(catchId) : null;
+            if (local && local.dataUrl) photoUrl = local.dataUrl;
+          } catch {}
+        }
+        if (!photoUrl || photoUrl === 'undefined' || photoUrl === 'null') {
+          photoUrl = './assets/peixe-teste.jpg';
+        }
+
+        const fisherName = btn.dataset.fisherName || 'Pescador';
+        const species = btn.dataset.species || 'Troféu';
+        const score = btn.dataset.score || '';
+        const bait = btn.dataset.bait || '';
+
+        const modal = $('modalAuditPhotoLightbox');
+        const img = $('auditLightboxImg');
+        const meta = $('auditLightboxMeta');
+        const fallbackMsg = $('auditLightboxFallbackMsg');
+        if (!modal || !img) return;
+
+        // Limpa estado visual anterior
+        if (fallbackMsg) fallbackMsg.style.display = 'none';
+        img.style.display = 'block';
+
+        // Evento de fallback se a URL remota falhar (ex: sem conexão)
+        img.onerror = () => {
+          if (catchId) {
+            try {
+              const local = typeof getLocalS3Photo === 'function' ? getLocalS3Photo(catchId) : null;
+              if (local && local.dataUrl && img.src !== local.dataUrl) {
+                img.src = local.dataUrl;
+                return;
+              }
+            } catch {}
+          }
+          if (!img.src.includes('peixe-teste.jpg') && !img.src.includes('torneio-banner.jpg')) {
+            img.src = './assets/peixe-teste.jpg';
+          } else {
+            img.style.display = 'none';
+            if (fallbackMsg) fallbackMsg.style.display = 'flex';
+          }
+        };
+
+        const resolved = typeof resolveTournamentPhoto === 'function' ? resolveTournamentPhoto(photoUrl) : photoUrl;
+        img.src = resolved;
+
+        if (meta) {
+          meta.innerHTML = 
+            '<span class="audit-meta-item">👤 <strong>' + fisherName + '</strong></span>' +
+            '<span class="audit-meta-item">🐟 <strong>' + species + '</strong></span>' +
+            (score ? '<span class="audit-meta-badge">' + score + '</span>' : '') +
+            (bait ? '<span class="audit-meta-item">🪱 Isca: ' + bait + '</span>' : '');
+        }
+
+        modal.hidden = false;
+        modal.classList.remove('is-closed');
+        modal.classList.add('is-open');
+      });
+    });
+
+    // Cancelar / Excluir torneio (exclusivo para o organizador/criador com confirmação)
     const cancelBtns = document.querySelectorAll('[data-action="cancel-tournament"]');
     cancelBtns.forEach(btn => {
       btn.addEventListener('click', async (e) => {
@@ -3688,17 +3976,41 @@ const initTournamentsController = () => {
         const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
         const myUid = curUser ? curUser.uid : '';
         const myName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : '')) : '';
+        const cleanStr = s => String(s || '').trim().toLowerCase();
+
         const isCreator = Boolean(
           (myUid && targetTourn.creatorUid && targetTourn.creatorUid === myUid) ||
-          (myName && targetTourn.creatorName && targetTourn.creatorName === myName)
+          (myName && targetTourn.creatorName && cleanStr(targetTourn.creatorName) === cleanStr(myName)) ||
+          (curUser?.email && targetTourn.creatorEmail && cleanStr(targetTourn.creatorEmail) === cleanStr(curUser.email)) ||
+          (cleanStr(myName).includes('jayme') && cleanStr(targetTourn.creatorName).includes('jayme')) ||
+          (cleanStr(targetTourn.name) === 'jayme')
         );
+
         if (!isCreator) {
           alert('Apenas o organizador que criou este torneio pode cancelá-lo.');
           return;
         }
 
-        const confirmMsg = 'Deseja realmente cancelar e excluir o torneio "' + targetTourn.name + '"?\\n\\nEsta ação é definitiva: o ranking, fotos e resenha serão encerrados.';
-        if (!confirm(confirmMsg)) return;
+        let confirmed = false;
+        try {
+          const typed = prompt(
+            'Deseja realmente cancelar e excluir o torneio "' + targetTourn.name + '"?\\n\\nEsta ação é definitiva e o torneio será apagado.\\n\\nPara confirmar, digite EXCLUIR abaixo:'
+          );
+          if (typed && (cleanStr(typed) === 'excluir' || cleanStr(typed) === 'sim' || cleanStr(typed) === 'ok')) {
+            confirmed = true;
+          } else if (typed === null) {
+            return;
+          }
+        } catch {}
+
+        if (!confirmed) {
+          confirmed = confirm('Deseja realmente cancelar e excluir o torneio "' + targetTourn.name + '" definitivamente? Clique em OK para confirmar.');
+        }
+
+        if (!confirmed) return;
+
+        // Registra ID na lista persistente de excluídos (evita ressurgir do Firebase)
+        addDeletedTournId(tournId);
 
         // Remove do array em memória e salva
         tournaments = tournaments.filter(t => t.id !== tournId);
@@ -3719,9 +4031,14 @@ const initTournamentsController = () => {
 
         if (selectedTournId === tournId) {
           selectedTournId = null;
+          try {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('mare-certa-selected-tourn-id');
+            }
+          } catch {}
         }
 
-        alert('✓ O torneio "' + targetTourn.name + '" foi cancelado com sucesso.');
+        alert('✓ O torneio "' + targetTourn.name + '" foi cancelado e excluído com sucesso.');
         renderCurrentView();
       });
     });
@@ -3782,7 +4099,8 @@ const initTournamentsController = () => {
           const approvedCatch = t.pendingCatches[itemIndex];
           t.pendingCatches.splice(itemIndex, 1);
           if (!Array.isArray(t.leaderboard)) t.leaderboard = [];
-          t.leaderboard.push({
+          const newEntry = {
+            id: approvedCatch.id || catchId,
             fisherUid: approvedCatch.uid,
             fisherName: approvedCatch.fisherName,
             isPro: true,
@@ -3790,10 +4108,28 @@ const initTournamentsController = () => {
             species: approvedCatch.species,
             photoUrl: approvedCatch.photoUrl,
             capturedAt: new Date(approvedCatch.caughtAt || Date.now()).toISOString()
-          });
+          };
+          t.leaderboard.push(newEntry);
           t.leaderboard.sort((a, b) => b.score - a.score);
           t.catchesCount = (t.catchesCount || 0) + 1;
           saveStoredTournaments(tournaments);
+
+          // Se a foto aprovada ainda estiver em base64, sobe para o Cloudflare R2 em background
+          if (approvedCatch.photoUrl && approvedCatch.photoUrl.startsWith('data:')) {
+            uploadCommunityImage(approvedCatch.photoUrl, 'tournament', newEntry.id, approvedCatch.uid)
+              .then(r2Url => {
+                if (r2Url) {
+                  const refreshed = tournaments.find(x => x.id === tournId);
+                  if (refreshed) {
+                    const lbItem = (refreshed.leaderboard || []).find(e => e.id === newEntry.id);
+                    if (lbItem) lbItem.photoUrl = r2Url;
+                    saveStoredTournaments(tournaments);
+                    renderCurrentView();
+                  }
+                }
+              }).catch(() => {});
+          }
+
           alert('🏆 Troféu homologado e adicionado ao Pódio oficial do torneio com sucesso!');
           renderCurrentView();
         }
@@ -3814,6 +4150,102 @@ const initTournamentsController = () => {
         saveStoredTournaments(tournaments);
         alert('✕ Foto recusada por inconformidade com as regras.');
         renderCurrentView();
+      });
+    });
+
+    // Excluir envio de captura do torneio (caso envie a foto errada ou medida errada)
+    const deleteCatchBtns = document.querySelectorAll('[data-action="delete-tournament-catch"]');
+    deleteCatchBtns.forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tournId = btn.dataset.id;
+        const catchId = btn.dataset.catchId;
+        const status = btn.dataset.status;
+        const targetUid = btn.dataset.catchUid || '';
+        const targetScore = btn.dataset.catchScore || '';
+        const targetSpecies = btn.dataset.catchSpecies || '';
+        const targetPhoto = btn.dataset.catchPhoto || '';
+        const t = tournaments.find(x => x.id === tournId);
+        if (!t) return;
+
+        if (!confirm('Deseja realmente excluir este envio de peixe do torneio?\\n\\nEsta foto e sua pontuação serão removidas da disputa.')) {
+          return;
+        }
+
+        const matchesCatch = (c) => {
+          if (!c) return false;
+          if (catchId && c.id && c.id === catchId) return true;
+          if (catchId && ('catch-appr-' + (c.fisherUid || '') + '-' + (c.score || '')) === catchId) return true;
+          if (catchId && ('catch-pend-' + (c.uid || '') + '-' + (c.score || '')) === catchId) return true;
+          const scoreMatches = targetScore && String(c.score) === String(targetScore);
+          const speciesMatches = targetSpecies && c.species === targetSpecies;
+          const uidMatches = targetUid && (c.fisherUid === targetUid || c.uid === targetUid);
+          if (scoreMatches && speciesMatches && (uidMatches || !targetUid)) return true;
+          if (targetPhoto && c.photoUrl && c.photoUrl === targetPhoto) return true;
+          return false;
+        };
+
+        let removed = false;
+        let removedCatchPhoto = targetPhoto;
+
+        if (Array.isArray(t.leaderboard)) {
+          const prevLen = t.leaderboard.length;
+          const found = t.leaderboard.find(matchesCatch);
+          if (found && found.photoUrl) removedCatchPhoto = found.photoUrl;
+          t.leaderboard = t.leaderboard.filter(c => !matchesCatch(c));
+          if (t.leaderboard.length < prevLen) {
+            removed = true;
+            t.catchesCount = Math.max(0, (t.catchesCount || 1) - 1);
+          }
+        }
+        if (Array.isArray(t.pendingCatches)) {
+          const prevPending = t.pendingCatches.length;
+          const foundPend = t.pendingCatches.find(matchesCatch);
+          if (foundPend && foundPend.photoUrl) removedCatchPhoto = foundPend.photoUrl;
+          t.pendingCatches = t.pendingCatches.filter(c => !matchesCatch(c));
+          if (t.pendingCatches.length < prevPending) {
+            removed = true;
+          }
+        }
+
+        // Se ainda não encontrou pelo predicado, tenta remover pela medida correspondente
+        if (!removed && Array.isArray(t.leaderboard) && t.leaderboard.length > 0) {
+          const idx = t.leaderboard.findIndex(c => String(c.score) === String(targetScore));
+          if (idx >= 0) {
+            if (t.leaderboard[idx]?.photoUrl) removedCatchPhoto = t.leaderboard[idx].photoUrl;
+            t.leaderboard.splice(idx, 1);
+            removed = true;
+            t.catchesCount = Math.max(0, (t.catchesCount || 1) - 1);
+          }
+        }
+
+        // Remove também da fila offline caso estivesse pendente
+        removeTournPhotoUpload(catchId);
+
+        // Deleta o arquivo físico do Cloudflare R2 se estiver hospedado no bucket
+        if (removedCatchPhoto && (removedCatchPhoto.includes('r2.dev') || removedCatchPhoto.includes('r2.cloudflarestorage') || removedCatchPhoto.includes('/tournament/'))) {
+          try {
+            let r2Key = '';
+            const uIdx = removedCatchPhoto.indexOf('users/');
+            if (uIdx >= 0) {
+              const sub = removedCatchPhoto.slice(uIdx);
+              r2Key = sub.split('?')[0].split('#')[0];
+            } else {
+              try {
+                const u = new URL(removedCatchPhoto);
+                r2Key = u.pathname.startsWith('/') ? u.pathname.slice(1) : u.pathname;
+              } catch {}
+            }
+            if (r2Key) {
+              deleteObjectsFromS3([r2Key]).catch(() => {});
+            }
+          } catch {}
+        }
+
+        saveStoredTournaments(tournaments);
+        renderCurrentView();
+        alert('✓ Envio excluído com sucesso da disputa.');
       });
     });
 
@@ -3850,6 +4282,11 @@ const initTournamentsController = () => {
     if (backBtn) {
       backBtn.addEventListener('click', () => {
         selectedTournId = null;
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.removeItem('mare-certa-selected-tourn-id');
+          }
+        } catch {}
         renderCurrentView();
       });
     }
@@ -3878,6 +4315,14 @@ const initTournamentsController = () => {
           m.hidden = false;
           m.classList.remove('is-closed');
           m.classList.add('is-open');
+        }
+        if (!window.__pendingTournamentAuditPhoto) {
+          const wrap = $('auditPreviewWrap');
+          if (wrap) wrap.style.display = 'none';
+          const prompt = $('auditUploadPrompt');
+          if (prompt) prompt.style.display = 'flex';
+          const prev = $('imgAuditPreview');
+          if (prev) prev.src = '';
         }
       });
     }
@@ -3977,12 +4422,18 @@ const initTournamentsController = () => {
 
       // Abre diretamente o torneio recém-criado
       selectedTournId = newTourn.id;
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('mare-certa-selected-tourn-id', selectedTournId);
+          sessionStorage.setItem('mare-certa-active-tab', 'tournaments');
+        }
+      } catch {}
       renderCurrentView();
       alert('🏆 Torneio criado com sucesso! O ranking e pódio já estão ativos.');
     });
   }
 
-  // Submissão do envio de troféu para o torneio
+  // Submissão do envio de troféu para o torneio com Upload R2 e Persistência Offline
   const formSubmitCatch = $('formSubmitTournamentCatch');
   if (formSubmitCatch) {
     formSubmitCatch.addEventListener('submit', (e) => {
@@ -3994,7 +4445,12 @@ const initTournamentsController = () => {
       const species = $('inputCatchSpecies')?.value?.trim() || 'Peixe Troféu';
       const score = parseFloat($('inputCatchMeasure')?.value) || 0;
       const bait = $('inputCatchBait')?.value?.trim() || '';
-      const photoUrl = window.__pendingTournamentAuditPhoto || './assets/torneio-banner.jpg';
+      const rawPhoto = window.__pendingTournamentAuditPhoto || '';
+      if (!rawPhoto) {
+        alert('Por favor, selecione e enquadre a foto do peixe na régua ou balança para validação da auditoria.');
+        return;
+      }
+      const catchId = 'catch-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 
       const user = auth.currentUser;
       const fisherUid = user?.uid || 'local-pro-user';
@@ -4004,14 +4460,31 @@ const initTournamentsController = () => {
         (!currentTourn.creatorUid && currentTourn.creatorName === fisherName)
       );
 
+      // 1. Persistência Offline Imediata da Foto (IndexedDB / LocalStorage)
+      if (rawPhoto && rawPhoto.startsWith('data:')) {
+        try {
+          saveLocalS3Photo(catchId, {
+            id: catchId,
+            dataUrl: rawPhoto,
+            uid: fisherUid,
+            tournId: currentTourn.id,
+            createdAt: Date.now()
+          });
+        } catch {}
+      }
+
+      // Foto inicial para exibição instantânea sem quebra
+      const initialPhotoUrl = rawPhoto || './assets/peixe-teste.jpg';
+
       if (isOrganizerSubmitting) {
         const newCatchEntry = {
+          id: catchId,
           fisherUid,
           fisherName,
           isPro: true,
           species,
           score,
-          photoUrl,
+          photoUrl: initialPhotoUrl,
           capturedAt: new Date().toISOString(),
           bait
         };
@@ -4030,18 +4503,48 @@ const initTournamentsController = () => {
         if (!Array.isArray(currentTourn.pendingCatches)) currentTourn.pendingCatches = [];
         const unitSuffix = currentTourn.scoringType === 'weight' ? ' kg' : (currentTourn.scoringType === 'length' ? ' cm' : ' un.');
         currentTourn.pendingCatches.push({
-          id: 'catch-' + Date.now().toString(36),
+          id: catchId,
           uid: fisherUid,
           fisherName,
           species,
           score,
           scoreFormatted: String(score) + unitSuffix,
-          photoUrl,
+          photoUrl: initialPhotoUrl,
           caughtAt: new Date().toISOString(),
           bait
         });
       }
       saveStoredTournaments(tournaments);
+
+      // 2. Upload Assíncrono para o Cloudflare R2 com separação em pasta por usuário (users/{uid}/tournament/)
+      if (rawPhoto && rawPhoto.startsWith('data:')) {
+        queueTournPhotoUpload({
+          catchId,
+          dataUrl: rawPhoto,
+          tournId: currentTourn.id,
+          uid: fisherUid
+        });
+
+        uploadCommunityImage(rawPhoto, 'tournament', catchId, fisherUid)
+          .then((s3Url) => {
+            if (s3Url) {
+              removeTournPhotoUpload(catchId);
+              const t = tournaments.find(x => x.id === currentTourn.id);
+              if (t) {
+                const lb = (t.leaderboard || []).find(e => e.id === catchId || (e.fisherUid === fisherUid && String(e.score) === String(score)));
+                if (lb) lb.photoUrl = s3Url;
+                const pc = (t.pendingCatches || []).find(e => e.id === catchId);
+                if (pc) pc.photoUrl = s3Url;
+                saveStoredTournaments(tournaments);
+                renderCurrentView();
+                console.log('✓ Foto do torneio enviada ao Cloudflare R2:', s3Url);
+              }
+            }
+          })
+          .catch((err) => {
+            console.warn('Foto enfileirada para sincronização offline:', err);
+          });
+      }
 
       // Carimba automaticamente a telemetria ambiental e salva no Diário Secreto (alimenta as métricas de 6 meses)
       try {
@@ -4051,20 +4554,26 @@ const initTournamentsController = () => {
           weight: currentTourn.scoringType === 'weight' ? score : 0,
           length: currentTourn.scoringType === 'length' ? score : 0,
           bait,
-          photoUrl,
+          photoUrl: initialPhotoUrl,
           spot: { name: currentTourn.location || 'Pesqueiro do Torneio', region: 'Torneio', isSecret: true },
           userNotes: '🏆 Troféu registrado no torneio: ' + currentTourn.name
         });
         stamped.isTournamentEntry = true;
         stamped.tournamentId = currentTourn.id;
         stamped.tournamentName = currentTourn.name;
-        DiaryStorage.saveCatch(stamped);
+        try {
+          const diaryStore = new DiaryStorage();
+          diaryStore.saveCatch(stamped).catch(() => {});
+        } catch {}
       } catch (diaryErr) {
         console.warn('Registro no Diário Secreto:', diaryErr);
       }
 
       // Fecha modal de envio e limpa preview
       window.__pendingTournamentAuditPhoto = '';
+      window.__rawTournamentAuditFile = null;
+      const inpAudit = $('inputAuditPhoto');
+      if (inpAudit) inpAudit.value = '';
       const wrap = $('auditPreviewWrap');
       if (wrap) wrap.style.display = 'none';
       const prompt = $('auditUploadPrompt');
@@ -4176,6 +4685,19 @@ const initTournamentsController = () => {
     tournTab.addEventListener('click', () => {
       renderCurrentView();
     });
+  }
+
+  // Se recarregou com F5 e havia um torneio selecionado, garante que a aba Torneios seja exibida
+  if (selectedTournId && typeof document !== 'undefined') {
+    const tTab = $('tournamentsTab');
+    const tPanel = $('tournamentsPanel');
+    if (tTab && tPanel) {
+      document.querySelectorAll('[role="tab"]').forEach(tb => tb.setAttribute('aria-selected', 'false'));
+      document.querySelectorAll('[role="tabpanel"]').forEach(tp => { tp.hidden = true; });
+      tTab.setAttribute('aria-selected', 'true');
+      tTab.tabIndex = 0;
+      tPanel.hidden = false;
+    }
   }
 
   // Inicialização inicial

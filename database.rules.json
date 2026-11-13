@@ -35,7 +35,7 @@
         ".read": true,
         "$captureId": {
           "$commentId": {
-            ".write": "auth != null",
+            ".write": "auth != null && ((!data.exists() && newData.child('authorUid').val() === auth.uid) || (data.exists() && data.child('authorUid').val() === auth.uid) || auth.token.admin === true)",
             ".validate": "newData.hasChildren(['author', 'text'])"
           }
         }
@@ -43,20 +43,34 @@
       "extendedProfiles": {
         ".read": true,
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid"
+          ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true)",
+          ".validate": "!newData.exists() || !newData.hasChildren(['isPro', 'proPlan']) || (data.child('isPro').val() === newData.child('isPro').val() && data.child('proPlan').val() === newData.child('proPlan').val()) || auth.token.admin === true"
         }
       },
       "moderation": {
         ".read": true,
-        ".write": "auth != null"
+        "reports": {
+          "$reportId": {
+            ".write": "auth != null && (!data.exists() && newData.child('reporterUid').val() === auth.uid)"
+          }
+        },
+        "users": {
+          "$uid": {
+            ".write": "auth != null && auth.token.admin === true"
+          }
+        }
       },
       "vipGrants": {
         ".read": true,
-        ".write": "auth != null"
+        "$uid": {
+          ".write": "auth != null && auth.token.admin === true"
+        }
       },
       "audit": {
-        ".read": "auth != null",
-        ".write": "auth != null"
+        ".read": "auth != null && auth.token.admin === true",
+        "$logId": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid"
+        }
       },
       "sargassumVotes": {
         ".read": true,
@@ -64,7 +78,14 @@
       },
       "tournaments": {
         ".read": true,
-        ".write": "auth != null"
+        "$tournamentId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('creatorUid').val() === auth.uid) || (data.exists() && (data.child('creatorUid').val() === auth.uid || auth.token.admin === true)) || (data.exists() && newData.child('submissions').exists()))",
+          "submissions": {
+            "$subId": {
+              ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && (data.child('uid').val() === auth.uid || root.child('mareCerta/tournaments').child($tournamentId).child('creatorUid').val() === auth.uid || auth.token.admin === true)))"
+            }
+          }
+        }
       }
     }
   }

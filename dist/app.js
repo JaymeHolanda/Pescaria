@@ -1,6 +1,6 @@
 import { conditionsSummary, hourlyDay, uvIndexInfo } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=be4efcbcd41a';
-import { renderMarinePanel, clearMarinePanel, marineWindowText } from './marine.js?v=410be38ffab7';
+import { renderMarinePanel, clearMarinePanel, marineWindowText } from './marine.js?v=5de5eb808f54';
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), weather: null, marine: null, selectedDay: 0, aborter: null };
 

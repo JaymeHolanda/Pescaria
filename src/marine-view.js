@@ -63,8 +63,8 @@ export function renderMarinePanel({ weather, marine, windows = [] }) {
 }
 
 function renderWindow(window, weather, marine) {
-  const summary = windowMarineSummary(window, weather.hourly, marine.hourly);
-  const values = summary.values;
+  const summary = windowMarineSummary(window, weather?.hourly, marine?.hourly);
+  const values = summary?.values || {};
   document.querySelector('#marineDate').textContent = `${dateLabel(window.startDate)} às ${window.startHour} — ${dateLabel(window.endDate)} às ${window.endHour}${window.previousDay ? ' · início no dia anterior' : ''} · horário local`;
   const gauge = document.querySelector('#marineGauge');
   gauge.dataset.tone = summary.tone;

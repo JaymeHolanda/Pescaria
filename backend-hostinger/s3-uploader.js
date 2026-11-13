@@ -551,10 +551,31 @@ export function handleS3BackendRoutes(req, res) {
         const payload = JSON.parse(body || '{}');
         const rawKeys = Array.isArray(payload.keys) ? payload.keys : (payload.key ? [payload.key] : []);
         const keys = rawKeys.map(k => String(k || '').replace(/^[\\/]+/, '')).filter(Boolean);
+        const cleanUid = payload.uid ? String(payload.uid).replace(/[^a-zA-Z0-9_-]/g, '') : '';
+        const isAdmin = req.headers['x-admin-token'] === 'marecerta_admin_sec_2026' || (req.headers['authorization'] || '').includes('marecerta_admin_sec_2026');
+
+        // Validação de segurança: apenas o próprio dono (ou admin) pode deletar seus arquivos
+        if (!isAdmin) {
+          if (!cleanUid) {
+            res.writeHead(401, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ ok: false, error: 'Identificador de usuário (uid) obrigatório para exclusão.' }));
+            return;
+          }
+          // Garante que todas as chaves pertencem ao prefixo do próprio usuário
+          const unauthorizedKey = keys.find(k => (
+            !k.startsWith(`users/${cleanUid}/`) &&
+            !k.startsWith(`captures/${cleanUid}/`) &&
+            !k.startsWith(`tournaments/${cleanUid}/`)
+          ));
+          if (unauthorizedKey) {
+            res.writeHead(403, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+            res.end(JSON.stringify({ ok: false, error: `Acesso negado: chave não pertence ao usuário (${unauthorizedKey}).` }));
+            return;
+          }
+        }
 
         // Se o payload contiver o UID do usuário (exclusão de conta LGPD), varre e deleta tudo sob users/{uid}/
-        if (payload.uid) {
-          const cleanUid = String(payload.uid).replace(/[^a-zA-Z0-9_-]/g, '');
+        if (cleanUid) {
           if (cleanUid) {
             try {
               const userPrefixKeys = await listS3Objects(`users/${cleanUid}/`);

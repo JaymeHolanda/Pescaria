@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=be4efcbcd41a';
-import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=7e79300f11fe';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=b463f324ae42';
+import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=8dd1bcc2404b';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=8c3de461b3c7';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -224,10 +224,20 @@ async function loadForecast() {
 
   setLoading(true);
   try {
-    let [weather, marine] = await Promise.all([
-      fetchJson(weatherUrl, state.aborter.signal),
-      fetchJson(marineUrl, state.aborter.signal)
-    ]);
+    let weather = null;
+    let marine = null;
+    try {
+      [weather, marine] = await Promise.all([
+        fetchJson(weatherUrl, state.aborter.signal),
+        fetchJson(marineUrl, state.aborter.signal).catch(mErr => {
+          if (mErr?.name === 'AbortError') throw mErr;
+          return null;
+        })
+      ]);
+    } catch (fErr) {
+      if (fErr?.name === 'AbortError') throw fErr;
+      weather = await fetchJson(weatherUrl, state.aborter.signal);
+    }
 
     // If the selected location has no sea-grid coverage in Open-Meteo (e.g. inland cities like São Paulo at -23.54, -46.63),
     // but there is a coastal harbor nearby (e.g. Porto de Santos at -23.96, -46.30), query marine conditions at that coastal reference
@@ -297,7 +307,7 @@ async function loadForecast() {
   } catch (error) {
     if (error.name === "AbortError") return;
     const cached = loadForecastCache(state.location);
-    if (cached?.weather && cached?.marine) {
+    if (cached?.weather && (cached?.marine || state.isFreshwater || !state.isCoastal)) {
       state.weather = forecastDays(cached.weather);
       state.marine = cached.marine;
       state.brazilTides = cached.brazilTides || null;
@@ -339,7 +349,7 @@ function setLoading(loading) {
 function dayData(index) {
   const date = state.weather.daily.time[index];
   const official = officialTideDay(state.location, date);
-  if (official) return official;
+  if (official && official.available && official.events?.length) return official;
   if (state.brazilTides) {
     const harborDay = buildHarborTideDay(state.brazilTides, date);
     if (harborDay) return harborDay;
@@ -736,6 +746,24 @@ function renderSummary(sargassum, date) {
   const isPro = checkIsPro();
   els.summaryDate.textContent = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
   const levelBadge = document.getElementById('sargassumLevelBadge');
+
+  if (state.isFreshwater || !state.isCoastal) {
+    els.summaryTitle.textContent = 'Guia de Pesca em Rios e Represas';
+    if (levelBadge) {
+      levelBadge.textContent = '📍 ÁGUA DOCE';
+      levelBadge.dataset.tone = 'safe';
+    }
+    els.summaryCards.replaceChildren();
+    const card = document.createElement('article');
+    card.className = 'summary-item sargassum-card';
+    const title = document.createElement('h3');
+    title.textContent = 'Livre de Sargaço Marinho';
+    const text = document.createElement('p');
+    text.textContent = 'Região continental sem incidência de algas oceânicas. A atividade dos peixes é orientada pela pressão atmosférica, temperatura da água e tabela solunar.';
+    card.append(title, text);
+    els.summaryCards.append(card);
+    return;
+  }
 
   if (isPro) {
     els.summaryTitle.textContent = sargassum.headline;

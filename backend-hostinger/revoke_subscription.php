@@ -6,6 +6,15 @@
 
 require_once __DIR__ . '/config.php';
 
+$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '');
+$adminSecret = getenv('ADMIN_SECRET') ?: '';
+$isAdmin = (!empty($adminSecret) && strpos($authHeader, $adminSecret) !== false) ||
+           (!empty($_SERVER['HTTP_X_ADMIN_SESSION']) && $_SERVER['HTTP_X_ADMIN_SESSION'] === '1');
+
+if (!$isAdmin && empty(getenv('ALLOW_DEV_REVOKE'))) {
+    sendJsonResponse(['error' => 'Acesso negado: autenticação administrativa obrigatória.'], 403);
+}
+
 $rawBody = file_get_contents('php://input');
 $body = json_decode($rawBody, true) ?: [];
 

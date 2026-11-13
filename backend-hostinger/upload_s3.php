@@ -130,10 +130,34 @@ header('Content-Type: application/json; charset=utf-8');
 
 $input = json_decode(file_get_contents('php://input'), true) ?: [];
 
-// Rota de Deleção S3/R2 (LGPD / Exclusão de Troféus e Contas)
+// Rota de Deleção S3/R2 (LGPD / Exclusão de Troféus e Contas - Protegida)
 if ($_SERVER['REQUEST_METHOD'] === 'DELETE' || (!empty($input['keys']) || !empty($input['key']) || ($input['action'] ?? '') === 'delete')) {
     $rawKeys = !empty($input['keys']) && is_array($input['keys']) ? $input['keys'] : (!empty($input['key']) ? [$input['key']] : []);
     $keys = array_values(array_filter(array_map(function($k) { return ltrim((string)$k, '/\\'); }, $rawKeys)));
+    $uid = trim($input['uid'] ?? '');
+    $cleanUid = preg_replace('/[^a-zA-Z0-9_-]/', '', $uid);
+
+    $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '');
+    $adminSecret = getenv('ADMIN_SECRET') ?: '';
+    $isAdmin = !empty($adminSecret) && strpos($authHeader, $adminSecret) !== false;
+
+    if (!$isAdmin) {
+        if (empty($cleanUid)) {
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'error' => 'Identificador de usuário (uid) obrigatório para exclusão.']);
+            exit;
+        }
+        foreach ($keys as $k) {
+            $cleanK = ltrim($k, '/');
+            if (strpos($cleanK, "users/{$cleanUid}/") !== 0 &&
+                strpos($cleanK, "captures/{$cleanUid}/") !== 0 &&
+                strpos($cleanK, "tournaments/{$cleanUid}/") !== 0) {
+                http_response_code(403);
+                echo json_encode(['ok' => false, 'error' => "Acesso negado: chave não pertence ao seu perfil ({$cleanK})."]);
+                exit;
+            }
+        }
+    }
 
     $deletedResults = [];
     foreach ($keys as $k) {

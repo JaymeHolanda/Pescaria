@@ -22,7 +22,7 @@ export default {
             const handled = handleMpBackendRoutes(req, res);
             if (handled) return;
           }
-          if (urlPath.startsWith('/api/s3/')) {
+          if (urlPath.startsWith('/api/s3/') || urlPath.startsWith('/api/r2/')) {
             const handled = handleS3BackendRoutes(req, res);
             if (handled) return;
           }

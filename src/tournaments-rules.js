@@ -219,7 +219,12 @@ export function calculateTournamentLeaderboard(catches = [], tournament = {}, pa
       return b.totalScore - a.totalScore;
     }
     // 2º Critério de Desempate: Quem capturou primeiro
-    return a.earliestBestCatchTime - b.earliestBestCatchTime;
+    const timeDiff = a.earliestBestCatchTime - b.earliestBestCatchTime;
+    if (Number.isFinite(timeDiff) && timeDiff !== 0) {
+      return timeDiff;
+    }
+    // 3º Critério: Ordem alfabética determinística para evitar NaN
+    return (a.fisherName || '').localeCompare(b.fisherName || '', 'pt-BR');
   });
 
   // Atribuir colocações e medalhas de pódio

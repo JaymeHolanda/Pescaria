@@ -64,7 +64,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maré Certa" />
     <link rel="stylesheet" href="./dist/styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="./dist/versao-b.css?v=78e2a9ffdbcf" />
+    <link rel="stylesheet" href="./dist/versao-b.css?v=275ebc82b212" />
     <title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>
   </head>
   <body class="preview-b">
@@ -1207,9 +1207,11 @@
 
     <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
       <span class="location-bar-icon">📍</span>
-      <span class="location-bar-label">Região:</span>
+      <span class="location-bar-label">Filtros:</span>
       <div class="location-chips-wrap" id="tournamentsLocationChips">
         <button type="button" class="location-chip is-active" data-location="all">Todas as Regiões</button>
+
+
 
       </div>
     </div>
@@ -2117,17 +2119,29 @@
             </ul>
           </div>
 
-          <!-- Upload da foto do peixe na régua/balança -->
+          <!-- Upload da foto do peixe na régua/balança com Enquadramento e Zoom -->
           <div class="diary-photo-upload-zone" id="auditPhotoUploadZone">
-            <input type="file" id="inputAuditPhoto" accept="image/*" capture="environment" required class="diary-hidden-file-input" />
-            <div class="upload-prompt" id="auditUploadPrompt">
+            <input type="file" id="inputAuditPhoto" accept="image/*" class="diary-hidden-file-input" />
+            <div class="upload-prompt" id="auditUploadPrompt" style="cursor: pointer;">
               <span class="upload-camera-icon">📏</span>
               <strong class="upload-prompt-text">Foto do Peixe na Régua ou Balança Digital</strong>
-              <small class="upload-prompt-sub">Compressão instantânea WebP (otimizada para avaliação rápida)</small>
+              <small class="upload-prompt-sub">Clique para selecionar foto · Enquadramento, rotação e zoom oficial</small>
             </div>
             <div class="upload-preview-wrap" id="auditPreviewWrap" style="display: none;">
-              <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
-              <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo" title="Trocar foto">✕</button>
+              <div class="audit-crop-preview-box">
+                <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
+                <div class="audit-preview-overlay-bar">
+                  <span class="audit-preview-status-pill">✓ Foto enquadrada (WebP Otimizado)</span>
+                  <div class="audit-preview-btn-group">
+                    <button type="button" id="btnReCropAuditPhoto" class="btn-recrop-photo" title="Ajustar zoom e enquadramento novamente">
+                      🔍 Reajustar Zoom
+                    </button>
+                    <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo-styled" title="Trocar foto">
+                      ✕ Trocar Foto
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2182,6 +2196,34 @@
             </button>
           </footer>
         </form>
+      </div>
+    </div>
+
+
+    <div id="modalAuditPhotoLightbox" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="auditLightboxTitle" hidden>
+      <div class="diary-modal-window audit-lightbox-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">🔍 AUDITORIA DE FOTO OFICIAL</span>
+            <h2 id="auditLightboxTitle" class="modal-main-title">Inspeção da Foto Auditada</h2>
+            <small id="auditLightboxSub" class="modal-sub-tourn">Verificação de autenticidade na régua ou balança oficial</small>
+          </div>
+          <button type="button" id="btnCloseAuditLightbox" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+        <div class="audit-lightbox-body">
+          <div class="audit-lightbox-meta-bar" id="auditLightboxMeta">
+            <!-- Dados dinâmicos do pescador, espécie e medida preenchidos via JS -->
+          </div>
+          <div class="audit-lightbox-img-wrap">
+            <img id="auditLightboxImg" src="" alt="Foto auditada do peixe na régua ou balança" />
+            <div id="auditLightboxFallbackMsg" class="audit-lightbox-fallback-msg" style="display: none;">
+              <span>🐟 Foto em processamento ou aguardando conexão</span>
+            </div>
+          </div>
+        </div>
+        <footer class="diary-modal-actions">
+          <button type="button" class="btn-diary-cancel" id="btnCloseAuditLightboxFooter">Fechar Inspeção</button>
+        </footer>
       </div>
     </div>
 
@@ -2295,8 +2337,8 @@
         </div>
       </footer>
     </div>
-    <script type="module" src="./dist/app-b.js?v=1c5c8bc9b268"></script>
-    <script type="module" src="./dist/tabs.js?v=841f470dc49e"></script>
-    <script type="module" src="./dist/ranking-b.js?v=465b93ed075e"></script>
+    <script type="module" src="./dist/app-b.js?v=43a7e3e426ab"></script>
+    <script type="module" src="./dist/tabs.js?v=5268afb96f5a"></script>
+    <script type="module" src="./dist/ranking-b.js?v=e8aec9230fb0"></script>
   </body>
 </html>

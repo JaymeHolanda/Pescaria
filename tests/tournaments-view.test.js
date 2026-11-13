@@ -9,7 +9,9 @@ import {
   renderCreateTournamentModal,
   renderSubmitCatchModal,
   renderTournamentsMainView,
-  renderTournamentOrganizerPanel
+  renderTournamentOrganizerPanel,
+  renderAuditPhotoLightboxModal,
+  renderUserTournamentSubmissions
 } from '../src/preview-b/tournaments-view.js';
 
 test('renderTournamentCard renderiza card com foto, badge ao vivo e botão de WhatsApp', () => {
@@ -77,9 +79,13 @@ test('renderTournamentPodium renderiza os 3 primeiros colocados com medalhas ol�
   assert.ok(html.includes('🥉'), 'medalha de bronze');
 });
 
-test('renderTournamentPodium lida com lista vazia graciosamente', () => {
+test('renderTournamentPodium renderiza slots mockados para preenchimento quando vazio', () => {
   const html = renderTournamentPodium([]);
-  assert.ok(html.includes('Pódio em Aberto!'), 'alerta de pódio aberto');
+  assert.ok(html.includes('podium-pillar pillar-1'), 'degrau do 1º lugar presente');
+  assert.ok(html.includes('podium-pillar pillar-2'), 'degrau do 2º lugar presente');
+  assert.ok(html.includes('podium-pillar pillar-3'), 'degrau do 3º lugar presente');
+  assert.ok(html.includes('is-open-slot'), 'identificador de vaga em aberto');
+  assert.ok(html.includes('Liderança Aberta') || html.includes('1º Lugar'), 'texto indicativo do 1º lugar aberto');
 });
 
 test('renderTournamentLeaderboard renderiza tabela ordenada com foto auditada e horários', () => {
@@ -309,7 +315,7 @@ test('renderTournamentCard diferencia Grupo Fechado e Grupo Aberto no fluxo de W
   assert.ok(htmlOneFisher.includes('1</b> pescador</strong>'), 'singular para 1 pescador');
 });
 
-test('renderTournamentCard, renderTournamentDetailsHeader e renderTournamentOrganizerPanel exibem opção de Cancelar Torneio para o organizador', () => {
+test('cancelamento de torneio é exclusivo da visão interna para o organizador e não polui o feed de cards', () => {
   const tourn = {
     id: 'tourn-cancelar-1',
     name: 'Torneio Cancelamento Teste',
@@ -321,24 +327,115 @@ test('renderTournamentCard, renderTournamentDetailsHeader e renderTournamentOrga
     participants: { 'meu-organizador-uid': { uid: 'meu-organizador-uid' } }
   };
 
-  // 1. No card para o criador: exibe botão Cancelar Torneio
+  // 1. No card inicial do feed: NÃO exibe botão Cancelar Torneio (mantém visual limpo da Arena Esportiva)
   const cardHtmlCreator = renderTournamentCard(tourn, { currentUid: 'meu-organizador-uid', isPro: true });
-  assert.ok(cardHtmlCreator.includes('Cancelar Torneio'), 'card exibe botão de cancelar para o criador');
-  assert.ok(cardHtmlCreator.includes('data-action="cancel-tournament"'), 'ação de cancelar no card');
+  assert.ok(!cardHtmlCreator.includes('Cancelar Torneio'), 'card inicial não tem botão de cancelar para evitar cliques acidentais');
 
-  // Não criador NÃO deve ver o botão de cancelar no card
-  const cardHtmlOther = renderTournamentCard(tourn, { currentUid: 'outro-pescador', isPro: true });
-  assert.ok(!cardHtmlOther.includes('Cancelar Torneio'), 'não criador não vê botão de cancelar');
-
-  // 2. No Header Hero dos detalhes do torneio
+  // 2. No Header Hero dos detalhes do torneio: organizador possui botão de cancelar
   const heroHtml = renderTournamentDetailsHeader(tourn, { isCreator: true, isParticipant: true, isPro: true });
   assert.ok(heroHtml.includes('Cancelar Torneio'), 'hero exibe botão de cancelar para o organizador');
   assert.ok(heroHtml.includes('btn-cancel-tournament-hero'), 'classe do botão de cancelar no hero');
 
-  // 3. No Painel de Moderação do Organizador
+  // 3. No Painel de Moderação do Organizador: botão de cancelar disponível
   const panelHtml = renderTournamentOrganizerPanel(tourn, { isCreator: true });
   assert.ok(panelHtml.includes('Cancelar Torneio'), 'painel do organizador possui botão de cancelar');
   assert.ok(panelHtml.includes('data-action="cancel-tournament"'), 'ação de cancelar no painel');
+});
+
+test('renderAuditPhotoLightboxModal gera modal de inspeção e botões de zoom possuem data-action correto', () => {
+  const modalHtml = renderAuditPhotoLightboxModal();
+  assert.ok(modalHtml.includes('modalAuditPhotoLightbox'), 'id do modal presente');
+  assert.ok(modalHtml.includes('auditLightboxImg'), 'imagem do lightbox presente');
+  assert.ok(modalHtml.includes('auditLightboxMeta'), 'área de metadados da foto auditada');
+
+  const leaderboard = [{
+    fisherUid: 'u-1',
+    fisherName: 'Carlos Robaleiro',
+    photoUrl: 'https://images.marecerta.com/peixe-teste.jpg',
+    score: 72.5,
+    species: 'Robalo Flecha'
+  }];
+  const tableHtml = renderTournamentLeaderboard(leaderboard, 'length');
+  assert.ok(tableHtml.includes('data-action="zoom-audit-photo"'), 'botão de zoom da foto na tabela');
+  assert.ok(tableHtml.includes('data-photo-url="https://images.marecerta.com/peixe-teste.jpg"'), 'url da foto no data-attribute');
+});
+
+test('renderTournamentsMainView exibe chips "👑 Meus Torneios" e "🎣 Torneios Inscritos" condicionalmente', () => {
+  const currentUid = 'meu-uid-organizador';
+  const tournamentsList = [
+    {
+      id: 'tourn-meu',
+      name: 'Meu Torneio Organizado',
+      creatorUid: currentUid,
+      location: 'Cabedelo · PB',
+      participants: { [currentUid]: { uid: currentUid } }
+    },
+    {
+      id: 'tourn-amigo',
+      name: 'Torneio do Amigo que Entrei',
+      creatorUid: 'outro-criador',
+      location: 'João Pessoa · PB',
+      participants: { [currentUid]: { uid: currentUid } }
+    }
+  ];
+
+  const html = renderTournamentsMainView({
+    activeTournaments: tournamentsList,
+    allTournaments: tournamentsList,
+    currentUid,
+    isPro: true
+  });
+
+  assert.ok(html.includes('chip-my-tournaments'), 'chip "Meus Torneios" presente para quem organizou');
+  assert.ok(html.includes('👑 Meus Torneios'), 'texto do chip de meus torneios');
+  assert.ok(html.includes('chip-joined-tournaments'), 'chip "Torneios Inscritos" presente para torneios de outros');
+  assert.ok(html.includes('🎣 Torneios Inscritos'), 'texto do chip de torneios inscritos');
+});
+
+test('renderUserTournamentSubmissions lista capturas aprovadas e pendentes com botão de deletar', () => {
+  const currentUid = 'user-teste-00';
+  const tournament = {
+    id: 'tourn-robalo-subm',
+    scoringType: 'length',
+    leaderboard: [
+      {
+        id: 'catch-appr-1',
+        fisherUid: currentUid,
+        fisherName: 'teste00',
+        species: 'Robalo',
+        score: 3.1,
+        photoUrl: 'https://images.marecerta.com/robalo.jpg',
+        capturedAt: '2026-11-12T19:50:00Z'
+      }
+    ],
+    pendingCatches: [
+      {
+        id: 'catch-pend-2',
+        uid: currentUid,
+        fisherName: 'teste00',
+        species: 'Pampo',
+        score: 2.4,
+        photoUrl: 'https://images.marecerta.com/pampo.jpg',
+        caughtAt: '2026-11-12T20:10:00Z'
+      }
+    ]
+  };
+
+  const html = renderUserTournamentSubmissions(tournament, { currentUid, userName: 'teste00' });
+
+  // 1. Título e contador
+  assert.ok(html.includes('Minhas Fotos Enviadas & Aprovadas'), 'título da seção');
+  assert.ok(html.includes('2 envios'), 'contador de 2 envios');
+
+  // 2. Badges de status
+  assert.ok(html.includes('Aprovada no Pódio Oficial'), 'badge de captura homologada');
+  assert.ok(html.includes('Aguardando Auditoria do Organizador'), 'badge de captura em análise');
+
+  // 3. Botão de exclusão para o pescador
+  assert.ok(html.includes('data-action="delete-tournament-catch"'), 'ação de exclusão de captura');
+  assert.ok(html.includes('data-catch-id="catch-appr-1"'), 'id da captura aprovada');
+  assert.ok(html.includes('data-catch-id="catch-pend-2"'), 'id da captura pendente');
+  assert.ok(html.includes('Deletar Envio'), 'texto do botão de deletar');
 });
 
 

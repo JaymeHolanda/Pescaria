@@ -63,7 +63,7 @@ export function renderMarinePanel({ date, events = [], weather, marine }) {
     selectedWindow = index;
     buttons.forEach((button, i) => { button.setAttribute('aria-selected', String(i === index)); button.tabIndex = i === index ? 0 : -1; });
     $('#marineContent').setAttribute('aria-labelledby', buttons[index].id);
-    const window = windows[index], summary = windowMarineSummary(window, weather.hourly, marine?.hourly), values = summary.values;
+    const window = windows[index], summary = windowMarineSummary(window, weather?.hourly, marine?.hourly), values = summary?.values || {};
     $('#marineDate').textContent = `${dateLabel(window.startDate)} ${window.startHour} → ${dateLabel(window.endDate)} ${window.endHour} · médias do intervalo`;
     const gauge = $('#marineGauge'); gauge.dataset.tone = summary.tone;
     gauge.setAttribute('aria-label', summary.score === null ? `Nota da ${index + 1}ª janela indisponível` : `Nota média da ${index + 1}ª janela: ${summary.score} de 100. ${summary.label}`);

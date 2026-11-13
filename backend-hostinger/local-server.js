@@ -32,8 +32,8 @@ function loadEnvFile() {
 }
 loadEnvFile();
 
-export const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || 'APP_USR-3736774688506968-103020-a50140e5ee32e6aa9500e4011dde7027-3806448974';
-export const MP_PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY || 'APP_USR-ac76adfb-81e9-4440-96ff-1949cb948fc8';
+export const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MP_ACCESS_TOKEN || '';
+export const MP_PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY || process.env.MP_PUBLIC_KEY || '';
 // Conta Compradora de Teste oficial criada na API do Mercado Pago (evita erro "Uma das partes é de teste")
 export const MP_TEST_BUYER_EMAIL = 'test_user_4665524128243257713@testuser.com';
 export const FIREBASE_RTDB_URL = 'https://teste-b81e2-default-rtdb.firebaseio.com';
@@ -68,9 +68,9 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
   const failureUrl = `${safeReturnBase}${sep}status=failure`;
   const pendingUrl = `${safeReturnBase}${sep}status=pending`;
 
-  const payerEmail = MP_ACCESS_TOKEN.endsWith('3806448974')
-    ? MP_TEST_BUYER_EMAIL
-    : (email && email.includes('@') ? email : 'cliente@marecerta.com.br');
+  const payerEmail = (email && email.includes('@'))
+    ? email
+    : (MP_ACCESS_TOKEN.endsWith('3806448974') ? MP_TEST_BUYER_EMAIL : 'cliente@marecerta.com.br');
   const itemTitle = customPrice ? `[TESTE R$ ${unitPrice.toFixed(2)}] ${plan.title}` : plan.title;
   const formattedPrice = unitPrice.toFixed(2);
 

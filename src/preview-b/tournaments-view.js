@@ -17,13 +17,40 @@
  */
 
 /**
+ * Converte URLs do Cloudflare R2 ou AWS S3 para a rota de visualização correta
+ * Suporta data:, blob:, links do CDN do R2 (.r2.dev) e rota autenticada /api/s3/image
+ */
+export function resolveTournamentPhoto(photoUrl) {
+  if (!photoUrl || typeof photoUrl !== 'string') return './assets/peixe-teste.jpg';
+  if (photoUrl.startsWith('data:') || photoUrl.startsWith('blob:') || photoUrl.startsWith('/api/s3/image') || photoUrl.startsWith('./') || photoUrl.startsWith('/')) {
+    return photoUrl;
+  }
+  if (photoUrl.includes('r2.dev') || photoUrl.includes('pub-')) {
+    return photoUrl;
+  }
+  if (photoUrl.startsWith('users/') || photoUrl.startsWith('trophies/') || photoUrl.startsWith('tournaments/')) {
+    return `/api/s3/image?key=${encodeURIComponent(photoUrl)}`;
+  }
+  if (photoUrl.includes('.amazonaws.com/') || photoUrl.includes('cloudflarestorage.com/')) {
+    try {
+      const parsed = new URL(photoUrl);
+      const key = parsed.pathname.replace(/^\/+/, '');
+      if (key) return `/api/s3/image?key=${encodeURIComponent(key)}`;
+    } catch {
+      return photoUrl;
+    }
+  }
+  return photoUrl;
+}
+
+/**
  * Renderiza um card de resumo de torneio para o feed da aba
  * @param {Object} tournament - Dados do torneio
  * @param {Object} [options] - Opções de renderização
  * @returns {string} HTML do card
  */
 export function renderTournamentCard(tournament = {}, options = {}) {
-  const isPro = options.isPro ?? true;
+  const isPro = options.isPro !== false;
   const currentUid = options.currentUid || '';
   const {
     id = 'tourn-' + Math.random().toString(36).substring(2, 8),
@@ -245,12 +272,6 @@ export function renderTournamentCard(tournament = {}, options = {}) {
                   </button>
                 `
               ) : ''}
-
-              ${isCreator ? `
-                <button type="button" class="btn-cancel-tournament" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar este torneio">
-                  <span>🗑️ Cancelar Torneio</span>
-                </button>
-              ` : ''}
             `
           ) : (
             // Grupo Aberto: qualquer um pode entrar ou sair
@@ -308,11 +329,7 @@ export function renderTournamentCard(tournament = {}, options = {}) {
                 <button type="button" class="btn-leave-tournament" data-action="leave-tournament" data-id="${escapeHtml(id)}" title="Sair deste torneio aberto">
                   <span>🚪 Sair do Torneio</span>
                 </button>
-              ` : `
-                <button type="button" class="btn-cancel-tournament" data-action="cancel-tournament" data-id="${escapeHtml(id)}" title="Cancelar este torneio">
-                  <span>🗑️ Cancelar Torneio</span>
-                </button>
-              `}
+              ` : ''}
             `
           )}
         </footer>
@@ -322,37 +339,56 @@ export function renderTournamentCard(tournament = {}, options = {}) {
 }
 
 /**
+ * Renderiza um slot mockado em aberto no pódio do torneio (pronto para preencher)
+ */
+function renderPodiumEmptySlotCard(position, medalIcon) {
+  const slotTitle = position === 1 ? 'Liderança Aberta' : `${position}º Lugar em Disputa`;
+  const slotHint = position === 1 ? 'Envie sua captura e lidere!' : 'Envie seu peixe na régua/balança';
+
+  return `
+    <div class="podium-fisher-card pos-${position} is-open-slot">
+      <div class="podium-trophy-thumb is-placeholder" title="Vaga ${position}º lugar aberta no pódio">
+        <span class="thumb-fish-icon is-medal">${medalIcon}</span>
+        <span class="podium-medal-badge">${medalIcon}</span>
+      </div>
+
+      <div class="podium-fisher-info">
+        <strong class="podium-fisher-name is-placeholder">Pescador ${position}º Lugar</strong>
+        <span class="podium-species-label is-slot-badge">${slotTitle}</span>
+        <div class="podium-score-pill is-placeholder">
+          <small>${slotHint}</small>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/**
  * Renderiza o Pódio Visual dos Top 3 do Torneio
+ * Se não houver peixes suficientes, mantém os 3 degraus mockados prontos para preencher
  * @param {Array} top3 - Array com os 3 primeiros colocados
  * @param {string} [scoringType='weight'] - Critério de pontuação
  * @returns {string} HTML do pódio visual
  */
 export function renderTournamentPodium(top3 = [], scoringType = 'weight') {
-  if (!Array.isArray(top3) || top3.length === 0) {
-    return `
-      <div class="tournament-podium-empty">
-        <span class="podium-empty-icon">🥇</span>
-        <h4 class="podium-empty-title">Pódio em Aberto!</h4>
-        <p class="podium-empty-desc">Nenhum peixe validado ainda. Envie sua captura na régua ou balança e assuma a liderança!</p>
-      </div>
-    `;
-  }
-
-  const first = top3[0] || null;
-  const second = top3[1] || null;
-  const third = top3[2] || null;
+  const first = (Array.isArray(top3) && top3[0]) || null;
+  const second = (Array.isArray(top3) && top3[1]) || null;
+  const third = (Array.isArray(top3) && top3[2]) || null;
+  const allEmpty = !first && !second && !third;
 
   return `
     <section class="tournament-podium-container" aria-label="Pódio do Torneio">
+      ${allEmpty ? `
+        <div class="podium-open-disclaimer">
+          <span class="disclaimer-badge">🏆 PÓDIO EM DISPUTA ABERTA</span>
+          <p>As colocações estão vagas. Envie sua foto auditada na régua/balança e assuma o topo!</p>
+        </div>
+      ` : ''}
+
       <div class="podium-stage">
         <!-- 2º LUGAR (PRATA) -->
         <div class="podium-step podium-step-2 ${second ? 'has-fisher' : 'empty-step'}">
-          ${second ? renderPodiumFisherCard(second, 2, '🥈', scoringType) : `
-            <div class="podium-slot-empty">
-              <span class="empty-medal">🥈</span>
-              <span class="empty-label">2º Lugar Vago</span>
-            </div>
-          `}
+          ${second ? renderPodiumFisherCard(second, 2, '🥈', scoringType) : renderPodiumEmptySlotCard(2, '🥈')}
           <div class="podium-pillar pillar-2">
             <span class="pillar-number">2</span>
           </div>
@@ -360,12 +396,7 @@ export function renderTournamentPodium(top3 = [], scoringType = 'weight') {
 
         <!-- 1º LUGAR (OURO - CENTRO MAIS ALTO) -->
         <div class="podium-step podium-step-1 ${first ? 'has-fisher' : 'empty-step'}">
-          ${first ? renderPodiumFisherCard(first, 1, '🥇', scoringType) : `
-            <div class="podium-slot-empty">
-              <span class="empty-medal">🥇</span>
-              <span class="empty-label">1º Lugar Vago</span>
-            </div>
-          `}
+          ${first ? renderPodiumFisherCard(first, 1, '🥇', scoringType) : renderPodiumEmptySlotCard(1, '🥇')}
           <div class="podium-pillar pillar-1">
             <span class="pillar-crown">👑</span>
             <span class="pillar-number">1</span>
@@ -374,12 +405,7 @@ export function renderTournamentPodium(top3 = [], scoringType = 'weight') {
 
         <!-- 3º LUGAR (BRONZE) -->
         <div class="podium-step podium-step-3 ${third ? 'has-fisher' : 'empty-step'}">
-          ${third ? renderPodiumFisherCard(third, 3, '🥉', scoringType) : `
-            <div class="podium-slot-empty">
-              <span class="empty-medal">🥉</span>
-              <span class="empty-label">3º Lugar Vago</span>
-            </div>
-          `}
+          ${third ? renderPodiumFisherCard(third, 3, '🥉', scoringType) : renderPodiumEmptySlotCard(3, '🥉')}
           <div class="podium-pillar pillar-3">
             <span class="pillar-number">3</span>
           </div>
@@ -406,18 +432,21 @@ function renderPodiumFisherCard(fisher, position, medalIcon, scoringType) {
   } = fisher;
 
   const displayScore = scoreFormatted || formatTournamentScore(score, scoringType);
+  const displayPhotoUrl = resolveTournamentPhoto(photoUrl);
 
   return `
     <div class="podium-fisher-card pos-${position}">
-      <div class="podium-trophy-thumb fisher-profile-trigger"
-           data-fisher-profile-uid="${escapeHtml(fisherUid)}"
-           data-fisher-name="${escapeHtml(fisherName)}"
+      <div class="podium-trophy-thumb ${photoUrl ? 'audit-photo-zoom-trigger' : 'fisher-profile-trigger'}"
+           ${photoUrl
+             ? `data-action="zoom-audit-photo" data-catch-id="${escapeHtml(fisher.id || '')}" data-photo-url="${escapeHtml(displayPhotoUrl)}" data-fisher-name="${escapeHtml(fisherName)}" data-score="${escapeHtml(displayScore)}" data-species="${escapeHtml(species || 'Troféu')}"`
+             : `data-fisher-profile-uid="${escapeHtml(fisherUid)}" data-fisher-name="${escapeHtml(fisherName)}"`
+           }
            role="button"
            tabindex="0"
-           title="Clique para ver o perfil de ${escapeHtml(fisherName)}"
+           title="${photoUrl ? 'Clique para ampliar a foto auditada do troféu' : `Clique para ver o perfil de ${escapeHtml(fisherName)}`}"
            style="cursor: pointer;">
         ${photoUrl ? `
-          <img src="${escapeHtml(photoUrl)}" alt="Troféu ${escapeHtml(species)}" class="podium-fish-photo" />
+          <img src="${escapeHtml(displayPhotoUrl)}" alt="Troféu ${escapeHtml(species)}" class="podium-fish-photo" />
         ` : `
           <span class="thumb-fish-icon">🐟</span>
         `}
@@ -487,10 +516,17 @@ export function renderTournamentLeaderboard(leaderboard = [], scoringType = 'wei
         </td>
         <td class="col-trophy-photo">
           ${row.photoUrl ? `
-            <a href="${escapeHtml(row.photoUrl)}" target="_blank" rel="noopener noreferrer" class="trophy-preview-link" title="Visualizar foto auditada com régua/balança">
-              <img src="${escapeHtml(row.photoUrl)}" alt="Troféu" class="table-trophy-thumb" />
+            <button type="button" class="trophy-preview-link trophy-preview-btn audit-photo-zoom-trigger" 
+                    data-action="zoom-audit-photo" 
+                    data-catch-id="${escapeHtml(row.id || '')}"
+                    data-photo-url="${escapeHtml(resolveTournamentPhoto(row.photoUrl))}" 
+                    data-fisher-name="${escapeHtml(row.fisherName || 'Pescador')}" 
+                    data-score="${escapeHtml(scoreText)}" 
+                    data-species="${escapeHtml(row.species || 'Troféu')}" 
+                    title="Visualizar foto auditada com régua/balança">
+              <img src="${escapeHtml(resolveTournamentPhoto(row.photoUrl))}" alt="Troféu" class="table-trophy-thumb" />
               <span class="audit-check-icon" title="Foto auditada">✓</span>
-            </a>
+            </button>
           ` : `
             <span class="no-photo-dash">—</span>
           `}
@@ -548,7 +584,7 @@ export function renderTournamentDetailsHeader(tournament = {}, options = {}) {
     requiresApproval = false
   } = tournament;
 
-  const isPro = options.isPro ?? true;
+  const isPro = options.isPro !== false;
   const isClosed = accessMode ? accessMode === 'closed' : Boolean(requiresApproval);
   const isOpen = !isClosed;
   const isParticipant = options.isParticipant ?? true;
@@ -831,17 +867,29 @@ export function renderSubmitCatchModal(tournament = {}) {
             </ul>
           </div>
 
-          <!-- Upload da foto do peixe na régua/balança -->
+          <!-- Upload da foto do peixe na régua/balança com Enquadramento e Zoom -->
           <div class="diary-photo-upload-zone" id="auditPhotoUploadZone">
-            <input type="file" id="inputAuditPhoto" accept="image/*" capture="environment" required class="diary-hidden-file-input" />
-            <div class="upload-prompt" id="auditUploadPrompt">
+            <input type="file" id="inputAuditPhoto" accept="image/*" class="diary-hidden-file-input" />
+            <div class="upload-prompt" id="auditUploadPrompt" style="cursor: pointer;">
               <span class="upload-camera-icon">📏</span>
               <strong class="upload-prompt-text">Foto do Peixe na Régua ou Balança Digital</strong>
-              <small class="upload-prompt-sub">Compressão instantânea WebP (otimizada para avaliação rápida)</small>
+              <small class="upload-prompt-sub">Clique para selecionar foto · Enquadramento, rotação e zoom oficial</small>
             </div>
             <div class="upload-preview-wrap" id="auditPreviewWrap" style="display: none;">
-              <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
-              <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo" title="Trocar foto">✕</button>
+              <div class="audit-crop-preview-box">
+                <img id="imgAuditPreview" src="" alt="Foto auditada" class="upload-preview-img" />
+                <div class="audit-preview-overlay-bar">
+                  <span class="audit-preview-status-pill">✓ Foto enquadrada (WebP Otimizado)</span>
+                  <div class="audit-preview-btn-group">
+                    <button type="button" id="btnReCropAuditPhoto" class="btn-recrop-photo" title="Ajustar zoom e enquadramento novamente">
+                      🔍 Reajustar Zoom
+                    </button>
+                    <button type="button" id="btnRemoveAuditPhoto" class="btn-remove-photo-styled" title="Trocar foto">
+                      ✕ Trocar Foto
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -986,10 +1034,18 @@ export function renderTournamentOrganizerPanel(tournament = {}, options = {}) {
               ${pendingCatches.map(c => `
                 <li class="organizer-catch-item">
                   <div class="catch-audit-thumb">
-                    <a href="${escapeHtml(c.photoUrl)}" target="_blank" rel="noopener noreferrer" title="Ampliar foto para checagem da régua/balança">
-                      <img src="${escapeHtml(c.photoUrl)}" alt="Foto da captura" />
+                    <button type="button" class="btn-audit-photo-zoom audit-photo-zoom-trigger" 
+                            data-action="zoom-audit-photo" 
+                            data-catch-id="${escapeHtml(c.id || '')}"
+                            data-photo-url="${escapeHtml(resolveTournamentPhoto(c.photoUrl))}" 
+                            data-fisher-name="${escapeHtml(c.fisherName || 'Pescador')}" 
+                            data-score="${escapeHtml(c.scoreFormatted || `${c.score}`)}" 
+                            data-species="${escapeHtml(c.species || 'Troféu')}" 
+                            data-bait="${escapeHtml(c.bait || '')}" 
+                            title="Ampliar foto para checagem da régua/balança">
+                      <img src="${escapeHtml(resolveTournamentPhoto(c.photoUrl))}" alt="Foto da captura" />
                       <span class="zoom-indicator">🔍</span>
-                    </a>
+                    </button>
                   </div>
                   <div class="catch-audit-details">
                     <div class="catch-audit-line">
@@ -1015,6 +1071,157 @@ export function renderTournamentOrganizerPanel(tournament = {}, options = {}) {
           `}
         </div>
       </div>
+    </section>
+  `;
+}
+
+/**
+ * Renderiza a lista de fotos enviadas e aprovadas do usuário no torneio,
+ * com status de auditoria e opção de deletar caso mande a foto/medida errada.
+ * @param {Object} tournament
+ * @param {Object} options
+ * @returns {string} HTML da seção
+ */
+export function renderUserTournamentSubmissions(tournament = {}, options = {}) {
+  const { currentUid = '', userName = '', isCreator = false } = options;
+  const scoringType = tournament.scoringType || 'weight';
+
+  // Coleta todas as capturas aprovadas (leaderboard) pertencentes ao usuário (ou todas se for organizador)
+  const approvedCatches = (tournament.leaderboard || []).filter(c => {
+    if (isCreator) return true;
+    return (currentUid && c.fisherUid === currentUid) || (userName && c.fisherName === userName);
+  }).map(c => ({
+    id: c.id || ('catch-appr-' + (c.fisherUid || '') + '-' + (c.score || '')),
+    fisherUid: c.fisherUid || '',
+    fisherName: c.fisherName || 'Pescador',
+    species: c.species || 'Troféu',
+    score: c.score,
+    displayScore: c.scoreFormatted || formatTournamentScore(c.score, scoringType),
+    photoUrl: c.photoUrl,
+    date: c.capturedAt,
+    displayDate: c.capturedAt ? formatShortDate(c.capturedAt) : 'Homologado',
+    bait: c.bait || '',
+    isApproved: true,
+    isOwner: Boolean((currentUid && c.fisherUid === currentUid) || (userName && c.fisherName === userName) || isCreator)
+  }));
+
+  // Coleta todas as capturas pendentes de auditoria pertencentes ao usuário (ou todas se for organizador)
+  const pendingCatches = (tournament.pendingCatches || []).filter(c => {
+    if (isCreator) return true;
+    return (currentUid && c.uid === currentUid) || (userName && c.fisherName === userName);
+  }).map(c => ({
+    id: c.id || ('catch-pend-' + (c.uid || '') + '-' + (c.score || '')),
+    fisherUid: c.uid || c.fisherUid || '',
+    fisherName: c.fisherName || 'Pescador',
+    species: c.species || 'Troféu',
+    score: c.score,
+    displayScore: c.scoreFormatted || formatTournamentScore(c.score, scoringType),
+    photoUrl: c.photoUrl,
+    date: c.caughtAt,
+    displayDate: c.caughtAt ? formatShortDate(c.caughtAt) : 'Enviado recentemente',
+    bait: c.bait || '',
+    isApproved: false,
+    isOwner: Boolean((currentUid && c.uid === currentUid) || (userName && c.fisherName === userName) || isCreator)
+  }));
+
+  const allSubmissions = [...pendingCatches, ...approvedCatches];
+
+  // Se o usuário não tiver nenhum envio e não for organizador, exibe card simples convidativo
+  if (allSubmissions.length === 0) {
+    return `
+      <section class="tournament-user-submissions-section" aria-label="Fotos Enviadas no Torneio">
+        <div class="user-submissions-header">
+          <div class="header-left">
+            <span class="header-icon">📸</span>
+            <div>
+              <h3 class="user-submissions-title">Minhas Fotos Enviadas & Status de Auditoria</h3>
+              <p class="user-submissions-sub">Acompanhe suas capturas enviadas e aprovadas para esta disputa</p>
+            </div>
+          </div>
+        </div>
+        <div class="submissions-empty-state">
+          <span class="empty-icon">🎣</span>
+          <p>Você ainda não enviou nenhum peixe para este torneio.</p>
+          <small>Clique em <b>"📸 Enviar Meu Peixe para a Disputa"</b> acima para enviar sua foto na régua ou balança!</small>
+        </div>
+      </section>
+    `;
+  }
+
+  const itemsHtml = allSubmissions.map(item => {
+    const displayPhoto = resolveTournamentPhoto(item.photoUrl);
+    return `
+      <li class="submission-card-item ${item.isApproved ? 'is-approved' : 'is-pending'}">
+        <div class="submission-card-main">
+          <div class="submission-thumb-wrap">
+            <button type="button" class="btn-audit-photo-zoom audit-photo-zoom-trigger"
+                    data-action="zoom-audit-photo"
+                    data-catch-id="${escapeHtml(item.id)}"
+                    data-photo-url="${escapeHtml(displayPhoto)}"
+                    data-fisher-name="${escapeHtml(item.fisherName)}"
+                    data-score="${escapeHtml(item.displayScore)}"
+                    data-species="${escapeHtml(item.species)}"
+                    data-bait="${escapeHtml(item.bait || '')}"
+                    title="Clique para ampliar a foto auditada">
+              <img src="${escapeHtml(displayPhoto)}" alt="Foto da captura" />
+              <span class="zoom-indicator">🔍</span>
+            </button>
+          </div>
+          <div class="submission-info-wrap">
+            <div class="submission-top-row">
+              <strong class="submission-species">🐟 ${escapeHtml(item.species)}</strong>
+              <span class="submission-score-pill">${escapeHtml(item.displayScore)}</span>
+            </div>
+            <div class="submission-meta-row">
+              <span class="submission-date">🕒 ${escapeHtml(item.displayDate)}</span>
+              ${item.bait ? `<span class="submission-bait">🪱 Isca: ${escapeHtml(item.bait)}</span>` : ''}
+              ${isCreator ? `<span class="submission-author">👤 ${escapeHtml(item.fisherName)}</span>` : ''}
+            </div>
+            <div class="submission-badge-row">
+              ${item.isApproved ? `
+                <span class="status-badge is-approved">✅ Aprovada no Pódio Oficial</span>
+              ` : `
+                <span class="status-badge is-pending">⏳ Aguardando Auditoria do Organizador</span>
+              `}
+            </div>
+          </div>
+        </div>
+        ${item.isOwner ? `
+          <div class="submission-action-col">
+            <button type="button" 
+                    class="btn-delete-submission" 
+                    data-action="delete-tournament-catch" 
+                    data-id="${escapeHtml(tournament.id || '')}" 
+                    data-catch-id="${escapeHtml(item.id)}" 
+                    data-catch-uid="${escapeHtml(item.fisherUid || '')}"
+                    data-catch-score="${escapeHtml(String(item.score ?? ''))}"
+                    data-catch-species="${escapeHtml(item.species || '')}"
+                    data-catch-photo="${escapeHtml(item.photoUrl || '')}"
+                    data-status="${item.isApproved ? 'approved' : 'pending'}"
+                    title="Excluir este envio (caso tenha mandado a foto ou medida errada)">
+              <span>🗑️ Deletar Envio</span>
+            </button>
+          </div>
+        ` : ''}
+      </li>
+    `;
+  }).join('');
+
+  return `
+    <section class="tournament-user-submissions-section" aria-label="Fotos Enviadas no Torneio">
+      <div class="user-submissions-header">
+        <div class="header-left">
+          <span class="header-icon">📸</span>
+          <div>
+            <h3 class="user-submissions-title">${isCreator ? 'Fotos Enviadas & Gerenciamento da Disputa' : 'Minhas Fotos Enviadas & Aprovadas'}</h3>
+            <p class="user-submissions-sub">Acompanhe suas capturas homologadas e exclua fotos enviadas por engano</p>
+          </div>
+        </div>
+        <span class="submissions-counter-badge">${allSubmissions.length} ${allSubmissions.length === 1 ? 'envio' : 'envios'}</span>
+      </div>
+      <ul class="submissions-list">
+        ${itemsHtml}
+      </ul>
     </section>
   `;
 }
@@ -1054,6 +1261,7 @@ export function renderTournamentsMainView(props = {}) {
     const organizerHtml = isCreator ? renderTournamentOrganizerPanel(selectedTournament, { isPro, isCreator: true, currentUid }) : '';
     const podiumHtml = renderTournamentPodium(leaderboard.slice(0, 3), selectedTournament.scoringType);
     const tableHtml = renderTournamentLeaderboard(leaderboard, selectedTournament.scoringType);
+    const submissionsHtml = renderUserTournamentSubmissions(selectedTournament, { currentUid, userName, isCreator });
 
     return `
       <div class="tournaments-main-container">
@@ -1062,22 +1270,53 @@ export function renderTournamentsMainView(props = {}) {
           ${organizerHtml}
           ${podiumHtml}
           ${tableHtml}
+          ${submissionsHtml}
         </div>
       </div>
     `;
   }
 
+  const allTournaments = Array.isArray(props.allTournaments) ? props.allTournaments : activeTournaments;
+
+  // Verifica se o usuário tem torneios criados ou participados para exibir os filtros especiais
+  const hasCreatedTournaments = Boolean(
+    (currentUid || userName) &&
+    allTournaments.some(t => 
+      (currentUid && t.creatorUid && t.creatorUid === currentUid) ||
+      (userName && t.creatorName === userName)
+    )
+  );
+
+  const hasJoinedTournaments = Boolean(
+    currentUid &&
+    allTournaments.some(t => {
+      const isCreator = (t.creatorUid && t.creatorUid === currentUid) || (userName && t.creatorName === userName);
+      const isParticipant = Boolean(t.participants && t.participants[currentUid]);
+      return !isCreator && isParticipant;
+    })
+  );
+
   // Barra de filtro por localidade DINÂMICA: exibe apenas regiões que possuem torneios cadastrados!
   const availableLocations = (Array.isArray(props.availableLocations) && props.availableLocations.length > 0)
     ? props.availableLocations
-    : Array.from(new Set(activeTournaments.map(t => (t.location || '').trim()).filter(Boolean))).sort();
+    : Array.from(new Set(allTournaments.map(t => (t.location || '').trim()).filter(Boolean))).sort();
 
   const locationBarHtml = `
     <div class="tournaments-location-bar" role="toolbar" aria-label="Filtro regional de torneios">
       <span class="location-bar-icon">📍</span>
-      <span class="location-bar-label">Região:</span>
+      <span class="location-bar-label">Filtros:</span>
       <div class="location-chips-wrap" id="tournamentsLocationChips">
         <button type="button" class="location-chip ${selectedLocation === 'all' ? 'is-active' : ''}" data-location="all">Todas as Regiões</button>
+        ${hasCreatedTournaments ? `
+          <button type="button" class="location-chip chip-my-tournaments ${selectedLocation === 'my_created' ? 'is-active' : ''}" data-location="my_created" title="Torneios organizados por você">
+            👑 Meus Torneios
+          </button>
+        ` : ''}
+        ${hasJoinedTournaments ? `
+          <button type="button" class="location-chip chip-joined-tournaments ${selectedLocation === 'my_joined' ? 'is-active' : ''}" data-location="my_joined" title="Torneios em que você está participando">
+            🎣 Torneios Inscritos
+          </button>
+        ` : ''}
         ${availableLocations.map(loc => `
           <button type="button" class="location-chip ${selectedLocation === loc ? 'is-active' : ''}" data-location="${escapeHtml(loc)}">${escapeHtml(loc)}</button>
         `).join('')}
@@ -1101,14 +1340,29 @@ export function renderTournamentsMainView(props = {}) {
     </div>
   ` : '';
 
+  // Mensagens contextuais para feed vazio
+  let emptyTitle = 'Nenhum Torneio Ativo nesta Região';
+  let emptyDesc = 'Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!';
+  let emptyIcon = '🏆';
+
+  if (selectedLocation === 'my_created') {
+    emptyTitle = 'Você ainda não criou nenhum torneio';
+    emptyDesc = 'Crie sua própria disputa, convide a turma no WhatsApp e acompanhe o pódio oficial!';
+    emptyIcon = '👑';
+  } else if (selectedLocation === 'my_joined') {
+    emptyTitle = 'Você não está participando de nenhum torneio';
+    emptyDesc = 'Navegue pelos torneios no feed e solicite sua entrada para disputar troféus com os pescadores!';
+    emptyIcon = '🎣';
+  }
+
   // Lista de torneios
   const cardsHtml = activeTournaments.length > 0
     ? `<div class="tournaments-cards-grid">${activeTournaments.map(t => renderTournamentCard(t, { isPro, currentUid, userName })).join('')}</div>`
     : `
       <div class="tournaments-empty-feed">
-        <span class="empty-cup-icon">🏆</span>
-        <h3>Nenhum Torneio Ativo nesta Região</h3>
-        <p>Crie um torneio exclusivo para os amigos do seu WhatsApp e comece a disputa agora mesmo!</p>
+        <span class="empty-cup-icon">${emptyIcon}</span>
+        <h3>${escapeHtml(emptyTitle)}</h3>
+        <p>${escapeHtml(emptyDesc)}</p>
         <button type="button" id="btnEmptyCreateTourn" class="btn-primary-diary ${!isPro ? 'is-pro-locked' : ''}" ${!isPro ? 'data-pro-action="criar_torneio"' : ''}>
           <span>${isPro ? '🏆 Criar Meu Torneio de Pesca' : '🔒 Criar Meu Torneio (PRO)'}</span>
         </button>
@@ -1202,4 +1456,41 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/**
+ * Renderiza o Modal de Lightbox para Inspeção da Foto Auditada na Régua/Balança
+ * Permite que organizadores e pescadores inspecionem em zoom a foto enviada
+ * sem depender de links externos data: que navegadores bloqueiam.
+ * @returns {string} HTML do modal lightbox
+ */
+export function renderAuditPhotoLightboxModal() {
+  return `
+    <div id="modalAuditPhotoLightbox" class="diary-modal-backdrop is-closed" role="dialog" aria-modal="true" aria-labelledby="auditLightboxTitle" hidden>
+      <div class="diary-modal-window audit-lightbox-window">
+        <header class="diary-modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-lock-badge">🔍 AUDITORIA DE FOTO OFICIAL</span>
+            <h2 id="auditLightboxTitle" class="modal-main-title">Inspeção da Foto Auditada</h2>
+            <small id="auditLightboxSub" class="modal-sub-tourn">Verificação de autenticidade na régua ou balança oficial</small>
+          </div>
+          <button type="button" id="btnCloseAuditLightbox" class="diary-modal-close" aria-label="Fechar">✕</button>
+        </header>
+        <div class="audit-lightbox-body">
+          <div class="audit-lightbox-meta-bar" id="auditLightboxMeta">
+            <!-- Dados dinâmicos do pescador, espécie e medida preenchidos via JS -->
+          </div>
+          <div class="audit-lightbox-img-wrap">
+            <img id="auditLightboxImg" src="" alt="Foto auditada do peixe na régua ou balança" />
+            <div id="auditLightboxFallbackMsg" class="audit-lightbox-fallback-msg" style="display: none;">
+              <span>🐟 Foto em processamento ou aguardando conexão</span>
+            </div>
+          </div>
+        </div>
+        <footer class="diary-modal-actions">
+          <button type="button" class="btn-diary-cancel" id="btnCloseAuditLightboxFooter">Fechar Inspeção</button>
+        </footer>
+      </div>
+    </div>
+  `;
 }

@@ -13,9 +13,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-// Credenciais da Aplicação no Mercado Pago
-define('MP_ACCESS_TOKEN', 'APP_USR-3736774688506968-103020-a50140e5ee32e6aa9500e4011dde7027-3806448974');
-define('MP_PUBLIC_KEY', 'APP_USR-ac76adfb-81e9-4440-96ff-1949cb948fc8');
+// Carregamento de variáveis de ambiente do .env ou getenv()
+$envFile = __DIR__ . '/../.env';
+$mpToken = getenv('MERCADOPAGO_ACCESS_TOKEN') ?: getenv('MP_ACCESS_TOKEN');
+$mpPublicKey = getenv('MERCADOPAGO_PUBLIC_KEY') ?: getenv('MP_PUBLIC_KEY');
+
+if (file_exists($envFile)) {
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (strpos(trim($line), '#') === 0) continue;
+        $parts = explode('=', $line, 2);
+        if (count($parts) === 2) {
+            $k = trim($parts[0]);
+            $v = trim($parts[1], " \t\n\r\0\x0B\"'");
+            if (($k === 'MERCADOPAGO_ACCESS_TOKEN' || $k === 'MP_ACCESS_TOKEN') && !$mpToken) $mpToken = $v;
+            if (($k === 'MERCADOPAGO_PUBLIC_KEY' || $k === 'MP_PUBLIC_KEY') && !$mpPublicKey) $mpPublicKey = $v;
+        }
+    }
+}
+
+// Credenciais da Aplicação no Mercado Pago (lidas com segurança)
+define('MP_ACCESS_TOKEN', $mpToken ?: '');
+define('MP_PUBLIC_KEY', $mpPublicKey ?: '');
 
 // Banco de Dados Firebase Realtime Database
 define('FIREBASE_RTDB_URL', 'https://teste-b81e2-default-rtdb.firebaseio.com');

@@ -66,7 +66,7 @@ if ($status === 'approved') {
         'expiresAt' => $expiresAt,
         'paymentId' => (string)$paymentId
     ];
-    @file_put_contents($dataFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    @file_put_contents($dataFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
     // Atualiza o perfil estendido do pescador no Firebase Realtime Database
     $profilePayload = [
@@ -102,6 +102,36 @@ if ($status === 'approved') {
         'activated_uid' => $uid,
         'planId' => $planId,
         'durationDays' => $durationDays,
+        'paymentId' => $paymentId
+    ]);
+}
+
+// 3. Tratamento de Estorno ou Reembolso (Cancelamento automático de PRO)
+if ($status === 'refunded' || $status === 'charged_back') {
+    $parts = explode('__', $externalReference);
+    $uid = trim($parts[0] ?? '');
+    if (empty($uid)) {
+        $uid = $payment['payer']['email'] ?? '';
+    }
+    if (!empty($uid)) {
+        $dataFile = __DIR__ . '/data/approved_subscriptions.json';
+        if (file_exists($dataFile)) {
+            $existing = json_decode(file_get_contents($dataFile), true) ?: [];
+            if (isset($existing[$uid])) {
+                $existing[$uid]['active'] = false;
+                $existing[$uid]['revokedAt'] = round(microtime(true) * 1000);
+                $existing[$uid]['revocationReason'] = $status;
+                @file_put_contents($dataFile, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            }
+        }
+        updateFirebaseNode('mareCerta/extendedProfiles/' . $uid, ['isPro' => false, 'proPlan' => null]);
+        updateFirebaseNode('mareCerta/vipGrants/' . $uid, ['active' => false, 'revokedAt' => round(microtime(true) * 1000)]);
+    }
+    sendJsonResponse([
+        'success' => true,
+        'status' => $status,
+        'message' => 'Assinatura revogada por estorno ou reembolso.',
+        'uid' => $uid,
         'paymentId' => $paymentId
     ]);
 }

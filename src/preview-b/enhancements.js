@@ -1149,19 +1149,53 @@ export function initPwaInstallExperience() {
   doneDialogBtn?.addEventListener('click', () => dialog?.close());
 }
 
+function setupAccessibleCarousel(track, prevBtn, nextBtn, carouselLabel) {
+  if (!track || !prevBtn || !nextBtn) return;
+  track.tabIndex = 0;
+  if (!track.getAttribute('aria-label')) {
+    track.setAttribute('aria-label', carouselLabel || 'Carrossel náutico');
+  }
+
+  const updateButtonsState = () => {
+    const isAtStart = track.scrollLeft <= 5;
+    const isAtEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
+    prevBtn.disabled = isAtStart;
+    prevBtn.setAttribute('aria-disabled', String(isAtStart));
+    nextBtn.disabled = isAtEnd;
+    nextBtn.setAttribute('aria-disabled', String(isAtEnd));
+  };
+
+  prevBtn.addEventListener('click', () => {
+    track.scrollBy({ left: -300, behavior: 'smooth' });
+    setTimeout(updateButtonsState, 350);
+  });
+  nextBtn.addEventListener('click', () => {
+    track.scrollBy({ left: 300, behavior: 'smooth' });
+    setTimeout(updateButtonsState, 350);
+  });
+
+  track.addEventListener('scroll', updateButtonsState, { passive: true });
+  track.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      track.scrollBy({ left: -300, behavior: 'smooth' });
+      setTimeout(updateButtonsState, 350);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      track.scrollBy({ left: 300, behavior: 'smooth' });
+      setTimeout(updateButtonsState, 350);
+    }
+  });
+
+  updateButtonsState();
+}
+
 export function initSinkersCarousel() {
   if (typeof document === 'undefined') return;
   const track = document.getElementById('sinkersCarouselTrack');
   const prevBtn = document.getElementById('sinkersPrevBtn');
   const nextBtn = document.getElementById('sinkersNextBtn');
-  if (!track || !prevBtn || !nextBtn) return;
-
-  prevBtn.addEventListener('click', () => {
-    track.scrollBy({ left: -300, behavior: 'smooth' });
-  });
-  nextBtn.addEventListener('click', () => {
-    track.scrollBy({ left: 300, behavior: 'smooth' });
-  });
+  setupAccessibleCarousel(track, prevBtn, nextBtn, 'Guia técnico de chumbadas para pesca de praia');
 }
 
 export function initHooksCarousel() {
@@ -1169,14 +1203,7 @@ export function initHooksCarousel() {
   const track = document.getElementById('hooksCarouselTrack');
   const prevBtn = document.getElementById('hooksPrevBtn');
   const nextBtn = document.getElementById('hooksNextBtn');
-  if (!track || !prevBtn || !nextBtn) return;
-
-  prevBtn.addEventListener('click', () => {
-    track.scrollBy({ left: -300, behavior: 'smooth' });
-  });
-  nextBtn.addEventListener('click', () => {
-    track.scrollBy({ left: 300, behavior: 'smooth' });
-  });
+  setupAccessibleCarousel(track, prevBtn, nextBtn, 'Guia técnico de anzóis marítimos e solares');
 }
 
 export function initLinesCarousel() {
@@ -1184,13 +1211,6 @@ export function initLinesCarousel() {
   const track = document.getElementById('linesCarouselTrack');
   const prevBtn = document.getElementById('linesPrevBtn');
   const nextBtn = document.getElementById('linesNextBtn');
-  if (!track || !prevBtn || !nextBtn) return;
-
-  prevBtn.addEventListener('click', () => {
-    track.scrollBy({ left: -300, behavior: 'smooth' });
-  });
-  nextBtn.addEventListener('click', () => {
-    track.scrollBy({ left: 300, behavior: 'smooth' });
-  });
+  setupAccessibleCarousel(track, prevBtn, nextBtn, 'Guia técnico de linhas e chicotes');
 }
 

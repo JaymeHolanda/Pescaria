@@ -15,12 +15,28 @@ export function makeRanking(profiles, captures, periodFilter = null) {
   for (const capture of Object.values(captures || {})) {
     if (!capture || typeof capture.uid !== 'string' || !Number.isInteger(capture.quantity) || capture.quantity < 1) continue;
     if (targetMonth && (!capture.date || !String(capture.date).startsWith(targetMonth))) continue;
-    if (!totals.has(capture.uid)) totals.set(capture.uid, { uid: capture.uid, name: profiles?.[capture.uid]?.displayName || 'Pescador', quantity: 0, species: new Set() });
+    if (!totals.has(capture.uid)) {
+      totals.set(capture.uid, {
+        uid: capture.uid,
+        name: profiles?.[capture.uid]?.displayName || 'Pescador',
+        quantity: 0,
+        species: new Set(),
+        earliestTimestamp: Infinity
+      });
+    }
     const total = totals.get(capture.uid);
     total.quantity += capture.quantity;
     total.species.add(String(capture.species).trim().toLocaleLowerCase('pt-BR'));
+    const t = Number(capture.createdAt);
+    if (Number.isFinite(t) && t < total.earliestTimestamp) {
+      total.earliestTimestamp = t;
+    }
   }
-  const rows = [...totals.values()].sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name, 'pt-BR'));
+  const rows = [...totals.values()].sort((a, b) => (
+    b.quantity - a.quantity ||
+    a.earliestTimestamp - b.earliestTimestamp ||
+    a.name.localeCompare(b.name, 'pt-BR')
+  ));
   let rank = 0;
   return rows.map((row, index) => {
     if (!index || row.quantity !== rows[index - 1].quantity) rank = index + 1;

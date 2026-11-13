@@ -1,0 +1,9 @@
+# Proteção Estrita contra Vazamento de Dados Pessoais (LGPD / Art. 46)
+# Impede o acesso direto via HTTP/HTTPS a qualquer arquivo neste diretório.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Deny,Allow
+    Deny from all
+</IfModule>

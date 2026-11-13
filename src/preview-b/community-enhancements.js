@@ -682,6 +682,16 @@ export function saveLocalS3Photo(captureId, photoRecord) {
   } catch {}
 }
 
+export function getLocalS3Photo(captureId) {
+  if (!captureId) return null;
+  try {
+    const map = loadLocalS3Photos();
+    return map[captureId] || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function uploadImageToS3(photoDataUrl, folder = 'trophies', filename = null) {
   if (!photoDataUrl || typeof photoDataUrl !== 'string' || !photoDataUrl.startsWith('data:')) return null;
   try {
@@ -722,6 +732,9 @@ export async function uploadCommunityImage(photoDataUrl, folder = 'trophies', id
       } else if (folder === 'gallery') {
         finalFolder = `users/${cleanUid}/gallery`;
         filename = `${cleanId}.webp`;
+      } else if (folder === 'tournament' || folder === 'tournaments') {
+        finalFolder = `users/${cleanUid}/tournament`;
+        filename = `tournament-${cleanId}.webp`;
       } else {
         finalFolder = `users/${cleanUid}/captures`;
         filename = `capture-${cleanId}.webp`;
@@ -3159,9 +3172,9 @@ export function renderRankingPodium(ranking = [], profiles = {}, captures = {}, 
 
   const validRanking = Array.isArray(ranking) ? ranking.filter(r => r && r.rank <= 3) : [];
 
-  const first = validRanking.find(r => r.rank === 1) || null;
-  const second = validRanking.find(r => r.rank === 2) || null;
-  const third = validRanking.find(r => r.rank === 3) || null;
+  const first = validRanking.find(r => r.rank === 1) || ranking[0] || null;
+  const second = validRanking.find(r => r.rank === 2) || (ranking[1] && ranking[1] !== first ? ranking[1] : null);
+  const third = validRanking.find(r => r.rank === 3) || (ranking[2] && ranking[2] !== first && ranking[2] !== second ? ranking[2] : null);
 
   const renderCol = (person, place, medalEmoji, medalTitle, colorClass) => {
     if (!person) {
@@ -3575,7 +3588,8 @@ function escapeHtml(str = '') {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function collectFisherGalleryPhotos(fisherUid, allCaptures = {}, extProfile = {}) {
@@ -4167,7 +4181,7 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
     <div class="social-fisher-ident">
       <button type="button" class="social-avatar-btn" title="Ver perfil completo de ${escapeHtml(fisherName)}">
         ${displayAvatarUrl
-          ? `<img class="social-avatar-img" src="${displayAvatarUrl}" alt="${escapeHtml(fisherName)}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'social-avatar\\' aria-hidden=\\'true\\'>${escapeHtml(initials)}</div>';" />`
+          ? `<img class="social-avatar-img" src="${escapeHtml(displayAvatarUrl)}" alt="${escapeHtml(fisherName)}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'social-avatar\\' aria-hidden=\\'true\\'>${escapeHtml(initials)}</div>';" />`
           : `<div class="social-avatar" aria-hidden="true">${escapeHtml(initials)}</div>`
         }
       </button>
@@ -4218,7 +4232,7 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
   photoFigure.className = 'social-trophy-figure';
   const trophyFallbackSvg = generateTrophyFallbackIllustration(capture);
   photoFigure.innerHTML = `
-    <img src="${photoData}" alt="Troféu: ${escapeHtml(String(capture.quantity))}x ${escapeHtml(capture.species)} em ${escapeHtml(capture.location)}" loading="lazy" onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';if(this.src.indexOf('/api/s3/image')===-1){this.src='/api/s3/image?url='+encodeURIComponent(this.src);}else{this.src='${escapeHtml(trophyFallbackSvg)}';}}" />
+    <img src="${escapeHtml(photoData)}" alt="Troféu: ${escapeHtml(String(capture.quantity))}x ${escapeHtml(capture.species)} em ${escapeHtml(capture.location)}" loading="lazy" onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';if(this.src.indexOf('/api/s3/image')===-1){this.src='/api/s3/image?url='+encodeURIComponent(this.src);}else{this.src='${escapeHtml(trophyFallbackSvg)}';}}" />
     <div class="social-trophy-overlays">
       <span class="s3-storage-pill">${photoMeta}</span>
       ${capture.weight ? `<span class="trophy-weight-pill">⚖️ ${Number(capture.weight).toLocaleString('pt-BR')} kg</span>` : ''}

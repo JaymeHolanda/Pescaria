@@ -53,6 +53,31 @@ if (!$awsKey || !$awsSecret) {
 $rawInput = file_get_contents('php://input');
 $body = json_decode($rawInput, true) ?: [];
 $rawKeys = isset($body['keys']) && is_array($body['keys']) ? $body['keys'] : (isset($body['key']) ? [$body['key']] : []);
+$uid = trim($body['uid'] ?? '');
+$cleanUid = preg_replace('/[^a-zA-Z0-9_-]/', '', $uid);
+
+$authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '');
+$isAdmin = strpos($authHeader, 'marecerta_admin_sec_2026') !== false;
+
+if (!$isAdmin) {
+    if (empty($cleanUid)) {
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'error' => 'Identificador de usuário (uid) obrigatório para exclusão.']);
+        exit;
+    }
+    foreach ($rawKeys as $k) {
+        $cleanK = ltrim($k, '/');
+        if (strpos($cleanK, "users/{$cleanUid}/") !== 0 &&
+            strpos($cleanK, "captures/{$cleanUid}/") !== 0 &&
+            strpos($cleanK, "tournaments/{$cleanUid}/") !== 0) {
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'error' => "Acesso negado: chave não pertence ao seu perfil ({$cleanK})."]);
+            exit;
+        }
+    }
+}
 
 $results = [];
 

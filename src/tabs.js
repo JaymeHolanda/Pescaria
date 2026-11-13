@@ -11,6 +11,21 @@ export function initTabs(doc) {
       if (get(`${tab}Tab`)) get(`${tab}Tab`).tabIndex = active ? 0 : -1;
       if (get(`${tab}Panel`)) get(`${tab}Panel`).hidden = !active;
     }
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem('mare-certa-active-tab', name);
+      }
+      if (typeof window !== 'undefined') {
+        if (name !== 'forecast') {
+          const targetHash = name === 'tournaments' ? '#torneios' : `#${name}`;
+          if (window.location.hash !== targetHash) {
+            history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+          }
+        } else if (window.location.hash) {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        }
+      }
+    } catch {}
   }
   if (typeof doc.querySelectorAll === 'function') {
     const brandLinks = doc.querySelectorAll('.topbar .brand, a.brand');
@@ -19,6 +34,12 @@ export function initTabs(doc) {
         if (names.includes('forecast')) {
           event.preventDefault();
           select('forecast');
+          try {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('mare-certa-active-tab');
+              sessionStorage.removeItem('mare-certa-selected-tourn-id');
+            }
+          } catch {}
           if (typeof window !== 'undefined') {
             if (window.location.hash) {
               try {
@@ -58,6 +79,15 @@ export function initTabs(doc) {
           if (names.includes('species')) select('species');
         } else if (tab === 'tournaments' || tab === 'torneios' || hash === '#torneios' || hash === '#tournaments') {
           if (names.includes('tournaments')) select('tournaments');
+        } else {
+          // Persistência ao recarregar a página (F5): restaura última aba acessada ou torneio aberto
+          const savedTournId = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('mare-certa-selected-tourn-id') : null;
+          const savedTab = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('mare-certa-active-tab') : null;
+          if (savedTournId && names.includes('tournaments')) {
+            select('tournaments');
+          } else if (savedTab && names.includes(savedTab)) {
+            select(savedTab);
+          }
         }
       } catch {}
     };

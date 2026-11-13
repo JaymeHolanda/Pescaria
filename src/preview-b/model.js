@@ -100,6 +100,7 @@ export function generateFreshwaterDay(date, moonPhase = 0, longitude = -34.86, h
     ...solunar.majors.map(m => ({
       time: `${date}T${m.endHour}`,
       hour: m.startHour,
+      startHour: m.startHour,
       endHour: m.endHour,
       level: 1.0,
       type: 'high',
@@ -110,6 +111,7 @@ export function generateFreshwaterDay(date, moonPhase = 0, longitude = -34.86, h
     ...solunar.minors.map(m => ({
       time: `${date}T${m.endHour}`,
       hour: m.startHour,
+      startHour: m.startHour,
       endHour: m.endHour,
       level: 0.6,
       type: 'low',
@@ -602,7 +604,11 @@ export function getLightningRiskIndex(window, weather) {
     if (start && end && t >= start && t <= end) {
       windowSampleCount++;
       const c = codes[i] || 0;
-      if (c > windowMaxCode) windowMaxCode = c;
+      const curPts = calculateWmoPoints(c);
+      const maxPts = calculateWmoPoints(windowMaxCode);
+      if (curPts > maxPts || (curPts === maxPts && c > windowMaxCode)) {
+        windowMaxCode = c;
+      }
       if (c >= 51) windowHasRain = true;
       if (Number.isFinite(capes[i])) {
         const val = Math.round(capes[i]);
@@ -631,7 +637,11 @@ export function getLightningRiskIndex(window, weather) {
       const t = times[i];
       if (typeof t === 'string' && startDate && t.startsWith(startDate)) {
         const c = codes[i] || 0;
-        if (c > windowMaxCode) windowMaxCode = c;
+        const curPts = calculateWmoPoints(c);
+        const maxPts = calculateWmoPoints(windowMaxCode);
+        if (curPts > maxPts || (curPts === maxPts && c > windowMaxCode)) {
+          windowMaxCode = c;
+        }
         if (c >= 51) windowHasRain = true;
         if (Number.isFinite(capes[i])) {
           const val = Math.round(capes[i]);
