@@ -2613,12 +2613,14 @@ ranking = replace(
   }
 
   if (user) {
+    try { localStorage.setItem('mare-certa-last-active-uid', user.uid); } catch {}
     $('profileName').textContent = user.displayName || 'Minha conta';
     $('profileEmail').textContent = user.email;
     updateEmailVerificationUI(user);
     if (document.activeElement !== $('profileForm').elements.displayName) $('profileForm').elements.displayName.value = user.displayName || '';
     if (!profileReady) message('profileStatus', 'Seu cadastro está conectado; falta salvar o perfil no ranking.');
   } else {
+    try { localStorage.removeItem('mare-certa-last-active-uid'); } catch {}
     updateEmailVerificationUI(null);
     if ($('authPasswordResetView')) $('authPasswordResetView').hidden = true;
     if ($('authFormsMain')) $('authFormsMain').hidden = false;
@@ -3622,6 +3624,14 @@ const initTournamentsController = () => {
   let selectedTournId = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('mare-certa-selected-tourn-id')) || null;
   let activeLocation = 'all';
 
+  // Garante que nenhum modal de conta/login/perfil abra inadvertidamente ao dar F5
+  if (typeof document !== 'undefined') {
+    const accDlg = $('accountDialog');
+    if (accDlg && accDlg.open) {
+      try { accDlg.close(); } catch {}
+    }
+  }
+
   // Varredura proativa para sincronizar fotos de torneios armazenadas em base64 diretamente para o Cloudflare R2
   const syncExistingTournamentsPhotosToR2 = () => {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
@@ -3665,11 +3675,15 @@ const initTournamentsController = () => {
     return Array.from(new Set(list.map(t => (t.location || '').trim()).filter(Boolean))).sort();
   };
 
-  // Verificação estrita de assinatura PRO para a conta atualmente conectada
+  // Verificação estrita de assinatura PRO para a conta atualmente conectada ou sessão local
   const checkProStatus = () => {
     const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
-    if (!curUser) return false;
-    return isUserPro(curUser.uid, curUser.email);
+    if (curUser) return isUserPro(curUser.uid, curUser.email);
+    try {
+      const lastUid = typeof localStorage !== 'undefined' ? localStorage.getItem('mare-certa-last-active-uid') : null;
+      if (lastUid) return isUserPro(lastUid);
+    } catch {}
+    return false;
   };
 
   const renderCurrentView = () => {
@@ -3677,27 +3691,28 @@ const initTournamentsController = () => {
     if (!container) return;
     const isPro = checkProStatus();
     const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
-    const curUid = curUser ? curUser.uid : '';
+    const curUid = curUser ? curUser.uid : (typeof localStorage !== 'undefined' ? (localStorage.getItem('mare-certa-last-active-uid') || '') : '');
     const curName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : 'Pescador')) : 'Pescador';
 
     if (selectedTournId) {
-      if (!isPro) {
-        selectedTournId = null;
-        openProPaywallModal('torneio_ranking');
-        renderCurrentView();
-        return;
-      }
       const tourn = tournaments.find(t => t.id === selectedTournId);
       if (tourn) {
         container.innerHTML = renderTournamentsMainView({
           selectedTournament: tourn,
           leaderboard: tourn.leaderboard || [],
-          isPro: true,
+          isPro,
           currentUid: curUid,
           userName: curName
         });
         bindEventHandlers();
         return;
+      } else {
+        selectedTournId = null;
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.removeItem('mare-certa-selected-tourn-id');
+          }
+        } catch {}
       }
     }
 
