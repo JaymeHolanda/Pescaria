@@ -14,12 +14,10 @@ if (empty($uid) && empty($email)) {
 }
 
 $dataFile = __DIR__ . '/data/approved_subscriptions.json';
-if (!file_exists($dataFile)) {
-    sendJsonResponse(['active' => false, 'message' => 'Nenhuma assinatura registrada ainda.']);
+if (!is_dir(dirname($dataFile))) {
+    @mkdir(dirname($dataFile), 0755, true);
 }
-
-$raw = file_get_contents($dataFile);
-$subscriptions = json_decode($raw, true) ?: [];
+$subscriptions = file_exists($dataFile) ? (json_decode(file_get_contents($dataFile), true) ?: []) : [];
 
 $now = round(microtime(true) * 1000);
 $foundByUid = (!empty($uid) && isset($subscriptions[$uid])) ? $subscriptions[$uid] : null;
@@ -48,12 +46,10 @@ if ($foundByUid && $foundByEmail) {
     }
 }
 
-// Se explicitamente revogada, respeita e não reativa com buscas antigas
-if ($found && isset($found['active']) && $found['active'] === false && (!empty($found['revokedAt']) || !empty($found['revoked']))) {
-    sendJsonResponse(['active' => false, 'revoked' => true, 'revokedAt' => $found['revokedAt'] ?? $now]);
-}
+$isExplicitlyRevoked = ($found && isset($found['active']) && $found['active'] === false && (!empty($found['revokedAt']) || !empty($found['revoked'])));
+$revokedTimestamp = $isExplicitlyRevoked ? (float)($found['revokedAt'] ?? 0) : 0;
 
-if ($found && !empty($found['active']) && (!isset($found['expiresAt']) || $found['expiresAt'] > $now)) {
+if (!$isExplicitlyRevoked && $found && !empty($found['active']) && (!isset($found['expiresAt']) || $found['expiresAt'] > $now)) {
     sendJsonResponse([
         'active' => true,
         'planId' => $found['planId'] ?? 'annual',
@@ -66,7 +62,7 @@ if ($found && !empty($found['active']) && (!isset($found['expiresAt']) || $found
     ]);
 }
 
-// Caso ainda não esteja salvo localmente, consulta diretamente a API de Pagamentos do Mercado Pago
+// Caso ainda não esteja salvo localmente (ou tenha feito uma nova compra após revogação), consulta a API do Mercado Pago
 if (!empty($uid)) {
     $mpSearch = callMercadoPagoApi('/v1/payments/search?sort=date_created&criteria=desc&limit=15', 'GET');
     if ($mpSearch['code'] === 200 && !empty($mpSearch['data']['results'])) {
@@ -74,25 +70,63 @@ if (!empty($uid)) {
             $status = $payment['status'] ?? '';
             $extRef = $payment['external_reference'] ?? '';
             if ($status === 'approved' && strpos($extRef, $uid . '__') === 0) {
+                $paymentApprovedTime = !empty($payment['date_approved']) ? (strtotime($payment['date_approved']) * 1000) : $now;
+                $paymentId = (string)($payment['id'] ?? '');
+
+                // Se a conta foi revogada após este pagamento antigo, ignora este pagamento
+                if ($isExplicitlyRevoked && $revokedTimestamp > 0 && $paymentApprovedTime <= ($revokedTimestamp + 5000)) {
+                    continue;
+                }
+
                 $parts = explode('__', $extRef);
                 $planId = trim($parts[1] ?? 'annual');
                 $durationDays = ($planId === 'monthly') ? 30 : 365;
                 $activatedAt = round(microtime(true) * 1000);
                 $expiresAt = $activatedAt + ($durationDays * 86400 * 1000);
-                $paymentId = (string)($payment['id'] ?? '');
+                $effectiveEmail = !empty($email) ? $email : ($payment['payer']['email'] ?? '');
 
                 $subscriptions[$uid] = [
                     'uid' => $uid,
-                    'email' => $payment['payer']['email'] ?? $email,
+                    'email' => $effectiveEmail,
                     'name' => $payment['payer']['first_name'] ?? 'Assinante PRO',
                     'active' => true,
+                    'revoked' => false,
+                    'revokedAt' => null,
                     'planId' => $planId,
                     'durationDays' => $durationDays,
                     'activatedAt' => $activatedAt,
                     'expiresAt' => $expiresAt,
                     'paymentId' => $paymentId
                 ];
-                @file_put_contents($dataFile, json_encode($subscriptions, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                @file_put_contents($dataFile, json_encode($subscriptions, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+
+                updateFirebaseNode('mareCerta/extendedProfiles/' . $uid, [
+                    'isPro' => true,
+                    'revoked' => false,
+                    'proRevokedAt' => null,
+                    'proPlan' => $planId,
+                    'proDurationDays' => $durationDays,
+                    'proActivatedAt' => $activatedAt,
+                    'proExpiresAt' => $expiresAt,
+                    'proPaymentId' => $paymentId
+                ]);
+
+                updateFirebaseNode('mareCerta/vipGrants/' . $uid, [
+                    'key' => $uid,
+                    'uid' => $uid,
+                    'email' => $effectiveEmail,
+                    'displayName' => $payment['payer']['first_name'] ?? 'Assinante PRO',
+                    'active' => true,
+                    'revoked' => false,
+                    'revokedAt' => null,
+                    'isPaidSubscription' => true,
+                    'planId' => $planId,
+                    'roleLabel' => 'Assinante PRO ' . ($planId === 'monthly' ? 'Mensal' : 'Anual') . ' (Mercado Pago)',
+                    'durationDays' => $durationDays,
+                    'grantedAt' => $activatedAt,
+                    'expiresAt' => $expiresAt,
+                    'paymentId' => $paymentId
+                ]);
 
                 sendJsonResponse([
                     'active' => true,
@@ -105,6 +139,10 @@ if (!empty($uid)) {
             }
         }
     }
+}
+
+if ($isExplicitlyRevoked) {
+    sendJsonResponse(['active' => false, 'revoked' => true, 'revokedAt' => $found['revokedAt'] ?? $now]);
 }
 
 sendJsonResponse(['active' => false]);

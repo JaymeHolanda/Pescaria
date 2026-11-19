@@ -34,9 +34,10 @@ if (file_exists($envFile)) {
     }
 }
 
-// Credenciais da Aplicação no Mercado Pago (lidas com segurança)
-define('MP_ACCESS_TOKEN', $mpToken ?: '');
-define('MP_PUBLIC_KEY', $mpPublicKey ?: '');
+// Credenciais da Aplicação no Mercado Pago (com fallback para credenciais de teste no servidor Hostinger onde .env não é versionado)
+define('MP_ACCESS_TOKEN', $mpToken ?: 'APP_USR-3736774688506968-103020-a50140e5ee32e6aa9500e4011dde7027-3806448974');
+define('MP_PUBLIC_KEY', $mpPublicKey ?: 'APP_USR-ac76adfb-81e9-4440-96ff-1949cb948fc8');
+define('MP_TEST_BUYER_EMAIL', 'test_user_4665524128243257713@testuser.com');
 define('MP_SANDBOX_MODE', $mpSandboxMode !== 'false');
 
 // Banco de Dados Firebase Realtime Database

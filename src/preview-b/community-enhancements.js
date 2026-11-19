@@ -4936,7 +4936,7 @@ export function initProSocialFeatures() {
               }));
             } catch {}
 
-            const liveUrl = data.checkout_url || data.sandbox_init_point || data.init_point;
+            const liveUrl = data.checkout_url || data.init_point || data.sandbox_init_point;
 
             window.open(liveUrl, '_blank');
 

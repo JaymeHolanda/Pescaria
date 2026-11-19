@@ -37,11 +37,12 @@ $pendingUrl = $safeReturnBase . $sep . 'status=pending';
 // Identificador único atrelando o usuário ao plano
 $externalReference = $uid . '__' . $planId;
 
-// Se o token atual for do Vendedor de Teste (3806448974), usa o e-mail do Comprador de Teste oficial
+// Se o token atual for do Vendedor de Teste (3806448974), usa SEMPRE o e-mail do Comprador de Teste oficial
+// para que ambas as partes (Vendedor e Comprador) sejam @testuser.com no Mercado Pago
 $isTestSellerToken = substr(MP_ACCESS_TOKEN, -10) === '3806448974';
-$payerEmail = (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL))
-    ? $email
-    : ($isTestSellerToken ? 'test_user_4665524128243257713@testuser.com' : 'cliente@horadamare.com.br');
+$payerEmail = $isTestSellerToken
+    ? (defined('MP_TEST_BUYER_EMAIL') ? MP_TEST_BUYER_EMAIL : 'test_user_4665524128243257713@testuser.com')
+    : ((!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) ? $email : 'cliente@horadamare.com.br');
 
 $preferencePayload = [
     'items' => [
@@ -65,17 +66,16 @@ $preferencePayload = [
         'pending' => $pendingUrl
     ],
     'auto_return' => 'approved',
-    'statement_descriptor' => 'MARE CERTA PRO'
+    'statement_descriptor' => 'MARE CERTA PRO',
+    'notification_url' => 'https://horadamare.com.br/api/mp/webhook'
 ];
 
 $mpResponse = callMercadoPagoApi('/checkout/preferences', 'POST', $preferencePayload);
 
 if ($mpResponse['code'] >= 200 && $mpResponse['code'] < 300) {
     $prefData = $mpResponse['data'];
-    $isSandbox = defined('MP_SANDBOX_MODE') ? (bool)MP_SANDBOX_MODE : true;
-    $checkoutUrl = ($isSandbox && !empty($prefData['sandbox_init_point']))
-        ? $prefData['sandbox_init_point']
-        : ($prefData['init_point'] ?? $prefData['sandbox_init_point']);
+    // Para contas de teste modernas (@testuser.com), o Checkout Pro funciona no init_point com ambos sendo test_user
+    $checkoutUrl = $prefData['init_point'] ?? $prefData['sandbox_init_point'] ?? null;
 
     sendJsonResponse([
         'success' => true,
@@ -83,7 +83,7 @@ if ($mpResponse['code'] >= 200 && $mpResponse['code'] < 300) {
         'checkout_url' => $checkoutUrl,
         'init_point' => $prefData['init_point'] ?? null,
         'sandbox_init_point' => $prefData['sandbox_init_point'] ?? null,
-        'is_sandbox' => $isSandbox,
+        'is_test_seller' => $isTestSellerToken,
         'plan' => $plan,
         'external_reference' => $externalReference
     ]);

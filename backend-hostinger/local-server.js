@@ -69,9 +69,9 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
   const failureUrl = `${safeReturnBase}${sep}status=failure`;
   const pendingUrl = `${safeReturnBase}${sep}status=pending`;
 
-  const payerEmail = (email && email.includes('@'))
-    ? email
-    : (MP_ACCESS_TOKEN.endsWith('3806448974') ? MP_TEST_BUYER_EMAIL : 'cliente@horadamare.com.br');
+  const payerEmail = MP_ACCESS_TOKEN.endsWith('3806448974')
+    ? MP_TEST_BUYER_EMAIL
+    : ((email && email.includes('@')) ? email : 'cliente@horadamare.com.br');
   const itemTitle = customPrice ? `[TESTE R$ ${unitPrice.toFixed(2)}] ${plan.title}` : plan.title;
   const formattedPrice = unitPrice.toFixed(2);
 
@@ -117,14 +117,14 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
     });
     const orderData = await orderRes.json();
     if (orderRes.ok && (orderData.checkout_url || orderData.init_point)) {
-      const orderCheckoutUrl = (MP_SANDBOX_MODE && (orderData.sandbox_init_point || orderData.checkout_url)) ? (orderData.sandbox_init_point || orderData.checkout_url) : (orderData.checkout_url || orderData.init_point);
+      const orderCheckoutUrl = orderData.checkout_url || orderData.init_point;
       console.log(`[Mercado Pago Orders API] 🛒 Order criada! Order ID: ${orderData.id} | External Ref: ${externalReference}`);
       return {
         success: true,
         order_id: orderData.id,
         preference_id: orderData.id,
         checkout_url: orderCheckoutUrl,
-        init_point: orderData.checkout_url || orderData.init_point,
+        init_point: orderCheckoutUrl,
         sandbox_init_point: orderData.sandbox_init_point || orderCheckoutUrl,
         is_sandbox: MP_SANDBOX_MODE,
         plan,
@@ -177,7 +177,7 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
     throw new Error(`Mercado Pago Error (${response.status}): ${JSON.stringify(data)}`);
   }
 
-  const prefCheckoutUrl = (MP_SANDBOX_MODE && data.sandbox_init_point) ? data.sandbox_init_point : data.init_point;
+  const prefCheckoutUrl = data.init_point || data.sandbox_init_point;
   return {
     success: true,
     order_id: data.id,

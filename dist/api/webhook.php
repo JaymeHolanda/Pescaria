@@ -60,6 +60,8 @@ if ($status === 'approved') {
         'email' => $payment['payer']['email'] ?? '',
         'name' => $payment['payer']['first_name'] ?? 'Assinante PRO',
         'active' => true,
+        'revoked' => false,
+        'revokedAt' => null,
         'planId' => $planId,
         'durationDays' => $durationDays,
         'activatedAt' => $activatedAt,
@@ -71,6 +73,8 @@ if ($status === 'approved') {
     // Atualiza o perfil estendido do pescador no Firebase Realtime Database
     $profilePayload = [
         'isPro' => true,
+        'revoked' => false,
+        'proRevokedAt' => null,
         'proPlan' => $planId,
         'proDurationDays' => $durationDays,
         'proActivatedAt' => $activatedAt,
@@ -86,6 +90,8 @@ if ($status === 'approved') {
         'email' => $payment['payer']['email'] ?? '',
         'displayName' => $payment['payer']['first_name'] ?? 'Assinante PRO',
         'active' => true,
+        'revoked' => false,
+        'revokedAt' => null,
         'isPaidSubscription' => true,
         'planId' => $planId,
         'roleLabel' => 'Assinante PRO ' . ($planId === 'monthly' ? 'Mensal' : 'Anual') . ' (Mercado Pago)',
