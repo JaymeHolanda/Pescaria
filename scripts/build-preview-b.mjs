@@ -2975,15 +2975,19 @@ ranking = replace(
       } else {
         const pendingPhotoEdit = getPendingTrophyPhoto();
         if (pendingPhotoEdit) {
-          saveLocalS3Photo(edit.id, pendingPhotoEdit);
-          const editUid = edit?.uid || auth.currentUser?.uid || null;
-          uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id, editUid).then(url => {
-            const finalPhotoUrl = url || pendingPhotoEdit.dataUrl;
-            if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: finalPhotoUrl }).catch(() => {});
-          }).catch(() => {
-            if (pendingPhotoEdit.dataUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: pendingPhotoEdit.dataUrl }).catch(() => {});
-          });
-          clearPendingTrophyPhoto();
+          if (!isUserPro(auth.currentUser?.uid, auth.currentUser?.email)) {
+            clearPendingTrophyPhoto();
+          } else {
+            saveLocalS3Photo(edit.id, pendingPhotoEdit);
+            const editUid = edit?.uid || auth.currentUser?.uid || null;
+            uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id, editUid).then(url => {
+              const finalPhotoUrl = url || pendingPhotoEdit.dataUrl;
+              if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: finalPhotoUrl }).catch(() => {});
+            }).catch(() => {
+              if (pendingPhotoEdit.dataUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: pendingPhotoEdit.dataUrl }).catch(() => {});
+            });
+            clearPendingTrophyPhoto();
+          }
         }
       }`
 );
@@ -3030,15 +3034,19 @@ ranking = replace(
       }
       const pendingPhoto = getPendingTrophyPhoto();
       if (pendingPhoto && pushedRef?.key) {
-        saveLocalS3Photo(pushedRef.key, pendingPhoto);
-        const curUid = auth.currentUser?.uid || capture?.uid || null;
-        uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid).then(url => {
-          const finalPhotoUrl = url || pendingPhoto.dataUrl;
-          if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: finalPhotoUrl }).catch(() => {});
-        }).catch(() => {
-          if (pendingPhoto.dataUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: pendingPhoto.dataUrl }).catch(() => {});
-        });
-        clearPendingTrophyPhoto();
+        if (!isUserPro(auth.currentUser?.uid, auth.currentUser?.email)) {
+          clearPendingTrophyPhoto();
+        } else {
+          saveLocalS3Photo(pushedRef.key, pendingPhoto);
+          const curUid = auth.currentUser?.uid || capture?.uid || null;
+          uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid).then(url => {
+            const finalPhotoUrl = url || pendingPhoto.dataUrl;
+            if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: finalPhotoUrl }).catch(() => {});
+          }).catch(() => {
+            if (pendingPhoto.dataUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: pendingPhoto.dataUrl }).catch(() => {});
+          });
+          clearPendingTrophyPhoto();
+        }
       }`
 );
 ranking = replace(
@@ -3192,11 +3200,29 @@ if ($('myProfileAvatarBtn') && $('myProfileAvatarInput')) {
 }
 
 if ($('addProfileTrophyBtn') && $('myProfileTrophyInput')) {
-  $('addProfileTrophyBtn').addEventListener('click', () => $('myProfileTrophyInput').click());
+  $('addProfileTrophyBtn').addEventListener('click', () => {
+    const user = auth.currentUser;
+    if (!user) {
+      $('accountButton')?.click();
+      return;
+    }
+    const isPro = isUserPro(user.uid, user.email);
+    if (!isPro) {
+      openProPaywallModal('galeria');
+      return;
+    }
+    $('myProfileTrophyInput').click();
+  });
   $('myProfileTrophyInput').addEventListener('change', () => {
     const file = $('myProfileTrophyInput').files?.[0];
     const user = auth.currentUser;
     if (!file || !user) return;
+    const isPro = isUserPro(user.uid, user.email);
+    if (!isPro) {
+      $('myProfileTrophyInput').value = '';
+      openProPaywallModal('galeria');
+      return;
+    }
     openImageCropper({
       file,
       shape: 'rect',

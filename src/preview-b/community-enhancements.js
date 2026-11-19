@@ -3436,6 +3436,7 @@ export function openProPaywallModal(reason = 'social') {
   if (reasonBanner && !pro) {
     const messages = {
       foto: '📸 Para publicar a foto do seu troféu e participar da nossa família de pescadores, ative o Clube PRO.',
+      galeria: '📸 A Galeria de Fotos e Troféus no perfil é exclusiva do Clube Pescador PRO. Desbloqueie para publicar seus troféus e eternizar suas pescarias!',
       comentar: '💬 Para comentar, perguntar iscas e responder outros pescadores no feed, ative o Clube Pescador PRO.',
       seguir: '➕ Para seguir pescadores, receber alertas de capturas e montar sua rede, ative o Clube Pescador PRO.',
       feed_blur: '🔒 O plano gratuito permite visualizar até 3 publicações no Feed. Desbloqueie todas as fotos e troféus ilimitados com o Clube Pescador PRO.',
@@ -3945,12 +3946,38 @@ export function renderMyAccountProfile(user, profiles = {}, allCaptures = {}) {
     `).join('');
   }
 
+  const isPro = isUserPro(uid, user?.email);
+  const addTrophyBtn = $('addProfileTrophyBtn');
+  if (addTrophyBtn) {
+    if (!isPro) {
+      addTrophyBtn.innerHTML = '🔒 Adicionar foto de troféu <span class="badge-pro-inline">PRO</span>';
+      addTrophyBtn.classList.add('is-pro-locked-btn');
+      addTrophyBtn.title = 'Recurso exclusivo do Clube Pescador PRO. Clique para desbloquear.';
+    } else {
+      addTrophyBtn.innerHTML = '➕ Adicionar foto de troféu';
+      addTrophyBtn.classList.remove('is-pro-locked-btn');
+      addTrophyBtn.title = 'Adicionar foto de troféu à sua galeria';
+    }
+  }
+
   const galleryGrid = $('myProfileGalleryGrid');
   const galleryCount = $('myProfileGalleryCount');
   if (galleryCount) galleryCount.textContent = `${galleryItems.length} foto(s)`;
   if (galleryGrid) {
     if (!galleryItems.length) {
-      galleryGrid.innerHTML = `<p class="empty-note">Suas fotos de capturas e troféus aparecerão aqui. Adicione uma foto de troféu no botão acima ou ao registrar uma captura!</p>`;
+      if (!isPro) {
+        galleryGrid.innerHTML = `
+          <div class="profile-pro-locked-gallery-card">
+            <span class="pro-lock-icon">🔒</span>
+            <h4>Galeria de Troféus Exclusiva PRO</h4>
+            <p>Guarde e exiba seus troféus e fotos de pescarias no seu perfil público. Assine o Clube Pescador PRO para desbloquear a galeria de fotos!</p>
+            <button type="button" class="btn-unlock-pro-inline" data-open-pro-dialog="galeria">👑 Desbloquear Galeria PRO</button>
+          </div>
+        `;
+        galleryGrid.querySelector('[data-open-pro-dialog]')?.addEventListener('click', () => openProPaywallModal('galeria'));
+      } else {
+        galleryGrid.innerHTML = `<p class="empty-note">Suas fotos de capturas e troféus aparecerão aqui. Adicione uma foto de troféu no botão acima ou ao registrar uma captura!</p>`;
+      }
     } else {
       galleryGrid.innerHTML = galleryItems.map(item => `
         <figure class="profile-gallery-item" data-gallery-capture-id="${escapeHtml(item.id)}" data-is-extra="${item.isExtra ? 'true' : 'false'}" role="button" tabindex="0" title="Ver captura no Ranking &amp; capturas (Minhas capturas)">

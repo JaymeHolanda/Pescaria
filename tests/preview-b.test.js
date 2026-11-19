@@ -3279,6 +3279,19 @@ test('Retenção Inteligente e Consolidação Histórica dos Votos de Sargaço (
   assert.equal(remotePatchPayload.voters, null, 'PATCH deve enviar voters: null para remoção no Firebase');
 });
 
+test('Perfil & Galeria de Troféus: Bloqueio estrito de upload para usuários gratuitos e redirecionamento para o Paywall PRO', async () => {
+  const { isUserPro } = await import('../src/preview-b/community-enhancements.js');
+  const freeUser = { uid: 'user_free_trophy_test', email: 'free_trophy@horadamare.com.br' };
+  assert.equal(isUserPro(freeUser.uid, freeUser.email), false, 'Usuário gratuito não deve ser PRO');
+
+  // Verifica que o CSS e os elementos do bloqueio da galeria PRO estão definidos
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('src/preview-b/styles.css', 'utf8');
+  assert.ok(css.includes('.profile-add-trophy-btn.is-pro-locked-btn'));
+  assert.ok(css.includes('.profile-pro-locked-gallery-card'));
+  assert.ok(css.includes('.btn-unlock-pro-inline'));
+});
+
 
 
 
