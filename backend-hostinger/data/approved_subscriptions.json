@@ -16,7 +16,7 @@
     "uid": "8Uf9m9O5AKSSnwqToGTIxGB2BQt1",
     "email": "jaymeholanda.dev@gmail.com",
     "name": "Jayme Holanda",
-    "active": true,
+    "active": false,
     "planId": "annual",
     "isFreeGrant": true,
     "roleLabel": "PRO Cortesia (1 ano)",
@@ -24,13 +24,13 @@
     "activatedAt": 1793925036982,
     "expiresAt": 1825461036982,
     "paymentId": "admin-1793925036983",
-    "revokedAt": null
+    "revokedAt": 1795069095575
   },
   "fVpb4mUXvQSCt5yANcxNLO67gjh1": {
     "uid": "fVpb4mUXvQSCt5yANcxNLO67gjh1",
     "email": "test_user_4665524128243257713@testuser.com",
     "name": "Assinante PRO",
-    "active": true,
+    "active": false,
     "planId": "annual",
     "isFreeGrant": false,
     "roleLabel": "Assinante PRO Anual (Mercado Pago Oficial)",
@@ -38,7 +38,7 @@
     "activatedAt": 1794004433225,
     "expiresAt": 1825540433225,
     "paymentId": "187158144293",
-    "revokedAt": null
+    "revokedAt": 1795069065621
   },
   "BUjHZB9lZYTPCDej3df0SKgtaPy1": {
     "uid": "BUjHZB9lZYTPCDej3df0SKgtaPy1",
@@ -73,5 +73,11 @@
     "email": "testemercadopago1@gmail.com",
     "active": false,
     "revokedAt": 1794015086912
+  },
+  "teste00@gmail.com": {
+    "uid": "teste00@gmail.com",
+    "email": "teste00@gmail.com",
+    "active": false,
+    "revokedAt": 1795069065621
   }
 }

@@ -663,7 +663,7 @@ export function handleMpBackendRoutes(req, res) {
   if (pathname === '/api/mp/revoke_subscription' && req.method === 'POST') {
     let bodyStr = '';
     req.on('data', chunk => { bodyStr += chunk; });
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const body = JSON.parse(bodyStr || '{}');
         const uid = body.uid || '';
@@ -684,6 +684,23 @@ export function handleMpBackendRoutes(req, res) {
           }
           fs.writeFileSync(dataFile, JSON.stringify(subs, null, 2), 'utf8');
         }
+
+        // Tenta também desativar no Firebase RTDB se conectado
+        if (uid) {
+          try {
+            await fetch(`${FIREBASE_RTDB_URL}/mareCerta/extendedProfiles/${uid}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ isPro: false, proPlan: null, proExpiresAt: 0, revokedAt: Date.now() })
+            });
+            await fetch(`${FIREBASE_RTDB_URL}/mareCerta/vipGrants/${uid}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: false, revokedAt: Date.now() })
+            });
+          } catch {}
+        }
+
         res.setHeader('Content-Type', 'application/json');
         res.statusCode = 200;
         res.end(JSON.stringify({ success: true, message: 'Assinatura revogada no backend.' }));

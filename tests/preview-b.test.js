@@ -627,6 +627,58 @@ test('Validação de sintaxe dos bundles JS em dist/ e Painel Admin para liberar
   revokeFreeProFromUser('u-vip-test');
   assert.equal(isUserAdminGrantedPro('u-vip-test', 'parceiro@pesca.com.br'), null);
   assert.equal(isUserPro('u-vip-test', 'parceiro@pesca.com.br'), false);
+  const listAfter = collectAdminManageableUsers();
+  const userRow = listAfter.find(u => u.uid === 'u-vip-test');
+  assert.ok(userRow);
+  assert.equal(userRow.isVipPro, false);
+  assert.equal(userRow.vipRoleLabel, null);
+
+  // Teste com conta que possuía assinatura acumulada Anual + Mensal (ex: teste00 fVpb4mUXvQSCt5yANcxNLO67gjh1)
+  const uidPaid = 'fVpb4mUXvQSCt5yANcxNLO67gjh1';
+  const emailPaid = 'teste00@gmail.com';
+  setAdminCommunityContext({ uid: uidPaid, email: emailPaid, displayName: 'teste00' }, {
+    [uidPaid]: { displayName: 'teste00', email: emailPaid }
+  }, {});
+  // Simula registro prévio acumulado
+  const rawVip = JSON.parse(store.get('mare-certa-admin-vip-grants-v1') || '{}');
+  rawVip[uidPaid] = {
+    key: uidPaid,
+    uid: uidPaid,
+    email: emailPaid,
+    displayName: 'teste00',
+    active: true,
+    planId: 'annual',
+    planName: 'Anual + Mensal Acumulado (1 ano + 1 mês)',
+    expiresAt: Date.now() + 395 * 86400000,
+    isPaidSubscription: true
+  };
+  store.set('mare-certa-admin-vip-grants-v1', JSON.stringify(rawVip));
+  const extProfiles = JSON.parse(store.get('mare-certa-fisher-extended-profiles-v1') || '{}');
+  extProfiles[uidPaid] = {
+    uid: uidPaid,
+    displayName: 'teste00',
+    isPro: true,
+    proPlan: 'annual',
+    proExpiresAt: Date.now() + 395 * 86400000
+  };
+  store.set('mare-certa-fisher-extended-profiles-v1', JSON.stringify(extProfiles));
+
+  const listPaidBefore = collectAdminManageableUsers({ [uidPaid]: { displayName: 'teste00', email: emailPaid } });
+  const paidRowBefore = listPaidBefore.find(u => u.uid === uidPaid);
+  assert.ok(paidRowBefore);
+  assert.equal(paidRowBefore.isVipPro, true);
+  assert.equal(paidRowBefore.vipRoleLabel, 'Anual + Mensal Acumulado (1 ano + 1 mês)');
+
+  // Admin clica "Colocar como Gratuito"
+  revokeFreeProFromUser(uidPaid);
+  assert.equal(isUserAdminGrantedPro(uidPaid, emailPaid), null);
+  assert.equal(isUserPro(uidPaid, emailPaid), false);
+
+  const listPaidAfter = collectAdminManageableUsers({ [uidPaid]: { displayName: 'teste00', email: emailPaid } });
+  const paidRowAfter = listPaidAfter.find(u => u.uid === uidPaid);
+  assert.ok(paidRowAfter);
+  assert.equal(paidRowAfter.isVipPro, false);
+  assert.equal(paidRowAfter.vipRoleLabel, null);
 });
 
 test('Painel Admin: deleção de contas, banimentos (7d, 14d, 30d e permanente) e Google Perspective API', async () => {

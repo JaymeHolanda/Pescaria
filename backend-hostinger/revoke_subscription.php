@@ -47,8 +47,19 @@ if (file_exists($dataFile)) {
 
 // Também desativa no Firebase Realtime Database
 if (!empty($uid)) {
-    updateFirebaseNode('mareCerta/extendedProfiles/' . $uid, ['isPro' => false, 'proPlan' => null]);
-    updateFirebaseNode('mareCerta/vipGrants/' . $uid, ['active' => false, 'revokedAt' => round(microtime(true) * 1000)]);
+    updateFirebaseNode('mareCerta/extendedProfiles/' . $uid, [
+        'isPro' => false,
+        'proPlan' => null,
+        'proPlanName' => null,
+        'proExpiresAt' => 0,
+        'proDurationDays' => 0,
+        'revokedAt' => round(microtime(true) * 1000)
+    ]);
+    updateFirebaseNode('mareCerta/vipGrants/' . $uid, [
+        'active' => false,
+        'isPaidSubscription' => false,
+        'revokedAt' => round(microtime(true) * 1000)
+    ]);
 }
 
 sendJsonResponse(['success' => true, 'message' => 'Assinatura revogada com sucesso.']);
