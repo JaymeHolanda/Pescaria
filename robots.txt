@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin.html
 
-Sitemap: https://marecerta.com.br/sitemap.xml
+Sitemap: https://horadamare.com.br/sitemap.xml

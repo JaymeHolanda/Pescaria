@@ -98,7 +98,7 @@ function showPanel(loggedIn) {
   if (loggedIn) {
     purgeAdminTestUsers();
     initFirebaseRealtimeSync();
-    setAdminCommunityContext({ uid: 'admin-master', email: 'admin@marecerta.com.br', displayName: 'Administrador' }, {}, {});
+    setAdminCommunityContext({ uid: 'admin-master', email: 'admin@horadamare.com.br', displayName: 'Administrador' }, {}, {});
     renderAdminProPanel();
     setupAdminAutoRefresh();
     setupAdminPerspectiveListeners();

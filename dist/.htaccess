@@ -1,0 +1,36 @@
+# .htaccess — Hora da Maré (horadamare.com.br) · SEO & Core Web Vitals
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Rotas da API Backend (PHP)
+  RewriteRule ^api/mp/create_preference/?$ api/create_preference.php [L,QSA]
+  RewriteRule ^api/mp/webhook/?$ api/webhook.php [L,QSA]
+  RewriteRule ^api/mp/check_subscription/?$ api/check_subscription.php [L,QSA]
+  RewriteRule ^api/mp/revoke_subscription/?$ api/revoke_subscription.php [L,QSA]
+  RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
+  RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
+  RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
+
+  # Servir páginas pré-renderizadas por cidade (/tabua-da-mare/[slug]/)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  RewriteRule ^tabua-da-mare/([a-z0-9-]+)/?$ tabua-da-mare/$1/index.html [L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/html "access plus 15 minutes"
+</IfModule>

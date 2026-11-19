@@ -54,12 +54,24 @@ function hideLocationLoader() {
 
 function loadLocation() {
   try {
-    if (typeof window !== "undefined" && window.location?.search) {
-      const params = new URLSearchParams(window.location.search);
-      const localSlug = params.get("local") || params.get("cidade") || params.get("praia");
-      if (localSlug) {
-        const matched = resolveSeoLocationBySlug(localSlug) || resolveLocationByQuery(localSlug);
-        if (matched) return matched;
+    if (typeof window !== "undefined") {
+      if (window.__INITIAL_SEO_LOCATION__ && Number.isFinite(Number(window.__INITIAL_SEO_LOCATION__.latitude))) {
+        return window.__INITIAL_SEO_LOCATION__;
+      }
+      if (typeof window.location?.pathname === "string") {
+        const pathMatch = window.location.pathname.match(/\/tabua-da-mare\/([^/?#]+)/i);
+        if (pathMatch && pathMatch[1]) {
+          const matchedPath = resolveSeoLocationBySlug(decodeURIComponent(pathMatch[1])) || resolveLocationByQuery(decodeURIComponent(pathMatch[1]));
+          if (matchedPath) return matchedPath;
+        }
+      }
+      if (window.location?.search) {
+        const params = new URLSearchParams(window.location.search);
+        const localSlug = params.get("local") || params.get("cidade") || params.get("praia");
+        if (localSlug) {
+          const matched = resolveSeoLocationBySlug(localSlug) || resolveLocationByQuery(localSlug);
+          if (matched) return matched;
+        }
       }
     }
     const savedCustomLoc = localStorage.getItem("mare-certa-location");
@@ -120,14 +132,16 @@ function renderSpotQuickBar() {
 
   els.spotQuickBar.innerHTML = combined.map((spot, idx) => {
     const active = isSameSpot(spot, state.location);
-    return `<button type="button" class="spot-pill ${active ? "active" : ""}" data-spot-index="${idx}" aria-pressed="${active}">
+    const spotSlug = spot.slug || spot.id || slugifyLocation(spot.name, spot.admin1);
+    return `<a href="?local=${encodeURIComponent(spotSlug)}" class="spot-pill ${active ? "active" : ""}" data-spot-index="${idx}" aria-current="${active ? "page" : "false"}">
       ${spot.isFav ? '<span class="spot-star" aria-hidden="true">★</span>' : '<span class="spot-pin" aria-hidden="true">⚓</span>'}
       <span>${spot.name}</span>
-    </button>`;
+    </a>`;
   }).join("");
 
-  els.spotQuickBar.querySelectorAll("button").forEach(btn => {
-    btn.addEventListener("click", () => {
+  els.spotQuickBar.querySelectorAll(".spot-pill").forEach(btn => {
+    btn.addEventListener("click", event => {
+      event.preventDefault();
       const chosen = combined[Number(btn.dataset.spotIndex)];
       if (chosen) selectLocation(chosen);
     });
@@ -141,9 +155,14 @@ function saveLocation(location) {
   renderSpotQuickBar();
   setSpeciesLocation(location);
   try {
-    if (typeof window !== "undefined" && window.history?.replaceState) {
-      const slug = slugifyLocation(location.name, location.admin1);
-      if (slug) window.history.replaceState(null, "", `?local=${encodeURIComponent(slug)}`);
+    if (typeof window !== "undefined" && window.history?.pushState) {
+      const slug = location?.slug || slugifyLocation(location.name, location.admin1);
+      if (slug) {
+        const targetSearch = `?local=${encodeURIComponent(slug)}`;
+        if (window.location.search !== targetSearch) {
+          window.history.pushState({ slug }, "", targetSearch);
+        }
+      }
     }
   } catch {}
   applyAdaptiveSeo({ location });

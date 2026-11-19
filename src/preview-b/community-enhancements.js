@@ -45,7 +45,7 @@ const DEFAULT_ADMIN_VIP_GRANTS = {
   'demo-fisher-1': {
     key: 'demo-fisher-1',
     uid: 'demo-fisher-1',
-    email: 'henrique@marecerta.com.br',
+    email: 'henrique@horadamare.com.br',
     displayName: 'Henrique Costa',
     roleLabel: 'Embaixador & Pescador VIP (Cortesia)',
     grantedBy: 'Admin Master',
@@ -55,7 +55,7 @@ const DEFAULT_ADMIN_VIP_GRANTS = {
   'demo-fisher-3': {
     key: 'demo-fisher-3',
     uid: 'demo-fisher-3',
-    email: 'juliana@marecerta.com.br',
+    email: 'juliana@horadamare.com.br',
     displayName: 'Juliana Mar',
     roleLabel: 'Convidada Especial PRO (Sem Custo)',
     grantedBy: 'Admin Master',
@@ -4624,7 +4624,7 @@ export function initProSocialFeatures() {
     adminGrantMeBtn.addEventListener('click', () => {
       const user = adminContext.currentUser || (typeof auth !== 'undefined' && auth?.currentUser) || null;
       const uid = user?.uid || 'local-current-user';
-      const email = user?.email || 'admin@marecerta.com.br';
+      const email = user?.email || 'admin@horadamare.com.br';
       const displayName = user?.displayName || 'Minha Conta (Admin)';
       const alreadyPro = Boolean(isUserPro(uid, email));
       if (alreadyPro) {
@@ -5356,7 +5356,7 @@ export async function openShareCardModal(capture, fisherName, captureId = null) 
   const formattedDate = String(capture.date || '').split('-').reverse().join('/');
 
   // Constrói a URL canônica com parâmetros diretos para abrir o ranking e a captura
-  const origin = (typeof window !== 'undefined' && window.location.origin) || 'https://marecerta.com.br';
+  const origin = (typeof window !== 'undefined' && window.location.origin) || 'https://horadamare.com.br';
   const pathname = (typeof window !== 'undefined' && window.location.pathname) || '/';
   const targetId = captureId ? String(captureId).trim() : '';
   const shareUrl = `${origin}${pathname}?tab=ranking${targetId ? `&capture=${encodeURIComponent(targetId)}` : ''}#ranking`;
@@ -5524,7 +5524,7 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
   } else {
     upsert('local-current-user', {
       displayName: 'Minha Conta Local (Navegador Atual)',
-      email: 'admin@marecerta.com.br',
+      email: 'admin@horadamare.com.br',
       location: 'Sessão Local',
       source: 'Sua Conta'
     });

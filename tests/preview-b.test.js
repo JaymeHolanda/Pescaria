@@ -408,7 +408,7 @@ test('Google AdSense e LGPD: ads.txt, Termos de Uso, Política de Privacidade e 
 
   // Cláusulas da LGPD
   assert.match(html, /13\.709/);
-  assert.match(html, /privacidade@marecerta\.com\.br/);
+  assert.match(html, /privacidade@horadamare\.com\.br/);
 });
 
 test('SEO Dinâmico Adaptativo por Localidade e Tags Open Graph / JSON-LD / Sitemap', async () => {
@@ -420,11 +420,19 @@ test('SEO Dinâmico Adaptativo por Localidade e Tags Open Graph / JSON-LD / Site
     buildAdaptiveSeoMetadata
   } = await import('../src/preview-b/model.js');
 
-  // 1. Verifica catálogo de localidades costeiras de alto volume (Ubersuggest)
-  assert.ok(SEO_COASTAL_LOCATIONS.length >= 18);
+  // 1. Verifica catálogo expandido de 80+ localidades costeiras em todo o Brasil
+  assert.ok(SEO_COASTAL_LOCATIONS.length >= 80);
   const recife = resolveSeoLocationBySlug('recife');
   assert.ok(recife);
   assert.equal(recife.name, 'Recife');
+
+  const fortaleza = resolveSeoLocationBySlug('fortaleza');
+  assert.ok(fortaleza);
+  assert.equal(fortaleza.uf, 'CE');
+
+  const florianopolis = resolveSeoLocationBySlug('florianopolis');
+  assert.ok(florianopolis);
+  assert.equal(florianopolis.uf, 'SC');
 
   const portoGalinhas = resolveSeoLocationBySlug('porto-de-galinhas');
   assert.ok(portoGalinhas);
@@ -434,7 +442,7 @@ test('SEO Dinâmico Adaptativo por Localidade e Tags Open Graph / JSON-LD / Site
   assert.ok(joaoPessoa);
   assert.equal(slugifyLocation('João Pessoa', 'Paraíba, PB'), 'joao-pessoa');
 
-  // 2. Verifica geração de metadados adaptativos (Title, Description, Open Graph, Geo, JSON-LD)
+  // 2. Verifica geração de metadados adaptativos (Title, Description, Open Graph, Geo, JSON-LD, Tabela Semântica, Porto DHN)
   const seoMeta = buildAdaptiveSeoMetadata({
     location: recife,
     events: [
@@ -443,22 +451,39 @@ test('SEO Dinâmico Adaptativo por Localidade e Tags Open Graph / JSON-LD / Site
     ],
     dateString: '2026-10-30',
     moonName: 'Lua cheia',
-    baseUrl: 'https://marecerta.com.br'
+    baseUrl: 'https://horadamare.com.br'
   });
 
-  assert.match(seoMeta.title, /Tábua d[ae] Maré.*Recife/i);
+  assert.match(seoMeta.title, /Tábua d[ae] Maré.*Recife.*Hora da Maré/i);
   assert.match(seoMeta.description, /Recife/i);
   assert.match(seoMeta.description, /04:15/);
   assert.match(seoMeta.description, /10:30/);
   assert.match(seoMeta.keywords, /tabua de mare recife/i);
-  assert.equal(seoMeta.canonicalUrl, 'https://marecerta.com.br/?local=recife');
-  assert.equal(seoMeta.ogUrl, 'https://marecerta.com.br/?local=recife');
-  assert.match(seoMeta.ogTitle, /Tábua d[ae] Maré.*Recife/i);
+  assert.equal(seoMeta.canonicalUrl, 'https://horadamare.com.br/?local=recife');
+  assert.equal(seoMeta.cleanCanonicalUrl, 'https://horadamare.com.br/tabua-da-mare/recife/');
+  assert.equal(seoMeta.ogUrl, 'https://horadamare.com.br/?local=recife');
+  assert.equal(seoMeta.ogImage, 'https://horadamare.com.br/assets/chumbada-oficial-banner.png');
+  assert.match(seoMeta.ogTitle, /Tábua d[ae] Maré.*Recife.*Hora da Maré/i);
+  assert.equal(seoMeta.amplitudeM, 1.9);
+  assert.match(seoMeta.nearestHarbor.name, /Recife/i);
+  assert.equal(seoMeta.nearbyLocations.length, 6);
+  assert.equal(seoMeta.faqItems.length, 5);
   assert.ok(seoMeta.jsonLd['@graph'].some(node => node['@type'] === 'WebApplication' && node.contentLocation?.['@type'] === 'Place'));
-  assert.ok(seoMeta.jsonLd['@graph'].some(node => node['@type'] === 'FAQPage'));
+  assert.ok(seoMeta.jsonLd['@graph'].some(node => node['@type'] === 'BreadcrumbList'));
+  assert.ok(seoMeta.jsonLd['@graph'].some(node => node['@type'] === 'Dataset'));
+  assert.ok(seoMeta.jsonLd['@graph'].some(node => node['@type'] === 'FAQPage' && node.mainEntity.length === 5));
 
-  // 3. Verifica presença das tags Open Graph, Twitter Card, Geo, JSON-LD e Diretório Costeiro no HTML compilado
+  // 3. Verifica presença das tags Open Graph, Twitter Card, Geo, JSON-LD, 1 único <h1>, Tabela Semântica e Diretório Costeiro no HTML compilado
   const html = readFileSync('dist/index.html', 'utf8');
+  const h1Count = (html.match(/<h1\b/gi) || []).length;
+  assert.equal(h1Count, 1, 'dist/index.html deve ter estritamente 1 tag <h1> (#pageTitle)');
+  assert.match(html, /id="heroSeoH1"/);
+  assert.match(html, /class="seo-tide-table"/);
+  assert.match(html, /id="seoBreadcrumbsNav"/);
+  assert.match(html, /id="seoTemporalClustersWrap"/);
+  assert.match(html, /id="seoLocalEnrichmentWrap"/);
+  assert.match(html, /id="seoNearbyLocationsWrap"/);
+  assert.match(html, /id="seoBacklinkToolsWrap"/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:description"/);
   assert.match(html, /property="og:image"/);
@@ -471,11 +496,23 @@ test('SEO Dinâmico Adaptativo por Localidade e Tags Open Graph / JSON-LD / Site
   assert.match(html, /data-seo-spot-slug="salvador"/);
   assert.match(html, /data-seo-spot-slug="natal"/);
   assert.match(html, /data-seo-spot-slug="porto-de-galinhas"/);
+  assert.match(html, /data-seo-spot-slug="fortaleza"/);
+  assert.match(html, /data-seo-spot-slug="florianopolis"/);
 
-  // 4. Verifica geração de sitemap.xml e robots.txt
+  // 4. Verifica geração SSG estática por cidade (dist/tabua-da-mare/[slug]/index.html), sitemap.xml, robots.txt e .htaccess
+  assert.ok(existsSync('dist/tabua-da-mare/recife/index.html'));
+  assert.ok(existsSync('dist/tabua-da-mare/salvador/index.html'));
+  assert.ok(existsSync('dist/tabua-da-mare/fortaleza/index.html'));
+  const recifeStaticHtml = readFileSync('dist/tabua-da-mare/recife/index.html', 'utf8');
+  assert.match(recifeStaticHtml, /rel="canonical" href="https:\/\/horadamare\.com\.br\/tabua-da-mare\/recife\/"/);
+  assert.match(recifeStaticHtml, /<title>Tábua da Maré em Recife Hoje e Amanhã \(Pernambuco, PE\) \| Hora da Maré<\/title>/);
+  assert.match(recifeStaticHtml, /window\.__INITIAL_SEO_LOCATION__/);
   assert.ok(existsSync('dist/sitemap.xml'));
   assert.ok(existsSync('dist/robots.txt'));
+  assert.ok(existsSync('dist/.htaccess'));
   const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
+  assert.match(sitemap, /\/tabua-da-mare\/recife\//);
+  assert.match(sitemap, /\/tabua-da-mare\/fortaleza\//);
   assert.match(sitemap, /\?local=recife/);
   assert.match(sitemap, /\?local=salvador/);
   assert.match(sitemap, /\?local=joao-pessoa/);
@@ -490,7 +527,7 @@ test('Validação Mobile & PWA: ícone enviado pelo usuário, botão no topo, Sm
 
   // 2. Verifica Web App Manifest com o novo ícone
   const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
-  assert.equal(manifest.short_name, 'Maré Certa');
+  assert.equal(manifest.short_name, 'Hora da Maré');
   assert.equal(manifest.display, 'standalone');
   assert.ok(manifest.icons.some(icon => icon.src.includes('pwa-icon-512.png') && icon.sizes === '512x512'));
   assert.ok(manifest.icons.some(icon => icon.src.includes('pwa-icon-192.png') && icon.sizes === '192x192'));
@@ -990,7 +1027,7 @@ test('Mercado Pago: links oficiais (Mensal 30d e Anual 365d), soma de 1 ano + 1 
   assert.equal(PRO_PLANS.annual.durationDays, 365);
 
   const baseTime = 1793400000000;
-  const testUser = { uid: 'fisher-mp-test', email: 'mp@marecerta.com.br', displayName: 'Pescador MP' };
+  const testUser = { uid: 'fisher-mp-test', email: 'mp@horadamare.com.br', displayName: 'Pescador MP' };
   setAdminCommunityContext(testUser, {}, {});
 
   // Inicialmente na conta gratuita
@@ -1357,7 +1394,7 @@ test('Compartilhamento WhatsApp (mensagem junta com foto e link direto) e auto-r
 
   globalThis.window = {
     location: {
-      origin: 'https://marecerta.com.br',
+      origin: 'https://horadamare.com.br',
       pathname: '/',
       search: '?tab=ranking&capture=cap-123',
       hash: '#ranking'
@@ -1441,12 +1478,12 @@ test('Edição de post: opção de apagar a imagem e opção de apagar a publica
   const testCapture = {
     uid: 'user-1',
     species: 'Pampo',
-    photoUrl: 'https://marecerta.com.br/test-trophy.jpg'
+    photoUrl: 'https://horadamare.com.br/test-trophy.jpg'
   };
 
   setupCaptureEditPhoto('test-cap-1', testCapture);
   assert.equal(previewHidden, false);
-  assert.equal(previewSrc, 'https://marecerta.com.br/test-trophy.jpg');
+  assert.equal(previewSrc, 'https://horadamare.com.br/test-trophy.jpg');
   assert.match(removeBtnText, /Apagar foto da captura/);
   assert.equal(isPendingTrophyPhotoRemoved(), false);
 
@@ -2476,7 +2513,7 @@ test('Mercado Pago: Cartão de testes (Mastercard APRO), Webhook HTTP de servido
   // 2. Usuário inicia a compra e fecha o aplicativo / desliga o celular (Simulação de Crash/App fechado)
   const testSuffix = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const testUid = `user_apro_${testSuffix}`;
-  const testEmail = `teste_cartao_${testSuffix}@marecerta.com.br`;
+  const testEmail = `teste_cartao_${testSuffix}@horadamare.com.br`;
   const cardInfo = {
     cardNumber: '5480 8328 0103 3311',
     holder: 'APRO',

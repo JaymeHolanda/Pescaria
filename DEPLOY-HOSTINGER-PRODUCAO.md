@@ -1,5 +1,5 @@
 # 🚀 Checklist de Migração: Desenvolvimento ➔ Produção (Hostinger)
-**Projeto:** Maré Certa (`marecerta.com.br`)  
+**Projeto:** Maré Certa (`horadamare.com.br`)  
 **Data de Criação:** 05/11/2026  
 **Status Atual:** Em Desenvolvimento Local / Staging  
 
@@ -23,7 +23,7 @@ Este documento reúne todas as etapas práticas necessárias para colocar o **Ma
 ## 1. Domínio, DNS & Certificado SSL
 - [ ] **Apontamento de DNS:**
   - Se comprou no Registro.br: apontar os servidores DNS (Nameservers) para a Hostinger (`ns1.dns-parking.com`, `ns2.dns-parking.com` ou os indicados no seu painel hPanel).
-  - Configurar entradas A (`@` ➔ IP da Hostinger) e CNAME (`www` ➔ `marecerta.com.br`).
+  - Configurar entradas A (`@` ➔ IP da Hostinger) e CNAME (`www` ➔ `horadamare.com.br`).
 - [ ] **Ativação de SSL (HTTPS):**
   - No hPanel da Hostinger, ativar o certificado SSL gratuito (Let's Encrypt).
   - Ativar a opção **"Forçar HTTPS"** para redirecionar automaticamente todo o tráfego inseguro.
@@ -32,13 +32,13 @@ Este documento reúne todas as etapas práticas necessárias para colocar o **Ma
 
 ## 2. E-mails Corporativos & Configuração SMTP
 - [ ] **Criar Contas no hPanel:**
-  - `contato@marecerta.com.br` (atendimento geral e parcerias)
-  - `suporte@marecerta.com.br` (dúvidas dos pescadores e Clube PRO)
-  - `financeiro@marecerta.com.br` (gestão de pagamentos e estornos)
+  - `contato@horadamare.com.br` (atendimento geral e parcerias)
+  - `suporte@horadamare.com.br` (dúvidas dos pescadores e Clube PRO)
+  - `financeiro@horadamare.com.br` (gestão de pagamentos e estornos)
 - [ ] **Credenciais SMTP para o Backend / Envio Automático:**
   - **Servidor SMTP:** `smtp.hostinger.com`
   - **Porta:** `465` (SSL) ou `587` (TLS)
-  - **Usuário:** `contato@marecerta.com.br`
+  - **Usuário:** `contato@horadamare.com.br`
   - **Senha:** Gerar senha forte exclusiva no painel
 - [ ] **Configuração SPF, DKIM e DMARC:**
   - No painel da Hostinger, clicar em "Configurar registros de e-mail recomendados" para garantir que os e-mails não caiam na caixa de spam do Gmail/Outlook.
@@ -64,7 +64,7 @@ O backend responsável pelos pagamentos do Mercado Pago e validação de assinan
     pm2 startup
     ```
 - [ ] **Configurar Rota / Proxy Reverso:**
-  - Configurar para que requisições para `https://marecerta.com.br/api/...` sejam encaminhadas internamente para a porta do Node.js (ex: `localhost:3000`).
+  - Configurar para que requisições para `https://horadamare.com.br/api/...` sejam encaminhadas internamente para a porta do Node.js (ex: `localhost:3000`).
 
 ---
 
@@ -74,7 +74,7 @@ O backend responsável pelos pagamentos do Mercado Pago e validação de assinan
   - Copiar o **Access Token de Produção** (iniciado por `APP_USR-...`) e substituir o token de teste (`TEST-...`).
 - [ ] **Configurar o Webhook de Notificação:**
   - No painel do Mercado Pago, cadastrar a URL pública oficial:
-    `https://marecerta.com.br/api/mercadopago/webhook`
+    `https://horadamare.com.br/api/mercadopago/webhook`
   - Eventos a escutar: `Pagamentos` (`payment`), `Assinaturas / Pré-aprovações` (`subscription_preapproval`).
 - [ ] **Links Oficiais de Pagamento do Clube PRO:**
   - Atualizar os links de checkout do botão PRO com os valores reais:
@@ -88,7 +88,7 @@ O backend responsável pelos pagamentos do Mercado Pago e validação de assinan
 ## 5. Firebase: Domínios Autorizados & Regras
 - [ ] **Autorizar Domínio de Produção:**
   - Ir em **Firebase Console** ➔ **Authentication** ➔ **Settings** ➔ **Authorized Domains**.
-  - Adicionar `marecerta.com.br` e `www.marecerta.com.br`.
+  - Adicionar `horadamare.com.br` e `www.horadamare.com.br`.
   - *(Sem isso, o botão "Entrar com Google" apresentará erro 403 / unapproved domain em produção).*
 - [ ] **Regras de Segurança:**
   - Revisar as regras do **Firebase Realtime Database** e **Firestore** para garantir que apenas o backend autenticado e os usuários donos de suas contas consigam alterar os dados.
@@ -103,7 +103,7 @@ O backend responsável pelos pagamentos do Mercado Pago e validação de assinan
       {
         "AllowedHeaders": ["*"],
         "AllowedMethods": ["GET", "PUT", "POST"],
-        "AllowedOrigins": ["https://marecerta.com.br", "https://www.marecerta.com.br"],
+        "AllowedOrigins": ["https://horadamare.com.br", "https://www.horadamare.com.br"],
         "ExposeHeaders": []
       }
     ]
@@ -115,10 +115,10 @@ O backend responsável pelos pagamentos do Mercado Pago e validação de assinan
 
 ## 7. Google AdSense & Conformidade
 - [ ] **Arquivo `ads.txt`:**
-  - Garantir que o arquivo `https://marecerta.com.br/ads.txt` responda com status 200 contendo a linha fornecida pelo Google AdSense:
+  - Garantir que o arquivo `https://horadamare.com.br/ads.txt` responda com status 200 contendo a linha fornecida pelo Google AdSense:
     `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`
 - [ ] **Enviar para Revisão:**
-  - Cadastrar o domínio `marecerta.com.br` no painel do Google AdSense e solicitar a aprovação de site.
+  - Cadastrar o domínio `horadamare.com.br` no painel do Google AdSense e solicitar a aprovação de site.
   - Conferir se os modais de **Termos de Uso**, **Política de Privacidade (LGPD)** e o **Banner de Cookies** estão carregando corretamente no rodapé.
 
 ---

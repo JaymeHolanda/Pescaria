@@ -1,11 +1,18 @@
 import { fishingWindow } from '../tide-model.js';
-export {
+import {
   BRAZIL_HARBORS,
   findNearestBrazilianHarbor,
   parseTabuaMareResponse,
   buildHarborTideDay,
   fetchBrazilianHarborTides
 } from './brazil-tides-api.js';
+export {
+  BRAZIL_HARBORS,
+  findNearestBrazilianHarbor,
+  parseTabuaMareResponse,
+  buildHarborTideDay,
+  fetchBrazilianHarborTides
+};
 
 export const forecastNow = (now, offset) => new Date(now + offset * 1000).toISOString().slice(0, 16);
 
@@ -2441,27 +2448,99 @@ export function formatProDurationLabel(sub = {}, now = Date.now()) {
 
 
 export const SEO_COASTAL_LOCATIONS = [
-  { slug: 'recife', keyword: 'Tábua de Maré Recife', name: 'Recife', admin1: 'Pernambuco, PE', country_code: 'BR', latitude: -8.0539, longitude: -34.8711, volume: '27.1K' },
-  { slug: 'salvador', keyword: 'Tábua de Maré Salvador', name: 'Salvador', admin1: 'Bahia, BA', country_code: 'BR', latitude: -12.9714, longitude: -38.5014, volume: '22.2K' },
-  { slug: 'natal', keyword: 'Tábua de Maré Natal', name: 'Natal', admin1: 'Rio Grande do Norte, RN', country_code: 'BR', latitude: -5.7792, longitude: -35.2047, volume: '14.8K' },
-  { slug: 'joao-pessoa', keyword: 'Tábua da Maré em João Pessoa', name: 'João Pessoa', admin1: 'Paraíba, PB', country_code: 'BR', latitude: -7.115, longitude: -34.8631, volume: '15.7K' },
-  { slug: 'porto-de-galinhas', keyword: 'Tábua da Maré Porto de Galinhas', name: 'Porto de Galinhas', admin1: 'Ipojuca, PE', country_code: 'BR', latitude: -8.5058, longitude: -35.0003, volume: '6.6K' },
-  { slug: 'cabedelo', keyword: 'Tábua da Maré Cabedelo', name: 'Cabedelo', admin1: 'Paraíba, PB', country_code: 'BR', latitude: -7.0319, longitude: -34.8375, volume: '2.9K' },
-  { slug: 'maragogi', keyword: 'Tábua da Maré Maragogi', name: 'Maragogi', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.0122, longitude: -35.2225, volume: '2.9K' },
-  { slug: 'maceio', keyword: 'Tábua da Maré Maceió', name: 'Maceió', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.6658, longitude: -35.735, volume: '2.4K' },
-  { slug: 'vitoria', keyword: 'Tábua de Maré Vitória', name: 'Vitória', admin1: 'Espírito Santo, ES', country_code: 'BR', latitude: -20.3222, longitude: -40.3375, volume: '2.4K' },
-  { slug: 'vila-velha', keyword: 'Tábua de Maré Vila Velha', name: 'Vila Velha', admin1: 'Espírito Santo, ES', country_code: 'BR', latitude: -20.3297, longitude: -40.2925, volume: '1.9K' },
-  { slug: 'barra-de-sao-miguel', keyword: 'Tábua da Maré Barra de São Miguel', name: 'Barra de São Miguel', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.8403, longitude: -35.9081, volume: '1.9K' },
-  { slug: 'sao-luis', keyword: 'Tábua da Maré São Luís', name: 'São Luís', admin1: 'Maranhão, MA', country_code: 'BR', latitude: -2.5307, longitude: -44.3068, volume: '880' },
-  { slug: 'sao-miguel-dos-milagres', keyword: 'Tábua da Maré São Miguel dos Milagres', name: 'São Miguel dos Milagres', admin1: 'Alagoas, AL', country_code: 'BR', latitude: -9.2667, longitude: -35.3731, volume: '720' },
-  { slug: 'sao-jose-de-ribamar', keyword: 'Tábua da Maré São José de Ribamar', name: 'São José de Ribamar', admin1: 'Maranhão, MA', country_code: 'BR', latitude: -2.5619, longitude: -44.0539, volume: '590' },
-  { slug: 'sao-francisco-do-sul', keyword: 'Tábua da Maré São Francisco do Sul', name: 'São Francisco do Sul', admin1: 'Santa Catarina, SC', country_code: 'BR', latitude: -26.2433, longitude: -48.6383, volume: '590' },
-  { slug: 'gaibu', keyword: 'Tábua da Maré Gaibu', name: 'Praia de Gaibu', admin1: 'Cabo de Santo Agostinho, PE', country_code: 'BR', latitude: -8.3297, longitude: -34.9467, volume: '590' },
-  { slug: 'praia-grande-sp', keyword: 'Tábua da Maré Praia Grande SP', name: 'Praia Grande', admin1: 'São Paulo, SP', country_code: 'BR', latitude: -24.0058, longitude: -46.4028, volume: '500' },
-  { slug: 'sao-vicente', keyword: 'Tábua da Maré São Vicente', name: 'São Vicente', admin1: 'São Paulo, SP', country_code: 'BR', latitude: -23.9631, longitude: -46.3919, volume: '450' },
-  { slug: 'vera-cruz', keyword: 'Tábua da Maré Vera Cruz', name: 'Vera Cruz', admin1: 'Bahia, BA', country_code: 'BR', latitude: -12.9603, longitude: -38.6086, volume: '350' },
-  { slug: 'santos', keyword: 'Tábua da Maré Santos', name: 'Santos', admin1: 'São Paulo, SP', country_code: 'BR', latitude: -23.9618, longitude: -46.3322, volume: '1.2K' },
-  { slug: 'rio-de-janeiro', keyword: 'Tábua da Maré Rio de Janeiro', name: 'Rio de Janeiro', admin1: 'Rio de Janeiro, RJ', country_code: 'BR', latitude: -22.9064, longitude: -43.1822, volume: '1.5K' }
+  // Nordeste — PE
+  { slug: 'recife', keyword: 'Tábua de Maré Recife', name: 'Recife', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Boa Viagem, Pina, Brasília Teimosa, Barra de Jangada', country_code: 'BR', latitude: -8.0539, longitude: -34.8711, volume: '27.1K' },
+  { slug: 'porto-de-galinhas', keyword: 'Tábua da Maré Porto de Galinhas', name: 'Porto de Galinhas', admin1: 'Ipojuca, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Muro Alto, Cupe, Maracaípe, Pontal de Maracaípe, Serrambi', country_code: 'BR', latitude: -8.5058, longitude: -35.0003, volume: '6.6K' },
+  { slug: 'gaibu', keyword: 'Tábua da Maré Gaibu', name: 'Praia de Gaibu', admin1: 'Cabo de Santo Agostinho, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Gaibu, Calhetas, Enseada dos Corais, Paiva, Suape', country_code: 'BR', latitude: -8.3297, longitude: -34.9467, volume: '590' },
+  { slug: 'olinda', keyword: 'Tábua da Maré Olinda', name: 'Olinda', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Bairro Novo, Casa Caiada, Rio Doce, Pau Amarelo', country_code: 'BR', latitude: -7.9986, longitude: -34.845, volume: '1.6K' },
+  { slug: 'itamaraca', keyword: 'Tábua da Maré Itamaracá', name: 'Ilha de Itamaracá', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Forte Orange, Coroa do Avião, Pilar, Sossego, Jaguaribe', country_code: 'BR', latitude: -7.7478, longitude: -34.8256, volume: '2.1K' },
+  { slug: 'tamandare', keyword: 'Tábua da Maré Tamandaré e Carneiros', name: 'Tamandaré', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Praia dos Carneiros, Campas, Boca da Barra, Forte de Tamandaré', country_code: 'BR', latitude: -8.7597, longitude: -35.1047, volume: '2.4K' },
+  { slug: 'sao-jose-da-coroa-grande', keyword: 'Tábua da Maré São José da Coroa Grande', name: 'São José da Coroa Grande', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Coroa Grande, Várzea do Una, Gravatá', country_code: 'BR', latitude: -8.8978, longitude: -35.1478, volume: '1.1K' },
+  { slug: 'fernando-de-noronha', keyword: 'Tábua da Maré Fernando de Noronha', name: 'Fernando de Noronha', admin1: 'Pernambuco, PE', uf: 'PE', macroRegion: 'Nordeste', beaches: 'Porto de Santo Antônio, Cacimba do Padre, Sancho, Sueste', country_code: 'BR', latitude: -3.8372, longitude: -32.4033, volume: '1.3K' },
+  // Nordeste — BA
+  { slug: 'salvador', keyword: 'Tábua de Maré Salvador', name: 'Salvador', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Itapuã, Stella Maris, Flamengo, Rio Vermelho, Barra, Ribeira', country_code: 'BR', latitude: -12.9714, longitude: -38.5014, volume: '22.2K' },
+  { slug: 'vera-cruz', keyword: 'Tábua da Maré Vera Cruz', name: 'Vera Cruz', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Mar Grande, Ponta de Areia, Barra do Gil, Tairu, Cacha Pregos', country_code: 'BR', latitude: -12.9603, longitude: -38.6086, volume: '350' },
+  { slug: 'porto-seguro', keyword: 'Tábua da Maré Porto Seguro', name: 'Porto Seguro', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Taperapuã, Arraial d’Ajuda, Trancoso, Caraíva, Coroa Vermelha', country_code: 'BR', latitude: -16.4497, longitude: -39.0647, volume: '4.4K' },
+  { slug: 'ilheus', keyword: 'Tábua da Maré Ilhéus', name: 'Ilhéus', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Praia dos Milionários, Olivença, Back Door, Praia do Norte', country_code: 'BR', latitude: -14.7889, longitude: -39.0494, volume: '3.6K' },
+  { slug: 'itacare', keyword: 'Tábua da Maré Itacaré', name: 'Itacaré', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Tiririca, Itacarezinho, Engenhoca, Jeribucaçu, Concha', country_code: 'BR', latitude: -14.2775, longitude: -38.9967, volume: '2.9K' },
+  { slug: 'morro-de-sao-paulo', keyword: 'Tábua da Maré Morro de São Paulo', name: 'Morro de São Paulo', admin1: 'Cairu, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Primeira a Quarta Praia, Garapuá, Boipeba, Gamboa', country_code: 'BR', latitude: -13.3769, longitude: -38.9144, volume: '5.4K' },
+  { slug: 'praia-do-forte', keyword: 'Tábua da Maré Praia do Forte', name: 'Praia do Forte', admin1: 'Mata de São João, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Papa-Gente, Imbassaí, Costa do Sauípe, Santo Antônio', country_code: 'BR', latitude: -12.5767, longitude: -38.0022, volume: '3.1K' },
+  { slug: 'camamu', keyword: 'Tábua da Maré Camamu e Barra Grande', name: 'Camamu', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Barra Grande, Taipu de Fora, Ponta do Mutá, Península de Maraú', country_code: 'BR', latitude: -13.945, longitude: -39.1039, volume: '2.2K' },
+  { slug: 'canavieiras', keyword: 'Tábua da Maré Canavieiras', name: 'Canavieiras', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Ilha de Atalaia, Barra Velha, Costa, Patipe', country_code: 'BR', latitude: -15.675, longitude: -38.9472, volume: '1.2K' },
+  { slug: 'caravelas', keyword: 'Tábua da Maré Caravelas e Prado', name: 'Caravelas', admin1: 'Bahia, BA', uf: 'BA', macroRegion: 'Nordeste', beaches: 'Grauçá, Barra de Caravelas, Cumuruxatiba, Prado, Abrolhos', country_code: 'BR', latitude: -17.7319, longitude: -39.2656, volume: '1.1K' },
+  // Nordeste — RN
+  { slug: 'natal', keyword: 'Tábua de Maré Natal', name: 'Natal', admin1: 'Rio Grande do Norte, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Ponta Negra, Via Costeira, Redinha, Forte, Cotovelo, Pirangi', country_code: 'BR', latitude: -5.7792, longitude: -35.2047, volume: '14.8K' },
+  { slug: 'pipa', keyword: 'Tábua da Maré Pipa', name: 'Praia da Pipa', admin1: 'Tibau do Sul, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Baía dos Golfinhos, Praia do Amor, Madeiro, Cacimbinhas, Barra do Cunhaú', country_code: 'BR', latitude: -6.2294, longitude: -35.0489, volume: '4.1K' },
+  { slug: 'sao-miguel-do-gostoso', keyword: 'Tábua da Maré São Miguel do Gostoso', name: 'São Miguel do Gostoso', admin1: 'Rio Grande do Norte, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Ponta do Santo Cristo, Tourinhos, Cardeiro, Xêpa', country_code: 'BR', latitude: -5.125, longitude: -35.6378, volume: '2.3K' },
+  { slug: 'macau', keyword: 'Tábua da Maré Macau', name: 'Macau', admin1: 'Rio Grande do Norte, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Camapum, Barreiras, Diogo Lopes, Soledade', country_code: 'BR', latitude: -5.1117, longitude: -36.6342, volume: '1.5K' },
+  { slug: 'areia-branca', keyword: 'Tábua da Maré Areia Branca', name: 'Areia Branca', admin1: 'Rio Grande do Norte, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Upanema, Ponta do Mel, São Cristóvão, Morro Pintado, Tibau', country_code: 'BR', latitude: -4.9542, longitude: -37.1356, volume: '1.8K' },
+  { slug: 'guamare', keyword: 'Tábua da Maré Guamaré', name: 'Guamaré', admin1: 'Rio Grande do Norte, RN', uf: 'RN', macroRegion: 'Nordeste', beaches: 'Aratuá, Minhoto, Galinhos, Caiçara do Norte', country_code: 'BR', latitude: -5.1067, longitude: -36.3183, volume: '1.1K' },
+  // Nordeste — PB
+  { slug: 'joao-pessoa', keyword: 'Tábua da Maré em João Pessoa', name: 'João Pessoa', admin1: 'Paraíba, PB', uf: 'PB', macroRegion: 'Nordeste', beaches: 'Bessa, Manaíra, Tambaú, Cabo Branco, Seixas, Penha, Barra de Gramame', country_code: 'BR', latitude: -7.115, longitude: -34.8631, volume: '15.7K' },
+  { slug: 'cabedelo', keyword: 'Tábua da Maré Cabedelo', name: 'Cabedelo', admin1: 'Paraíba, PB', uf: 'PB', macroRegion: 'Nordeste', beaches: 'Intermares, Poço, Camboinha, Formosa, Miramar, Costinha', country_code: 'BR', latitude: -7.0319, longitude: -34.8375, volume: '2.9K' },
+  { slug: 'lucena', keyword: 'Tábua da Maré Lucena', name: 'Lucena', admin1: 'Paraíba, PB', uf: 'PB', macroRegion: 'Nordeste', beaches: 'Costinha, Fagundes, Ponta de Lucena, Bonsucesso, Camaçari', country_code: 'BR', latitude: -6.8986, longitude: -34.8761, volume: '1.2K' },
+  { slug: 'conde', keyword: 'Tábua da Maré Conde e Jacumã', name: 'Conde', admin1: 'Paraíba, PB', uf: 'PB', macroRegion: 'Nordeste', beaches: 'Jacumã, Coqueirinho, Tambaba, Tabatinga, Carapibus, Arapuca', country_code: 'BR', latitude: -7.2839, longitude: -34.8019, volume: '1.8K' },
+  { slug: 'baia-da-traicao', keyword: 'Tábua da Maré Baía da Traição', name: 'Baía da Traição', admin1: 'Paraíba, PB', uf: 'PB', macroRegion: 'Nordeste', beaches: 'Prainha, Coqueirinho do Norte, Barra de Camaratuba, Trincheiras', country_code: 'BR', latitude: -6.6889, longitude: -34.9344, volume: '1.4K' },
+  // Nordeste — AL
+  { slug: 'maceio', keyword: 'Tábua da Maré Maceió', name: 'Maceió', admin1: 'Alagoas, AL', uf: 'AL', macroRegion: 'Nordeste', beaches: 'Pajuçara, Ponta Verde, Jatiúca, Ipioca, Guaxuma, Cruz das Almas', country_code: 'BR', latitude: -9.6658, longitude: -35.735, volume: '2.4K' },
+  { slug: 'maragogi', keyword: 'Tábua da Maré Maragogi', name: 'Maragogi', admin1: 'Alagoas, AL', uf: 'AL', macroRegion: 'Nordeste', beaches: 'Antunes, Barra Grande, Burgalhau, Ponta de Mangue, Peroba', country_code: 'BR', latitude: -9.0122, longitude: -35.2225, volume: '2.9K' },
+  { slug: 'barra-de-sao-miguel', keyword: 'Tábua da Maré Barra de São Miguel', name: 'Barra de São Miguel', admin1: 'Alagoas, AL', uf: 'AL', macroRegion: 'Nordeste', beaches: 'Praia do Gunga, Niquim, Conchas, Praia do Francês', country_code: 'BR', latitude: -9.8403, longitude: -35.9081, volume: '1.9K' },
+  { slug: 'sao-miguel-dos-milagres', keyword: 'Tábua da Maré São Miguel dos Milagres', name: 'São Miguel dos Milagres', admin1: 'Alagoas, AL', uf: 'AL', macroRegion: 'Nordeste', beaches: 'Toque, Porto da Rua, Patacho, Riacho, Marceneiro', country_code: 'BR', latitude: -9.2667, longitude: -35.3731, volume: '720' },
+  { slug: 'japaratinga', keyword: 'Tábua da Maré Japaratinga', name: 'Japaratinga', admin1: 'Alagoas, AL', uf: 'AL', macroRegion: 'Nordeste', beaches: 'Bitingui, Barreiras do Boqueirão, Pontal, Boqueirão', country_code: 'BR', latitude: -9.0886, longitude: -35.2586, volume: '1.4K' },
+  // Nordeste — CE, SE, MA, PI
+  { slug: 'fortaleza', keyword: 'Tábua da Maré Fortaleza', name: 'Fortaleza', admin1: 'Ceará, CE', uf: 'CE', macroRegion: 'Nordeste', beaches: 'Praia do Futuro, Iracema, Meireles, Mucuripe, Sabiaguaba, Barra do Ceará', country_code: 'BR', latitude: -3.715, longitude: -38.4767, volume: '18.1K' },
+  { slug: 'jericoacoara', keyword: 'Tábua da Maré Jericoacoara', name: 'Jericoacoara', admin1: 'Jijoca de Jericoacoara, CE', uf: 'CE', macroRegion: 'Nordeste', beaches: 'Malhada, Preá, Mangue Seco, Tatajuba', country_code: 'BR', latitude: -2.7961, longitude: -40.5142, volume: '4.8K' },
+  { slug: 'canoa-quebrada', keyword: 'Tábua da Maré Canoa Quebrada', name: 'Canoa Quebrada', admin1: 'Aracati, CE', uf: 'CE', macroRegion: 'Nordeste', beaches: 'Majorlândia, Quixaba, Ponta Grossa, Redonda', country_code: 'BR', latitude: -4.5247, longitude: -37.7056, volume: '2.7K' },
+  { slug: 'cumbuco', keyword: 'Tábua da Maré Cumbuco e Caucaia', name: 'Praia do Cumbuco', admin1: 'Caucaia, CE', uf: 'CE', macroRegion: 'Nordeste', beaches: 'Cumbuco, Icaraí, Tabuba, Pacheco, Taíba, Paracuru', country_code: 'BR', latitude: -3.6272, longitude: -38.7269, volume: '2.1K' },
+  { slug: 'camocim', keyword: 'Tábua da Maré Camocim', name: 'Camocim', admin1: 'Ceará, CE', uf: 'CE', macroRegion: 'Nordeste', beaches: 'Ilha do Amor, Maceió, Barreiras, Bitupitá', country_code: 'BR', latitude: -2.9022, longitude: -40.8411, volume: '1.5K' },
+  { slug: 'aracaju', keyword: 'Tábua da Maré Aracaju', name: 'Aracaju', admin1: 'Sergipe, SE', uf: 'SE', macroRegion: 'Nordeste', beaches: 'Atalaia, Aruana, Mosqueiro, Náufragos, Robalo, Coroa do Meio', country_code: 'BR', latitude: -10.9125, longitude: -37.0481, volume: '8.1K' },
+  { slug: 'sao-luis', keyword: 'Tábua da Maré São Luís', name: 'São Luís', admin1: 'Maranhão, MA', uf: 'MA', macroRegion: 'Nordeste', beaches: 'Calhau, Ponta d’Areia, São Marcos, Olho d’Água, Araçagi', country_code: 'BR', latitude: -2.5307, longitude: -44.3068, volume: '8.8K' },
+  { slug: 'sao-jose-de-ribamar', keyword: 'Tábua da Maré São José de Ribamar', name: 'São José de Ribamar', admin1: 'Maranhão, MA', uf: 'MA', macroRegion: 'Nordeste', beaches: 'Panaquatira, Caúra, Meio, Araçagi, Ponta Verde', country_code: 'BR', latitude: -2.5619, longitude: -44.0539, volume: '590' },
+  { slug: 'tutoia', keyword: 'Tábua da Maré Tutóia', name: 'Tutóia', admin1: 'Maranhão, MA', uf: 'MA', macroRegion: 'Nordeste', beaches: 'Pequenos Lençóis, Arpoador, Barra, Paulino Neves, Atins', country_code: 'BR', latitude: -2.7619, longitude: -42.2744, volume: '1.2K' },
+  { slug: 'luis-correia', keyword: 'Tábua da Maré Luís Correia', name: 'Luís Correia', admin1: 'Piauí, PI', uf: 'PI', macroRegion: 'Nordeste', beaches: 'Atalaia, Coqueiro, Macapá, Maramar, Barra Grande, Pedra do Sal', country_code: 'BR', latitude: -2.8819, longitude: -41.6681, volume: '3.4K' },
+  // Sudeste — ES
+  { slug: 'vitoria', keyword: 'Tábua de Maré Vitória', name: 'Vitória', admin1: 'Espírito Santo, ES', uf: 'ES', macroRegion: 'Sudeste', beaches: 'Camburi, Curva da Jurema, Ilha do Boi, Ilha do Frade', country_code: 'BR', latitude: -20.3222, longitude: -40.3375, volume: '2.4K' },
+  { slug: 'vila-velha', keyword: 'Tábua de Maré Vila Velha', name: 'Vila Velha', admin1: 'Espírito Santo, ES', uf: 'ES', macroRegion: 'Sudeste', beaches: 'Praia da Costa, Itapoã, Itaparica, Barra do Jucu, Ponta da Fruta', country_code: 'BR', latitude: -20.3297, longitude: -40.2925, volume: '1.9K' },
+  { slug: 'guarapari', keyword: 'Tábua da Maré Guarapari', name: 'Guarapari', admin1: 'Espírito Santo, ES', uf: 'ES', macroRegion: 'Sudeste', beaches: 'Praia do Morro, Castanheiras, Meaípe, Setiba, Bacutia, Enseada Azul', country_code: 'BR', latitude: -20.6711, longitude: -40.4981, volume: '3.2K' },
+  { slug: 'conceicao-da-barra', keyword: 'Tábua da Maré Conceição da Barra e Itaúnas', name: 'Conceição da Barra', admin1: 'Espírito Santo, ES', uf: 'ES', macroRegion: 'Sudeste', beaches: 'Itaúnas, Guaxindiba, Riacho Doce, Guriri (São Mateus)', country_code: 'BR', latitude: -18.5919, longitude: -39.7322, volume: '1.3K' },
+  { slug: 'marataizes', keyword: 'Tábua da Maré Marataízes e Piúma', name: 'Marataízes', admin1: 'Espírito Santo, ES', uf: 'ES', macroRegion: 'Sudeste', beaches: 'Praia Central, Lagoa do Siri, Barra do Itapemirim, Piúma, Anchieta', country_code: 'BR', latitude: -21.0433, longitude: -40.8244, volume: '1.4K' },
+  // Sudeste — RJ
+  { slug: 'rio-de-janeiro', keyword: 'Tábua da Maré Rio de Janeiro', name: 'Rio de Janeiro', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Copacabana, Ipanema, Barra da Tijuca, Recreio, Grumari, Baía de Guanabara', country_code: 'BR', latitude: -22.9064, longitude: -43.1822, volume: '12.5K' },
+  { slug: 'niteroi', keyword: 'Tábua da Maré Niterói', name: 'Niterói', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Itacoatiara, Itaipu, Piratininga, Camboinhas, Icaraí, Jurujuba', country_code: 'BR', latitude: -22.9035, longitude: -43.1111, volume: '2.8K' },
+  { slug: 'cabo-frio', keyword: 'Tábua da Maré Cabo Frio', name: 'Cabo Frio', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Praia do Forte, Peró, Conchas, Foguete, Dunas', country_code: 'BR', latitude: -22.8894, longitude: -42.0286, volume: '4.5K' },
+  { slug: 'arraial-do-cabo', keyword: 'Tábua da Maré Arraial do Cabo', name: 'Arraial do Cabo', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Praia Grande, Prainha, Pontal do Atalaia, Forno, Massambaba', country_code: 'BR', latitude: -22.9661, longitude: -42.0278, volume: '3.9K' },
+  { slug: 'buzios', keyword: 'Tábua da Maré Búzios', name: 'Armação dos Búzios', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Geribá, Ferradura, João Fernandes, Tucuns, Manguinhos, Rasa', country_code: 'BR', latitude: -22.7469, longitude: -41.8817, volume: '2.6K' },
+  { slug: 'angra-dos-reis', keyword: 'Tábua da Maré Angra dos Reis e Ilha Grande', name: 'Angra dos Reis', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Ilha Grande, Abraão, Lopes Mendes, Frade, Mambucaba', country_code: 'BR', latitude: -23.0111, longitude: -44.3186, volume: '4.1K' },
+  { slug: 'paraty', keyword: 'Tábua da Maré Paraty', name: 'Paraty', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Trindade, Jabaquara, Paraty-Mirim, São Gonçalo, Tarituba', country_code: 'BR', latitude: -23.2178, longitude: -44.7131, volume: '2.3K' },
+  { slug: 'macae', keyword: 'Tábua da Maré Macaé e Rio das Ostras', name: 'Macaé', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Cavaleiros, Pecado, Imbetiba, Sana, Costa Azul (Rio das Ostras)', country_code: 'BR', latitude: -22.3842, longitude: -41.7719, volume: '2.1K' },
+  { slug: 'saquarema', keyword: 'Tábua da Maré Saquarema e Maricá', name: 'Saquarema', admin1: 'Rio de Janeiro, RJ', uf: 'RJ', macroRegion: 'Sudeste', beaches: 'Itaúna, Vila, Jaconé, Vilatur, Ponta Negra (Maricá)', country_code: 'BR', latitude: -22.92, longitude: -42.5103, volume: '1.9K' },
+  // Sudeste — SP
+  { slug: 'santos', keyword: 'Tábua da Maré Santos', name: 'Santos', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Ponta da Praia, Gonzaga, Boqueirão, Embaré, José Menino', country_code: 'BR', latitude: -23.9618, longitude: -46.3322, volume: '8.2K' },
+  { slug: 'praia-grande-sp', keyword: 'Tábua da Maré Praia Grande SP', name: 'Praia Grande', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Boqueirão, Canto do Forte, Guilhermina, Aviação, Ocian, Solemar', country_code: 'BR', latitude: -24.0058, longitude: -46.4028, volume: '3.5K' },
+  { slug: 'sao-vicente', keyword: 'Tábua da Maré São Vicente', name: 'São Vicente', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Itararé, Gonzaguinha, Milionários, Paranapuã', country_code: 'BR', latitude: -23.9631, longitude: -46.3919, volume: '1.8K' },
+  { slug: 'guaruja', keyword: 'Tábua da Maré Guarujá', name: 'Guarujá', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Enseada, Pitangueiras, Astúrias, Tombo, Pernambuco, Perequê, Guaiúba', country_code: 'BR', latitude: -23.9931, longitude: -46.2564, volume: '5.1K' },
+  { slug: 'ubatuba', keyword: 'Tábua da Maré Ubatuba', name: 'Ubatuba', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Praia Grande, Itamambuca, Toninhas, Maranduba, Lázaro, Félix', country_code: 'BR', latitude: -23.4339, longitude: -45.0839, volume: '6.4K' },
+  { slug: 'sao-sebastiao', keyword: 'Tábua da Maré São Sebastião', name: 'São Sebastião', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Maresias, Juquehy, Boiçucanga, Camburi, Baleia, Barequeçaba', country_code: 'BR', latitude: -23.8111, longitude: -45.4014, volume: '4.9K' },
+  { slug: 'ilhabela', keyword: 'Tábua da Maré Ilhabela', name: 'Ilhabela', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Curral, Castelhanos, Bonete, Feiticeira, Perequê, Jabaquara', country_code: 'BR', latitude: -23.7781, longitude: -45.3581, volume: '3.7K' },
+  { slug: 'caraguatatuba', keyword: 'Tábua da Maré Caraguatatuba', name: 'Caraguatatuba', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Martim de Sá, Massaguaçu, Cocanha, Mococa, Tabatinga', country_code: 'BR', latitude: -23.6203, longitude: -45.4131, volume: '3.2K' },
+  { slug: 'bertioga', keyword: 'Tábua da Maré Bertioga', name: 'Bertioga', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Enseada, Riviera de São Lourenço, Boracéia, Guaratuba, Indaiá', country_code: 'BR', latitude: -23.8547, longitude: -46.1383, volume: '3.4K' },
+  { slug: 'itanhaem', keyword: 'Tábua da Maré Itanhaém e Mongaguá', name: 'Itanhaém', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Cibratel, Suarão, Sonho, Gaivotas, Agenor de Campos (Mongaguá)', country_code: 'BR', latitude: -24.1831, longitude: -46.7889, volume: '2.9K' },
+  { slug: 'peruibe', keyword: 'Tábua da Maré Peruíbe', name: 'Peruíbe', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Guaraú, Costão, Ruínas, Barra do Una, Centro', country_code: 'BR', latitude: -24.32, longitude: -46.9983, volume: '2.4K' },
+  { slug: 'cananeia', keyword: 'Tábua da Maré Cananéia e Ilha Comprida', name: 'Cananéia', admin1: 'São Paulo, SP', uf: 'SP', macroRegion: 'Sudeste', beaches: 'Ilha do Cardoso, Marujá, Ilha Comprida, Iguape, Lagamar', country_code: 'BR', latitude: -25.0147, longitude: -47.9267, volume: '2.8K' },
+  // Sul — PR, SC, RS
+  { slug: 'paranagua', keyword: 'Tábua da Maré Paranaguá e Ilha do Mel', name: 'Paranaguá', admin1: 'Paraná, PR', uf: 'PR', macroRegion: 'Sul', beaches: 'Ilha do Mel, Encantadas, Brasília, Pontal do Sul, Baía de Paranaguá', country_code: 'BR', latitude: -25.5025, longitude: -48.5228, volume: '4.6K' },
+  { slug: 'guaratuba', keyword: 'Tábua da Maré Guaratuba e Matinhos', name: 'Guaratuba', admin1: 'Paraná, PR', uf: 'PR', macroRegion: 'Sul', beaches: 'Caieiras, Prainha, Brejatuba, Caiobá (Matinhos), Baía de Guaratuba', country_code: 'BR', latitude: -25.8828, longitude: -48.5747, volume: '3.8K' },
+  { slug: 'florianopolis', keyword: 'Tábua da Maré Florianópolis', name: 'Florianópolis', admin1: 'Santa Catarina, SC', uf: 'SC', macroRegion: 'Sul', beaches: 'Joaquina, Campeche, Barra da Lagoa, Ingleses, Moçambique, Canasvieiras', country_code: 'BR', latitude: -27.5969, longitude: -48.5556, volume: '11.4K' },
+  { slug: 'sao-francisco-do-sul', keyword: 'Tábua da Maré São Francisco do Sul', name: 'São Francisco do Sul', admin1: 'Santa Catarina, SC', uf: 'SC', macroRegion: 'Sul', beaches: 'Enseada, Ubatuba, Itaguaçu, Prainha, Forte, Babitonga', country_code: 'BR', latitude: -26.2433, longitude: -48.6383, volume: '3.1K' },
+  { slug: 'balneario-camboriu', keyword: 'Tábua da Maré Balneário Camboriú e Itajaí', name: 'Balneário Camboriú', admin1: 'Santa Catarina, SC', uf: 'SC', macroRegion: 'Sul', beaches: 'Praia Central, Laranjeiras, Estaleiro, Brava, Cabeçudas (Itajaí)', country_code: 'BR', latitude: -26.9906, longitude: -48.6347, volume: '5.2K' },
+  { slug: 'bombinhas', keyword: 'Tábua da Maré Bombinhas e Porto Belo', name: 'Bombinhas', admin1: 'Santa Catarina, SC', uf: 'SC', macroRegion: 'Sul', beaches: 'Mariscal, Canto Grande, Quatro Ilhas, Bombas, Zimbros', country_code: 'BR', latitude: -27.1419, longitude: -48.515, volume: '2.9K' },
+  { slug: 'imbituba', keyword: 'Tábua da Maré Imbituba, Garopaba e Laguna', name: 'Imbituba', admin1: 'Santa Catarina, SC', uf: 'SC', macroRegion: 'Sul', beaches: 'Praia do Rosa, Vila, Ribanceira, Ferrugem (Garopaba), Mar Grosso (Laguna)', country_code: 'BR', latitude: -28.2311, longitude: -48.6514, volume: '2.7K' },
+  { slug: 'rio-grande', keyword: 'Tábua da Maré Rio Grande e Praia do Cassino', name: 'Rio Grande', admin1: 'Rio Grande do Sul, RS', uf: 'RS', macroRegion: 'Sul', beaches: 'Praia do Cassino, Molhes da Barra, São José do Norte, Hermenegildo', country_code: 'BR', latitude: -32.0417, longitude: -52.0986, volume: '3.9K' },
+  { slug: 'tramandai', keyword: 'Tábua da Maré Tramandaí, Imbé e Torres', name: 'Tramandaí', admin1: 'Rio Grande do Sul, RS', uf: 'RS', macroRegion: 'Sul', beaches: 'Barra de Tramandaí, Imbé, Capão da Canoa, Atlântida, Torres, Cidreira', country_code: 'BR', latitude: -29.985, longitude: -50.1331, volume: '3.4K' },
+  // Norte — PA, AP
+  { slug: 'belem', keyword: 'Tábua da Maré Belém e Mosqueiro', name: 'Belém', admin1: 'Pará, PA', uf: 'PA', macroRegion: 'Norte', beaches: 'Ilha de Mosqueiro, Outeiro, Cotijuba, Icoaraci, Baía do Guajará', country_code: 'BR', latitude: -1.4486, longitude: -48.4978, volume: '9.4K' },
+  { slug: 'salinopolis', keyword: 'Tábua da Maré Salinópolis (Salinas)', name: 'Salinópolis', admin1: 'Pará, PA', uf: 'PA', macroRegion: 'Norte', beaches: 'Atalaia, Farol Velho, Maçarico, Corvina, Algodoal, Ajuruteua (Bragança)', country_code: 'BR', latitude: -0.6139, longitude: -47.3561, volume: '6.8K' },
+  { slug: 'macapa', keyword: 'Tábua da Maré Macapá e Santana', name: 'Macapá', admin1: 'Amapá, AP', uf: 'AP', macroRegion: 'Norte', beaches: 'Fazendinha, Porto de Santana, Trapiche Eliezer Levy, Bailique', country_code: 'BR', latitude: 0.0356, longitude: -51.0705, volume: '2.6K' }
 ];
 
 export function slugifyLocation(name = '', admin1 = '') {
@@ -2647,37 +2726,127 @@ export async function searchCoastalLocations(term = '') {
   return results.slice(0, 8);
 }
 
+const seoHaversineKm = (lat1, lon1, lat2, lon2) => {
+  const rad = deg => (deg * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+export function findNearbySeoLocations(location = {}, count = 6) {
+  const lat = Number.isFinite(Number(location?.latitude)) ? Number(location.latitude) : -7.115;
+  const lon = Number.isFinite(Number(location?.longitude)) ? Number(location.longitude) : -34.8631;
+  const currentSlug = location?.slug || slugifyLocation(location?.name || '', location?.admin1 || '');
+
+  return SEO_COASTAL_LOCATIONS
+    .filter(item => item.slug !== currentSlug)
+    .map(item => ({
+      ...item,
+      distanceKm: Math.max(1, Math.round(seoHaversineKm(lat, lon, item.latitude, item.longitude)))
+    }))
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, count);
+}
+
+export function getOfficialHarborForSeo(location = {}) {
+  const lat = Number.isFinite(Number(location?.latitude)) ? Number(location.latitude) : -7.115;
+  const lon = Number.isFinite(Number(location?.longitude)) ? Number(location.longitude) : -34.8631;
+  if (Math.abs(lat - -7.0319) < 0.55 && Math.abs(lon - -34.8375) < 0.55) {
+    return {
+      id: 'pb01',
+      name: 'Porto de Cabedelo (Tábua Oficial DHN / Marinha do Brasil)',
+      state: 'PB',
+      distanceKm: Math.max(1, Math.round(seoHaversineKm(lat, lon, -6.9717, -34.8386)))
+    };
+  }
+  const nearest = findNearestBrazilianHarbor({ latitude: lat, longitude: lon }, 850);
+  if (nearest) {
+    return {
+      id: nearest.id,
+      name: nearest.name,
+      state: nearest.state,
+      distanceKm: nearest.distanceKm || Math.max(1, Math.round(seoHaversineKm(lat, lon, nearest.lat, nearest.lng)))
+    };
+  }
+  return {
+    id: 'dhn-br',
+    name: 'Estação Maregráfica Costeira DHN / CHM (Marinha do Brasil)',
+    state: 'BR',
+    distanceKm: 12
+  };
+}
+
+export function getRegionalSpeciesForSeo(location = {}) {
+  const lat = Number.isFinite(Number(location?.latitude)) ? Number(location.latitude) : -7.115;
+  const lon = Number.isFinite(Number(location?.longitude)) ? Number(location.longitude) : -34.8631;
+  const regionKey = coastalRegionFor({ latitude: lat, longitude: lon, country_code: location?.country_code || 'BR' }) || 'nordeste';
+  return SPECIES_CATALOG.filter(sp => sp.regions.includes(regionKey)).slice(0, 8);
+}
+
 export function buildAdaptiveSeoMetadata({
   location = {},
   events = [],
   dateString = '',
   moonName = '',
-  baseUrl = 'https://jaymeholanda.github.io/Pescaria/'
+  baseUrl = 'https://horadamare.com.br/',
+  useCleanPath = false
 } = {}) {
   const cityName = String(location?.name || 'João Pessoa').replace(/\s*\(.*?\)\s*/g, '').trim() || 'João Pessoa';
   const region = String(location?.admin1 || 'Paraíba, PB').trim();
   const lat = Number.isFinite(Number(location?.latitude)) ? Number(location.latitude) : -7.115;
   const lon = Number.isFinite(Number(location?.longitude)) ? Number(location.longitude) : -34.8631;
   const slug = location?.slug || slugifyLocation(cityName, region);
+  const catalogEntry = SEO_COASTAL_LOCATIONS.find(item => item.slug === slug) || null;
+  const ufMatch = region.match(/\b([A-Z]{2})\b/);
+  const uf = location?.uf || catalogEntry?.uf || (ufMatch ? ufMatch[1] : 'PB');
+  const macroRegion = location?.macroRegion || catalogEntry?.macroRegion || 'Nordeste';
+  const localBeaches = location?.beaches || catalogEntry?.beaches || `Principais praias e valões de ${cityName}`;
+
   const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const canonicalUrl = `${cleanBase}?local=${encodeURIComponent(slug)}`;
-  const ogImage = `${cleanBase}dist/assets/valoes-praia.jpg`;
+  const queryCanonicalUrl = `${cleanBase}?local=${encodeURIComponent(slug)}`;
+  const cleanCanonicalUrl = `${cleanBase}tabua-da-mare/${encodeURIComponent(slug)}/`;
+  const canonicalUrl = useCleanPath ? cleanCanonicalUrl : queryCanonicalUrl;
+  const ogImage = `${cleanBase}assets/chumbada-oficial-banner.png`;
+
+  const getEventLevel = e => (Number.isFinite(e?.level) ? Number(e.level) : Number.isFinite(e?.height) ? Number(e.height) : null);
+  const getEventHour = e => e?.hour || String(e?.time || '').slice(11, 16) || '—';
 
   const highs = (events || []).filter(e => e.type === 'high');
   const lows = (events || []).filter(e => e.type === 'low');
 
   const fmtEvent = e => {
-    const h = e.hour || String(e.time || '').slice(11, 16);
-    const lvl = Number.isFinite(e.level) ? ` (${e.level.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}m)` : '';
+    const h = getEventHour(e);
+    const val = getEventLevel(e);
+    const lvl = val !== null ? ` (${val.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}m)` : '';
     return `${h}${lvl}`;
   };
+
+  const allLevels = (events || []).map(getEventLevel).filter(v => v !== null);
+  const maxLevel = allLevels.length ? Math.max(...allLevels) : null;
+  const minLevel = allLevels.length ? Math.min(...allLevels) : null;
+  const amplitudeM = maxLevel !== null && minLevel !== null ? Math.max(0.1, Number((maxLevel - minLevel).toFixed(2))) : null;
+  const tideRegime = amplitudeM === null
+    ? 'Maré Costeira Semidiurna'
+    : amplitudeM >= 1.8
+      ? 'Maré Viva (Sizígia · Grande Amplitude)'
+      : amplitudeM <= 1.0
+        ? 'Maré Morta (Quadratura · Correnteza Suave)'
+        : 'Maré Moderada (Amplitude Intermediária)';
 
   const highSummary = highs.length ? `Maré alta às ${highs.map(fmtEvent).join(' e ')}` : 'Horários de maré alta (preamar)';
   const lowSummary = lows.length ? `maré baixa às ${lows.map(fmtEvent).join(' e ')}` : 'maré baixa (baixa-mar)';
   const moonText = moonName ? `, fase da lua ${moonName}` : '';
 
-  const title = `Tábua da Maré em ${cityName} Hoje e Amanhã (${region}) | Maré Certa`;
-  const description = `Tábua da maré em ${cityName} (${region}) para hoje e amanhã: ${highSummary}, ${lowSummary}${moonText}, previsão de ondas, vento e melhores horários de pesca costeira.`;
+  const nearestHarbor = getOfficialHarborForSeo({ ...location, latitude: lat, longitude: lon });
+  const regionalSpecies = getRegionalSpeciesForSeo({ ...location, latitude: lat, longitude: lon });
+  const nearbyLocations = findNearbySeoLocations({ ...location, slug, latitude: lat, longitude: lon }, 6);
+  const topSpeciesNames = regionalSpecies.slice(0, 5).map(s => s.name.split('/')[0].trim()).join(', ');
+
+  const title = `Tábua da Maré em ${cityName} Hoje e Amanhã (${region}) | Hora da Maré`;
+  const description = `Tábua da maré em ${cityName} (${region}) para hoje e amanhã: ${highSummary}, ${lowSummary}${moonText}, previsão de ondas, vento e melhores horários de pesca costeira no Hora da Maré.`;
 
   const cityLower = cityName.toLowerCase();
   const cityAscii = cityLower.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2686,25 +2855,72 @@ export function buildAdaptiveSeoMetadata({
     `tabua de mare ${cityAscii}`,
     `tábua da maré em ${cityLower}`,
     `tábua da maré ${cityLower} hoje`,
+    `tábua da maré ${cityLower} amanhã`,
     `tábua da maré para hoje`,
     `tábua da maré para amanhã`,
     `tabua da mare ${cityAscii} 2026`,
     `maré alta ${cityLower}`,
     `maré baixa ${cityLower}`,
-    `pesca de praia ${cityLower}`
+    `pesca de praia ${cityLower}`,
+    `tabela solunar ${cityLower}`
   ].join(', ');
 
   const heading = `Tábua da Maré em ${cityName} (${region}) — Hoje e Amanhã`;
+  const formattedDate = dateString ? dateString.split('-').reverse().join('/') : 'hoje';
   const summaryParagraph = events && events.length
-    ? `Consulte a tábua da maré atualizada para ${cityName} (${region}). Para a data selecionada${dateString ? ` (${dateString.split('-').reverse().join('/')})` : ''}, temos ${highSummary} e ${lowSummary}${moonText}. As melhores janelas de pesca costeira e surfcasting iniciam 4 horas antes de cada preamar.`
-    : `Consulte gratuitamente a tábua da maré em ${cityName} (${region}) para hoje, amanhã e próximos 7 dias, com horários oficiais de preamar e baixa-mar, atividade solunar, altura de ondas e vento na costa.`;
+    ? `Consulte a tábua da maré atualizada para ${cityName} (${region}). Para ${formattedDate}, temos ${highSummary} e ${lowSummary}${moonText}${amplitudeM !== null ? `, com amplitude de ${amplitudeM.toLocaleString('pt-BR')} m (${tideRegime})` : ''}. Referência maregráfica oficial: ${nearestHarbor.name}. As melhores janelas de pesca costeira e surfcasting iniciam após o reponto da maré baixa até o ápice da preamar.`
+    : `Consulte gratuitamente a tábua da maré em ${cityName} (${region}) para hoje, amanhã e próximos 7 dias, com horários oficiais de preamar e baixa-mar (${nearestHarbor.name}), atividade solunar, altura de ondas e vento na costa.`;
+
+  const dailyBulletinText = events && events.length
+    ? `Hoje (${formattedDate}) em ${cityName} (${uf}), o ciclo marítimo apresenta ${highs.length} preamar(es) e ${lows.length} baixa-mar(es): ${highSummary} e ${lowSummary}. A variação máxima prevista é de ${amplitudeM !== null ? `${amplitudeM.toLocaleString('pt-BR')} metros` : 'amplitude padrão costeira'}, caracterizando ${tideRegime}${moonName ? ` sob influência da ${moonName}` : ''}. Nas praias de ${localBeaches}, o momento de ouro para a pesca de arremesso ocorre durante a enchente, quando a água oxigenada invade os canais e valões.`
+    : `O boletim maregráfico de hoje para ${cityName} (${uf}) monitora continuamente as variações de preamar e baixa-mar baseadas na estação ${nearestHarbor.name}, ideais para pesca nas praias de ${localBeaches}.`;
+
+  const tomorrowSummaryText = `Planejando pescar ou ir à praia amanhã ou no fim de semana em ${cityName}? No ciclo lunar semidiurno do litoral de ${uf}, os picos de maré alta e maré baixa avançam cerca de 45 a 55 minutos por dia. Selecione a aba "Amanhã" ou os dias do fim de semana no calendário acima para visualizar a curva horária completa, o índice de sargaço e a previsão de vento e swell para ${cityName}.`;
+
+  const semanticTideTableRows = (events || []).map((e, idx) => {
+    const isHigh = e.type === 'high';
+    const hour = getEventHour(e);
+    const val = getEventLevel(e);
+    const levelFormatted = val !== null ? `${val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m` : '—';
+    const orderNum = Math.floor(idx / 2) + 1;
+    const label = isHigh ? `${orderNum}ª Maré Alta (Preamar)` : `${orderNum}ª Maré Baixa (Baixa-Mar)`;
+    const fishingTip = isHigh
+      ? 'Ápice da enchente · Peixes ativos no 1º e 2º valão e canais próximos à arrebentação'
+      : 'Estofo de baixa · Ideal para leitura de valões, bancos de areia e coleta de iscas';
+    return { type: e.type, label, hour, levelFormatted, fishingTip };
+  });
+
+  const faqItems = [
+    {
+      question: `Qual a tábua da maré em ${cityName} para hoje e amanhã?`,
+      answer: summaryParagraph
+    },
+    {
+      question: `Que horas é a maré alta (preamar) e a maré baixa hoje em ${cityName}?`,
+      answer: events && events.length
+        ? `Hoje em ${cityName} (${region}), os extremos previstos são: ${highSummary} e ${lowSummary}${amplitudeM !== null ? ` (amplitude de ${amplitudeM.toLocaleString('pt-BR')} m — ${tideRegime})` : ''}.`
+        : `Os horários de maré alta (preamar) e maré baixa (baixa-mar) em ${cityName} seguem o ciclo semidiurno monitorado pela estação ${nearestHarbor.name}, com duas preamares e duas baixa-mares a cada 24 horas.`
+    },
+    {
+      question: `Qual o melhor horário para pescar na praia em ${cityName}?`,
+      answer: `Em ${cityName} (${localBeaches}), as janelas mais produtivas para pesca costeira e surfcasting iniciam cerca de 30 minutos após o estofo da maré baixa e seguem durante toda a maré enchente até a preamar, especialmente quando sincronizadas com os picos solunares maiores.`
+    },
+    {
+      question: `Qual o porto de referência da Marinha do Brasil para a maré de ${cityName}?`,
+      answer: `A previsão maregráfica de ${cityName} utiliza como referência oficial a estação ${nearestHarbor.name} (${nearestHarbor.state}), combinada com modelagem astronômica costeira e telemetria oceânica Open-Meteo.`
+    },
+    {
+      question: `Quais os peixes mais comuns na pesca de praia em ${cityName} (${uf})?`,
+      answer: `Nas praias e canais de ${cityName} (região ${macroRegion}), as espécies mais frequentes na pesca de arremesso são: ${topSpeciesNames || 'Robalo, Pampo, Corvina, Betara e Xaréu'}.`
+    }
+  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebApplication',
-        name: `Maré Certa — Tábua da Maré em ${cityName}`,
+        name: `Hora da Maré — Tábua da Maré em ${cityName}`,
         url: canonicalUrl,
         applicationCategory: 'WeatherApplication',
         operatingSystem: 'All',
@@ -2718,6 +2934,57 @@ export function buildAdaptiveSeoMetadata({
         contentLocation: {
           '@type': 'Place',
           name: `${cityName}, ${region}`,
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: cityName,
+            addressRegion: uf,
+            addressCountry: 'BR'
+          },
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: lat,
+            longitude: lon
+          }
+        }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Hora da Maré — Tábua de Marés do Brasil',
+            item: cleanBase
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: `Tábua da Maré ${uf} (${macroRegion})`,
+            item: `${cleanBase}#silo-${uf.toLowerCase()}`
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `Tábua da Maré em ${cityName}`,
+            item: canonicalUrl
+          }
+        ]
+      },
+      {
+        '@type': 'Dataset',
+        name: `Tábua da Maré e Tabela Solunar de ${cityName} (${region})`,
+        description: `Série temporal diária de preamar, baixa-mar, altura de ondas, vento e períodos solunares para pesca costeira em ${cityName}, ${region}.`,
+        url: canonicalUrl,
+        inLanguage: 'pt-BR',
+        license: 'https://creativecommons.org/licenses/by/4.0/',
+        creator: {
+          '@type': 'Organization',
+          name: 'Hora da Maré (Dados DHN/CHM Marinha do Brasil & Open-Meteo)',
+          url: cleanBase
+        },
+        spatialCoverage: {
+          '@type': 'Place',
+          name: `${cityName}, ${region}, Brasil`,
           geo: {
             '@type': 'GeoCoordinates',
             latitude: lat,
@@ -2727,24 +2994,14 @@ export function buildAdaptiveSeoMetadata({
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: `Qual a tábua da maré em ${cityName} para hoje e amanhã?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: summaryParagraph
-            }
-          },
-          {
-            '@type': 'Question',
-            name: `Qual o melhor horário para pescar na praia em ${cityName}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Em ${cityName}, as janelas mais produtivas para pesca de praia (surfcasting) começam 4 horas antes do pico da maré alta (preamar), especialmente quando coincidem com os períodos solunares maiores.`
-            }
+        mainEntity: faqItems.map(f => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer
           }
-        ]
+        }))
       }
     ]
   };
@@ -2753,23 +3010,230 @@ export function buildAdaptiveSeoMetadata({
     slug,
     cityName,
     region,
+    uf,
+    macroRegion,
+    localBeaches,
     canonicalUrl,
+    cleanCanonicalUrl,
+    queryCanonicalUrl,
     title,
     description,
     keywords,
-    ogTitle: `Tábua da Maré em ${cityName} Hoje e Amanhã | Maré Certa`,
+    ogTitle: `Tábua da Maré em ${cityName} Hoje e Amanhã (${region}) | Hora da Maré`,
     ogDescription: description,
     ogUrl: canonicalUrl,
     ogImage,
-    ogImageAlt: `Curva e horários da Tábua da Maré em ${cityName} (${region})`,
-    twitterTitle: `Tábua da Maré em ${cityName} Hoje e Amanhã`,
+    ogImageAlt: `Curva e horários da Tábua da Maré em ${cityName} (${region}) — Hora da Maré`,
+    twitterTitle: `Tábua da Maré em ${cityName} Hoje e Amanhã | Hora da Maré`,
     twitterDescription: description,
     twitterImage: ogImage,
+    geoRegion: `BR-${uf}`,
     geoPlacename: `${cityName}, ${region}, Brasil`,
     geoPosition: `${lat};${lon}`,
     geoIcbm: `${lat}, ${lon}`,
     heading,
     summaryParagraph,
+    dailyBulletinText,
+    tomorrowSummaryText,
+    amplitudeM,
+    tideRegime,
+    nearestHarbor,
+    regionalSpecies,
+    nearbyLocations,
+    semanticTideTableRows,
+    faqItems,
     jsonLd
   };
+}
+
+const escapeSeoHtml = str =>
+  String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+export function renderSeoCityDynamicBlocksHtml(seo) {
+  if (!seo) return '';
+  const {
+    cityName,
+    region,
+    uf,
+    macroRegion,
+    localBeaches,
+    amplitudeM,
+    tideRegime,
+    nearestHarbor,
+    regionalSpecies = [],
+    nearbyLocations = [],
+    semanticTideTableRows = [],
+    dailyBulletinText,
+    tomorrowSummaryText,
+    faqItems = []
+  } = seo;
+
+  const tableRowsHtml = semanticTideTableRows.length
+    ? semanticTideTableRows
+        .map(
+          row => `
+              <tr class="seo-tide-row is-${escapeSeoHtml(row.type)}">
+                <td><span class="seo-tide-badge is-${escapeSeoHtml(row.type)}">${row.type === 'high' ? '▲' : '▼'} ${escapeSeoHtml(row.label)}</span></td>
+                <td><strong>${escapeSeoHtml(row.hour)}</strong></td>
+                <td><strong>${escapeSeoHtml(row.levelFormatted)}</strong></td>
+                <td>${escapeSeoHtml(row.fishingTip)}</td>
+              </tr>`
+        )
+        .join('')
+    : `
+              <tr>
+                <td colspan="4">Selecione uma data acima ou consulte o gráfico horário da maré em ${escapeSeoHtml(cityName)}.</td>
+              </tr>`;
+
+  const speciesPillsHtml = regionalSpecies
+    .map(
+      sp => `
+            <span class="seo-species-chip" title="${escapeSeoHtml(sp.bestTide)} · Iscas: ${escapeSeoHtml((sp.baits || []).join(', '))}">
+              🐟 <strong>${escapeSeoHtml(sp.name.split('/')[0].trim())}</strong>
+              <small>${escapeSeoHtml(sp.zoneLabel || 'Costa')}</small>
+            </span>`
+    )
+    .join('');
+
+  const nearbyLinksHtml = nearbyLocations
+    .map(
+      loc => `
+            <a href="?local=${encodeURIComponent(loc.slug)}" class="seo-spot-link seo-nearby-link" data-seo-spot-slug="${escapeSeoHtml(loc.slug)}">
+              <strong>Tábua da Maré ${escapeSeoHtml(loc.name)}</strong>
+              <small>${escapeSeoHtml(loc.admin1)} · a ${loc.distanceKm} km</small>
+            </a>`
+    )
+    .join('');
+
+  const faqCardsHtml = faqItems
+    .map(
+      item => `
+          <article class="seo-faq-card">
+            <h4>${escapeSeoHtml(item.question)}</h4>
+            <p>${escapeSeoHtml(item.answer)}</p>
+          </article>`
+    )
+    .join('');
+
+  return `
+        <nav id="seoBreadcrumbsNav" class="seo-breadcrumbs" aria-label="Trilha de navegação costeira">
+          <a href="./">Hora da Maré</a>
+          <span aria-hidden="true">›</span>
+          <a href="#silo-${escapeSeoHtml(String(uf || 'PB').toLowerCase())}">Tábua da Maré ${escapeSeoHtml(uf)} (${escapeSeoHtml(macroRegion)})</a>
+          <span aria-hidden="true">›</span>
+          <strong aria-current="page">Tábua da Maré em ${escapeSeoHtml(cityName)}</strong>
+        </nav>
+
+        <div id="seoSemanticTideTableWrap" class="seo-tide-table-wrap">
+          <div class="seo-table-header-row">
+            <h3>Tabela Oficial de Extremos da Maré em ${escapeSeoHtml(cityName)} (${escapeSeoHtml(uf)})</h3>
+            <span class="seo-regime-pill">${escapeSeoHtml(tideRegime)}${amplitudeM !== null ? ` · Amplitude ${amplitudeM.toLocaleString('pt-BR')} m` : ''}</span>
+          </div>
+          <div class="seo-table-scroll">
+            <table class="seo-tide-table">
+              <caption>Tábua da Maré em ${escapeSeoHtml(cityName)} (${escapeSeoHtml(region)}) — Horários de Preamar e Baixa-Mar</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Estado da Maré</th>
+                  <th scope="col">Horário</th>
+                  <th scope="col">Altura (m)</th>
+                  <th scope="col">Comportamento &amp; Pesca Costeira</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="seoTemporalClustersWrap" class="seo-temporal-clusters">
+          <article class="seo-bulletin-card">
+            <h2>Tábua da Maré em ${escapeSeoHtml(cityName)} Hoje</h2>
+            <p>${escapeSeoHtml(dailyBulletinText)}</p>
+          </article>
+          <article class="seo-bulletin-card">
+            <h2>Tábua da Maré em ${escapeSeoHtml(cityName)} Amanhã e Fim de Semana</h2>
+            <p>${escapeSeoHtml(tomorrowSummaryText)}</p>
+          </article>
+        </div>
+
+        <div id="seoLocalEnrichmentWrap" class="seo-enrichment-grid">
+          <article class="seo-enrichment-card">
+            <span class="seo-enrichment-kicker">⚓ ESTAÇÃO MAREGRÁFICA OFICIAL</span>
+            <h3>Porto de Referência da Marinha para ${escapeSeoHtml(cityName)}</h3>
+            <p><strong>${escapeSeoHtml(nearestHarbor?.name || 'DHN / Marinha do Brasil')}</strong> (${escapeSeoHtml(nearestHarbor?.state || uf)}) — Distância aproximada: <strong>${nearestHarbor?.distanceKm ?? 5} km</strong>. Dados processados conforme padrões hidrográficos da DHN/CHM e telemetria oceânica Open-Meteo.</p>
+          </article>
+          <article class="seo-enrichment-card">
+            <span class="seo-enrichment-kicker">🏖️ PRAIAS &amp; PESQUEIROS LOCAIS</span>
+            <h3>Principais Praias de ${escapeSeoHtml(cityName)} (${escapeSeoHtml(uf)})</h3>
+            <p>A curva da maré e as janelas de pesca de 4 horas cobrem toda a orla de <strong>${escapeSeoHtml(localBeaches)}</strong>, ajustando chumbadas e linhas para a arrebentação local.</p>
+          </article>
+          <article class="seo-enrichment-card seo-enrichment-wide">
+            <span class="seo-enrichment-kicker">🎣 BIOLOGIA COSTEIRA · ${escapeSeoHtml(macroRegion.toUpperCase())}</span>
+            <h3>Peixes Mais Fisgados na Maré de ${escapeSeoHtml(cityName)}</h3>
+            <div class="seo-species-chips-row">${speciesPillsHtml}
+            </div>
+          </article>
+        </div>
+
+        <div id="seoNearbyLocationsWrap" class="seo-nearby-block">
+          <h3 class="seo-spots-subtitle">Tábua da Maré nas Praias e Portos Próximos a ${escapeSeoHtml(cityName)}</h3>
+          <nav class="seo-spots-grid seo-nearby-grid" aria-label="Praias e portos próximos a ${escapeSeoHtml(cityName)}">${nearbyLinksHtml}
+          </nav>
+        </div>
+
+        <div id="seoBacklinkToolsWrap" class="seo-backlink-tools-bar">
+          <div class="seo-tools-copy">
+            <strong>Ferramentas Gratuitas para Pescadores, Pousadas e Marinas de ${escapeSeoHtml(cityName)}</strong>
+            <small>Imprima a folha da tábua da maré para sua loja/barco ou incorpore o widget ao vivo no site da sua pousada.</small>
+          </div>
+          <div class="seo-tools-actions">
+            <button type="button" id="btnPrintCityTideSheet" class="seo-tool-btn" data-city-name="${escapeSeoHtml(cityName)}" data-city-slug="${escapeSeoHtml(seo.slug)}">🖨️ Imprimir / Salvar PDF da Maré</button>
+            <button type="button" id="btnCopyCityWidgetCode" class="seo-tool-btn is-accent" data-city-name="${escapeSeoHtml(cityName)}" data-city-slug="${escapeSeoHtml(seo.slug)}">🔗 Copiar Widget Maré Ao Vivo (Embed)</button>
+          </div>
+        </div>
+
+        <div id="seoFaqGridWrap" class="seo-faq-grid">${faqCardsHtml}
+        </div>`;
+}
+
+export function renderSeoNationalSiloDirectoryHtml(activeSlug = 'joao-pessoa') {
+  const macroOrder = ['Nordeste', 'Sudeste', 'Sul', 'Norte'];
+  const byMacro = new Map(macroOrder.map(m => [m, []]));
+  for (const loc of SEO_COASTAL_LOCATIONS) {
+    const m = loc.macroRegion || 'Nordeste';
+    if (!byMacro.has(m)) byMacro.set(m, []);
+    byMacro.get(m).push(loc);
+  }
+
+  return macroOrder
+    .map(macro => {
+      const list = byMacro.get(macro) || [];
+      if (!list.length) return '';
+      const statesInMacro = [...new Set(list.map(l => l.uf).filter(Boolean))];
+      const linksHtml = list
+        .map(loc => {
+          const isCurrent = loc.slug === activeSlug;
+          return `<a href="?local=${encodeURIComponent(loc.slug)}" data-clean-href="/tabua-da-mare/${encodeURIComponent(loc.slug)}/" class="seo-spot-link${isCurrent ? ' is-active' : ''}" data-seo-spot-slug="${escapeSeoHtml(loc.slug)}"${isCurrent ? ' aria-current="page"' : ''}><strong>${escapeSeoHtml(loc.keyword || `Tábua da Maré ${loc.name}`)}</strong><small>${escapeSeoHtml(loc.admin1)}</small></a>`;
+        })
+        .join('\n              ');
+
+      const stateAnchors = statesInMacro.map(uf => `<span id="silo-${uf.toLowerCase()}" class="seo-uf-tag">${uf}</span>`).join(' ');
+
+      return `
+          <div class="seo-region-silo">
+            <div class="seo-silo-header">
+              <h4 class="seo-silo-title">Litoral ${escapeSeoHtml(macro)} (${list.length} localidades)</h4>
+              <div class="seo-silo-ufs">${stateAnchors}</div>
+            </div>
+            <nav class="seo-spots-grid" aria-label="Tábua da Maré no Litoral ${escapeSeoHtml(macro)}">
+              ${linksHtml}
+            </nav>
+          </div>`;
+    })
+    .join('\n');
 }

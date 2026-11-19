@@ -1,8 +1,40 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { renderTournamentsMainView, renderCreateTournamentModal, renderSubmitCatchModal, renderAuditPhotoLightboxModal, renderUserTournamentSubmissions } from '../src/preview-b/tournaments-view.js';
+import {
+  SEO_COASTAL_LOCATIONS,
+  PRESET_SPOTS,
+  slugifyLocation,
+  buildAdaptiveSeoMetadata,
+  renderSeoCityDynamicBlocksHtml,
+  renderSeoNationalSiloDirectoryHtml,
+  generateAstronomicalTideDay
+} from '../src/preview-b/model.js';
+
+const buildTodayIso = new Date().toISOString().slice(0, 10);
+const defaultSeoLocation = SEO_COASTAL_LOCATIONS.find(l => l.slug === 'joao-pessoa') || {
+  slug: 'joao-pessoa',
+  name: 'João Pessoa',
+  admin1: 'Paraíba, PB',
+  uf: 'PB',
+  macroRegion: 'Nordeste',
+  latitude: -7.115,
+  longitude: -34.8631
+};
+const defaultTideDay = generateAstronomicalTideDay(buildTodayIso, defaultSeoLocation.latitude, defaultSeoLocation.longitude);
+const defaultSeoMeta = buildAdaptiveSeoMetadata({
+  location: defaultSeoLocation,
+  events: defaultTideDay?.events || [],
+  dateString: buildTodayIso,
+  baseUrl: 'https://horadamare.com.br/'
+});
+const preRenderedSpotQuickBarHtml = PRESET_SPOTS.map((spot, idx) => {
+  const active = idx === 0;
+  const spotSlug = spot.slug || spot.id || slugifyLocation(spot.name, spot.admin1);
+  return `<a href="?local=${encodeURIComponent(spotSlug)}" class="spot-pill ${active ? 'active' : ''}" data-spot-index="${idx}" aria-current="${active ? 'page' : 'false'}"><span class="spot-pin" aria-hidden="true">⚓</span><span>${spot.name}</span></a>`;
+}).join('');
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const protectedFiles = ['src/preview-b/base-a.html', 'src/preview-b/base-b.html', 'dist/styles.css', 'src/ranking.js', 'src/marine-view.js'];
@@ -14,63 +46,83 @@ const baseAHtml = read('src/preview-b/base-a.html');
 const baseHtml = read('src/preview-b/base-b.html');
 let html = baseHtml;
 
+const brandLogoSvgHtml = `<svg class="brand-logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle class="dial-ring" cx="22" cy="22" r="18" stroke="#4de1c1" stroke-width="2" stroke-opacity="0.4"/>
+              <line class="dial-tick" x1="22" y1="4" x2="22" y2="7.5" stroke="#4de1c1" stroke-width="2" stroke-linecap="round"/>
+              <line class="dial-tick" x1="4.5" y1="22" x2="8" y2="22" stroke="#4de1c1" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.6"/>
+              <line class="dial-tick" x1="39.5" y1="22" x2="36" y2="22" stroke="#4de1c1" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.6"/>
+              <circle cx="13" cy="13" r="1" fill="#4de1c1" fill-opacity="0.45"/>
+              <circle cx="31" cy="13" r="1" fill="#4de1c1" fill-opacity="0.45"/>
+              <circle class="dial-moon" cx="22" cy="4.5" r="2.2" fill="#dff76d"/>
+              <path class="wave-back" d="M6 23 C12 18, 17 27, 24 22 C29 18, 34 25, 38 21 A18 18 0 0 1 6 23 Z" fill="#4de1c1" fill-opacity="0.28"/>
+              <path class="wave-front" d="M5 26 C11 21, 16 30, 23 25 C28 21, 33 28, 39 24 A18 18 0 0 1 5 26 Z" fill="#4de1c1"/>
+              <line class="clock-hand" x1="22" y1="22" x2="22" y2="10.5" stroke="#4de1c1" stroke-width="2.2" stroke-linecap="round"/>
+              <line class="clock-hand" x1="22" y1="22" x2="29" y2="17" stroke="#4de1c1" stroke-width="2.5" stroke-linecap="round"/>
+              <circle class="clock-center" cx="22" cy="22" r="2.8" fill="#4de1c1"/>
+              <circle cx="22" cy="22" r="1.2" fill="#081e28"/>
+            </svg>`;
+
+const oldTopBrandHtml = `<a class="brand" href="#" aria-label="Maré Certa — início">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><circle cx="31" cy="13" r="6"/><path d="M5 24c6-7 11-7 17 0s11 7 17 0v8c-6 7-11 7-17 0S11 25 5 32z"/></svg>
+          </span>
+          <span>MARÉ <b>CERTA</b></span>
+        </a>`;
+
+const newTopBrandHtml = `<a class="brand" href="./" aria-label="Hora da Maré — início">
+          <span class="brand-mark" aria-hidden="true">
+            ${brandLogoSvgHtml}
+          </span>
+          <span>HORA DA <b>MARÉ</b></span>
+        </a>`;
+
+const oldFavicon = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23061b2a'/%3E%3Cpath d='M10 33c8-10 14-10 22 0s14 10 22 0v10c-8 10-14 10-22 0s-14-10-22 0z' fill='%234de1c1'/%3E%3Ccircle cx='44' cy='18' r='8' fill='%23dff76d'/%3E%3C/svg%3E" />`;
+
+const newFavicon = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%23061b2a'/%3E%3Ccircle cx='32' cy='32' r='24' stroke='%234de1c1' stroke-width='2.6' stroke-opacity='0.4'/%3E%3Cline x1='32' y1='8' x2='32' y2='13' stroke='%234de1c1' stroke-width='2.6' stroke-linecap='round'/%3E%3Cline x1='8' y1='32' x2='13' y2='32' stroke='%234de1c1' stroke-width='2.6' stroke-linecap='round' stroke-opacity='0.6'/%3E%3Cline x1='56' y1='32' x2='51' y2='32' stroke='%234de1c1' stroke-width='2.6' stroke-linecap='round' stroke-opacity='0.6'/%3E%3Ccircle cx='32' cy='9' r='3.2' fill='%23dff76d'/%3E%3Cpath d='M10 37 C18 30, 25 42, 35 35 C42 29, 49 39, 54 33 A24 24 0 0 1 10 37 Z' fill='%234de1c1' fill-opacity='0.3'/%3E%3Cpath d='M9 41 C17 34, 24 46, 33 39 C40 33, 47 43, 55 37 A24 24 0 0 1 9 41 Z' fill='%234de1c1'/%3E%3Cline x1='32' y1='32' x2='32' y2='16' stroke='%234de1c1' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='32' x2='42' y2='25' stroke='%234de1c1' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3.8' fill='%234de1c1'/%3E%3Ccircle cx='32' cy='32' r='1.8' fill='%23061b2a'/%3E%3C/svg%3E" />`;
+
 html = replace(html, '<meta name="viewport" content="width=device-width, initial-scale=1.0" />', '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />');
-html = replace(html, '<a class="brand" href="#" aria-label="Maré Certa — início">', '<a class="brand" href="./" aria-label="Maré Certa — início">');
-html = replace(html, '<link rel="stylesheet" href="./styles.css" />', '<link rel="manifest" href="./manifest.webmanifest" />\n    <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa-app-icon.jpg" />\n    <meta name="apple-mobile-web-app-capable" content="yes" />\n    <meta name="mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n    <meta name="apple-mobile-web-app-title" content="Maré Certa" />\n    <link rel="stylesheet" href="./styles.css" />\n    <link rel="stylesheet" href="./versao-b.css" />');
+html = replace(html, oldTopBrandHtml, newTopBrandHtml);
+html = replace(html, oldFavicon, newFavicon);
+html = replace(html, '<link rel="stylesheet" href="./styles.css" />', '<link rel="manifest" href="./manifest.webmanifest" />\n    <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa-app-icon.jpg" />\n    <meta name="apple-mobile-web-app-capable" content="yes" />\n    <meta name="mobile-web-app-capable" content="yes" />\n    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n    <meta name="apple-mobile-web-app-title" content="Hora da Maré" />\n    <link rel="stylesheet" href="./styles.css" />\n    <link rel="stylesheet" href="./versao-b.css" />');
 html = replace(
   html,
   '<meta name="description" content="Maré Certa reúne marés, vento e lua para você planejar a próxima pescaria." />',
-  `<meta id="dynamicSeoDescription" name="description" content="Consulte a Tábua de Maré hoje e amanhã em Recife, Salvador, Natal, João Pessoa, Porto de Galinhas, Cabedelo, Maragogi, Maceió, Vitória, Vila Velha e todo o litoral brasileiro. Horários de preamar, baixa-mar, tabela solunar e pesca de praia." />
-    <meta id="dynamicSeoKeywords" name="keywords" content="tábua da maré, tabua de mare recife, tabua de mare salvador, tabua de mare natal, tábua da maré em joão pessoa, tabua da mare porto de galinhas, tábua da maré cabedelo, tábua da maré maragogi, tábua da maré maceió, tabua de mare vitoria, tabua de mare vila velha, tabua de maré hoje, tábua da maré para amanhã, maré certa" />
+  `<meta id="dynamicSeoDescription" name="description" content="${defaultSeoMeta.description}" />
+    <meta id="dynamicSeoKeywords" name="keywords" content="${defaultSeoMeta.keywords}, tabua de mare recife, tabua de mare salvador, tabua de mare natal, tabua da mare porto de galinhas, tabua da mare fortaleza, tabua da mare santos, tabua da mare rio de janeiro, tabua da mare florianopolis" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="author" content="Maré Certa" />
-    <link id="dynamicCanonicalLink" rel="canonical" href="https://marecerta.com.br/?local=joao-pessoa" />
+    <meta name="author" content="Hora da Maré" />
+    <link id="dynamicCanonicalLink" rel="canonical" href="https://horadamare.com.br/" />
 
     <!-- Open Graph / Facebook / WhatsApp / Google Discover -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Maré Certa" />
+    <meta property="og:site_name" content="Hora da Maré" />
     <meta property="og:locale" content="pt_BR" />
-    <meta id="ogTitle" property="og:title" content="Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa" />
-    <meta id="ogDescription" property="og:description" content="Consulte a Tábua da Maré hoje e amanhã com horários oficiais de maré alta e baixa, tabela solunar, ondas, vento e melhores janelas de pesca costeira." />
-    <meta id="ogUrl" property="og:url" content="https://marecerta.com.br/?local=joao-pessoa" />
-    <meta id="ogImage" property="og:image" content="https://marecerta.com.br/assets/chumbada-oficial-banner.png" />
+    <meta id="ogTitle" property="og:title" content="${defaultSeoMeta.ogTitle}" />
+    <meta id="ogDescription" property="og:description" content="${defaultSeoMeta.ogDescription}" />
+    <meta id="ogUrl" property="og:url" content="https://horadamare.com.br/" />
+    <meta id="ogImage" property="og:image" content="https://horadamare.com.br/assets/chumbada-oficial-banner.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta id="ogImageAlt" property="og:image:alt" content="Tábua de Maré Hoje e Amanhã — Previsão Costeira e Solunar Maré Certa" />
+    <meta id="ogImageAlt" property="og:image:alt" content="${defaultSeoMeta.ogImageAlt}" />
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta id="twitterTitle" name="twitter:title" content="Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa" />
-    <meta id="twitterDescription" name="twitter:description" content="Consulte a Tábua da Maré hoje e amanhã com horários oficiais de maré alta e baixa, tabela solunar, ondas e pesca de praia." />
-    <meta id="twitterImage" name="twitter:image" content="https://marecerta.com.br/assets/chumbada-oficial-banner.png" />
+    <meta id="twitterTitle" name="twitter:title" content="${defaultSeoMeta.twitterTitle}" />
+    <meta id="twitterDescription" name="twitter:description" content="${defaultSeoMeta.twitterDescription}" />
+    <meta id="twitterImage" name="twitter:image" content="https://horadamare.com.br/assets/chumbada-oficial-banner.png" />
 
     <!-- Geo Meta Tags Dinâmicas para SEO Local -->
-    <meta name="geo.region" content="BR" />
-    <meta id="geoPlacename" name="geo.placename" content="João Pessoa, PB, Brasil" />
-    <meta id="geoPosition" name="geo.position" content="-7.115;-34.8631" />
-    <meta id="geoIcbm" name="ICBM" content="-7.115, -34.8631" />
+    <meta id="geoRegion" name="geo.region" content="${defaultSeoMeta.geoRegion}" />
+    <meta id="geoPlacename" name="geo.placename" content="${defaultSeoMeta.geoPlacename}" />
+    <meta id="geoPosition" name="geo.position" content="${defaultSeoMeta.geoPosition}" />
+    <meta id="geoIcbm" name="ICBM" content="${defaultSeoMeta.geoIcbm}" />
 
-    <!-- Schema.org JSON-LD Dinâmico (WebApplication + Place + FAQPage) -->
-    <script id="dynamicJsonLd" type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebApplication",
-            "name": "Maré Certa — Tábua da Maré e Previsão de Pesca",
-            "url": "https://marecerta.com.br/",
-            "applicationCategory": "WeatherApplication",
-            "operatingSystem": "Web, Android, iOS",
-            "inLanguage": "pt-BR",
-            "description": "Tábua de maré oficial para Recife, Salvador, Natal, João Pessoa, Porto de Galinhas, Cabedelo, Maragogi, Maceió, Vitória, Vila Velha e todo o litoral brasileiro."
-          }
-        ]
-      }
-    </script>`
+    <!-- Schema.org JSON-LD Dinâmico (WebApplication + Place + BreadcrumbList + Dataset + FAQPage) -->
+    <script id="dynamicJsonLd" type="application/ld+json">${JSON.stringify(defaultSeoMeta.jsonLd)}</script>`
 );
-html = replace(html, '<title>Maré Certa — planeje sua pescaria</title>', '<title>Tábua de Maré João Pessoa, PB Hoje e Amanhã | Horários e Pesca — Maré Certa</title>');
+html = replace(html, '<title>Maré Certa — planeje sua pescaria</title>', `<title>${defaultSeoMeta.title}</title>`);
 html = replace(html, '<body>', '<body class="preview-b">');
-html = replace(html, '<link rel="preconnect" href="https://geocoding-api.open-meteo.com" />', '<link rel="preconnect" href="https://geocoding-api.open-meteo.com" />\n    <link rel="preconnect" href="https://api.inaturalist.org" />\n    <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />');
+html = replace(html, '<link rel="preconnect" href="https://geocoding-api.open-meteo.com" />', '<link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link rel="preconnect" href="https://geocoding-api.open-meteo.com" />\n    <link rel="preconnect" href="https://api.inaturalist.org" />\n    <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />');
 
 // Aba própria para espécies, entre "Dicas de pesca" e "Ranking"
 html = replace(html, '<button id="tipsTab" role="tab" aria-controls="tipsPanel" aria-selected="false" tabindex="-1" type="button">Dicas de pesca</button>', '<button id="tipsTab" role="tab" aria-controls="tipsPanel" aria-selected="false" tabindex="-1" type="button">Dicas de pesca</button>\n        <button id="speciesTab" role="tab" aria-controls="speciesPanel" aria-selected="false" tabindex="-1" type="button">Espécies</button>');
@@ -84,7 +136,7 @@ html = replace(
             <span class="bell-icon" aria-hidden="true">🔔</span>
             <span id="notifBellBadge" class="notif-bell-badge" hidden>0</span>
           </button>
-          <button id="pwaHeaderInstallBtn" class="pwa-header-install-btn" type="button" aria-label="Instalar aplicativo Maré Certa na tela inicial">
+          <button id="pwaHeaderInstallBtn" class="pwa-header-install-btn" type="button" aria-label="Instalar aplicativo Hora da Maré na tela inicial">
             <svg class="pwa-header-btn-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3v10m0 0l-3.5-3.5m3.5 3.5l3.5-3.5M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
             </svg>
@@ -102,15 +154,15 @@ html = replace(
 );
 
 // Smart App Banner & Quick Spot Bar right below topbar
-html = replace(html, '<nav class="view-tabs"', `<aside id="pwaSmartBanner" class="pwa-smart-banner" aria-label="Instalar aplicativo Maré Certa na tela inicial" hidden>
+html = replace(html, '<nav class="view-tabs"', `<aside id="pwaSmartBanner" class="pwa-smart-banner" aria-label="Instalar aplicativo Hora da Maré na tela inicial" hidden>
         <div class="pwa-smart-banner-left">
-          <img src="./assets/pwa-app-icon.jpg" width="46" height="46" alt="Ícone do App Maré Certa" class="pwa-smart-banner-icon" />
+          <img src="./assets/pwa-app-icon.jpg" width="46" height="46" alt="Ícone do App Hora da Maré" class="pwa-smart-banner-icon" />
           <div class="pwa-smart-banner-text">
             <div class="pwa-smart-banner-badges">
               <span class="pwa-free-tag">APP OFICIAL · GRÁTIS</span>
               <span class="pwa-stars" aria-label="Avaliação 5 estrelas">★★★★★</span>
             </div>
-            <strong>Maré Certa na sua Tela Inicial</strong>
+            <strong>Hora da Maré na sua Tela Inicial</strong>
             <p>Acesse a tábua de maré em 1 toque, em tela cheia e sem ocupar memória do celular.</p>
           </div>
         </div>
@@ -122,7 +174,7 @@ html = replace(html, '<nav class="view-tabs"', `<aside id="pwaSmartBanner" class
 
       <div class="spot-quick-strip" aria-label="Praias e pontos rápidos">
         <div class="spot-strip-label"><span aria-hidden="true">🧭</span><span>PRAIAS & PONTOS</span></div>
-        <div id="spotQuickBar" class="spot-quick-bar" role="group" aria-label="Atalhos de praias"></div>
+        <div id="spotQuickBar" class="spot-quick-bar" role="group" aria-label="Atalhos de praias">${preRenderedSpotQuickBarHtml}</div>
         <button id="favLocationBtn" class="fav-spot-btn" type="button" aria-pressed="false">☆ Favoritar praia</button>
       </div>
 
@@ -132,7 +184,7 @@ html = replace(html, '<nav class="view-tabs"', `<aside id="pwaSmartBanner" class
 html = html.replace(/<section class="intro" aria-labelledby="pageTitle">[\s\S]*?<\/section>/, `<section class="intro b-intro" aria-labelledby="pageTitle">
           <div class="b-hero-copy">
             <div class="b-eyebrow-row"><p class="eyebrow">AO RITMO DO MAR · SURFCASTING</p><span id="heroProPill" class="b-pro-pill is-free">VERSÃO GRATUITA</span></div>
-            <h1 id="pageTitle">Seu próximo encontro<br><em>com o mar.</em></h1>
+            <h1 id="pageTitle"><span id="heroSeoH1" class="hero-seo-kicker">${defaultSeoMeta.heading}</span>Seu próximo encontro<br><em>com o mar.</em></h1>
             <p class="b-intro-note">Tábua de maré oficial, períodos solunares, recomendação dinâmica de equipamento e diário de capturas em tempo real.</p>
             <div class="today-line"><span id="todayLabel">Hoje</span><span id="dataStatus">Buscando dados…</span></div>
           </div>
@@ -454,12 +506,14 @@ const speciesPanelHtml = `
 
       <main id="speciesPanel" role="tabpanel" aria-labelledby="speciesTab" hidden>
         <section class="intro tips-intro species-intro" aria-labelledby="speciesTitle">
-          <div><p class="eyebrow">ESPÉCIES DA SUA REGIÃO</p><h1 id="speciesTitle">Quem encosta<br><em>na sua praia.</em></h1></div>
+          <div><p class="eyebrow">ESPÉCIES DA SUA REGIÃO</p><h2 id="speciesTitle" class="panel-hero-heading">Quem encosta<br><em>na sua praia.</em></h2></div>
           <div class="intro-aside"><p>Peixes comuns no trecho do litoral do local escolhido, com iscas, anzol, melhor maré e tamanho mínimo para pesca consciente.</p><p class="tips-note">Troque o local de pesca no topo e a lista se ajusta à nova região.</p></div>
         </section>${speciesCatalogHtml}
       </main>`;
 
 html = replace(html, '</section>\n      </main>\n\n      <main id="rankingPanel"', `</section>\n      </main>${speciesPanelHtml}\n\n      <main id="rankingPanel"`);
+html = replace(html, '<h1 id="tipsTitle">Antes de lançar,<br><em>observe o mar.</em></h1>', '<h2 id="tipsTitle" class="panel-hero-heading">Antes de lançar,<br><em>observe o mar.</em></h2>');
+html = replace(html, '<div><p class="eyebrow">COMUNIDADE MARÉ CERTA</p><h1>Quem pesca,<br><em>faz história.</em></h1></div>', '<div><p class="eyebrow">COMUNIDADE HORA DA MARÉ</p><h2 class="panel-hero-heading">Quem pesca,<br><em>faz história.</em></h2></div>');
 
 // Replace rip-current banner with YouTube Channel recommendation for novice fishermen
 const ytRecommendationHtml = `<aside class="tips-youtube-card" aria-labelledby="youtubeChannelTitle">
@@ -964,48 +1018,17 @@ const locationLoaderAndFooterBannerHtml = `<div id="locationLoader" class="loc-l
         <div class="seo-coastal-header">
           <div>
             <span class="eyebrow">🌊 DIRETÓRIO DE MARÉS DO BRASIL · INDEXAÇÃO ADAPTATIVA</span>
-            <h2 id="seoDynamicLocationTitle">Tábua da Maré em João Pessoa, PB Hoje e Amanhã</h2>
-            <p id="seoDynamicLocationText" class="seo-coastal-summary">Acompanhe a tábua de maré atualizada para João Pessoa (PB) com horários exatos de preamar e baixa-mar, altura das ondas, velocidade do vento e tabela solunar completa para planejar sua pescaria de praia (surfcasting) hoje e nos próximos 7 dias.</p>
+            <h2 id="seoDynamicLocationTitle">${defaultSeoMeta.heading}</h2>
+            <p id="seoDynamicLocationText" class="seo-coastal-summary">${defaultSeoMeta.summaryParagraph}</p>
           </div>
           <span class="seo-live-badge">✓ Dados Marítimos &amp; DHN</span>
         </div>
 
-        <div class="seo-spots-block">
-          <h3 class="seo-spots-subtitle">Tábua da Maré nas Principais Praias e Capitais Costeiras</h3>
-          <nav class="seo-spots-grid" aria-label="Links diretos para a Tábua de Maré por cidade">
-            <a href="?local=recife" class="seo-spot-link" data-seo-spot-slug="recife"><strong>Tábua de Maré Recife</strong><small>Pernambuco · PE</small></a>
-            <a href="?local=salvador" class="seo-spot-link" data-seo-spot-slug="salvador"><strong>Tábua de Maré Salvador</strong><small>Bahia · BA</small></a>
-            <a href="?local=natal" class="seo-spot-link" data-seo-spot-slug="natal"><strong>Tábua de Maré Natal</strong><small>Rio Grande do Norte · RN</small></a>
-            <a href="?local=joao-pessoa" class="seo-spot-link is-active" data-seo-spot-slug="joao-pessoa" aria-current="page"><strong>Tábua da Maré em João Pessoa</strong><small>Paraíba · PB</small></a>
-            <a href="?local=porto-de-galinhas" class="seo-spot-link" data-seo-spot-slug="porto-de-galinhas"><strong>Tábua da Maré Porto de Galinhas</strong><small>Ipojuca · PE</small></a>
-            <a href="?local=cabedelo" class="seo-spot-link" data-seo-spot-slug="cabedelo"><strong>Tábua da Maré Cabedelo</strong><small>Intermares · PB</small></a>
-            <a href="?local=maragogi" class="seo-spot-link" data-seo-spot-slug="maragogi"><strong>Tábua da Maré Maragogi</strong><small>Alagoas · AL</small></a>
-            <a href="?local=maceio" class="seo-spot-link" data-seo-spot-slug="maceio"><strong>Tábua da Maré Maceió</strong><small>Alagoas · AL</small></a>
-            <a href="?local=vitoria" class="seo-spot-link" data-seo-spot-slug="vitoria"><strong>Tábua de Maré Vitória</strong><small>Espírito Santo · ES</small></a>
-            <a href="?local=vila-velha" class="seo-spot-link" data-seo-spot-slug="vila-velha"><strong>Tábua de Maré Vila Velha</strong><small>Espírito Santo · ES</small></a>
-            <a href="?local=barra-de-sao-miguel" class="seo-spot-link" data-seo-spot-slug="barra-de-sao-miguel"><strong>Tábua da Maré Barra de São Miguel</strong><small>Alagoas · AL</small></a>
-            <a href="?local=sao-luis" class="seo-spot-link" data-seo-spot-slug="sao-luis"><strong>Tábua da Maré São Luís</strong><small>Maranhão · MA</small></a>
-            <a href="?local=sao-miguel-dos-milagres" class="seo-spot-link" data-seo-spot-slug="sao-miguel-dos-milagres"><strong>Tábua da Maré São Miguel dos Milagres</strong><small>Alagoas · AL</small></a>
-            <a href="?local=sao-jose-de-ribamar" class="seo-spot-link" data-seo-spot-slug="sao-jose-de-ribamar"><strong>Tábua da Maré São José de Ribamar</strong><small>Maranhão · MA</small></a>
-            <a href="?local=sao-francisco-do-sul" class="seo-spot-link" data-seo-spot-slug="sao-francisco-do-sul"><strong>Tábua da Maré São Francisco do Sul</strong><small>Santa Catarina · SC</small></a>
-            <a href="?local=gaibu" class="seo-spot-link" data-seo-spot-slug="gaibu"><strong>Tábua da Maré Gaibu</strong><small>Cabo de Sto. Agostinho · PE</small></a>
-            <a href="?local=praia-grande-sp" class="seo-spot-link" data-seo-spot-slug="praia-grande-sp"><strong>Tábua da Maré Praia Grande SP</strong><small>Litoral Sul · SP</small></a>
-            <a href="?local=sao-vicente" class="seo-spot-link" data-seo-spot-slug="sao-vicente"><strong>Tábua da Maré São Vicente</strong><small>Baixada Santista · SP</small></a>
-            <a href="?local=vera-cruz" class="seo-spot-link" data-seo-spot-slug="vera-cruz"><strong>Tábua da Maré Vera Cruz</strong><small>Itaparica · BA</small></a>
-            <a href="?local=santos" class="seo-spot-link" data-seo-spot-slug="santos"><strong>Tábua da Maré Santos</strong><small>São Paulo · SP</small></a>
-            <a href="?local=rio-de-janeiro" class="seo-spot-link" data-seo-spot-slug="rio-de-janeiro"><strong>Tábua da Maré Rio de Janeiro</strong><small>Rio de Janeiro · RJ</small></a>
-          </nav>
-        </div>
+        <!-- SEO_DYNAMIC_CITY_CONTENT_START --><div id="seoDynamicCityContent">${renderSeoCityDynamicBlocksHtml(defaultSeoMeta)}</div><!-- SEO_DYNAMIC_CITY_CONTENT_END -->
 
-        <div class="seo-faq-grid">
-          <article class="seo-faq-card">
-            <h4>Como consultar a tábua da maré para hoje e para amanhã?</h4>
-            <p>Basta escolher sua praia ou cidade acima (como Recife, Salvador, Natal, João Pessoa ou Porto de Galinhas) e alternar entre os dias da semana no seletor superior para ver todos os horários de maré cheia (preamar) e maré seca (baixa-mar).</p>
-          </article>
-          <article class="seo-faq-card">
-            <h4>Qual a melhor maré para pesca de praia (surfcasting)?</h4>
-            <p>As 3 horas de maré enchente antes do pico da preamar costumam concentrar a maior atividade alimentar nos canais e no 1º e 2º valão, especialmente quando sincronizadas com períodos solunares maiores.</p>
-          </article>
+        <div id="seoSiloDirectoryWrap" class="seo-spots-block">
+          <h3 class="seo-spots-subtitle">Tábua da Maré nas Principais Praias, Portos e Capitais Costeiras do Brasil (${SEO_COASTAL_LOCATIONS.length} Localidades)</h3>
+          ${renderSeoNationalSiloDirectoryHtml('joao-pessoa')}
         </div>
       </section>
 
@@ -1034,19 +1057,73 @@ const oldFooterInnerHtml = `<div class="brand footer-brand">MARÉ <b>CERTA</b></
         <p>Previsões costeiras são estimativas. Consulte avisos locais antes de sair.</p>`;
 
 const enrichedFooterInnerHtml = `<div class="footer-layout">
-          <div class="footer-brand-col">
-            <div class="brand footer-brand">MARÉ <b>CERTA</b></div>
-            <p>Dados meteorológicos e marítimos por <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> e DWD. Previsões costeiras são estimativas informativas. Consulte avisos oficiais da Capitania dos Portos e Defesa Civil antes de sair.</p>
-            <p class="footer-compliance-text">Plataforma em conformidade com a <strong>LGPD (Lei 13.709/18)</strong> e as <strong>Políticas para Parceiros e Editores do Google AdSense</strong>.</p>
+          <div class="footer-main-grid">
+            <!-- Coluna 1: Identidade, Domínio & Confiança -->
+            <div class="footer-col footer-brand-col">
+              <a class="brand footer-brand" href="./" aria-label="Hora da Maré — início">
+                <span class="brand-mark" aria-hidden="true">
+                  ${brandLogoSvgHtml}
+                </span>
+                <span>HORA DA <b>MARÉ</b></span>
+              </a>
+              <div class="footer-domain-badge"><span class="footer-domain-dot" aria-hidden="true"></span>horadamare.com.br</div>
+              <p class="footer-tagline">O aplicativo inteligente do pescador costeiro. Tábua de marés precisa, previsão de janelas de pesca, tabela solunar e comunidade.</p>
+              <p class="footer-sources">Dados meteorológicos e marítimos via <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, DWD e DHN/Marinha do Brasil.</p>
+              <p class="footer-compliance-text">Plataforma em conformidade com a <strong>LGPD (Lei 13.709/18)</strong> e as <strong>Políticas para Parceiros e Editores do Google AdSense</strong>.</p>
+              <div class="footer-trust-pills">
+                <span class="footer-pill"><span class="pill-icon" aria-hidden="true">🔒</span> SSL Seguro</span>
+                <span class="footer-pill"><span class="pill-icon" aria-hidden="true">⚖️</span> LGPD</span>
+                <span class="footer-pill"><span class="pill-icon" aria-hidden="true">⚓</span> DHN / Marinha</span>
+              </div>
+            </div>
+
+            <!-- Coluna 2: Recursos de Pesca -->
+            <div class="footer-col">
+              <span class="footer-col-title">RECURSOS DE PESCA</span>
+              <ul class="footer-links-list">
+                <li><a href="#windowsB" class="footer-link">Janelas de Pesca (4h)</a></li>
+                <li><a href="#solunarPanelContent" class="footer-link">Tabela Solunar &amp; Lua</a></li>
+                <li><a href="#sinkersCarousel" class="footer-link">Guia de Chumbadas</a></li>
+                <li><a href="#hooksCarousel" class="footer-link">Guia de Anzóis</a></li>
+                <li><a href="#linesCarousel" class="footer-link">Guia de Linhas</a></li>
+                <li><a href="#speciesCatalogSection" class="footer-link">Catálogo de Espécies</a></li>
+              </ul>
+            </div>
+
+            <!-- Coluna 3: Comunidade & Pescador PRO -->
+            <div class="footer-col">
+              <span class="footer-col-title">COMUNIDADE &amp; PRO</span>
+              <ul class="footer-links-list">
+                <li><a href="#rankingSection" class="footer-link">Ranking dos Pescadores</a></li>
+                <li><a href="#rankingSection" class="footer-link">Troféus &amp; Capturas</a></li>
+                <li><a href="#sargassumVoteBlock" class="footer-link">Monitor de Sargaço</a></li>
+                <li><a href="#proClubBar" class="footer-link">Clube Pescador PRO</a></li>
+                <li><a href="https://wa.me/5583988841996?text=Ol%C3%A1!%20Tenho%20interesse%20em%20anunciar%20no%20Hora%20da%20Mar%C3%A9." target="_blank" rel="noreferrer" class="footer-link footer-highlight-link">Anuncie Conosco ↗</a></li>
+              </ul>
+            </div>
+
+            <!-- Coluna 4: Institucional & LGPD -->
+            <div class="footer-col">
+              <nav class="footer-legal-nav" aria-label="Informações Institucionais e Jurídicas">
+                <span class="footer-col-title">INSTITUCIONAL &amp; LGPD</span>
+                <button type="button" class="footer-legal-link" data-open-legal="terms">Termos de Uso do Serviço</button>
+                <button type="button" class="footer-legal-link" data-open-legal="privacy">Política de Privacidade (LGPD)</button>
+                <button type="button" class="footer-legal-link" data-open-legal="cookies">Diretrizes de Cookies AdSense</button>
+                <a href="mailto:privacidade@horadamare.com.br" class="footer-legal-link">Encarregado DPO (Contato) ↗</a>
+                <a href="https://wa.me/5583988841996" target="_blank" rel="noreferrer" class="footer-legal-link">📞 Parcerias: (83) 9 8884-1996</a>
+              </nav>
+            </div>
           </div>
-          <nav class="footer-legal-nav" aria-label="Informações Institucionais e Jurídicas">
-            <span class="footer-legal-title">INSTITUCIONAL &amp; LGPD</span>
-            <button type="button" class="footer-legal-link" data-open-legal="terms">Termos de Uso do Serviço</button>
-            <button type="button" class="footer-legal-link" data-open-legal="privacy">Política de Privacidade (LGPD)</button>
-            <button type="button" class="footer-legal-link" data-open-legal="cookies">Diretrizes de Cookies AdSense</button>
-            <a href="mailto:privacidade@marecerta.com.br" class="footer-legal-link">Encarregado DPO (Contato) ↗</a>
-            <a href="https://wa.me/5583988841996" target="_blank" rel="noreferrer" class="footer-legal-link">📞 Parcerias: (83) 9 8884-1996</a>
-          </nav>
+
+          <!-- Bottom Bar: Copyright & Isenção -->
+          <div class="footer-bottom-bar">
+            <div class="footer-copyright">
+              © 2026 Hora da Maré (<a href="https://horadamare.com.br/">horadamare.com.br</a>) · Todos os direitos reservados.
+            </div>
+            <div class="footer-disclaimer">
+              Previsões costeiras são estimativas informativas. Consulte avisos da Capitania dos Portos e Defesa Civil antes de sair.
+            </div>
+          </div>
         </div>`;
 
 html = replace(html, '<footer>', locationLoaderAndFooterBannerHtml);
@@ -1684,7 +1761,7 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
         <div class="legal-dialog-content">
           <section>
             <h3>1. Identificação do Controlador e Encarregado (DPO)</h3>
-            <p>A plataforma <strong>Maré Certa</strong> atua como controladora dos dados pessoais tratados no âmbito de seus serviços. Para dúvidas, solicitações ou exercício de direitos de privacidade, entre em contato diretamente com nosso Encarregado de Proteção de Dados pelo canal: <a href="mailto:privacidade@marecerta.com.br">privacidade@marecerta.com.br</a>.</p>
+            <p>A plataforma <strong>Hora da Maré</strong> atua como controladora dos dados pessoais tratados no âmbito de seus serviços. Para dúvidas, solicitações ou exercício de direitos de privacidade, entre em contato diretamente com nosso Encarregado de Proteção de Dados pelo canal: <a href="mailto:privacidade@horadamare.com.br">privacidade@horadamare.com.br</a>.</p>
           </section>
 
           <section>
@@ -2175,7 +2252,7 @@ const adminHtml = `<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#061b2a" />
-    <title>Admin · Maré Certa</title>
+    <title>Admin · Hora da Maré</title>
     <link rel="icon" href="./assets/pwa-app-icon.jpg" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./versao-b.css" />
@@ -2183,7 +2260,7 @@ const adminHtml = `<!doctype html>
   <body class="preview-b admin-page">
     <div class="shell admin-shell">
       <header class="topbar">
-        <span class="brand"><span>MARÉ <b>CERTA</b></span></span>
+        <span class="brand"><span class="brand-mark" aria-hidden="true" style="width:34px;height:34px;border-radius:10px;">${brandLogoSvgHtml}</span><span>HORA DA <b>MARÉ</b></span></span>
         <span class="live-pill"><span></span> Área restrita · Administração</span>
       </header>
 
@@ -2245,8 +2322,8 @@ writeFileSync('dist/app-b.js', appBCode);
 
 // Write PWA Manifest and Service Worker to dist/
 const manifestJson = JSON.stringify({
-  name: 'Maré Certa — Tábua da Maré e Pesca',
-  short_name: 'Maré Certa',
+  name: 'Hora da Maré — Tábua da Maré e Pesca',
+  short_name: 'Hora da Maré',
   description: 'Tábua de maré oficial, janelas de pesca, tabela solunar, recomendação de equipamento e ranking de pescadores.',
   start_url: './',
   scope: './',
@@ -2288,45 +2365,29 @@ google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
 writeFileSync('dist/ads.txt', adsTxtContent);
 writeFileSync('ads.txt', adsTxtContent);
 
-// Write sitemap.xml & robots.txt for Google Indexing of all high-volume coastal locations
-const seoSlugsForSitemap = [
-  'recife',
-  'salvador',
-  'natal',
-  'joao-pessoa',
-  'porto-de-galinhas',
-  'cabedelo',
-  'maragogi',
-  'maceio',
-  'vitoria',
-  'vila-velha',
-  'barra-de-sao-miguel',
-  'sao-luis',
-  'sao-miguel-dos-milagres',
-  'sao-jose-de-ribamar',
-  'sao-francisco-do-sul',
-  'gaibu',
-  'praia-grande-sp',
-  'sao-vicente',
-  'vera-cruz',
-  'santos',
-  'rio-de-janeiro'
-];
+// Write sitemap.xml & robots.txt for Google Indexing of all 82+ high-volume coastal locations
+const seoSlugsForSitemap = SEO_COASTAL_LOCATIONS.map(loc => loc.slug);
 const todayIso = new Date().toISOString().slice(0, 10);
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://marecerta.com.br/</loc>
+    <loc>https://horadamare.com.br/</loc>
     <lastmod>${todayIso}</lastmod>
-    <changefreq>hourly</changefreq>
+    <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 ${seoSlugsForSitemap
   .map(
     slug => `  <url>
-    <loc>https://marecerta.com.br/?local=${slug}</loc>
+    <loc>https://horadamare.com.br/tabua-da-mare/${slug}/</loc>
     <lastmod>${todayIso}</lastmod>
-    <changefreq>hourly</changefreq>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://horadamare.com.br/?local=${slug}</loc>
+    <lastmod>${todayIso}</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>`
   )
@@ -2338,11 +2399,52 @@ writeFileSync('sitemap.xml', sitemapXml);
 
 const robotsTxt = `User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin.html
 
-Sitemap: https://marecerta.com.br/sitemap.xml
+Sitemap: https://horadamare.com.br/sitemap.xml
 `;
 writeFileSync('dist/robots.txt', robotsTxt);
 writeFileSync('robots.txt', robotsTxt);
+
+const htaccessContent = `# .htaccess — Hora da Maré (horadamare.com.br) · SEO & Core Web Vitals
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Rotas da API Backend (PHP)
+  RewriteRule ^api/mp/create_preference/?$ api/create_preference.php [L,QSA]
+  RewriteRule ^api/mp/webhook/?$ api/webhook.php [L,QSA]
+  RewriteRule ^api/mp/check_subscription/?$ api/check_subscription.php [L,QSA]
+  RewriteRule ^api/mp/revoke_subscription/?$ api/revoke_subscription.php [L,QSA]
+  RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
+  RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
+  RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
+
+  # Servir páginas pré-renderizadas por cidade (/tabua-da-mare/[slug]/)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  RewriteRule ^tabua-da-mare/([a-z0-9-]+)/?$ tabua-da-mare/$1/index.html [L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/html "access plus 15 minutes"
+</IfModule>
+`;
+writeFileSync('dist/.htaccess', htaccessContent);
 
 const swCode = `const CACHE_NAME = 'mare-certa-pwa-v5';
 const IS_LOCAL = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
@@ -4731,8 +4833,74 @@ await Promise.all([
   build({ ...baseOptions, entryPoints: ['src/preview-b/admin.js'], outfile: 'dist/admin.js' }),
   build({ ...baseOptions, stdin: { contents: ranking, resolveDir: resolve('src'), sourcefile: 'ranking-b.js' }, outfile: 'dist/ranking-b.js' })
 ]);
+html = html.replace(
+  '<h1 class="tournaments-main-title">Torneios Privados entre Amigos</h1>',
+  '<h2 class="tournaments-main-title panel-hero-heading">Torneios Privados entre Amigos</h2>'
+);
+
 for (const [file, before] of originals) if (hash(file) !== before) throw new Error(`A versão A foi alterada: ${file}`);
 writeFileSync('dist/index.html', html);
 await import('./prepare-pages.mjs');
-console.log('Versão B definida como principal: http://localhost:4173/');
+
+// Geração Estática Pré-Renderizada (SSG) das 82+ Páginas de Tábua da Maré por Cidade (dist/tabua-da-mare/[slug]/index.html)
+const baseDistHtml = readFileSync('dist/index.html', 'utf8');
+const escAttr = val => String(val ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+for (const loc of SEO_COASTAL_LOCATIONS) {
+  const cityTide = generateAstronomicalTideDay(buildTodayIso, loc.latitude, loc.longitude);
+  const citySeo = buildAdaptiveSeoMetadata({
+    location: loc,
+    events: cityTide?.events || [],
+    dateString: buildTodayIso,
+    baseUrl: 'https://horadamare.com.br/',
+    useCleanPath: true
+  });
+
+  let cityHtml = baseDistHtml
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escAttr(citySeo.title)}</title>`)
+    .replace(/(<meta id="dynamicSeoDescription" name="description" content=")[^"]*(")/, `$1${escAttr(citySeo.description)}$2`)
+    .replace(/(<meta id="dynamicSeoKeywords" name="keywords" content=")[^"]*(")/, `$1${escAttr(citySeo.keywords)}$2`)
+    .replace(/(<link id="dynamicCanonicalLink" rel="canonical" href=")[^"]*(")/, `$1${escAttr(citySeo.cleanCanonicalUrl)}$2`)
+    .replace(/(<meta id="ogTitle" property="og:title" content=")[^"]*(")/, `$1${escAttr(citySeo.ogTitle)}$2`)
+    .replace(/(<meta id="ogDescription" property="og:description" content=")[^"]*(")/, `$1${escAttr(citySeo.ogDescription)}$2`)
+    .replace(/(<meta id="ogUrl" property="og:url" content=")[^"]*(")/, `$1${escAttr(citySeo.cleanCanonicalUrl)}$2`)
+    .replace(/(<meta id="ogImageAlt" property="og:image:alt" content=")[^"]*(")/, `$1${escAttr(citySeo.ogImageAlt)}$2`)
+    .replace(/(<meta id="twitterTitle" name="twitter:title" content=")[^"]*(")/, `$1${escAttr(citySeo.twitterTitle)}$2`)
+    .replace(/(<meta id="twitterDescription" name="twitter:description" content=")[^"]*(")/, `$1${escAttr(citySeo.twitterDescription)}$2`)
+    .replace(/(<meta id="geoRegion" name="geo\.region" content=")[^"]*(")/, `$1${escAttr(citySeo.geoRegion)}$2`)
+    .replace(/(<meta id="geoPlacename" name="geo\.placename" content=")[^"]*(")/, `$1${escAttr(citySeo.geoPlacename)}$2`)
+    .replace(/(<meta id="geoPosition" name="geo\.position" content=")[^"]*(")/, `$1${escAttr(citySeo.geoPosition)}$2`)
+    .replace(/(<meta id="geoIcbm" name="ICBM" content=")[^"]*(")/, `$1${escAttr(citySeo.geoIcbm)}$2`)
+    .replace(
+      /<script id="dynamicJsonLd" type="application\/ld\+json">[\s\S]*?<\/script>/,
+      `<script id="dynamicJsonLd" type="application/ld+json">${JSON.stringify(citySeo.jsonLd)}</script>\n    <script id="initialSeoLocationScript">window.__INITIAL_SEO_LOCATION__ = ${JSON.stringify(loc)};</script>`
+    )
+    .replace(/<span id="heroSeoH1" class="hero-seo-kicker">[\s\S]*?<\/span>/, `<span id="heroSeoH1" class="hero-seo-kicker">${escAttr(citySeo.heading)}</span>`)
+    .replace(/<strong id="locationName">[\s\S]*?<\/strong>/, `<strong id="locationName">${escAttr(`${loc.name}, ${loc.admin1}`)}</strong>`)
+    .replace(/<h2 id="seoDynamicLocationTitle">[\s\S]*?<\/h2>/, `<h2 id="seoDynamicLocationTitle">${escAttr(citySeo.heading)}</h2>`)
+    .replace(/<p id="seoDynamicLocationText" class="seo-coastal-summary">[\s\S]*?<\/p>/, `<p id="seoDynamicLocationText" class="seo-coastal-summary">${escAttr(citySeo.summaryParagraph)}</p>`)
+    .replace(
+      /<!-- SEO_DYNAMIC_CITY_CONTENT_START -->[\s\S]*?<!-- SEO_DYNAMIC_CITY_CONTENT_END -->/,
+      `<!-- SEO_DYNAMIC_CITY_CONTENT_START --><div id="seoDynamicCityContent">${renderSeoCityDynamicBlocksHtml(citySeo)}</div><!-- SEO_DYNAMIC_CITY_CONTENT_END -->`
+    )
+    .replace(
+      /<div id="seoSiloDirectoryWrap" class="seo-spots-block">[\s\S]*?<\/div>\s*<\/section>/,
+      `<div id="seoSiloDirectoryWrap" class="seo-spots-block">\n          <h3 class="seo-spots-subtitle">Tábua da Maré nas Principais Praias, Portos e Capitais Costeiras do Brasil (${SEO_COASTAL_LOCATIONS.length} Localidades)</h3>\n          ${renderSeoNationalSiloDirectoryHtml(loc.slug)}\n        </div>\n      </section>`
+    )
+    .replace(/(href|src)="\.\/(?!\/)/g, '$1="../../');
+
+  const cityDir = resolve('dist', 'tabua-da-mare', loc.slug);
+  mkdirSync(cityDir, { recursive: true });
+  writeFileSync(resolve(cityDir, 'index.html'), cityHtml);
+}
+
+// Sincronizar backend PHP em dist/api para deploy contínuo na Hostinger
+const apiDir = resolve('dist', 'api');
+mkdirSync(apiDir, { recursive: true });
+const backendDir = resolve('backend-hostinger');
+const phpFiles = readdirSync(backendDir).filter(f => f.endsWith('.php'));
+for (const file of phpFiles) {
+  copyFileSync(resolve(backendDir, file), resolve(apiDir, file));
+}
+
+console.log(`Versão B definida como principal: http://localhost:4173/ (+ ${SEO_COASTAL_LOCATIONS.length} páginas SSG geradas em dist/tabua-da-mare/)`);
 console.log('Versão A arquivada em http://localhost:4173/versao-a.html');

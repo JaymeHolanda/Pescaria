@@ -152,7 +152,7 @@ Como a HostGator roda servidor web padrão (Apache com cPanel):
    ```text
    User-agent: *
    Allow: /
-   Sitemap: https://marecerta.com.br/sitemap.xml
+   Sitemap: https://horadamare.com.br/sitemap.xml
    ```
 
 ---

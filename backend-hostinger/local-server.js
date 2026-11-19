@@ -62,7 +62,7 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
 
   const cleanReturnUrl = (returnUrl || '').replace(/[?&]status=[^&]*/g, '').replace(/[?&]plan=[^&]*/g, '');
   const isLocal = !cleanReturnUrl || cleanReturnUrl.includes('localhost') || cleanReturnUrl.includes('127.0.0.1');
-  const safeReturnBase = isLocal ? 'https://marecerta.com.br/' : cleanReturnUrl;
+  const safeReturnBase = isLocal ? 'https://horadamare.com.br/' : cleanReturnUrl;
   const sep = safeReturnBase.includes('?') ? '&' : '?';
   const successUrl = `${safeReturnBase}${sep}status=approved&plan=${plan.id}`;
   const failureUrl = `${safeReturnBase}${sep}status=failure`;
@@ -70,7 +70,7 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
 
   const payerEmail = (email && email.includes('@'))
     ? email
-    : (MP_ACCESS_TOKEN.endsWith('3806448974') ? MP_TEST_BUYER_EMAIL : 'cliente@marecerta.com.br');
+    : (MP_ACCESS_TOKEN.endsWith('3806448974') ? MP_TEST_BUYER_EMAIL : 'cliente@horadamare.com.br');
   const itemTitle = customPrice ? `[TESTE R$ ${unitPrice.toFixed(2)}] ${plan.title}` : plan.title;
   const formattedPrice = unitPrice.toFixed(2);
 
@@ -398,7 +398,7 @@ export function handleMpBackendRoutes(req, res) {
               expiration_year: 2030
             },
             payer: {
-              email: body.payerEmail || body.email || 'teste_cartao_apro@marecerta.com.br',
+              email: body.payerEmail || body.email || 'teste_cartao_apro@horadamare.com.br',
               first_name: body.displayName || 'Pescador APRO (Cartão de Teste)',
               identification: { type: 'CPF', number: '12345678909' }
             },

@@ -27,7 +27,7 @@ $plan = $PRO_PLANS[$planId];
 
 // Define a URL base para retorno do cliente após pagar
 $isLocal = empty($returnUrl) || strpos($returnUrl, 'localhost') !== false || strpos($returnUrl, '127.0.0.1') !== false;
-$safeReturnBase = $isLocal ? 'https://marecerta.com.br/' : $returnUrl;
+$safeReturnBase = $isLocal ? 'https://horadamare.com.br/' : $returnUrl;
 
 $sep = strpos($safeReturnBase, '?') !== false ? '&' : '?';
 $successUrl = $safeReturnBase . $sep . 'status=approved&plan=' . $planId;
@@ -41,7 +41,7 @@ $externalReference = $uid . '__' . $planId;
 $isTestSellerToken = substr(MP_ACCESS_TOKEN, -10) === '3806448974';
 $payerEmail = (!empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL))
     ? $email
-    : ($isTestSellerToken ? 'test_user_4665524128243257713@testuser.com' : 'cliente@marecerta.com.br');
+    : ($isTestSellerToken ? 'test_user_4665524128243257713@testuser.com' : 'cliente@horadamare.com.br');
 
 $preferencePayload = [
     'items' => [

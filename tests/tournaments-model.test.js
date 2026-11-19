@@ -87,7 +87,7 @@ describe('Tournaments Model & Guardrail Jurídico (Sem Chat Interno)', () => {
       tournament,
       species: 'Robalo Flecha',
       weight: 3.45,
-      photoUrl: 'https://s3.marecerta.com.br/fotos/robalo_3kg.webp'
+      photoUrl: 'https://s3.horadamare.com.br/fotos/robalo_3kg.webp'
     }, 'pescador_ze', 'Zé do Mangue');
 
     assert.equal(validCatch.weight, 3.45);

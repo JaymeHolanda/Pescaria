@@ -27,6 +27,11 @@ import {
   COASTAL_ALIASES,
   searchCoastalLocations,
   buildAdaptiveSeoMetadata,
+  renderSeoCityDynamicBlocksHtml,
+  renderSeoNationalSiloDirectoryHtml,
+  findNearbySeoLocations,
+  getOfficialHarborForSeo,
+  getRegionalSpeciesForSeo,
   coastalRegionFor,
   generateAstronomicalTideDay,
   generateFreshwaterDay
@@ -59,6 +64,11 @@ export {
   COASTAL_ALIASES,
   searchCoastalLocations,
   buildAdaptiveSeoMetadata,
+  renderSeoCityDynamicBlocksHtml,
+  renderSeoNationalSiloDirectoryHtml,
+  findNearbySeoLocations,
+  getOfficialHarborForSeo,
+  getRegionalSpeciesForSeo,
   coastalRegionFor,
   findNearestBrazilianHarbor,
   parseTabuaMareResponse,
@@ -953,14 +963,29 @@ export function applyAdaptiveSeo({ location, events, dateString, moonName }) {
   const baseUrl =
     typeof window !== 'undefined' && window.location?.origin && !window.location.origin.includes('null')
       ? window.location.origin
-      : 'https://marecerta.com.br';
+      : 'https://horadamare.com.br';
+
+  const useCleanPath =
+    typeof window !== 'undefined' &&
+    typeof window.location?.pathname === 'string' &&
+    window.location.pathname.includes('/tabua-da-mare/');
+
+  let effectiveEvents = events;
+  const effectiveDate = dateString || new Date().toISOString().slice(0, 10);
+  if ((!effectiveEvents || !effectiveEvents.length) && Number.isFinite(Number(location.latitude))) {
+    try {
+      const fallbackDay = generateAstronomicalTideDay(effectiveDate, Number(location.latitude), Number(location.longitude));
+      effectiveEvents = fallbackDay?.events || [];
+    } catch {}
+  }
 
   const seo = buildAdaptiveSeoMetadata({
     location,
-    events,
-    dateString,
+    events: effectiveEvents,
+    dateString: effectiveDate,
     moonName,
-    baseUrl
+    baseUrl,
+    useCleanPath
   });
 
   // Update <title>
@@ -989,6 +1014,7 @@ export function applyAdaptiveSeo({ location, events, dateString, moonName }) {
   setAttr('#twitterImage', 'content', seo.ogImage);
 
   // Geo Meta Tags
+  setAttr('#geoRegion', 'content', seo.geoRegion);
   setAttr('#geoPlacename', 'content', seo.geoPlacename);
   setAttr('#geoPosition', 'content', seo.geoPosition);
   setAttr('#geoIcbm', 'content', seo.geoIcbm);
@@ -999,6 +1025,12 @@ export function applyAdaptiveSeo({ location, events, dateString, moonName }) {
     jsonLdEl.textContent = JSON.stringify(seo.jsonLd);
   }
 
+  // Update Primary Hero H1 Kicker for Keyword Alignment
+  const heroSeoH1 = document.getElementById('heroSeoH1');
+  if (heroSeoH1) {
+    heroSeoH1.textContent = seo.heading;
+  }
+
   // Visible SEO Dynamic Block in Page
   const seoHeading = document.getElementById('seoDynamicLocationTitle');
   if (seoHeading) seoHeading.textContent = seo.heading;
@@ -1006,7 +1038,40 @@ export function applyAdaptiveSeo({ location, events, dateString, moonName }) {
   const seoText = document.getElementById('seoDynamicLocationText');
   if (seoText) seoText.textContent = seo.summaryParagraph;
 
-  // Highlight active coastal spot pill in the SEO Directory
+  const dynamicContentWrap = document.getElementById('seoDynamicCityContent');
+  if (dynamicContentWrap) {
+    dynamicContentWrap.innerHTML = renderSeoCityDynamicBlocksHtml(seo);
+
+    const printBtn = document.getElementById('btnPrintCityTideSheet');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        if (typeof window !== 'undefined' && typeof window.print === 'function') {
+          window.print();
+        }
+      });
+    }
+
+    const widgetBtn = document.getElementById('btnCopyCityWidgetCode');
+    if (widgetBtn) {
+      widgetBtn.addEventListener('click', async () => {
+        const cleanUrl = `https://horadamare.com.br/tabua-da-mare/${encodeURIComponent(seo.slug)}/`;
+        const embedCode = `<!-- Widget Oficial Hora da Maré (${seo.cityName}) -->\n<div style="max-width:420px;border:1px solid #174454;border-radius:14px;overflow:hidden;background:#061b2a;font-family:sans-serif;">\n  <iframe src="https://horadamare.com.br/?local=${encodeURIComponent(seo.slug)}&widget=1" width="100%" height="360" style="border:0;display:block;" loading="lazy" title="Tábua da Maré ${seo.cityName}"></iframe>\n  <div style="padding:8px 12px;text-align:center;background:#082233;font-size:12px;">\n    <a href="${cleanUrl}" target="_blank" rel="noopener" style="color:#4de1c1;text-decoration:none;font-weight:700;">⚓ Tábua da Maré em ${seo.cityName} (${seo.uf}) — Hora da Maré</a>\n  </div>\n</div>`;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(embedCode);
+          }
+          widgetBtn.textContent = '✓ Código do Widget Copiado!';
+          setTimeout(() => {
+            widgetBtn.textContent = '🔗 Copiar Widget Maré Ao Vivo (Embed)';
+          }, 3000);
+        } catch {
+          window.prompt('Copie o código HTML do Widget abaixo:', embedCode);
+        }
+      });
+    }
+  }
+
+  // Highlight active coastal spot pill in the SEO Directory & QuickBar
   document.querySelectorAll('[data-seo-spot-slug]').forEach(link => {
     const isCurrent = link.dataset.seoSpotSlug === seo.slug || link.dataset.seoSpotSlug === seo.citySlug;
     link.classList.toggle('is-active', isCurrent);

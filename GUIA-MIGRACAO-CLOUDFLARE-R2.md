@@ -52,9 +52,9 @@ Para que as fotos de perfil e capturas apareçam no navegador sem bloqueio:
      - Clique em **"Permitir acesso"** (Allow access) no item *Subdomínio R2.dev*.
      - Digite a palavra de confirmação solicitada.
      - A Cloudflare fornecerá uma URL pública gratuita (exemplo: `https://pub-xxxxxxxx.r2.dev`).
-   - **Opção Produção (Quando o domínio marecerta.com.br estiver na Cloudflare):**
+   - **Opção Produção (Quando o domínio horadamare.com.br estiver na Cloudflare):**
      - Clique em **"Conectar domínio"** (Connect domain).
-     - Digite: `fotos.marecerta.com.br` ou `img.marecerta.com.br`.
+     - Digite: `fotos.horadamare.com.br` ou `img.horadamare.com.br`.
      - O SSL e o apontamento DNS são criados automaticamente em segundos!
 
 ---
