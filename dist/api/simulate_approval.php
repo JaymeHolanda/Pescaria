@@ -12,13 +12,17 @@ $body = json_decode($rawBody, true) ?: [];
 $uid = trim($body['uid'] ?? '');
 $email = trim(strtolower($body['email'] ?? ''));
 $name = trim($body['name'] ?? ($body['displayName'] ?? 'Pescador VIP'));
-$planId = trim($body['planId'] ?? 'annual');
-$durationDays = (int)($body['durationDays'] ?? ($planId === 'monthly' ? 30 : 365));
+$rawPlanId = trim($body['planId'] ?? '');
+$durationDays = (int)($body['durationDays'] ?? ($rawPlanId === 'monthly' ? 30 : 365));
 if ($durationDays <= 0) {
-    $durationDays = 365;
+    $durationDays = ($rawPlanId === 'monthly') ? 30 : 365;
 }
+$planId = !empty($rawPlanId) ? $rawPlanId : ($durationDays <= 31 ? 'monthly' : 'annual');
 $isFreeGrant = !empty($body['isFreeGrant']);
-$roleLabel = trim($body['roleLabel'] ?? ($isFreeGrant ? 'PRO Cortesia (Liberado pelo Admin)' : 'Assinante PRO (Mercado Pago Oficial)'));
+$defaultLabel = $isFreeGrant
+    ? 'PRO Cortesia (' . ($durationDays === 3 ? '3 dias' : ($durationDays <= 31 ? '1 mês' : ($durationDays >= 3000 ? 'Vitalício' : '1 ano'))) . ')'
+    : 'Assinante PRO ' . ($planId === 'monthly' ? 'Mensal' : 'Anual') . ' (Mercado Pago)';
+$roleLabel = trim($body['roleLabel'] ?? $defaultLabel);
 $paymentId = trim((string)($body['paymentId'] ?? ('admin-' . round(microtime(true) * 1000))));
 
 if (empty($uid) && empty($email)) {
@@ -39,30 +43,40 @@ if (file_exists($dataFile)) {
     $subs = json_decode(@file_get_contents($dataFile), true) ?: [];
 }
 
+$prevRevokedIds = $subs[$targetKey]['revokedPaymentIds'] ?? [];
+if (!is_array($prevRevokedIds)) {
+    $prevRevokedIds = [];
+}
+
 $record = [
     'uid' => $targetKey,
-    'email' => $email,
+    'email' => $email ?: ($subs[$targetKey]['email'] ?? ''),
     'name' => $name,
     'active' => true,
     'revoked' => false,
+    'isPro' => true,
     'planId' => $planId,
     'planName' => $roleLabel,
     'isFreeGrant' => $isFreeGrant,
+    'isPaidSubscription' => !$isFreeGrant,
     'roleLabel' => $roleLabel,
     'durationDays' => $durationDays,
+    'remainingDays' => $durationDays,
     'activatedAt' => $nowMs,
     'grantedAt' => $nowMs,
     'expiresAt' => $expiresAt,
     'paymentId' => $paymentId,
-    'revokedAt' => null
+    'revokedAt' => null,
+    'revokedPaymentIds' => $prevRevokedIds
 ];
 
 $subs[$targetKey] = $record;
-if (!empty($email) && $email !== $targetKey) {
-    $subs[$email] = $record;
+// Remove chaves duplicadas por e-mail para evitar conflitos e duplicidade no Painel Admin
+if (!empty($email) && $email !== $targetKey && isset($subs[$email])) {
+    unset($subs[$email]);
 }
 
-@file_put_contents($dataFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+@file_put_contents($dataFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
 if (!empty($uid)) {
     updateFirebaseNode('mareCerta/extendedProfiles/' . $uid, [

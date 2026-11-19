@@ -939,6 +939,7 @@ export function grantFreeProToUser({
         uid: cleanUid || key,
         email: cleanEmail,
         name: displayName,
+        planId: daysNum >= 365 ? 'annual' : 'monthly',
         roleLabel,
         durationDays: daysNum,
         isFreeGrant: true,
@@ -949,7 +950,7 @@ export function grantFreeProToUser({
   }
 
   // Também sincroniza diretamente no extendedProfiles do Firebase Realtime Database
-  if (cleanUid) {
+  if (cleanUid && !cleanUid.includes('@')) {
     const extMap = loadFisherExtendedProfiles();
     extMap[cleanUid] = {
       ...(extMap[cleanUid] || {}),
@@ -1005,21 +1006,45 @@ export function revokeFreeProFromUser(identifier) {
       grant?.uid === cleanId ||
       (grant?.email && String(grant.email).toLowerCase() === cleanLower)
     ) {
-      rawMap[k] = { ...grant, active: false, isPaidSubscription: false, revokedAt: now, expiresAt: 0 };
+      rawMap[k] = {
+        ...grant,
+        active: false,
+        revoked: true,
+        isPaidSubscription: false,
+        isFreeGrant: false,
+        planId: null,
+        planName: null,
+        roleLabel: null,
+        stackedFrom: null,
+        durationDays: 0,
+        remainingDays: 0,
+        revokedAt: now,
+        expiresAt: 0,
+        proExpiresAt: 0
+      };
       changed = true;
     }
   }
 
-  // Se o identificador não estava em rawMap ainda, insere registro explícito de revogação
+  // Se o identificador não estava em rawMap ainda, insere registro explícito de revogação com dias zerados
   if (!rawMap[cleanId]) {
     rawMap[cleanId] = {
       key: cleanId,
       uid: cleanId,
       email: cleanLower.includes('@') ? cleanLower : '',
       active: false,
+      revoked: true,
       isPaidSubscription: false,
+      isFreeGrant: false,
+      planId: null,
+      planName: null,
+      roleLabel: null,
+      stackedFrom: null,
+      durationDays: 0,
+      remainingDays: 0,
       revokedAt: now,
-      expiresAt: 0
+      expiresAt: 0,
+      proExpiresAt: 0
     };
     changed = true;
   }
@@ -1030,9 +1055,18 @@ export function revokeFreeProFromUser(identifier) {
         uid: cleanId,
         email: cleanLower,
         active: false,
+        revoked: true,
         isPaidSubscription: false,
+        isFreeGrant: false,
+        planId: null,
+        planName: null,
+        roleLabel: null,
+        stackedFrom: null,
+        durationDays: 0,
+        remainingDays: 0,
         revokedAt: now,
-        expiresAt: 0
+        expiresAt: 0,
+        proExpiresAt: 0
       };
     }
     if (safeLowerKey && !rawMap[safeLowerKey]) {
@@ -1041,9 +1075,18 @@ export function revokeFreeProFromUser(identifier) {
         uid: cleanId,
         email: cleanLower,
         active: false,
+        revoked: true,
         isPaidSubscription: false,
+        isFreeGrant: false,
+        planId: null,
+        planName: null,
+        roleLabel: null,
+        stackedFrom: null,
+        durationDays: 0,
+        remainingDays: 0,
         revokedAt: now,
-        expiresAt: 0
+        expiresAt: 0,
+        proExpiresAt: 0
       };
     }
   }
@@ -1051,10 +1094,15 @@ export function revokeFreeProFromUser(identifier) {
   // Persiste no localStorage IMEDIATAMENTE antes de qualquer chamada externa
   try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(rawMap)); } catch {}
 
-  // Também desativa no extendedProfiles tanto local quanto no Firebase Realtime Database
+  // Também desativa e zera os dias no extendedProfiles
   const extMap = loadFisherExtendedProfiles();
   let extChanged = false;
   for (const [k, prof] of Object.entries(extMap)) {
+    if (k.includes('@') && (k.toLowerCase() === cleanLower || prof?.email?.toLowerCase() === cleanLower)) {
+      delete extMap[k];
+      extChanged = true;
+      continue;
+    }
     if (k === cleanId || k.toLowerCase() === cleanLower || prof?.uid === cleanId || (prof?.email && String(prof.email).toLowerCase() === cleanLower)) {
       extMap[k] = {
         ...prof,
@@ -1069,7 +1117,7 @@ export function revokeFreeProFromUser(identifier) {
       extChanged = true;
     }
   }
-  if (!extMap[cleanId]) {
+  if (!extMap[cleanId] && !cleanId.includes('@')) {
     extMap[cleanId] = {
       uid: cleanId,
       isPro: false,
@@ -2442,32 +2490,47 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
   const adminGrant = isUserAdminGrantedPro(uid, email, now);
   if (adminGrant) {
     if (adminGrant.isPaidSubscription) {
-      const plan = PRO_PLANS[adminGrant.planId] || PRO_PLANS.annual;
-      const durationDays = adminGrant.durationDays || plan.durationDays || (plan.id === 'annual' ? 365 : 30);
+      const plan = PRO_PLANS[adminGrant.planId] || (Number(adminGrant.durationDays) <= 35 ? PRO_PLANS.monthly : PRO_PLANS.annual);
+      let durationDays = Number(adminGrant.durationDays) || plan.durationDays || (plan.id === 'annual' ? 365 : 30);
+      if (durationDays > 395 && durationDays < 3000) {
+        durationDays = plan.id === 'monthly' ? 30 : 365;
+      }
+      if (plan.id === 'monthly' && !adminGrant.stackedFrom && durationDays > 35 && durationDays < 3000) {
+        durationDays = 30;
+      }
       const activatedAt = adminGrant.activatedAt || adminGrant.grantedAt || now;
-      const expiresAt = adminGrant.expiresAt || (activatedAt + durationDays * 86400000);
+      const maxAllowedExpiresAt = activatedAt + durationDays * 86400000;
+      const rawExpiresAt = adminGrant.expiresAt || maxAllowedExpiresAt;
+      const expiresAt = rawExpiresAt > maxAllowedExpiresAt ? maxAllowedExpiresAt : rawExpiresAt;
       const isExpired = now >= expiresAt;
       const paidSub = {
         active: !isExpired,
         expired: isExpired,
         planId: plan.id,
         planName: plan.name,
-        durationDays,
+        stackedFrom: durationDays > 365 ? (adminGrant.stackedFrom || 'monthly') : null,
+        durationDays: isExpired ? 0 : durationDays,
         priceMonthly: plan.priceMonthly,
         billingTotal: plan.billingTotal,
         activatedAt,
-        expiresAt,
+        expiresAt: isExpired ? 0 : expiresAt,
+        paymentId: adminGrant.paymentId || null,
         isFreeGrant: false,
         gateway: 'Mercado Pago'
       };
-      paidSub.remainingDays = getProRemainingDays(paidSub, now);
+      paidSub.remainingDays = isExpired ? 0 : getProRemainingDays(paidSub, now);
       return paidSub;
     }
-    const durationDays = Number(adminGrant.durationDays) || (adminGrant.roleLabel?.includes('Vitalício') ? 3650 : 365);
+    let durationDays = Number(adminGrant.durationDays) || (adminGrant.roleLabel?.includes('Vitalício') ? 3650 : 365);
+    if (durationDays > 395 && durationDays < 3000) {
+      durationDays = 365;
+    }
     const activatedAt = adminGrant.activatedAt || adminGrant.grantedAt || now;
-    const expiresAt = adminGrant.expiresAt || (activatedAt + durationDays * 86400000);
+    const maxAllowedExpiresAt = activatedAt + durationDays * 86400000;
+    const rawExpiresAt = adminGrant.expiresAt || maxAllowedExpiresAt;
+    const expiresAt = rawExpiresAt > maxAllowedExpiresAt ? maxAllowedExpiresAt : rawExpiresAt;
     const isExpired = now >= expiresAt;
-    const remDays = Math.max(0, Math.ceil((expiresAt - now) / 86400000));
+    const remDays = isExpired ? 0 : Math.max(0, Math.ceil((expiresAt - now) / 86400000));
     const isVitalicio = durationDays >= 3600;
 
     return {
@@ -2475,23 +2538,23 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
       expired: isExpired,
       planId: isVitalicio ? 'vip_vitalicio' : (durationDays >= 365 ? 'annual' : 'monthly'),
       planName: adminGrant.roleLabel || (isVitalicio ? 'PRO Vitalício (Cortesia)' : (durationDays >= 365 ? 'PRO Anual (Cortesia)' : 'PRO Mensal (Cortesia)')),
-      durationDays,
+      durationDays: isExpired ? 0 : durationDays,
       remainingDays: remDays,
       priceMonthly: 0,
       billingTotal: 0,
       activatedAt,
-      expiresAt,
+      expiresAt: isExpired ? 0 : expiresAt,
       isFreeGrant: true,
       isVitalicio,
       gateway: 'Cortesia Admin (Sem Custo)'
     };
   }
 
-  // Se o registro na nuvem/admin indicar que a conta foi explicitamente revogada, respeita o status Gratuito
+  // Se o registro na nuvem/admin indicar que a conta foi explicitamente revogada, respeita o status Gratuito com dias zerados
   try {
     const rawGrants = loadRawAdminVipGrantsMap();
     const explicitRec = (targetUid && rawGrants[targetUid]) || (targetEmail && rawGrants[targetEmail]);
-    if (explicitRec && explicitRec.active === false && explicitRec.revokedAt) {
+    if (explicitRec && explicitRec.active === false && (explicitRec.revokedAt || explicitRec.revoked)) {
       return {
         active: false,
         expired: false,
@@ -2510,10 +2573,15 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
       const extMap = loadFisherExtendedProfiles();
       const ext = extMap[targetUid];
       if (ext && ext.isPro === true) {
-        const plan = PRO_PLANS[ext.proPlan] || PRO_PLANS.annual;
-        const durationDays = ext.proDurationDays || plan.durationDays || (plan.id === 'annual' ? 365 : 30);
+        const plan = PRO_PLANS[ext.proPlan] || (Number(ext.proDurationDays) <= 35 ? PRO_PLANS.monthly : PRO_PLANS.annual);
+        let durationDays = Number(ext.proDurationDays) || plan.durationDays || (plan.id === 'annual' ? 365 : 30);
+        if (durationDays > 395 && durationDays < 3000) {
+          durationDays = plan.id === 'monthly' ? 30 : 365;
+        }
         const activatedAt = ext.proActivatedAt || now;
-        const expiresAt = ext.proExpiresAt || (activatedAt + durationDays * 86400000);
+        const maxAllowedExpiresAt = activatedAt + durationDays * 86400000;
+        const rawExpiresAt = ext.proExpiresAt || maxAllowedExpiresAt;
+        const expiresAt = rawExpiresAt > maxAllowedExpiresAt ? maxAllowedExpiresAt : rawExpiresAt;
         const isExpired = now >= expiresAt;
         if (!isExpired) {
           const extSub = {
@@ -2545,15 +2613,27 @@ export function getProSubscription(uid = null, email = null, now = Date.now()) {
       const isUnauthenticatedVisitor = !targetUid && !targetEmail && !isTestEnv;
       const isMismatch = isUnauthenticatedVisitor || Boolean(targetUid && targetUid !== 'local-current-user' && subUid !== targetUid);
       if (!isMismatch) {
-        const hasExpiry = sub.expiresAt && Number.isFinite(sub.expiresAt);
-        const isExpired = Boolean(hasExpiry && now >= sub.expiresAt);
+        let dur = Number(sub.durationDays) || (sub.planId === 'monthly' ? 30 : 365);
+        if (dur > 395 && dur < 3000) {
+          dur = sub.planId === 'monthly' ? 30 : 365;
+        }
+        if (sub.planId === 'monthly' && !sub.stackedFrom && dur > 35 && dur < 3000) {
+          dur = 30;
+        }
+        const actAt = Number(sub.activatedAt) || now;
+        const maxExp = actAt + dur * 86400000;
+        const safeExp = (sub.expiresAt && Number.isFinite(sub.expiresAt)) ? Math.min(sub.expiresAt, maxExp) : maxExp;
+        const hasExpiry = safeExp && Number.isFinite(safeExp);
+        const isExpired = Boolean(hasExpiry && now >= safeExp);
         const isActive = sub.active === true && !isExpired;
         const normalized = {
           ...sub,
+          durationDays: isActive ? dur : 0,
+          expiresAt: isActive ? safeExp : (isExpired ? safeExp : 0),
           active: isActive,
           expired: isExpired
         };
-        normalized.remainingDays = getProRemainingDays(normalized, now);
+        normalized.remainingDays = isActive ? getProRemainingDays(normalized, now) : 0;
         return normalized;
       }
     }
@@ -2584,31 +2664,36 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
   const planDurationDays = plan.durationDays || (plan.id === 'annual' ? 365 : 30);
   const activatedAt = Number.isFinite(customNow) ? customNow : Date.now();
   const user = (typeof auth !== 'undefined' && auth?.currentUser) || adminContext.currentUser || null;
-  const targetUid = user?.uid || 'local-current-user';
-  const targetEmail = String(user?.email || '').trim().toLowerCase();
+  const targetUid = options.uid || user?.uid || 'local-current-user';
+  const targetEmail = String(options.email || user?.email || '').trim().toLowerCase();
 
-  let durationDays = planDurationDays;
-  let expiresAt = active ? activatedAt + planDurationDays * 86400000 : activatedAt;
+  let durationDays = active ? planDurationDays : 0;
+  let expiresAt = active ? activatedAt + planDurationDays * 86400000 : 0;
   let stackedFrom = null;
-  let effectivePlanId = plan.id;
-  let effectivePlanName = plan.name;
+  let effectivePlanId = active ? plan.id : null;
+  let effectivePlanName = active ? plan.name : null;
 
-  // Se o usuário já possui um plano PRO pago ativo (ex: Mensal 30 dias) e faz upgrade para Anual (365 dias),
-  // acumula os dias restantes (ex: 30 + 365 = 395 dias -> 1 ano + 1 mês)
-  if (active && options.stack !== false) {
+  // Acumula SOMENTE quando o usuário possui um Plano Mensal pago ativo (<= 31 dias) e faz upgrade para o Plano Anual (365 dias)
+  if (active && options.stack !== false && plan.id === 'annual') {
     const existingSub = getProSubscription(targetUid, targetEmail, activatedAt);
-    if (existingSub && existingSub.active === true && !existingSub.isFreeGrant && existingSub.expiresAt > activatedAt) {
-      const prevRemDays = getProRemainingDays(existingSub, activatedAt);
-      const prevRemMs = Math.max(0, existingSub.expiresAt - activatedAt);
+    const isSamePayment = Boolean(options.paymentId && existingSub?.paymentId && String(options.paymentId) === String(existingSub.paymentId));
+    if (
+      existingSub &&
+      existingSub.active === true &&
+      !existingSub.isFreeGrant &&
+      existingSub.planId === 'monthly' &&
+      !isSamePayment &&
+      existingSub.expiresAt > activatedAt
+    ) {
+      const prevRemDays = Math.min(31, getProRemainingDays(existingSub, activatedAt));
+      const prevRemMs = Math.min(31 * 86400000, Math.max(0, existingSub.expiresAt - activatedAt));
       durationDays = prevRemDays + planDurationDays;
       expiresAt = activatedAt + prevRemMs + planDurationDays * 86400000;
-      stackedFrom = existingSub.planId;
-      if (existingSub.planId === 'annual' || plan.id === 'annual') {
-        effectivePlanId = 'annual';
-        effectivePlanName = durationDays >= 390
-          ? 'Anual + Mensal Acumulado (1 ano + 1 mês)'
-          : PRO_PLANS.annual.name;
-      }
+      stackedFrom = 'monthly';
+      effectivePlanId = 'annual';
+      effectivePlanName = durationDays >= 390
+        ? 'Anual + Mensal Acumulado (1 ano + 1 mês)'
+        : PRO_PLANS.annual.name;
     }
   }
 
@@ -2621,20 +2706,27 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
     planName: effectivePlanName,
     stackedFrom,
     durationDays,
-    priceMonthly: plan.priceMonthly,
-    billingTotal: plan.billingTotal,
-    activatedAt,
+    priceMonthly: active ? plan.priceMonthly : 0,
+    billingTotal: active ? plan.billingTotal : 0,
+    activatedAt: active ? activatedAt : 0,
     expiresAt,
-    paymentId: options.paymentId || null,
+    paymentId: active ? (options.paymentId || null) : null,
     gateway: 'Mercado Pago'
   };
-  sub.remainingDays = getProRemainingDays(sub, activatedAt);
+  sub.remainingDays = active ? getProRemainingDays(sub, activatedAt) : 0;
 
   try {
-    localStorage.setItem(STORAGE_PRO_KEY, JSON.stringify(sub));
+    if (active) {
+      localStorage.setItem(STORAGE_PRO_KEY, JSON.stringify(sub));
+    } else {
+      localStorage.removeItem(STORAGE_PRO_KEY);
+    }
 
-    // Also update local & cloud extendedProfiles and vipGrants with exact expiration timestamp & days
     const rawVip = loadRawAdminVipGrantsMap();
+    const roleLabel = active
+      ? (stackedFrom === 'monthly' ? effectivePlanName : `Assinante PRO ${effectivePlanId === 'monthly' ? 'Mensal' : 'Anual'} (Mercado Pago)`)
+      : null;
+
     rawVip[targetUid] = {
       ...(rawVip[targetUid] || {}),
       key: targetUid,
@@ -2642,18 +2734,29 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
       email: targetEmail,
       displayName: user?.displayName || rawVip[targetUid]?.displayName || 'Assinante PRO',
       active: Boolean(active),
+      revoked: !active,
       revokedAt: active ? null : Date.now(),
       planId: effectivePlanId,
       planName: effectivePlanName,
+      roleLabel,
       stackedFrom,
       durationDays,
-      grantedAt: activatedAt,
-      activatedAt,
+      remainingDays: sub.remainingDays,
+      grantedAt: active ? activatedAt : 0,
+      activatedAt: active ? activatedAt : 0,
       expiresAt,
-      paymentId: options.paymentId || null,
-      isPaidSubscription: true,
+      paymentId: active ? (options.paymentId || null) : null,
+      isFreeGrant: false,
+      isPaidSubscription: Boolean(active),
       reason: 'Mercado Pago'
     };
+    if (targetEmail && rawVip[targetEmail]) {
+      delete rawVip[targetEmail];
+    }
+    const safeEmailKey = targetEmail ? sanitizeFirebaseKey(targetEmail) : '';
+    if (safeEmailKey && rawVip[safeEmailKey]) {
+      delete rawVip[safeEmailKey];
+    }
     localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(rawVip));
 
     const extMap = loadFisherExtendedProfiles();
@@ -2661,18 +2764,38 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
       ...(extMap[targetUid] || {}),
       isPro: Boolean(active),
       proPlan: effectivePlanId,
+      proPlanName: effectivePlanName,
       proDurationDays: durationDays,
-      proActivatedAt: activatedAt,
-      proExpiresAt: expiresAt
+      proActivatedAt: active ? activatedAt : null,
+      proExpiresAt: expiresAt,
+      revokedAt: active ? null : Date.now()
     };
     localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(extMap));
+
+    // Sincroniza pagamento aprovado diretamente com o backend Hostinger para refletir imediatamente no Painel Admin
+    if (active && !options.fromBackendSync && typeof fetch === 'function' && targetUid && targetUid !== 'local-current-user') {
+      fetch('/api/mp/simulate_approval', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: targetUid,
+          email: targetEmail,
+          name: user?.displayName || rawVip[targetUid]?.displayName || 'Assinante PRO',
+          planId: effectivePlanId,
+          durationDays,
+          isFreeGrant: false,
+          roleLabel,
+          paymentId: options.paymentId || `mp-${activatedAt}`
+        })
+      }).catch(() => {});
+    }
 
     if (typeof window !== 'undefined' && user?.uid) {
       update(ref(database, `mareCerta/extendedProfiles/${user.uid}`), {
         isPro: Boolean(active),
         proPlan: effectivePlanId,
         proDurationDays: durationDays,
-        proActivatedAt: activatedAt,
+        proActivatedAt: active ? activatedAt : null,
         proExpiresAt: expiresAt
       }).catch(() => {});
       update(ref(database, `mareCerta/vipGrants/${user.uid}`), {
@@ -2682,18 +2805,20 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
         revokedAt: active ? null : Date.now(),
         planId: effectivePlanId,
         planName: effectivePlanName,
+        roleLabel,
         stackedFrom,
         durationDays,
-        grantedAt: activatedAt,
-        activatedAt,
+        grantedAt: active ? activatedAt : 0,
+        activatedAt: active ? activatedAt : 0,
         expiresAt,
-        paymentId: options.paymentId || null,
-        isPaidSubscription: true,
+        paymentId: active ? (options.paymentId || null) : null,
+        isPaidSubscription: Boolean(active),
         reason: 'Mercado Pago'
       }).catch(() => {});
     }
   } catch {}
   updateProStatusUI();
+  renderAdminProPanel();
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     const evt = typeof CustomEvent === 'function' ? new CustomEvent('mare-certa:pro-changed', { detail: sub }) : { type: 'mare-certa:pro-changed', detail: sub };
     window.dispatchEvent(evt);
@@ -5807,15 +5932,44 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
 
   const upsert = (uid, info = {}) => {
     if (!uid || isTestUserId(uid)) return;
-    const prev = usersMap.get(uid) || { uid, displayName: '', email: '', location: '', source: 'Comunidade' };
-    const ext = extMap[uid] || {};
-    const grant = vipGrants[uid] || {};
-    let finalEmail = info.email || ext.email || grant.email || prev.email || '';
-    if (!finalEmail && uid.includes('@')) finalEmail = uid;
-    usersMap.set(uid, {
-      uid,
+    const cleanUid = String(uid).trim();
+    const ext = extMap[cleanUid] || {};
+    const grant = vipGrants[cleanUid] || {};
+    let finalEmail = String(info.email || ext.email || grant.email || '').trim().toLowerCase();
+    if (!finalEmail && cleanUid.includes('@')) finalEmail = cleanUid.toLowerCase();
+
+    // Se cleanUid é um e-mail e já existe um usuário com UID real do Firebase para este e-mail, mescla nele
+    if (cleanUid.includes('@') && finalEmail) {
+      for (const [existingUid, existingUser] of usersMap.entries()) {
+        if (!existingUid.includes('@') && existingUser.email && existingUser.email.toLowerCase() === finalEmail) {
+          if (info.displayName && (!existingUser.displayName || existingUser.displayName === 'Pescador')) {
+            existingUser.displayName = info.displayName;
+          }
+          if (info.location && !existingUser.location) {
+            existingUser.location = info.location;
+          }
+          return;
+        }
+      }
+    }
+
+    // Se cleanUid NÃO é um e-mail e já tínhamos uma entrada provisória indexada pelo e-mail, mescla e remove a provisória
+    if (!cleanUid.includes('@') && finalEmail && usersMap.has(finalEmail)) {
+      const prov = usersMap.get(finalEmail);
+      usersMap.delete(finalEmail);
+      if (!info.displayName && prov.displayName && prov.displayName !== 'Pescador') {
+        info.displayName = prov.displayName;
+      }
+      if (!info.location && prov.location) {
+        info.location = prov.location;
+      }
+    }
+
+    const prev = usersMap.get(cleanUid) || { uid: cleanUid, displayName: '', email: '', location: '', source: 'Comunidade' };
+    usersMap.set(cleanUid, {
+      uid: cleanUid,
       displayName: info.displayName || ext.displayName || grant.displayName || prev.displayName || 'Pescador',
-      email: finalEmail,
+      email: finalEmail || prev.email || '',
       location: info.location || ext.location || prev.location || 'Litoral Brasileiro',
       source: info.source || prev.source
     });
@@ -5912,19 +6066,42 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
     .filter(u => !isTestUserId(u.uid))
     .map(u => {
     const rawGrants = loadRawAdminVipGrantsMap();
-    const explicitGrant = (u.uid && rawGrants[u.uid]) || (u.email && rawGrants[u.email.toLowerCase()]);
-    const isExplicitlyRevoked = Boolean(explicitGrant && explicitGrant.active === false && explicitGrant.revokedAt);
+    const userEmailLower = u.email ? u.email.toLowerCase().trim() : '';
+    const safeEmailKey = userEmailLower ? sanitizeFirebaseKey(userEmailLower) : '';
 
-    const grant = isExplicitlyRevoked ? null : isUserAdminGrantedPro(u.uid, u.email);
+    const directUidGrant = u.uid ? rawGrants[u.uid] : null;
+    const directEmailGrant = (userEmailLower && rawGrants[userEmailLower]) || (safeEmailKey && rawGrants[safeEmailKey]) || null;
+    const anyGrant = directUidGrant || directEmailGrant;
+
+    const revokedTimestamp = Math.max(
+      (directUidGrant && directUidGrant.active === false && directUidGrant.revokedAt) ? Number(directUidGrant.revokedAt) : 0,
+      (directEmailGrant && directEmailGrant.active === false && directEmailGrant.revokedAt) ? Number(directEmailGrant.revokedAt) : 0
+    );
+    const isExplicitlyRevoked = revokedTimestamp > 0;
+
+    let grant = isUserAdminGrantedPro(u.uid, u.email);
+    if (!grant && anyGrant && anyGrant.active === true) {
+      const grantExp = Number(anyGrant.expiresAt || 0);
+      const grantAct = Number(anyGrant.activatedAt || anyGrant.grantedAt || 0);
+      if ((!grantExp || grantExp > Date.now()) && (!isExplicitlyRevoked || grantAct >= revokedTimestamp)) {
+        grant = anyGrant;
+      }
+    }
+
     const mod = getUserModerationStatus(u.uid, u.email);
-    const ext = extMap[u.uid] || {};
-    const isExtPro = !isExplicitlyRevoked && Boolean(ext.isPro && (!ext.proExpiresAt || ext.proExpiresAt > Date.now()));
-    const isGrantPro = Boolean(grant && grant.active !== false && (!grant.expiresAt || grant.expiresAt > Date.now()));
-    const isPro = (isGrantPro || isExtPro) && !mod.isRestricted;
+    const ext = extMap[u.uid] || (userEmailLower ? extMap[userEmailLower] : {}) || {};
+    const extActivatedAt = Number(ext.proActivatedAt || 0);
+    const isExtPro = Boolean(ext.isPro && (!ext.proExpiresAt || ext.proExpiresAt > Date.now()) && (!isExplicitlyRevoked || extActivatedAt >= revokedTimestamp));
+    const isGrantPro = Boolean(grant && grant.active !== false && (!grant.expiresAt || grant.expiresAt > Date.now()) && (!isExplicitlyRevoked || Number(grant.activatedAt || grant.grantedAt || 0) >= revokedTimestamp));
 
-    let roleLabel = grant?.roleLabel || grant?.planName || null;
-    if (!roleLabel && isExtPro) {
-      const planName = ext.proPlan === 'monthly' ? 'Mensal (Mercado Pago)' : 'Anual (Mercado Pago)';
+    const subCheck = getProSubscription(u.uid, u.email);
+    const isSubPro = Boolean(subCheck && subCheck.active && !subCheck.expired && (!isExplicitlyRevoked || Number(subCheck.activatedAt || 0) >= revokedTimestamp));
+
+    const isPro = (isGrantPro || isExtPro || isSubPro) && !mod.isRestricted;
+
+    let roleLabel = grant?.roleLabel || grant?.planName || subCheck?.planName || null;
+    if (!roleLabel && (isExtPro || isSubPro)) {
+      const planName = (ext.proPlan === 'monthly' || subCheck?.planId === 'monthly') ? 'Mensal (Mercado Pago)' : 'Anual (Mercado Pago)';
       roleLabel = `Assinante PRO ${planName}`;
     }
     if (!isPro) {
@@ -5935,8 +6112,8 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
       ...u,
       isVipPro: isPro,
       vipRoleLabel: roleLabel,
-      grantedAt: isPro ? (grant?.grantedAt || ext.proActivatedAt || null) : null,
-      proExpiresAt: isPro ? (grant?.expiresAt || ext.proExpiresAt || null) : null,
+      grantedAt: isPro ? (grant?.grantedAt || grant?.activatedAt || ext.proActivatedAt || subCheck?.activatedAt || null) : null,
+      proExpiresAt: isPro ? (grant?.expiresAt || ext.proExpiresAt || subCheck?.expiresAt || null) : null,
       moderationStatus: mod.status,
       isRestricted: mod.isRestricted,
       moderationLabel: mod.label,

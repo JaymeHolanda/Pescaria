@@ -40,50 +40,72 @@ if (file_exists($dataFile)) {
     $subs = json_decode(@file_get_contents($dataFile), true) ?: [];
 }
 
-$foundUid = false;
-$foundEmail = false;
+$revokedPaymentIds = [];
+$existingName = 'Pescador';
 foreach ($subs as $k => $item) {
     $itemEmail = strtolower(trim($item['email'] ?? ''));
     $itemUid = trim($item['uid'] ?? $k);
     if ((!empty($uid) && ($k === $uid || $itemUid === $uid)) || (!empty($email) && ($itemEmail === $email || strtolower($k) === $email))) {
-        $subs[$k]['active'] = false;
-        $subs[$k]['revoked'] = true;
-        $subs[$k]['isPro'] = false;
-        $subs[$k]['expiresAt'] = 0;
-        $subs[$k]['revokedAt'] = $nowMs;
-        if (!empty($uid) && ($k === $uid || $itemUid === $uid)) {
-            $foundUid = true;
+        if (!empty($item['paymentId'])) {
+            $revokedPaymentIds[] = (string)$item['paymentId'];
         }
-        if (!empty($email) && (strtolower($k) === $email || $itemEmail === $email)) {
-            $foundEmail = true;
+        if (!empty($item['revokedPaymentIds']) && is_array($item['revokedPaymentIds'])) {
+            foreach ($item['revokedPaymentIds'] as $rId) {
+                $revokedPaymentIds[] = (string)$rId;
+            }
+        }
+        if (!empty($item['name']) && $item['name'] !== 'Pescador') {
+            $existingName = $item['name'];
+        }
+        if (empty($email) && !empty($itemEmail)) {
+            $email = $itemEmail;
+        }
+        if (empty($uid) && !empty($itemUid) && strpos($itemUid, '@') === false) {
+            $uid = $itemUid;
         }
     }
 }
 
-if (!empty($uid) && !$foundUid) {
-    $subs[$uid] = [
-        'uid' => $uid,
-        'email' => $email,
-        'active' => false,
-        'revoked' => true,
-        'isPro' => false,
-        'expiresAt' => 0,
-        'revokedAt' => $nowMs
-    ];
+// Registra também quaisquer pagamentos aprovados existentes na API do Mercado Pago para não reativar pagamentos antigos já revogados
+if (!empty($uid)) {
+    $mpSearch = callMercadoPagoApi('/v1/payments/search?sort=date_created&criteria=desc&limit=15', 'GET');
+    if ($mpSearch['code'] === 200 && !empty($mpSearch['data']['results'])) {
+        foreach ($mpSearch['data']['results'] as $payment) {
+            $extRef = $payment['external_reference'] ?? '';
+            if (($payment['status'] ?? '') === 'approved' && strpos($extRef, $uid . '__') === 0 && !empty($payment['id'])) {
+                $revokedPaymentIds[] = (string)$payment['id'];
+            }
+        }
+    }
 }
-if (!empty($email) && !$foundEmail) {
-    $subs[$email] = [
-        'uid' => !empty($uid) ? $uid : $email,
-        'email' => $email,
-        'active' => false,
-        'revoked' => true,
-        'isPro' => false,
-        'expiresAt' => 0,
-        'revokedAt' => $nowMs
-    ];
+$revokedPaymentIds = array_values(array_unique(array_filter($revokedPaymentIds)));
+
+$targetKey = !empty($uid) ? $uid : $email;
+$subs[$targetKey] = [
+    'uid' => $targetKey,
+    'email' => $email,
+    'name' => $existingName,
+    'active' => false,
+    'revoked' => true,
+    'isPro' => false,
+    'isFreeGrant' => false,
+    'planId' => null,
+    'planName' => null,
+    'roleLabel' => null,
+    'durationDays' => 0,
+    'remainingDays' => 0,
+    'expiresAt' => 0,
+    'paymentId' => null,
+    'revokedAt' => $nowMs,
+    'revokedPaymentIds' => $revokedPaymentIds
+];
+
+// Remove chaves duplicadas por e-mail quando o UID real existe
+if (!empty($email) && $email !== $targetKey && isset($subs[$email])) {
+    unset($subs[$email]);
 }
 
-@file_put_contents($dataFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+@file_put_contents($dataFile, json_encode($subs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
 // Também tenta desativar no Firebase Realtime Database
 if (!empty($uid)) {
