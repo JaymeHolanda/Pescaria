@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
@@ -2417,6 +2417,8 @@ const htaccessContent = `# .htaccess — Hora da Maré (horadamare.com.br) · SE
   RewriteRule ^api/mp/webhook/?$ api/webhook.php [L,QSA]
   RewriteRule ^api/mp/check_subscription/?$ api/check_subscription.php [L,QSA]
   RewriteRule ^api/mp/revoke_subscription/?$ api/revoke_subscription.php [L,QSA]
+  RewriteRule ^api/mp/vip_grants/?$ api/vip_grants.php [L,QSA]
+  RewriteRule ^api/mp/simulate_approval/?$ api/simulate_approval.php [L,QSA]
   RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
   RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
   RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
@@ -4932,6 +4934,11 @@ const backendDir = resolve('backend-hostinger');
 const phpFiles = readdirSync(backendDir).filter(f => f.endsWith('.php'));
 for (const file of phpFiles) {
   copyFileSync(resolve(backendDir, file), resolve(apiDir, file));
+}
+const apiDataDir = resolve(apiDir, 'data');
+mkdirSync(apiDataDir, { recursive: true });
+if (existsSync(resolve(backendDir, 'data', 'approved_subscriptions.json'))) {
+  copyFileSync(resolve(backendDir, 'data', 'approved_subscriptions.json'), resolve(apiDataDir, 'approved_subscriptions.json'));
 }
 
 console.log(`Versão B definida como principal: http://localhost:4173/ (+ ${SEO_COASTAL_LOCATIONS.length} páginas SSG geradas em dist/tabua-da-mare/)`);

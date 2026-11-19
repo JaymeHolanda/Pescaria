@@ -22,23 +22,35 @@ $raw = file_get_contents($dataFile);
 $subscriptions = json_decode($raw, true) ?: [];
 
 $now = round(microtime(true) * 1000);
-$found = null;
-
-// Busca por UID ou Email
-if (!empty($uid) && isset($subscriptions[$uid])) {
-    $found = $subscriptions[$uid];
-} elseif (!empty($email)) {
-    foreach ($subscriptions as $sub) {
-        if (!empty($sub['email']) && strtolower($sub['email']) === $email) {
-            $found = $sub;
-            break;
+$foundByUid = (!empty($uid) && isset($subscriptions[$uid])) ? $subscriptions[$uid] : null;
+$foundByEmail = null;
+if (!empty($email)) {
+    if (isset($subscriptions[$email])) {
+        $foundByEmail = $subscriptions[$email];
+    } else {
+        foreach ($subscriptions as $sub) {
+            if (!empty($sub['email']) && strtolower($sub['email']) === $email) {
+                $foundByEmail = $sub;
+                break;
+            }
         }
     }
 }
 
+$found = $foundByUid ?: $foundByEmail;
+if ($foundByUid && $foundByEmail) {
+    $uidRevokedAt = (!empty($foundByUid['revokedAt']) && isset($foundByUid['active']) && $foundByUid['active'] === false) ? (float)$foundByUid['revokedAt'] : 0;
+    $emailRevokedAt = (!empty($foundByEmail['revokedAt']) && isset($foundByEmail['active']) && $foundByEmail['active'] === false) ? (float)$foundByEmail['revokedAt'] : 0;
+    $maxRevokedAt = max($uidRevokedAt, $emailRevokedAt);
+    $maxGrantedAt = max((float)($foundByUid['activatedAt'] ?? ($foundByUid['grantedAt'] ?? 0)), (float)($foundByEmail['activatedAt'] ?? ($foundByEmail['grantedAt'] ?? 0)));
+    if ($maxRevokedAt > 0 && $maxRevokedAt >= $maxGrantedAt) {
+        $found = ($uidRevokedAt >= $emailRevokedAt) ? $foundByUid : $foundByEmail;
+    }
+}
+
 // Se explicitamente revogada, respeita e não reativa com buscas antigas
-if ($found && isset($found['active']) && $found['active'] === false && !empty($found['revokedAt'])) {
-    sendJsonResponse(['active' => false, 'revoked' => true, 'revokedAt' => $found['revokedAt']]);
+if ($found && isset($found['active']) && $found['active'] === false && (!empty($found['revokedAt']) || !empty($found['revoked']))) {
+    sendJsonResponse(['active' => false, 'revoked' => true, 'revokedAt' => $found['revokedAt'] ?? $now]);
 }
 
 if ($found && !empty($found['active']) && (!isset($found['expiresAt']) || $found['expiresAt'] > $now)) {

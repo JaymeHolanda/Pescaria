@@ -8,6 +8,8 @@
   RewriteRule ^api/mp/webhook/?$ api/webhook.php [L,QSA]
   RewriteRule ^api/mp/check_subscription/?$ api/check_subscription.php [L,QSA]
   RewriteRule ^api/mp/revoke_subscription/?$ api/revoke_subscription.php [L,QSA]
+  RewriteRule ^api/mp/vip_grants/?$ api/vip_grants.php [L,QSA]
+  RewriteRule ^api/mp/simulate_approval/?$ api/simulate_approval.php [L,QSA]
   RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
   RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
   RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]

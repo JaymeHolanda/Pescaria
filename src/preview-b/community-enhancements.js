@@ -841,14 +841,16 @@ export function saveAdminVipGrants(grantsMap) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('mare-certa:pro-changed', { detail: getProSubscription() }));
     window.dispatchEvent(new CustomEvent('mare-certa:vip-grants-changed', { detail: grantsMap }));
-    try {
-      const sanitized = {};
-      for (const [k, v] of Object.entries(grantsMap || {})) {
-        const sk = sanitizeFirebaseKey(k);
-        if (sk) sanitized[sk] = v;
-      }
-      set(ref(database, 'mareCerta/vipGrants'), sanitized).catch(() => {});
-    } catch {}
+    if (typeof auth !== 'undefined' && auth?.currentUser) {
+      try {
+        const sanitized = {};
+        for (const [k, v] of Object.entries(grantsMap || {})) {
+          const sk = sanitizeFirebaseKey(k);
+          if (sk) sanitized[sk] = v;
+        }
+        set(ref(database, 'mareCerta/vipGrants'), sanitized).catch(() => {});
+      } catch {}
+    }
   }
 }
 
@@ -940,6 +942,7 @@ export function grantFreeProToUser({
         roleLabel,
         durationDays: daysNum,
         isFreeGrant: true,
+        adminSession: true,
         paymentId: `admin-${Date.now()}`
       })
     }).catch(() => {});
@@ -956,21 +959,25 @@ export function grantFreeProToUser({
       proPlanName: record.planName,
       proDurationDays: daysNum,
       proExpiresAt: expiresAt,
-      proActivatedAt: Date.now()
+      proActivatedAt: Date.now(),
+      revokedAt: null
     };
     try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(extMap)); } catch {}
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof auth !== 'undefined' && auth?.currentUser) {
       try {
-        update(ref(database, `mareCerta/extendedProfiles/${cleanUid}`), {
-          displayName: String(displayName || extMap[cleanUid]?.displayName || 'Pescador VIP').trim(),
-          isPro: true,
-          proPlan: 'vip_cortesia',
-          proPlanName: record.planName,
-          proDurationDays: daysNum,
-          proExpiresAt: expiresAt,
-          proActivatedAt: Date.now()
-        }).catch(() => {});
-        update(ref(database, `mareCerta/vipGrants/${cleanUid}`), record).catch(() => {});
+        if (auth.currentUser.uid === cleanUid) {
+          update(ref(database, `mareCerta/extendedProfiles/${cleanUid}`), {
+            displayName: String(displayName || extMap[cleanUid]?.displayName || 'Pescador VIP').trim(),
+            isPro: true,
+            proPlan: 'vip_cortesia',
+            proPlanName: record.planName,
+            proDurationDays: daysNum,
+            proExpiresAt: expiresAt,
+            proActivatedAt: Date.now(),
+            revokedAt: null
+          }).catch(() => {});
+        }
+        update(ref(database, `mareCerta/vipGrants/${sanitizeFirebaseKey(cleanUid)}`), record).catch(() => {});
       } catch {}
     }
   }
@@ -983,6 +990,8 @@ export function revokeFreeProFromUser(identifier) {
   if (!identifier) return false;
   const cleanId = String(identifier).trim();
   const cleanLower = cleanId.toLowerCase();
+  const safeKey = sanitizeFirebaseKey(cleanId);
+  const safeLowerKey = sanitizeFirebaseKey(cleanLower);
   const rawMap = loadRawAdminVipGrantsMap();
   const now = Date.now();
   let changed = false;
@@ -991,6 +1000,8 @@ export function revokeFreeProFromUser(identifier) {
     if (
       k === cleanId ||
       k.toLowerCase() === cleanLower ||
+      k === safeKey ||
+      k.toLowerCase() === safeLowerKey ||
       grant?.uid === cleanId ||
       (grant?.email && String(grant.email).toLowerCase() === cleanLower)
     ) {
@@ -1012,17 +1023,33 @@ export function revokeFreeProFromUser(identifier) {
     };
     changed = true;
   }
-  if (cleanLower.includes('@') && !rawMap[cleanLower]) {
-    rawMap[cleanLower] = {
-      key: cleanLower,
-      uid: cleanId,
-      email: cleanLower,
-      active: false,
-      isPaidSubscription: false,
-      revokedAt: now,
-      expiresAt: 0
-    };
+  if (cleanLower.includes('@')) {
+    if (!rawMap[cleanLower]) {
+      rawMap[cleanLower] = {
+        key: cleanLower,
+        uid: cleanId,
+        email: cleanLower,
+        active: false,
+        isPaidSubscription: false,
+        revokedAt: now,
+        expiresAt: 0
+      };
+    }
+    if (safeLowerKey && !rawMap[safeLowerKey]) {
+      rawMap[safeLowerKey] = {
+        key: safeLowerKey,
+        uid: cleanId,
+        email: cleanLower,
+        active: false,
+        isPaidSubscription: false,
+        revokedAt: now,
+        expiresAt: 0
+      };
+    }
   }
+
+  // Persiste no localStorage IMEDIATAMENTE antes de qualquer chamada externa
+  try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(rawMap)); } catch {}
 
   // Também desativa no extendedProfiles tanto local quanto no Firebase Realtime Database
   const extMap = loadFisherExtendedProfiles();
@@ -1058,38 +1085,48 @@ export function revokeFreeProFromUser(identifier) {
   if (extChanged) {
     try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(extMap)); } catch {}
   }
-  if (typeof window !== 'undefined' && cleanId) {
-    try {
-      update(ref(database, `mareCerta/extendedProfiles/${cleanId}`), {
-        isPro: false,
-        proPlan: null,
-        proPlanName: null,
-        proExpiresAt: 0,
-        proDurationDays: 0,
-        revokedAt: now
-      }).catch(() => {});
-      update(ref(database, `mareCerta/vipGrants/${cleanId}`), {
-        active: false,
-        isPaidSubscription: false,
-        revokedAt: now,
-        expiresAt: 0
-      }).catch(() => {});
-    } catch {}
-  }
 
-  // If revoking the current local user who also had PRO active, turn it off so revocation takes immediate effect
+  // Se a assinatura salva em STORAGE_PRO_KEY pertencer ao usuário revogado (mesmo quando revogado pelo painel /admin/), remove imediatamente
   const currentUid = adminContext.currentUser?.uid || (typeof auth !== 'undefined' && auth?.currentUser?.uid) || 'local-current-user';
   const currentEmail = String(adminContext.currentUser?.email || (typeof auth !== 'undefined' && auth?.currentUser?.email) || '').trim().toLowerCase();
-  if (
-    cleanId === currentUid ||
-    cleanLower === currentEmail ||
-    cleanId === 'local-current-user' ||
-    (typeof auth !== 'undefined' && auth?.currentUser?.uid && cleanId === auth.currentUser.uid) ||
-    (typeof auth !== 'undefined' && auth?.currentUser?.email && cleanLower === auth.currentUser.email.toLowerCase())
-  ) {
-    try {
+  try {
+    const localSub = JSON.parse(localStorage.getItem(STORAGE_PRO_KEY) || 'null');
+    const subUid = String(localSub?.uid || '').trim();
+    const subEmail = String(localSub?.email || '').trim().toLowerCase();
+    if (
+      subUid === cleanId ||
+      (subEmail && subEmail === cleanLower) ||
+      cleanId === currentUid ||
+      cleanLower === currentEmail ||
+      cleanId === 'local-current-user' ||
+      (typeof auth !== 'undefined' && auth?.currentUser?.uid && cleanId === auth.currentUser.uid) ||
+      (typeof auth !== 'undefined' && auth?.currentUser?.email && cleanLower === auth.currentUser.email.toLowerCase())
+    ) {
       localStorage.removeItem(STORAGE_PRO_KEY);
       localStorage.removeItem('mare-certa-pending-mp-checkout');
+    }
+  } catch {}
+
+  if (typeof window !== 'undefined' && cleanId && typeof auth !== 'undefined' && auth?.currentUser) {
+    try {
+      if (auth.currentUser.uid === cleanId && !cleanId.includes('@')) {
+        update(ref(database, `mareCerta/extendedProfiles/${cleanId}`), {
+          isPro: false,
+          proPlan: null,
+          proPlanName: null,
+          proExpiresAt: 0,
+          proDurationDays: 0,
+          revokedAt: now
+        }).catch(() => {});
+      }
+      if (safeKey) {
+        update(ref(database, `mareCerta/vipGrants/${safeKey}`), {
+          active: false,
+          isPaidSubscription: false,
+          revokedAt: now,
+          expiresAt: 0
+        }).catch(() => {});
+      }
     } catch {}
   }
 
@@ -1102,7 +1139,7 @@ export function revokeFreeProFromUser(identifier) {
           'Content-Type': 'application/json',
           'X-Admin-Session': '1'
         },
-        body: JSON.stringify({ uid: cleanId, email: cleanLower })
+        body: JSON.stringify({ uid: cleanId, email: cleanLower, adminSession: true })
       }).catch(() => {});
     } catch {}
   }
@@ -4029,6 +4066,19 @@ export function renderMyAccountProfile(user, profiles = {}, allCaptures = {}) {
   }
 
   const isPro = isUserPro(uid, user?.email);
+  updateProStatusUI();
+  const myProBadge = $('myProfileProBadge');
+  if (myProBadge) {
+    if (isPro) {
+      myProBadge.textContent = '👑 PRO';
+      myProBadge.className = 'pro-member-badge';
+      myProBadge.title = 'Assinante Clube Pescador PRO';
+    } else {
+      myProBadge.textContent = '🔒 GRATUITO';
+      myProBadge.className = 'free-member-badge';
+      myProBadge.title = 'Conta Gratuita';
+    }
+  }
   const addTrophyBtn = $('addProfileTrophyBtn');
   if (addTrophyBtn) {
     if (!isPro) {
@@ -5090,13 +5140,10 @@ export function initFirebaseRealtimeSync() {
         const merged = { ...local };
         for (const [k, v] of Object.entries(val)) {
           if (isTestUserId(k) || isTestUserId(v?.uid)) continue;
-          const localRec = local[k] || (v?.uid && local[v.uid]) || (v?.email && local[String(v.email).toLowerCase()]);
+          const localRec = local[k] || (v?.uid && local[v.uid]) || (v?.email && local[String(v.email).toLowerCase()]) || (v?.email && local[sanitizeFirebaseKey(String(v.email).toLowerCase())]);
           if (localRec && localRec.active === false && localRec.revokedAt && v?.active === true) {
-            const cloudGrantedAt = v.grantedAt || v.activatedAt || 0;
-            if (cloudGrantedAt <= localRec.revokedAt) {
-              merged[k] = { ...v, active: false, revokedAt: localRec.revokedAt, expiresAt: 0 };
-              continue;
-            }
+            merged[k] = { ...v, active: false, isPaidSubscription: false, revokedAt: localRec.revokedAt, expiresAt: 0 };
+            continue;
           }
           merged[k] = v;
         }
@@ -5114,8 +5161,12 @@ export function initFirebaseRealtimeSync() {
             !grant?.paymentId
           ) {
             merged[k] = { ...grant, active: false, revokedAt: Date.now() };
-            update(ref(database, `mareCerta/vipGrants/${k}`), { active: false, revokedAt: Date.now() }).catch(() => {});
-            update(ref(database, `mareCerta/extendedProfiles/${k}`), { isPro: false }).catch(() => {});
+            if (typeof auth !== 'undefined' && auth?.currentUser) {
+              update(ref(database, `mareCerta/vipGrants/${k}`), { active: false, revokedAt: Date.now() }).catch(() => {});
+              if (auth.currentUser.uid === k) {
+                update(ref(database, `mareCerta/extendedProfiles/${k}`), { isPro: false }).catch(() => {});
+              }
+            }
           }
         }
         try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(merged)); } catch {}
@@ -5281,8 +5332,14 @@ export function initFirebaseRealtimeSync() {
                 if (data && data.active && !isUserPro()) {
                   setProSubscription(true, data.planId || 'annual', Date.now(), { paymentId: data.paymentId });
                   console.log('👑 Assinatura PRO confirmada via backend Hostinger/Mercado Pago!');
-                } else if (data && (data.revoked || data.active === false)) {
-                  // Se o backend informa que a conta é gratuita ou foi revogada, remove qualquer cache divergente
+                } else if (data && data.revoked) {
+                  // Revogação explícita registrada no servidor: força limpeza de todos os caches e do próprio nó do usuário no Firebase
+                  const revokedAt = Number(data.revokedAt) || Date.now();
+                  applyBackendVipGrantsMap({
+                    [uid]: { uid, email, active: false, revoked: true, revokedAt }
+                  });
+                } else if (data && data.active === false) {
+                  // Se o backend informa que a conta é gratuita, remove qualquer cache divergente caso não haja cortesia ativa
                   const hasAdminGrant = isUserAdminGrantedPro(uid, email);
                   if (!hasAdminGrant) {
                     try {
@@ -5300,42 +5357,159 @@ export function initFirebaseRealtimeSync() {
       }
     } catch {}
 
-    // 7. Sincroniza cortesias e planos salvos no backend local
-    try {
-      if (typeof fetch === 'function') {
-        fetch('/api/mp/vip_grants')
-          .then(r => r.ok ? r.json() : null)
-          .then(backendSubs => {
-            if (backendSubs && typeof backendSubs === 'object') {
-              const local = loadRawAdminVipGrantsMap();
-              let changed = false;
-              for (const [k, sub] of Object.entries(backendSubs)) {
-                if (!local[k]) {
-                  local[k] = sub;
-                  changed = true;
-                } else if (sub.active === false && local[k].active !== false) {
-                  local[k] = { ...local[k], ...sub, active: false };
-                  changed = true;
-                } else if (sub.revokedAt && (!local[k].revokedAt || sub.revokedAt >= local[k].revokedAt)) {
-                  local[k] = { ...local[k], ...sub };
-                  changed = true;
-                } else if (sub.active === true && !local[k].active) {
-                  local[k] = { ...local[k], ...sub };
-                  changed = true;
-                }
-              }
-              if (changed) {
-                try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(local)); } catch {}
-                updateProStatusUI();
-                renderAdminProPanel();
-              }
-            }
-          })
-          .catch(() => {});
-      }
-    } catch {}
+    // 7. Sincroniza cortesias e planos salvos no backend local / Hostinger
+    syncVipGrantsFromBackend();
   } catch (err) {
     console.warn('Realtime database sync fallback', err);
+  }
+}
+
+export function applyBackendVipGrantsMap(backendSubs) {
+  if (!backendSubs || typeof backendSubs !== 'object') return false;
+  const local = loadRawAdminVipGrantsMap();
+  const extMap = loadFisherExtendedProfiles();
+  let changed = false;
+  let extChanged = false;
+
+  const currentAuth = (typeof auth !== 'undefined' && auth?.currentUser) || adminContext.currentUser || null;
+  const curUid = String(currentAuth?.uid || '').trim();
+  const curEmail = String(currentAuth?.email || '').trim().toLowerCase();
+
+  for (const [k, sub] of Object.entries(backendSubs)) {
+    if (!sub || typeof sub !== 'object') continue;
+    const subUid = String(sub.uid || k || '').trim();
+    const subEmail = String(sub.email || '').trim().toLowerCase();
+    const safeSubEmail = subEmail ? sanitizeFirebaseKey(subEmail) : '';
+    const isRevoked = sub.active === false || sub.revoked === true;
+
+    if (isRevoked) {
+      const revokedAt = Number(sub.revokedAt) || Date.now();
+      const existingRec = local[k] || (subUid && local[subUid]) || (subEmail && local[subEmail]);
+      const localGrantedAt = Number(existingRec?.grantedAt || existingRec?.activatedAt || 0);
+      if (existingRec && existingRec.active === true && !existingRec.revokedAt && localGrantedAt > revokedAt) {
+        continue;
+      }
+
+      const revokedRecord = {
+        ...(existingRec || {}),
+        ...sub,
+        key: subUid || k,
+        uid: subUid || k,
+        email: subEmail || existingRec?.email || '',
+        active: false,
+        isPaidSubscription: false,
+        revokedAt,
+        expiresAt: 0
+      };
+
+      for (const targetKey of [k, subUid, subEmail, safeSubEmail].filter(Boolean)) {
+        if (!local[targetKey] || local[targetKey].active !== false || !local[targetKey].revokedAt) {
+          local[targetKey] = { ...revokedRecord, key: targetKey };
+          changed = true;
+        }
+      }
+
+      for (const targetKey of [k, subUid, subEmail].filter(Boolean)) {
+        if (extMap[targetKey] && (extMap[targetKey].isPro !== false || !extMap[targetKey].revokedAt)) {
+          extMap[targetKey] = {
+            ...extMap[targetKey],
+            isPro: false,
+            proPlan: null,
+            proPlanName: null,
+            proExpiresAt: 0,
+            proDurationDays: 0,
+            revokedAt
+          };
+          extChanged = true;
+        } else if (targetKey === subUid && !extMap[subUid]) {
+          extMap[subUid] = {
+            uid: subUid,
+            isPro: false,
+            proPlan: null,
+            proPlanName: null,
+            proExpiresAt: 0,
+            proDurationDays: 0,
+            revokedAt
+          };
+          extChanged = true;
+        }
+      }
+
+      try {
+        const localSub = JSON.parse(localStorage.getItem(STORAGE_PRO_KEY) || 'null');
+        if (localSub) {
+          const lUid = String(localSub.uid || '').trim();
+          const lEmail = String(localSub.email || '').trim().toLowerCase();
+          if (
+            (subUid && (lUid === subUid || curUid === subUid)) ||
+            (subEmail && (lEmail === subEmail || curEmail === subEmail))
+          ) {
+            localStorage.removeItem(STORAGE_PRO_KEY);
+            localStorage.removeItem('mare-certa-pending-mp-checkout');
+            changed = true;
+          }
+        }
+      } catch {}
+
+      if (typeof auth !== 'undefined' && auth?.currentUser?.uid && subUid && auth.currentUser.uid === subUid && !subUid.includes('@')) {
+        try {
+          update(ref(database, `mareCerta/extendedProfiles/${subUid}`), {
+            isPro: false,
+            proPlan: null,
+            proPlanName: null,
+            proExpiresAt: 0,
+            proDurationDays: 0,
+            revokedAt
+          }).catch(() => {});
+          update(ref(database, `mareCerta/vipGrants/${subUid}`), {
+            active: false,
+            isPaidSubscription: false,
+            expiresAt: 0,
+            revokedAt
+          }).catch(() => {});
+        } catch {}
+      }
+    } else if (sub.active === true) {
+      const existingRec = local[k] || (subUid && local[subUid]) || (subEmail && local[subEmail]);
+      const localRevokedAt = Number(existingRec?.revokedAt || 0);
+      const subGrantedAt = Number(sub.activatedAt || sub.grantedAt || 0);
+      if (existingRec && existingRec.active === false && localRevokedAt > 0 && subGrantedAt <= localRevokedAt) {
+        continue;
+      }
+      if (!local[k] || !local[k].active) {
+        local[k] = { ...sub, active: true, revokedAt: null };
+        changed = true;
+      }
+      if (subUid && (!local[subUid] || !local[subUid].active)) {
+        local[subUid] = { ...sub, key: subUid, uid: subUid, active: true, revokedAt: null };
+        changed = true;
+      }
+    }
+  }
+
+  if (extChanged) {
+    try { localStorage.setItem(STORAGE_FISHER_PROFILES_KEY, JSON.stringify(extMap)); } catch {}
+  }
+  if (changed || extChanged) {
+    try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(local)); } catch {}
+    updateProStatusUI();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('mare-certa:pro-changed', { detail: getProSubscription() }));
+    }
+    renderAdminProPanel();
+  }
+  return changed || extChanged;
+}
+
+export async function syncVipGrantsFromBackend() {
+  if (typeof fetch !== 'function') return false;
+  try {
+    const r = await fetch('/api/mp/vip_grants');
+    if (!r || !r.ok) return false;
+    const backendSubs = await r.json();
+    return applyBackendVipGrantsMap(backendSubs);
+  } catch {
+    return false;
   }
 }
 
@@ -6108,7 +6282,7 @@ export function renderAdminProPanel() {
             'Content-Type': 'application/json',
             'X-Admin-Session': '1'
           },
-          body: JSON.stringify({ uid: btn.dataset.revokeUid, email: btn.dataset.revokeEmail || '' })
+          body: JSON.stringify({ uid: btn.dataset.revokeUid, email: btn.dataset.revokeEmail || '', adminSession: true })
         }).catch(() => {});
       }
       renderAdminProPanel();
@@ -6241,6 +6415,9 @@ export async function refreshAdminDataFromFirebase() {
     } catch {}
     adminContext.captures = { ...adminContext.captures, ...freshCaptures };
 
+    // 2.5. Sincroniza estado autoritativo do backend local / Hostinger
+    await syncVipGrantsFromBackend();
+
     // 3. Busca extendedProfiles
     try {
       const snapExt = await get(ref(database, 'mareCerta/extendedProfiles'));
@@ -6251,7 +6428,7 @@ export async function refreshAdminDataFromFirebase() {
         const merged = { ...local };
         for (const [k, v] of Object.entries(extVal)) {
           if (isTestUserId(k) || isTestUserId(v?.uid)) continue;
-          const targetGrant = rawGrants[k] || (v?.uid && rawGrants[v.uid]) || (v?.email && rawGrants[String(v.email).toLowerCase()]);
+          const targetGrant = rawGrants[k] || (v?.uid && rawGrants[v.uid]) || (v?.email && rawGrants[String(v.email).toLowerCase()]) || (v?.email && rawGrants[sanitizeFirebaseKey(String(v.email).toLowerCase())]);
           const isLocallyRevoked = (local[k]?.isPro === false && local[k]?.revokedAt) ||
                                   (targetGrant && targetGrant.active === false && targetGrant.revokedAt);
           if (isLocallyRevoked && v?.isPro) {
@@ -6273,13 +6450,10 @@ export async function refreshAdminDataFromFirebase() {
         const merged = { ...local };
         for (const [k, v] of Object.entries(vipVal)) {
           if (isTestUserId(k) || isTestUserId(v?.uid)) continue;
-          const localRec = local[k] || (v?.uid && local[v.uid]) || (v?.email && local[String(v.email).toLowerCase()]);
+          const localRec = local[k] || (v?.uid && local[v.uid]) || (v?.email && local[String(v.email).toLowerCase()]) || (v?.email && local[sanitizeFirebaseKey(String(v.email).toLowerCase())]);
           if (localRec && localRec.active === false && localRec.revokedAt && v?.active === true) {
-            const cloudGrantedAt = v.grantedAt || v.activatedAt || 0;
-            if (cloudGrantedAt <= localRec.revokedAt) {
-              merged[k] = { ...v, active: false, revokedAt: localRec.revokedAt, expiresAt: 0 };
-              continue;
-            }
+            merged[k] = { ...v, active: false, isPaidSubscription: false, revokedAt: localRec.revokedAt, expiresAt: 0 };
+            continue;
           }
           merged[k] = v;
         }

@@ -35,10 +35,10 @@
     "isFreeGrant": true,
     "roleLabel": "PRO Cortesia (1 ano)",
     "durationDays": 365,
-    "activatedAt": 1795070442204,
-    "expiresAt": 1826606442204,
-    "paymentId": "admin-1795070442202",
-    "revokedAt": 1795070445624
+    "activatedAt": 1795073568462,
+    "expiresAt": 1826609568462,
+    "paymentId": "admin-1795073568460",
+    "revokedAt": 1795073588280
   },
   "BUjHZB9lZYTPCDej3df0SKgtaPy1": {
     "uid": "BUjHZB9lZYTPCDej3df0SKgtaPy1",
@@ -77,7 +77,15 @@
   "teste00@gmail.com": {
     "uid": "teste00@gmail.com",
     "email": "teste00@gmail.com",
+    "name": "Pescador",
     "active": false,
-    "revokedAt": 1795070445624
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
+    "durationDays": 365,
+    "activatedAt": 1795073586496,
+    "expiresAt": 1826609586496,
+    "paymentId": "admin-1795073586494",
+    "revokedAt": 1795073588280
   }
 }

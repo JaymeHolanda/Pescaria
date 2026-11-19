@@ -1,0 +1,91 @@
+{
+  "admin-master": {
+    "uid": "admin-master",
+    "email": "admin@horadamare.com.br",
+    "name": "Administrador",
+    "active": true,
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "Admin / VIP Vitalício (Sem Custo)",
+    "durationDays": 3650,
+    "activatedAt": 1793414226098,
+    "expiresAt": 2108754226098,
+    "paymentId": "admin-master-permanent"
+  },
+  "8Uf9m9O5AKSSnwqToGTIxGB2BQt1": {
+    "uid": "8Uf9m9O5AKSSnwqToGTIxGB2BQt1",
+    "email": "jaymeholanda.dev@gmail.com",
+    "name": "Jayme Holanda",
+    "active": false,
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
+    "durationDays": 365,
+    "activatedAt": 1793925036982,
+    "expiresAt": 1825461036982,
+    "paymentId": "admin-1793925036983",
+    "revokedAt": 1795069095575
+  },
+  "fVpb4mUXvQSCt5yANcxNLO67gjh1": {
+    "uid": "fVpb4mUXvQSCt5yANcxNLO67gjh1",
+    "email": "teste00@gmail.com",
+    "name": "teste00",
+    "active": false,
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
+    "durationDays": 365,
+    "activatedAt": 1795073568462,
+    "expiresAt": 1826609568462,
+    "paymentId": "admin-1795073568460",
+    "revokedAt": 1795073588280
+  },
+  "BUjHZB9lZYTPCDej3df0SKgtaPy1": {
+    "uid": "BUjHZB9lZYTPCDej3df0SKgtaPy1",
+    "email": "test_user_4665524128243257713@testuser.com",
+    "name": "Assinante PRO",
+    "active": true,
+    "planId": "monthly",
+    "isFreeGrant": false,
+    "roleLabel": "Assinante PRO Mensal (Mercado Pago Oficial)",
+    "durationDays": 30,
+    "activatedAt": 1794014193794,
+    "expiresAt": 1796606193794,
+    "paymentId": "188254965836",
+    "revokedAt": null
+  },
+  "LuMoCHAcaANY11HIaUmwPIGgVrk2": {
+    "uid": "LuMoCHAcaANY11HIaUmwPIGgVrk2",
+    "email": "test_user_4665524128243257713@testuser.com",
+    "name": null,
+    "active": false,
+    "planId": "monthly",
+    "isFreeGrant": false,
+    "roleLabel": "Assinante PRO Mensal (Mercado Pago Oficial)",
+    "durationDays": 30,
+    "activatedAt": 1794014676549,
+    "expiresAt": 1796606676549,
+    "paymentId": "188256369968",
+    "revokedAt": 1794015086912
+  },
+  "testemercadopago1@gmail.com": {
+    "uid": "testemercadopago1@gmail.com",
+    "email": "testemercadopago1@gmail.com",
+    "active": false,
+    "revokedAt": 1794015086912
+  },
+  "teste00@gmail.com": {
+    "uid": "teste00@gmail.com",
+    "email": "teste00@gmail.com",
+    "name": "Pescador",
+    "active": false,
+    "planId": "annual",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
+    "durationDays": 365,
+    "activatedAt": 1795073586496,
+    "expiresAt": 1826609586496,
+    "paymentId": "admin-1795073586494",
+    "revokedAt": 1795073588280
+  }
+}
