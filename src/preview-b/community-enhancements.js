@@ -905,6 +905,11 @@ export function grantFreeProToUser({
     email: cleanEmail,
     displayName: String(displayName || cleanEmail || cleanUid || 'Pescador VIP').trim(),
     roleLabel: String(roleLabel || 'PRO Cortesia (Liberado pelo Admin)').trim(),
+    planName: String(roleLabel || 'PRO Cortesia (Liberado pelo Admin)').trim(),
+    planId: daysNum >= 365 ? 'annual' : 'monthly',
+    stackedFrom: null,
+    isPaidSubscription: false,
+    isFreeGrant: true,
     grantedBy,
     grantedAt: Date.now(),
     expiresAt,
@@ -924,7 +929,10 @@ export function grantFreeProToUser({
   if (typeof fetch === 'function') {
     fetch('/api/mp/simulate_approval', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Session': '1'
+      },
       body: JSON.stringify({
         uid: cleanUid || key,
         email: cleanEmail,
@@ -945,6 +953,7 @@ export function grantFreeProToUser({
       displayName: String(displayName || extMap[cleanUid]?.displayName || 'Pescador VIP').trim(),
       isPro: true,
       proPlan: 'vip_cortesia',
+      proPlanName: record.planName,
       proDurationDays: daysNum,
       proExpiresAt: expiresAt,
       proActivatedAt: Date.now()
@@ -956,10 +965,12 @@ export function grantFreeProToUser({
           displayName: String(displayName || extMap[cleanUid]?.displayName || 'Pescador VIP').trim(),
           isPro: true,
           proPlan: 'vip_cortesia',
+          proPlanName: record.planName,
           proDurationDays: daysNum,
           proExpiresAt: expiresAt,
           proActivatedAt: Date.now()
         }).catch(() => {});
+        update(ref(database, `mareCerta/vipGrants/${cleanUid}`), record).catch(() => {});
       } catch {}
     }
   }

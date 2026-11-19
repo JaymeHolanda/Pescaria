@@ -28,17 +28,17 @@
   },
   "fVpb4mUXvQSCt5yANcxNLO67gjh1": {
     "uid": "fVpb4mUXvQSCt5yANcxNLO67gjh1",
-    "email": "test_user_4665524128243257713@testuser.com",
-    "name": "Assinante PRO",
+    "email": "teste00@gmail.com",
+    "name": "teste00",
     "active": false,
     "planId": "annual",
-    "isFreeGrant": false,
-    "roleLabel": "Assinante PRO Anual (Mercado Pago Oficial)",
+    "isFreeGrant": true,
+    "roleLabel": "PRO Cortesia (1 ano)",
     "durationDays": 365,
-    "activatedAt": 1794004433225,
-    "expiresAt": 1825540433225,
-    "paymentId": "187158144293",
-    "revokedAt": 1795069065621
+    "activatedAt": 1795070442204,
+    "expiresAt": 1826606442204,
+    "paymentId": "admin-1795070442202",
+    "revokedAt": 1795070445624
   },
   "BUjHZB9lZYTPCDej3df0SKgtaPy1": {
     "uid": "BUjHZB9lZYTPCDej3df0SKgtaPy1",
@@ -78,6 +78,6 @@
     "uid": "teste00@gmail.com",
     "email": "teste00@gmail.com",
     "active": false,
-    "revokedAt": 1795069065621
+    "revokedAt": 1795070445624
   }
 }
