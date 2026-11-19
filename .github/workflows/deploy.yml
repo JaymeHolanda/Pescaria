@@ -36,5 +36,5 @@ jobs:
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
           local-dir: ./dist/
-          server-dir: ./public_html/
+          server-dir: ${{ secrets.HOSTINGER_FTP_SERVER_DIR || (contains(secrets.HOSTINGER_FTP_USERNAME, 'jaymeftp') && './' || './public_html/') }}
           dangerous-clean-slate: false
