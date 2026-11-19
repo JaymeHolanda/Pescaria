@@ -4925,7 +4925,7 @@ export function initProSocialFeatures() {
 
         if (res.ok) {
           const data = await res.json();
-          if (data && data.init_point) {
+          if (data && (data.checkout_url || data.sandbox_init_point || data.init_point)) {
             try {
               localStorage.setItem('mare-certa-pending-mp-checkout', JSON.stringify({
                 uid: user?.uid,
@@ -4936,7 +4936,7 @@ export function initProSocialFeatures() {
               }));
             } catch {}
 
-            const liveUrl = data.init_point;
+            const liveUrl = data.checkout_url || data.sandbox_init_point || data.init_point;
 
             window.open(liveUrl, '_blank');
 

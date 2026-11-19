@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $envFile = __DIR__ . '/../.env';
 $mpToken = getenv('MERCADOPAGO_ACCESS_TOKEN') ?: getenv('MP_ACCESS_TOKEN');
 $mpPublicKey = getenv('MERCADOPAGO_PUBLIC_KEY') ?: getenv('MP_PUBLIC_KEY');
+$mpSandboxMode = getenv('MP_SANDBOX_MODE');
 
 if (file_exists($envFile)) {
     $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -28,6 +29,7 @@ if (file_exists($envFile)) {
             $v = trim($parts[1], " \t\n\r\0\x0B\"'");
             if (($k === 'MERCADOPAGO_ACCESS_TOKEN' || $k === 'MP_ACCESS_TOKEN') && !$mpToken) $mpToken = $v;
             if (($k === 'MERCADOPAGO_PUBLIC_KEY' || $k === 'MP_PUBLIC_KEY') && !$mpPublicKey) $mpPublicKey = $v;
+            if ($k === 'MP_SANDBOX_MODE' && $mpSandboxMode === false) $mpSandboxMode = $v;
         }
     }
 }
@@ -35,6 +37,7 @@ if (file_exists($envFile)) {
 // Credenciais da Aplicação no Mercado Pago (lidas com segurança)
 define('MP_ACCESS_TOKEN', $mpToken ?: '');
 define('MP_PUBLIC_KEY', $mpPublicKey ?: '');
+define('MP_SANDBOX_MODE', $mpSandboxMode !== 'false');
 
 // Banco de Dados Firebase Realtime Database
 define('FIREBASE_RTDB_URL', 'https://teste-b81e2-default-rtdb.firebaseio.com');

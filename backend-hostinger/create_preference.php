@@ -72,11 +72,18 @@ $mpResponse = callMercadoPagoApi('/checkout/preferences', 'POST', $preferencePay
 
 if ($mpResponse['code'] >= 200 && $mpResponse['code'] < 300) {
     $prefData = $mpResponse['data'];
+    $isSandbox = defined('MP_SANDBOX_MODE') ? (bool)MP_SANDBOX_MODE : true;
+    $checkoutUrl = ($isSandbox && !empty($prefData['sandbox_init_point']))
+        ? $prefData['sandbox_init_point']
+        : ($prefData['init_point'] ?? $prefData['sandbox_init_point']);
+
     sendJsonResponse([
         'success' => true,
         'preference_id' => $prefData['id'] ?? null,
+        'checkout_url' => $checkoutUrl,
         'init_point' => $prefData['init_point'] ?? null,
         'sandbox_init_point' => $prefData['sandbox_init_point'] ?? null,
+        'is_sandbox' => $isSandbox,
         'plan' => $plan,
         'external_reference' => $externalReference
     ]);

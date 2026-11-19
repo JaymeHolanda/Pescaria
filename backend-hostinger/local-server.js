@@ -34,6 +34,7 @@ loadEnvFile();
 
 export const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MP_ACCESS_TOKEN || (process.env.CI ? 'APP_USR-3736774688506968-103020-mock-ci-token' : '');
 export const MP_PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY || process.env.MP_PUBLIC_KEY || (process.env.CI ? 'APP_USR-mock-ci-public-key' : '');
+export const MP_SANDBOX_MODE = process.env.MP_SANDBOX_MODE !== 'false';
 // Conta Compradora de Teste oficial criada na API do Mercado Pago (evita erro "Uma das partes é de teste")
 export const MP_TEST_BUYER_EMAIL = 'test_user_4665524128243257713@testuser.com';
 export const FIREBASE_RTDB_URL = 'https://teste-b81e2-default-rtdb.firebaseio.com';
@@ -116,14 +117,16 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
     });
     const orderData = await orderRes.json();
     if (orderRes.ok && (orderData.checkout_url || orderData.init_point)) {
-      const checkoutUrl = orderData.checkout_url || orderData.init_point;
+      const orderCheckoutUrl = (MP_SANDBOX_MODE && (orderData.sandbox_init_point || orderData.checkout_url)) ? (orderData.sandbox_init_point || orderData.checkout_url) : (orderData.checkout_url || orderData.init_point);
       console.log(`[Mercado Pago Orders API] 🛒 Order criada! Order ID: ${orderData.id} | External Ref: ${externalReference}`);
       return {
         success: true,
         order_id: orderData.id,
         preference_id: orderData.id,
-        init_point: checkoutUrl,
-        sandbox_init_point: orderData.sandbox_init_point || checkoutUrl,
+        checkout_url: orderCheckoutUrl,
+        init_point: orderData.checkout_url || orderData.init_point,
+        sandbox_init_point: orderData.sandbox_init_point || orderCheckoutUrl,
+        is_sandbox: MP_SANDBOX_MODE,
         plan,
         external_reference: externalReference
       };
@@ -174,12 +177,15 @@ export async function createMercadoPagoPreference({ uid, email, name, planId = '
     throw new Error(`Mercado Pago Error (${response.status}): ${JSON.stringify(data)}`);
   }
 
+  const prefCheckoutUrl = (MP_SANDBOX_MODE && data.sandbox_init_point) ? data.sandbox_init_point : data.init_point;
   return {
     success: true,
     order_id: data.id,
     preference_id: data.id,
+    checkout_url: prefCheckoutUrl,
     init_point: data.init_point,
     sandbox_init_point: data.sandbox_init_point,
+    is_sandbox: MP_SANDBOX_MODE,
     plan,
     external_reference: externalReference
   };
