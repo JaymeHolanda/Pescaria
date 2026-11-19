@@ -12,6 +12,9 @@
   RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
   RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
 
+  # Rota do Painel Admin (/admin ou /admin/)
+  RewriteRule ^admin/?$ admin/index.html [L]
+
   # Servir páginas pré-renderizadas por cidade (/tabua-da-mare/[slug]/)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

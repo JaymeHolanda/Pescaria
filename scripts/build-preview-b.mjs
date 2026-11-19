@@ -2253,9 +2253,9 @@ const adminHtml = `<!doctype html>
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#061b2a" />
     <title>Admin · Hora da Maré</title>
-    <link rel="icon" href="./assets/pwa-app-icon.jpg" />
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./versao-b.css" />
+    <link rel="icon" href="/assets/pwa-app-icon.jpg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/versao-b.css" />
   </head>
   <body class="preview-b admin-page">
     <div class="shell admin-shell">
@@ -2279,13 +2279,13 @@ const adminHtml = `<!doctype html>
         ${adminPanelSection}
       </main>
     </div>
-    <script type="module" src="./admin.js"></script>
+    <script type="module" src="/admin.js"></script>
   </body>
 </html>
 `;
 writeFileSync('dist/admin.html', adminHtml);
 mkdirSync('dist/admin', { recursive: true });
-writeFileSync('dist/admin/index.html', adminHtml.replace('src="./admin.js"', 'src="/admin.js"'));
+writeFileSync('dist/admin/index.html', adminHtml);
 
 writeFileSync('dist/versao-b.html', html);
 writeFileSync('dist/versao-a.html', baseAHtml);
@@ -2420,6 +2420,9 @@ const htaccessContent = `# .htaccess — Hora da Maré (horadamare.com.br) · SE
   RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
   RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
   RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
+
+  # Rota do Painel Admin (/admin ou /admin/)
+  RewriteRule ^admin/?$ admin/index.html [L]
 
   # Servir páginas pré-renderizadas por cidade (/tabua-da-mare/[slug]/)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -4859,6 +4862,9 @@ await Promise.all([
   build({ ...baseOptions, entryPoints: ['src/preview-b/admin.js'], outfile: 'dist/admin.js' }),
   build({ ...baseOptions, stdin: { contents: ranking, resolveDir: resolve('src'), sourcefile: 'ranking-b.js' }, outfile: 'dist/ranking-b.js' })
 ]);
+copyFileSync('dist/styles.css', 'dist/admin/styles.css');
+copyFileSync('dist/versao-b.css', 'dist/admin/versao-b.css');
+copyFileSync('dist/admin.js', 'dist/admin/admin.js');
 html = html.replace(
   '<h1 class="tournaments-main-title">Torneios Privados entre Amigos</h1>',
   '<h2 class="tournaments-main-title panel-hero-heading">Torneios Privados entre Amigos</h2>'
