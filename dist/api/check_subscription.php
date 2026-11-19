@@ -52,22 +52,35 @@ if ($isExplicitlyRevoked && !empty($found['paymentId'])) {
 }
 
 if (!$isExplicitlyRevoked && $found && !empty($found['active'])) {
-    $dur = (int)($found['durationDays'] ?? (($found['planId'] ?? '') === 'monthly' ? 30 : 365));
-    if ($dur <= 0) $dur = 30;
-    $act = (float)($found['activatedAt'] ?? ($found['grantedAt'] ?? $now));
-    $elapsedMs = ($now >= $act && ($now - $act) < (3650 * 86400 * 1000)) ? ($now - $act) : 0;
-    $remMs = max(0, ($dur * 86400 * 1000) - $elapsedMs);
-    $remDays = max(0, (int)ceil($remMs / (86400 * 1000)));
+    $planId = $found['planId'] ?? 'annual';
+    $dur = (int)($found['durationDays'] ?? ($planId === 'monthly' ? 30 : 365));
+    if ($dur <= 0) $dur = ($planId === 'monthly') ? 30 : 365;
+
+    $exp = (float)($found['expiresAt'] ?? 0);
+    if ($exp > $now) {
+        $remMs = $exp - $now;
+        $remDays = max(1, (int)ceil($remMs / (86400 * 1000)));
+    } else {
+        $act = (float)($found['activatedAt'] ?? ($found['grantedAt'] ?? $now));
+        $elapsedMs = ($now >= $act) ? ($now - $act) : 0;
+        $totalMs = $dur * 86400 * 1000;
+        $remMs = max(0, $totalMs - $elapsedMs);
+        $remDays = max(0, (int)ceil($remMs / (86400 * 1000)));
+    }
+
+    if ($planId === 'monthly' && $remDays > 30) {
+        $remDays = 30;
+    }
 
     if ($remDays > 0) {
         sendJsonResponse([
             'active' => true,
-            'planId' => $found['planId'] ?? ($dur <= 31 ? 'monthly' : 'annual'),
+            'planId' => $planId,
             'isFreeGrant' => !empty($found['isFreeGrant']),
             'roleLabel' => $found['roleLabel'] ?? null,
             'durationDays' => $dur,
             'remainingDays' => $remDays,
-            'expiresAt' => $found['expiresAt'] ?? ($now + $remMs),
+            'expiresAt' => $exp > $now ? $exp : ($now + ($remDays * 86400 * 1000)),
             'paymentId' => $found['paymentId'] ?? null,
             'serverNow' => $now,
             'source' => 'mercadopago_hostinger'

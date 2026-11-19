@@ -43,9 +43,9 @@
     "roleLabel": "Assinante PRO Mensal (Mercado Pago)",
     "durationDays": 30,
     "remainingDays": 30,
-    "activatedAt": 1745090000000,
-    "grantedAt": 1745090000000,
-    "expiresAt": 1797720000000,
+    "activatedAt": 1795132300000,
+    "grantedAt": 1795132300000,
+    "expiresAt": 1797724300000,
     "paymentId": "mp-monthly-teste00",
     "revokedAt": null
   },

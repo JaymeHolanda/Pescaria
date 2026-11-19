@@ -5594,19 +5594,26 @@ export function applyBackendVipGrantsMap(backendSubs) {
           }).catch(() => {});
         } catch {}
       }
-    } else if (sub.active === true) {
-      const existingRec = local[k] || (subUid && local[subUid]) || (subEmail && local[subEmail]);
-      const localRevokedAt = Number(existingRec?.revokedAt || 0);
-      const subGrantedAt = Number(sub.activatedAt || sub.grantedAt || 0);
-      if (existingRec && existingRec.active === false && localRevokedAt > 0 && subGrantedAt <= localRevokedAt) {
-        continue;
-      }
-      if (!local[k] || !local[k].active) {
-        local[k] = { ...sub, active: true, revokedAt: null };
-        changed = true;
-      }
-      if (subUid && (!local[subUid] || !local[subUid].active)) {
-        local[subUid] = { ...sub, key: subUid, uid: subUid, active: true, revokedAt: null };
+    } else if (sub.active === true && !sub.revoked) {
+      const isExpired = sub.expiresAt && Number.isFinite(sub.expiresAt) && Date.now() >= sub.expiresAt;
+      if (!isExpired) {
+        local[k] = { ...sub, active: true, revoked: false, revokedAt: null };
+        if (subUid) {
+          local[subUid] = { ...sub, key: subUid, uid: subUid, active: true, revoked: false, revokedAt: null };
+        }
+        if (subUid && extMap[subUid]) {
+          extMap[subUid] = {
+            ...extMap[subUid],
+            isPro: true,
+            proPlan: sub.planId || 'monthly',
+            proPlanName: sub.planName || sub.roleLabel,
+            proDurationDays: sub.durationDays || 30,
+            proExpiresAt: sub.expiresAt || (Date.now() + 30 * 86400 * 1000),
+            proActivatedAt: sub.activatedAt || Date.now(),
+            revokedAt: null
+          };
+          extChanged = true;
+        }
         changed = true;
       }
     }
@@ -6073,35 +6080,20 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
     const directEmailGrant = (userEmailLower && rawGrants[userEmailLower]) || (safeEmailKey && rawGrants[safeEmailKey]) || null;
     const anyGrant = directUidGrant || directEmailGrant;
 
-    const revokedTimestamp = Math.max(
-      (directUidGrant && directUidGrant.active === false && directUidGrant.revokedAt) ? Number(directUidGrant.revokedAt) : 0,
-      (directEmailGrant && directEmailGrant.active === false && directEmailGrant.revokedAt) ? Number(directEmailGrant.revokedAt) : 0
-    );
-    const isExplicitlyRevoked = revokedTimestamp > 0;
-
-    let grant = isUserAdminGrantedPro(u.uid, u.email);
-    if (!grant && anyGrant && anyGrant.active === true) {
-      const grantExp = Number(anyGrant.expiresAt || 0);
-      const grantAct = Number(anyGrant.activatedAt || anyGrant.grantedAt || 0);
-      if ((!grantExp || grantExp > Date.now()) && (!isExplicitlyRevoked || grantAct >= revokedTimestamp)) {
-        grant = anyGrant;
-      }
-    }
-
     const mod = getUserModerationStatus(u.uid, u.email);
     const ext = extMap[u.uid] || (userEmailLower ? extMap[userEmailLower] : {}) || {};
-    const extActivatedAt = Number(ext.proActivatedAt || 0);
-    const isExtPro = Boolean(ext.isPro && (!ext.proExpiresAt || ext.proExpiresAt > Date.now()) && (!isExplicitlyRevoked || extActivatedAt >= revokedTimestamp));
-    const isGrantPro = Boolean(grant && grant.active !== false && (!grant.expiresAt || grant.expiresAt > Date.now()) && (!isExplicitlyRevoked || Number(grant.activatedAt || grant.grantedAt || 0) >= revokedTimestamp));
 
+    const isExtPro = Boolean(ext.isPro && (!ext.proExpiresAt || ext.proExpiresAt > Date.now()) && ext.revoked !== true);
+    const isGrantPro = Boolean(anyGrant && anyGrant.active === true && (!anyGrant.expiresAt || anyGrant.expiresAt > Date.now()) && anyGrant.revoked !== true);
     const subCheck = getProSubscription(u.uid, u.email);
-    const isSubPro = Boolean(subCheck && subCheck.active && !subCheck.expired && (!isExplicitlyRevoked || Number(subCheck.activatedAt || 0) >= revokedTimestamp));
+    const isSubPro = Boolean(subCheck && subCheck.active && !subCheck.expired);
 
-    const isPro = (isGrantPro || isExtPro || isSubPro) && !mod.isRestricted;
+    const isPro = (isExtPro || isGrantPro || isSubPro) && !mod.isRestricted;
 
-    let roleLabel = grant?.roleLabel || grant?.planName || subCheck?.planName || null;
+    let roleLabel = anyGrant?.roleLabel || anyGrant?.planName || subCheck?.planName || null;
     if (!roleLabel && (isExtPro || isSubPro)) {
-      const planName = (ext.proPlan === 'monthly' || subCheck?.planId === 'monthly') ? 'Mensal (Mercado Pago)' : 'Anual (Mercado Pago)';
+      const plan = ext.proPlan || subCheck?.planId;
+      const planName = (plan === 'monthly') ? 'Mensal (Mercado Pago)' : 'Anual (Mercado Pago)';
       roleLabel = `Assinante PRO ${planName}`;
     }
     if (!isPro) {
@@ -6112,8 +6104,8 @@ export function collectAdminManageableUsers(profiles = {}, captures = {}) {
       ...u,
       isVipPro: isPro,
       vipRoleLabel: roleLabel,
-      grantedAt: isPro ? (grant?.grantedAt || grant?.activatedAt || ext.proActivatedAt || subCheck?.activatedAt || null) : null,
-      proExpiresAt: isPro ? (grant?.expiresAt || ext.proExpiresAt || subCheck?.expiresAt || null) : null,
+      grantedAt: isPro ? (anyGrant?.grantedAt || anyGrant?.activatedAt || ext.proActivatedAt || subCheck?.activatedAt || null) : null,
+      proExpiresAt: isPro ? (anyGrant?.expiresAt || ext.proExpiresAt || subCheck?.expiresAt || null) : null,
       moderationStatus: mod.status,
       isRestricted: mod.isRestricted,
       moderationLabel: mod.label,
@@ -6601,15 +6593,11 @@ export async function refreshAdminDataFromFirebase() {
       if (snapExt && typeof snapExt.exists === 'function' && snapExt.exists()) {
         const extVal = snapExt.val() || {};
         const local = loadFisherExtendedProfiles();
-        const rawGrants = loadRawAdminVipGrantsMap();
         const merged = { ...local };
         for (const [k, v] of Object.entries(extVal)) {
           if (isTestUserId(k) || isTestUserId(v?.uid)) continue;
-          const targetGrant = rawGrants[k] || (v?.uid && rawGrants[v.uid]) || (v?.email && rawGrants[String(v.email).toLowerCase()]) || (v?.email && rawGrants[sanitizeFirebaseKey(String(v.email).toLowerCase())]);
-          const isLocallyRevoked = (local[k]?.isPro === false && local[k]?.revokedAt) ||
-                                  (targetGrant && targetGrant.active === false && targetGrant.revokedAt);
-          if (isLocallyRevoked && v?.isPro) {
-            merged[k] = { ...v, isPro: false, proPlan: null, proExpiresAt: 0, revokedAt: local[k]?.revokedAt || targetGrant?.revokedAt };
+          if (v && v.isPro === true && (!v.proExpiresAt || v.proExpiresAt > Date.now()) && v.revoked !== true) {
+            merged[k] = { ...v, isPro: true, revoked: false, revokedAt: null };
           } else {
             merged[k] = v;
           }
@@ -6627,12 +6615,11 @@ export async function refreshAdminDataFromFirebase() {
         const merged = { ...local };
         for (const [k, v] of Object.entries(vipVal)) {
           if (isTestUserId(k) || isTestUserId(v?.uid)) continue;
-          const localRec = local[k] || (v?.uid && local[v.uid]) || (v?.email && local[String(v.email).toLowerCase()]) || (v?.email && local[sanitizeFirebaseKey(String(v.email).toLowerCase())]);
-          if (localRec && localRec.active === false && localRec.revokedAt && v?.active === true) {
-            merged[k] = { ...v, active: false, isPaidSubscription: false, revokedAt: localRec.revokedAt, expiresAt: 0 };
-            continue;
+          if (v && v.active === true && (!v.expiresAt || v.expiresAt > Date.now()) && v.revoked !== true) {
+            merged[k] = { ...v, active: true, revoked: false, revokedAt: null };
+          } else {
+            merged[k] = v;
           }
-          merged[k] = v;
         }
         try { localStorage.setItem(STORAGE_ADMIN_VIP_KEY, JSON.stringify(merged)); } catch {}
       }
