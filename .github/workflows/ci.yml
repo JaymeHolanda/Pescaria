@@ -1,4 +1,4 @@
-name: CI · Maré Certa
+name: CI · Hora da Maré
 
 on:
   push:
@@ -27,3 +27,7 @@ jobs:
 
       - name: Run unit test suite
         run: npm test
+        env:
+          CI: true
+          MP_ACCESS_TOKEN: APP_USR-3736774688506968-103020-mock-ci-token
+          MP_PUBLIC_KEY: APP_USR-mock-ci-public-key

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -25,9 +26,24 @@ jobs:
 
       - name: 🧪 Executar testes de qualidade
         run: npm test
+        env:
+          CI: true
+          MP_ACCESS_TOKEN: APP_USR-3736774688506968-103020-mock-ci-token
+          MP_PUBLIC_KEY: APP_USR-mock-ci-public-key
 
       - name: 🏗️ Compilar aplicação e páginas SEO (dist)
         run: npm run build
+
+      - name: 🎯 Definir pasta de destino FTP
+        id: ftp-target
+        run: |
+          if [[ "${{ secrets.HOSTINGER_FTP_USERNAME }}" == *"jaymeftp"* ]]; then
+            echo "dir=./" >> $GITHUB_OUTPUT
+          elif [[ -n "${{ secrets.HOSTINGER_FTP_SERVER_DIR }}" ]]; then
+            echo "dir=${{ secrets.HOSTINGER_FTP_SERVER_DIR }}" >> $GITHUB_OUTPUT
+          else
+            echo "dir=./public_html/" >> $GITHUB_OUTPUT
+          fi
 
       - name: 🚀 Enviar para a Hostinger via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -36,5 +52,5 @@ jobs:
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
           local-dir: ./dist/
-          server-dir: ${{ secrets.HOSTINGER_FTP_SERVER_DIR || (contains(secrets.HOSTINGER_FTP_USERNAME, 'jaymeftp') && './' || './public_html/') }}
+          server-dir: ${{ steps.ftp-target.outputs.dir }}
           dangerous-clean-slate: false
