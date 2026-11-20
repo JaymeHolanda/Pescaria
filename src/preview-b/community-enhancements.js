@@ -2659,8 +2659,8 @@ export function isUserPro(uid = null, email = null, now = Date.now()) {
   return canUseProSocialFeature(getProSubscription(effectiveUid, effectiveEmail, now), now);
 }
 
-export function setProSubscription(active, planId = 'annual', customNow = Date.now(), options = {}) {
-  const plan = PRO_PLANS[planId] || PRO_PLANS.annual;
+export function setProSubscription(active, planId = 'monthly', customNow = Date.now(), options = {}) {
+  const plan = PRO_PLANS[planId] || PRO_PLANS.monthly;
   const planDurationDays = plan.durationDays || (plan.id === 'annual' ? 365 : 30);
   const activatedAt = Number.isFinite(customNow) ? customNow : Date.now();
   const user = (typeof auth !== 'undefined' && auth?.currentUser) || adminContext.currentUser || null;
@@ -2673,8 +2673,14 @@ export function setProSubscription(active, planId = 'annual', customNow = Date.n
   let effectivePlanId = active ? plan.id : null;
   let effectivePlanName = active ? plan.name : null;
 
-  // Acumula SOMENTE quando o usuário possui um Plano Mensal pago ativo (<= 31 dias) e faz upgrade para o Plano Anual (365 dias)
-  if (active && options.stack !== false && plan.id === 'annual') {
+  if (active && plan.id === 'monthly') {
+    durationDays = 30;
+    expiresAt = activatedAt + 30 * 86400000;
+    stackedFrom = null;
+    effectivePlanId = 'monthly';
+    effectivePlanName = PRO_PLANS.monthly.name;
+  } else if (active && options.stack !== false && plan.id === 'annual') {
+    // Acumula SOMENTE quando o usuário possui um Plano Mensal pago ativo (<= 31 dias) e faz upgrade para o Plano Anual (365 dias)
     const existingSub = getProSubscription(targetUid, targetEmail, activatedAt);
     const isSamePayment = Boolean(options.paymentId && existingSub?.paymentId && String(options.paymentId) === String(existingSub.paymentId));
     if (
@@ -3577,83 +3583,56 @@ export function syncProModalPlanCards(now = Date.now()) {
   const titleEl = $('proPaywallTitle');
   const reasonBanner = $('proPaywallReason');
 
-  if (pro && sub.planId === 'monthly') {
-    // Usuário já possui o Plano Mensal ativo -> bloqueia recompra do Mensal e seleciona o Anual somando 1 ano + 1 mês
-    selectedPlanId = 'annual';
-    if (monthlyCard) {
-      monthlyCard.classList.remove('selected');
-      monthlyCard.classList.add('is-active-current-plan');
-      monthlyCard.setAttribute('aria-pressed', 'false');
-      monthlyCard.disabled = true;
-      const ribbon = monthlyCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = `✓ SEU PLANO ATUAL (ATIVO · ${rem} DIAS)`;
+  if (monthlyCard) {
+    monthlyCard.disabled = false;
+    const isSelected = selectedPlanId === 'monthly';
+    monthlyCard.classList.toggle('selected', isSelected);
+    monthlyCard.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    const ribbon = monthlyCard.querySelector('.pro-plan-ribbon');
+    if (ribbon) {
+      ribbon.textContent = (pro && sub.planId === 'monthly')
+        ? `✓ PLANO ATUAL (${rem} DIAS) · RENOVAR`
+        : 'SEM FIDELIDADE · 30 DIAS';
     }
-    if (annualCard) {
-      annualCard.classList.add('selected');
-      annualCard.classList.remove('is-active-current-plan');
-      annualCard.setAttribute('aria-pressed', 'true');
-      annualCard.disabled = false;
-      const ribbon = annualCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = `⚡ UPGRADE · SOMA 1 ANO + 1 MÊS (${rem + 365} DIAS)`;
-    }
-    if (titleEl) titleEl.textContent = '👑 Seu Plano Mensal está Ativo!';
-    if (reasonBanner) {
-      reasonBanner.textContent = `✅ Reconhecemos seu Plano Mensal ativo (${rem} dias restantes). Caso queira o PRO Anual agora, os períodos serão somados: 1 ano + 1 mês (${rem + 365} dias de PRO)!`;
-    }
-    if (summaryEl) {
-      summaryEl.innerHTML = `👑 <strong>Plano Mensal reconhecido como ATIVO (${rem} dias).</strong><br>Ao adquirir o <strong>Plano Anual (R$ 99,90)</strong>, você soma +365 dias e fica com <strong>1 ano + 1 mês (${rem + 365} dias no total)</strong>!`;
-    }
-    if (checkoutBtn) checkoutBtn.hidden = false;
-  } else if (pro) {
-    // Usuário já possui Plano Anual (ou 1 ano + 1 mês / Cortesia) ativo
-    const durationText = formatProDurationLabel(sub, now);
-    if (annualCard) {
-      annualCard.classList.add('selected', 'is-active-current-plan');
-      annualCard.setAttribute('aria-pressed', 'true');
-      const ribbon = annualCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = `✓ SEU PLANO ATUAL (ATIVO · ${durationText.toUpperCase()})`;
-    }
-    if (monthlyCard) {
-      monthlyCard.classList.remove('selected', 'is-active-current-plan');
-      monthlyCard.setAttribute('aria-pressed', 'false');
-      monthlyCard.disabled = true;
-      const ribbon = monthlyCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = 'JÁ COBERTO PELO SEU PLANO ANUAL';
-    }
-    if (titleEl) titleEl.textContent = '👑 Sua Conta já é Assinante PRO!';
-    if (reasonBanner) {
-      reasonBanner.textContent = `✅ Seu acesso Clube Pescador PRO está ativo (${durationText} restantes). Todos os recursos sociais e fotos já estão liberados!`;
-    }
-    if (summaryEl) {
-      summaryEl.innerHTML = `✅ <strong>Assinatura PRO Ativa:</strong> ${escapeHtml(sub.planName || 'Anual')} · Tempo restante: <strong>${escapeHtml(durationText)}</strong>.`;
-    }
-    if (checkoutBtn) checkoutBtn.hidden = true;
-  } else {
-    // Usuário Gratuito (ou assinatura expirada)
-    if (annualCard) {
-      annualCard.classList.remove('is-active-current-plan');
-      annualCard.disabled = false;
-      annualCard.classList.toggle('selected', selectedPlanId === 'annual');
-      annualCard.setAttribute('aria-pressed', String(selectedPlanId === 'annual'));
-      const ribbon = annualCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = 'MAIS ESCOLHIDO · 44% DE DESCONTO';
-    }
-    if (monthlyCard) {
-      monthlyCard.classList.remove('is-active-current-plan');
-      monthlyCard.disabled = false;
-      monthlyCard.classList.toggle('selected', selectedPlanId === 'monthly');
-      monthlyCard.setAttribute('aria-pressed', String(selectedPlanId === 'monthly'));
-      const ribbon = monthlyCard.querySelector('.pro-plan-ribbon');
-      if (ribbon) ribbon.textContent = 'SEM FIDELIDADE · 30 DIAS';
-    }
-    if (titleEl) titleEl.textContent = 'Faça parte da elite da pesca costeira.';
-    if (summaryEl) {
-      summaryEl.innerHTML = selectedPlanId === 'annual'
-        ? 'Plano Anual selecionado: <strong>R$ 8,33/mês</strong> (R$ 99,90 por 365 dias via PIX ou Cartão em até 12x)'
-        : 'Plano Mensal selecionado: <strong>R$ 14,90/mês</strong> (cobrança avulsa por 30 dias via PIX ou Cartão)';
-    }
-    if (checkoutBtn) checkoutBtn.hidden = false;
   }
+
+  if (annualCard) {
+    annualCard.disabled = false;
+    const isSelected = selectedPlanId === 'annual';
+    annualCard.classList.toggle('selected', isSelected);
+    annualCard.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+    const ribbon = annualCard.querySelector('.pro-plan-ribbon');
+    if (ribbon) {
+      ribbon.textContent = (pro && sub.planId === 'monthly')
+        ? `⚡ UPGRADE · SOMA 1 ANO + 1 MÊS (${rem + 365} DIAS)`
+        : 'MAIS ESCOLHIDO · 44% DE DESCONTO';
+    }
+  }
+
+  if (selectedPlanId === 'monthly') {
+    if (titleEl) titleEl.textContent = '👑 Assinar Clube Pescador PRO (Mensal)';
+    if (reasonBanner) {
+      reasonBanner.textContent = (pro && sub.planId === 'monthly')
+        ? `Renove seu acesso PRO por mais 30 dias avulsos por apenas R$ 14,90.`
+        : 'Desbloqueie fotos de troféus, comentários no feed, seguidores e o selo Pescador PRO por 30 dias avulsos.';
+    }
+    if (summaryEl) {
+      summaryEl.innerHTML = `Plano Mensal selecionado: <strong>R$ 14,90/mês</strong> (cobrança avulsa por 30 dias via PIX ou Cartão no Mercado Pago)`;
+    }
+  } else {
+    if (titleEl) titleEl.textContent = '👑 Assinar Clube Pescador PRO (Anual)';
+    if (reasonBanner) {
+      reasonBanner.textContent = (pro && sub.planId === 'monthly')
+        ? `Ao migrar para o Plano Anual, somamos +365 dias aos seus ${rem} dias atuais (${rem + 365} dias no total).`
+        : 'Economize 44% com o Plano Anual (apenas R$ 8,33/mês cobrados R$ 99,90/ano).';
+    }
+    if (summaryEl) {
+      summaryEl.innerHTML = (pro && sub.planId === 'monthly')
+        ? `Plano Anual selecionado: <strong>R$ 99,90/ano</strong> · Você soma +365 dias e fica com <strong>1 ano + 1 mês (${rem + 365} dias no total)</strong>!`
+        : `Plano Anual selecionado: <strong>R$ 8,33/mês</strong> (cobrado R$ 99,90/ano via PIX ou Cartão no Mercado Pago)`;
+    }
+  }
+  if (checkoutBtn) checkoutBtn.hidden = false;
 }
 
 export function openProPaywallModal(reason = 'social') {
@@ -5007,8 +4986,7 @@ export function initProSocialFeatures() {
 
   document.querySelectorAll('[data-pro-plan-select]').forEach(cardBtn => {
     cardBtn.addEventListener('click', () => {
-      if (cardBtn.disabled || cardBtn.classList.contains('is-active-current-plan')) return;
-      selectedPlanId = cardBtn.dataset.proPlanSelect || 'annual';
+      selectedPlanId = cardBtn.dataset.proPlanSelect || 'monthly';
       syncProModalPlanCards();
     });
   });
@@ -5413,14 +5391,29 @@ export function initFirebaseRealtimeSync() {
         const status = params.get('status') || params.get('collection_status');
         const paymentId = params.get('payment_id') || params.get('collection_id') || params.get('preference_id');
         if (status === 'approved' && paymentId) {
-          const pendingRaw = localStorage.getItem('mare-certa-pending-mp-checkout');
-          let planId = params.get('plan') || 'annual';
-          try {
-            if (pendingRaw) {
-              const pendingData = JSON.parse(pendingRaw);
-              if (pendingData?.planId) planId = pendingData.planId;
-            }
-          } catch {}
+          const extRef = params.get('external_reference') || '';
+          let planId = null;
+          if (extRef.includes('__monthly')) {
+            planId = 'monthly';
+          } else if (extRef.includes('__annual')) {
+            planId = 'annual';
+          }
+
+          if (!planId) {
+            const pendingRaw = localStorage.getItem('mare-certa-pending-mp-checkout');
+            try {
+              if (pendingRaw) {
+                const pendingData = JSON.parse(pendingRaw);
+                if (pendingData?.planId) planId = pendingData.planId;
+              }
+            } catch {}
+          }
+
+          if (!planId) {
+            const rawPlan = params.get('plan');
+            planId = (rawPlan === 'annual') ? 'annual' : 'monthly';
+          }
+
           setProSubscription(true, planId, Date.now(), { paymentId });
           localStorage.removeItem('mare-certa-pending-mp-checkout');
           setTimeout(() => {
@@ -5454,9 +5447,15 @@ export function initFirebaseRealtimeSync() {
             fetch(`/api/mp/check_subscription?uid=${encodeURIComponent(uid)}&email=${encodeURIComponent(email)}`)
               .then(r => r.ok ? r.json() : null)
               .then(data => {
-                if (data && data.active && !isUserPro()) {
-                  setProSubscription(true, data.planId || 'annual', Date.now(), { paymentId: data.paymentId });
-                  console.log('👑 Assinatura PRO confirmada via backend Hostinger/Mercado Pago!');
+                if (data && data.active) {
+                  const currentSub = getProSubscription();
+                  if (data.planId === 'monthly' && (currentSub.planId !== 'monthly' || currentSub.durationDays > 35 || currentSub.stackedFrom)) {
+                    setProSubscription(true, 'monthly', Date.now(), { paymentId: data.paymentId });
+                    console.log('👑 Assinatura PRO normalizada para Mensal (30 dias) via backend Hostinger/Mercado Pago!');
+                  } else if (!isUserPro()) {
+                    setProSubscription(true, data.planId || (data.durationDays <= 31 ? 'monthly' : 'annual'), Date.now(), { paymentId: data.paymentId });
+                    console.log('👑 Assinatura PRO confirmada via backend Hostinger/Mercado Pago!');
+                  }
                 } else if (data && data.revoked) {
                   // Revogação explícita registrada no servidor: força limpeza de todos os caches e do próprio nó do usuário no Firebase
                   const revokedAt = Number(data.revokedAt) || Date.now();
