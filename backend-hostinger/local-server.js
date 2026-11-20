@@ -34,7 +34,7 @@ loadEnvFile();
 
 export const MP_ACCESS_TOKEN = process.env.MERCADOPAGO_ACCESS_TOKEN || process.env.MP_ACCESS_TOKEN || (process.env.CI ? 'APP_USR-3736774688506968-103020-mock-ci-token' : '');
 export const MP_PUBLIC_KEY = process.env.MERCADOPAGO_PUBLIC_KEY || process.env.MP_PUBLIC_KEY || (process.env.CI ? 'APP_USR-mock-ci-public-key' : '');
-export const MP_SANDBOX_MODE = process.env.MP_SANDBOX_MODE !== 'false';
+export const MP_SANDBOX_MODE = process.env.MP_SANDBOX_MODE === 'true';
 // Conta Compradora de Teste oficial criada na API do Mercado Pago (evita erro "Uma das partes é de teste")
 export const MP_TEST_BUYER_EMAIL = 'test_user_4665524128243257713@testuser.com';
 export const FIREBASE_RTDB_URL = 'https://teste-b81e2-default-rtdb.firebaseio.com';
