@@ -142,6 +142,14 @@ html = replace(
             </svg>
             <span>Instalar app</span>
           </button>
+          <button id="mobileAccountBtn" class="mobile-account-btn" type="button" aria-label="Entrar ou acessar perfil" title="Entrar / Perfil">
+            <svg class="mobile-account-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span id="mobileAccountLabel" class="mobile-account-label">Entrar</span>
+            <span id="mobileAccountProDot" class="mobile-account-pro-dot" aria-label="Membro PRO" hidden>👑</span>
+          </button>
           <div class="live-pill"><span></span> Previsão atualizada</div>
         </div>`
 );
@@ -468,7 +476,7 @@ const speciesCatalogHtml = `
             <div class="species-filters-bar">
               <label class="species-search-wrap">
                 <span class="sr-only">Buscar espécie ou isca</span>
-                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe de mar ou água doce, isca ou dica (ex.: cioba, tucunaré, raia, sarnambi, budião)…" autocomplete="off" />
+                <input id="speciesSearchInput" type="search" placeholder="Buscar peixe ou isca" autocomplete="off" />
               </label>
               <div id="speciesWaterFilterGroup" class="species-filter-group" role="group" aria-label="Filtrar por ambiente: Mar ou Água Doce">
                 <button type="button" data-water-filter="all" aria-pressed="true">🌍 Todos os ambientes</button>
@@ -2221,6 +2229,55 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
       </dialog>`;
 
 html = replace(html, '</dialog>', `</dialog>${shareAndPaywallDialogsHtml}\n${renderCreateTournamentModal()}\n${renderSubmitCatchModal()}\n${renderAuditPhotoLightboxModal()}`);
+
+// Bottom Navigation Bar mobile (estilo app nativo; oculto no desktop via CSS)
+const mobileBottomNavHtml = `
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação principal mobile">
+      <button type="button" class="mobile-bottom-item is-active" data-bottom-tab="forecast" aria-controls="forecastPanel" aria-current="page">
+        <svg class="mobile-bottom-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 7c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0 2 .9 2 .9" />
+          <path d="M2 12.5c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0 2 .9 2 .9" />
+          <path d="M2 18c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0 2 .9 2 .9" />
+        </svg>
+        <span class="mobile-bottom-label">Maré</span>
+      </button>
+      <button type="button" class="mobile-bottom-item" data-bottom-tab="tips" aria-controls="tipsPanel">
+        <svg class="mobile-bottom-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2" />
+        </svg>
+        <span class="mobile-bottom-label">Dicas</span>
+      </button>
+      <button type="button" class="mobile-bottom-item is-center-action" data-bottom-tab="ranking" aria-controls="rankingPanel" aria-label="Capturas e Ranking" title="Capturas e Ranking">
+        <span class="mobile-bottom-center-orb">
+          <svg class="mobile-bottom-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          <span id="mobileRankingBadge" class="mobile-bottom-badge" hidden>0</span>
+        </span>
+      </button>
+      <button type="button" class="mobile-bottom-item" data-bottom-tab="species" aria-controls="speciesPanel">
+        <svg class="mobile-bottom-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.5 12c2.5-4 6.5-5.5 11.5-4.5-1 2.2-1 6.8 0 9-5 1-9-.5-11.5-4.5Z" />
+          <path d="M6.5 12 2.5 8.5v7L6.5 12Z" />
+          <circle cx="14.5" cy="11.2" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="mobile-bottom-label">Espécies</span>
+      </button>
+      <button type="button" class="mobile-bottom-item" data-bottom-tab="tournaments" aria-controls="tournamentsPanel">
+        <svg class="mobile-bottom-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 4h12v4a6 6 0 0 1-12 0V4Z" />
+          <path d="M6 6H3.5a2 2 0 0 0 0 4H6" />
+          <path d="M18 6h2.5a2 2 0 0 1 0 4H18" />
+          <path d="M12 14v4" />
+          <path d="M8 20h8" />
+        </svg>
+        <span class="mobile-bottom-label">Torneios</span>
+      </button>
+    </nav>`;
+
+html = replace(html, '</body>', `${mobileBottomNavHtml}\n  </body>`);
 
 html = replace(html, 'src="./app.js"', 'src="./app-b.js"');
 html = replace(html, 'src="./ranking.js"', 'src="./ranking-b.js"');

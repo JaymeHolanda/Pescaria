@@ -12254,3 +12254,587 @@ a.profile-social-pill:hover {
   font-size: 0.78rem;
   color: #79a8bc;
 }
+
+
+/* ===== MOBILE POLISH ===== */
+/* Oculta componentes exclusivos de mobile no Desktop (> 640px) */
+.mobile-bottom-nav,
+.mobile-account-btn {
+  display: none;
+}
+
+/* Ajustes exclusivos de celular (<= 640px). Desktop (> 1024px) permanece intocado.
+   Cobre: topo/safe-area + conta compacta, Bottom Navigation Bar nativo,
+   cards Lua/Vento, Janelas sugeridas pela maré, tabela SEO e filtros de Espécies. */
+@media (max-width: 640px) {
+  body.preview-b {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* --- 4. Topo: respeita notch/status bar (PWA black-translucent) e bordas laterais --- */
+  .shell {
+    width: calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  }
+  .shell > .topbar,
+  .topbar {
+    height: auto;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+    padding-bottom: 6px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 8px;
+    z-index: 520;
+  }
+  .topbar .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+    font-size: clamp(.76rem, 3.5vw, .9rem);
+    letter-spacing: .09em;
+    white-space: nowrap;
+  }
+  .topbar .brand > span:not(.brand-mark) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar .brand-mark {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .topbar .topbar-right-actions {
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .topbar .notif-bell-btn,
+  .topbar .pwa-header-install-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  /* No mobile já existe o Smart Banner de instalação: botão do topo fica compacto (ícone 44x44) */
+  .topbar .pwa-header-install-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .topbar .pwa-header-install-btn > span {
+    display: none;
+  }
+  .topbar .pwa-header-install-btn .pwa-header-btn-icon {
+    width: 17px;
+    height: 17px;
+  }
+  /* Botão compacto de Conta / Perfil no header mobile */
+  .topbar .mobile-account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(77, 225, 193, 0.11);
+    border: 1px solid rgba(77, 225, 193, 0.34);
+    color: #d8fff4;
+    font: 700 0.76rem/1 Manrope, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, transform .15s ease;
+  }
+  .topbar .mobile-account-btn:active {
+    transform: scale(0.95);
+  }
+  .topbar .mobile-account-btn.is-logged-in {
+    background: rgba(77, 225, 193, 0.18);
+    border-color: rgba(77, 225, 193, 0.55);
+    color: #ffffff;
+  }
+  .topbar .mobile-account-btn.is-pro {
+    background: linear-gradient(135deg, rgba(247, 201, 109, 0.2), rgba(14, 38, 52, 0.92));
+    border-color: rgba(247, 201, 109, 0.62);
+    color: #fef08a;
+  }
+  .topbar .mobile-account-icon {
+    flex: 0 0 auto;
+  }
+  .topbar .mobile-account-label {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar .mobile-account-pro-dot {
+    font-size: 0.72rem;
+    line-height: 1;
+  }
+  .topbar .location-wrap {
+    flex: 1 1 100%;
+    order: 3;
+    min-width: 0;
+  }
+
+  /* --- 4. Abas no topo ocultas no mobile (substituídas pelo Bottom Navigation Bar) --- */
+  .view-tabs {
+    display: none !important;
+  }
+
+  /* --- Bottom Navigation Bar fixo no rodapé (estilo app nativo iOS/Android) --- */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 500;
+    padding: 6px max(6px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+    background: rgba(9, 25, 34, 0.94);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(77, 225, 193, 0.16);
+    box-shadow: 0 -10px 30px rgba(0, 6, 12, 0.5);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .mobile-bottom-nav {
+      background: #071923;
+    }
+  }
+  .mobile-bottom-item {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 4px 2px;
+    min-height: 52px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #7ca3ae;
+    font: 600 0.66rem/1.1 Manrope, sans-serif;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .18s ease, transform .14s ease;
+  }
+  .mobile-bottom-item:active {
+    transform: scale(0.93);
+  }
+  .mobile-bottom-item .mobile-bottom-icon {
+    flex: 0 0 auto;
+    transition: transform .18s ease, filter .18s ease;
+  }
+  .mobile-bottom-item .mobile-bottom-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-bottom-item.is-active:not(.is-center-action) {
+    color: #4de1c1;
+  }
+  .mobile-bottom-item.is-active:not(.is-center-action) .mobile-bottom-icon {
+    filter: drop-shadow(0 0 8px rgba(77, 225, 193, 0.45));
+    transform: translateY(-1px);
+  }
+  .mobile-bottom-item.is-active:not(.is-center-action) .mobile-bottom-label {
+    font-weight: 800;
+  }
+  /* Botão Central Circular Destacado (Capturas / Ranking) */
+  .mobile-bottom-item.is-center-action {
+    padding: 0;
+    min-height: 54px;
+  }
+  .mobile-bottom-center-orb {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4de1c1 0%, #1fb6a6 100%);
+    color: #041b1e;
+    box-shadow:
+      0 6px 20px rgba(77, 225, 193, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .mobile-bottom-item.is-center-action.is-active .mobile-bottom-center-orb {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 3px rgba(9, 25, 34, 0.96),
+      0 0 0 5px rgba(77, 225, 193, 0.8),
+      0 8px 24px rgba(77, 225, 193, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .mobile-bottom-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font: 800 0.65rem/19px Manrope, sans-serif;
+    text-align: center;
+    box-shadow: 0 0 0 2px #091922;
+  }
+
+  /* Evita colisão de toasts e FAB flutuante com o Bottom Nav */
+  .b-toast {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  .diary-floating-action-container {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+  }
+
+  /* --- 1. Cards Lua e Vento: empilhados em 100% da largura --- */
+  .conditions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .conditions .condition-card {
+    min-height: 0;
+    min-width: 0;
+    padding: 14px 18px;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .conditions .condition-card > * {
+    min-width: 0;
+  }
+  .conditions .condition-card h3 {
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+  .conditions .condition-card .condition-icon.moon-visual {
+    width: 60px;
+    height: 60px;
+    justify-self: center;
+  }
+  .conditions .condition-card .moon-visual span {
+    width: 38px;
+    height: 38px;
+  }
+  .conditions .condition-card .condition-icon.compass {
+    justify-self: center;
+  }
+
+  /* --- 2 e 5. Janelas sugeridas pela maré: 1 card por linha, 100% da largura útil --- */
+  .window-section {
+    padding: 18px 14px !important;
+    gap: 12px !important;
+  }
+  .window-section .window-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #fishingWindows {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  #fishingWindows .window-card {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 18px 16px;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+  #fishingWindows .window-card > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #fishingWindows .window-card strong {
+    font-size: clamp(1.7rem, 8.4vw, 2.1rem);
+    white-space: nowrap;
+    margin: 8px 0 4px;
+  }
+  #fishingWindows .window-card .spring-tide-badge,
+  #fishingWindows .window-card .window-solunar-chip {
+    align-self: flex-start;
+    max-width: 100%;
+    font-size: .74rem;
+    line-height: 1.35;
+  }
+  #fishingWindows .window-card .spring-tide-note {
+    font-size: .84rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  #fishingWindows .window-card .window-label {
+    font-size: .72rem;
+    letter-spacing: .1em;
+  }
+  #fishingWindows .window-card .window-peak-note {
+    font-size: .82rem;
+    line-height: 1.4;
+  }
+  /* Alertas (convecção rasa, raios, cautela): ocupam a largura inteira do card */
+  #fishingWindows .window-card .window-observation-box,
+  #fishingWindows .window-card .window-danger-alert-box,
+  #fishingWindows .window-card .danger-box-interditado,
+  #fishingWindows .window-card .window-caution-orange-box,
+  #fishingWindows .window-card .window-caution-banner {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+  }
+  #fishingWindows .window-card .window-observation-box p,
+  #fishingWindows .window-card .window-danger-alert-box p,
+  #fishingWindows .window-card .danger-box-interditado p,
+  #fishingWindows .window-card .window-caution-orange-box p,
+  #fishingWindows .window-card .window-caution-text {
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+  }
+  #fishingWindows .window-card .window-caution-banner {
+    gap: 10px;
+  }
+  #fishingWindows .window-card .window-caution-body {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #fishingWindows .window-card .window-lightning-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* Linhas Vento médio / Índice de sargaço sem espremer o botão PRO */
+  #fishingWindows .window-card .window-wind {
+    flex-wrap: wrap;
+    font-size: .84rem;
+  }
+  #fishingWindows .window-card .window-sargassum {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 8px;
+    font-size: .84rem;
+    line-height: 1.3;
+  }
+  #fishingWindows .window-card .window-sargassum.is-locked .sargassum-window-pill {
+    flex: 1 1 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+  #fishingWindows .window-card .window-sargassum .sargassum-window-pill {
+    margin-left: auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 12px;
+    flex: 0 0 auto;
+  }
+  #fishingWindows .window-card .window-sargassum b.sargassum-window-pill:not(.is-pro-locked) {
+    min-height: 0;
+    padding: 3px 10px;
+  }
+
+  /* --- 3. Tabela Oficial de Extremos da Maré: cada linha vira um card --- */
+  .seo-tide-table-wrap {
+    padding: 14px 12px;
+  }
+  .seo-tide-table-wrap .seo-regime-pill {
+    border-radius: 12px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .seo-table-scroll {
+    overflow-x: visible;
+  }
+  .seo-tide-table,
+  .seo-tide-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .seo-tide-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .seo-tide-table caption {
+    display: block;
+    line-height: 1.4;
+  }
+  .seo-tide-table tr.seo-tide-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(8, 36, 52, 0.62);
+    border: 1px solid rgba(133, 219, 208, 0.16);
+    border-left: 3px solid rgba(77, 225, 193, 0.7);
+  }
+  .seo-tide-table tr.seo-tide-row.is-low {
+    border-left-color: rgba(124, 197, 255, 0.8);
+  }
+  .seo-tide-table tr.seo-tide-row td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: break-word;
+  }
+  .seo-tide-table tr.seo-tide-row td:nth-child(1) {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+  .seo-tide-table tr.seo-tide-row td:nth-child(2)::before,
+  .seo-tide-table tr.seo-tide-row td:nth-child(3)::before {
+    display: block;
+    margin-bottom: 1px;
+    font: 700 .64rem Manrope, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #8ab4c0;
+  }
+  .seo-tide-table tr.seo-tide-row td:nth-child(2)::before { content: "Horário"; }
+  .seo-tide-table tr.seo-tide-row td:nth-child(3)::before { content: "Altura"; }
+  .seo-tide-table tr.seo-tide-row td:nth-child(2) strong,
+  .seo-tide-table tr.seo-tide-row td:nth-child(3) strong {
+    font: 800 1.3rem Manrope, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .seo-tide-table tr.seo-tide-row td:nth-child(4) {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(133, 219, 208, 0.18);
+    font-size: .84rem;
+    line-height: 1.5;
+    color: #c8e6ec;
+  }
+  .seo-tide-table tr.seo-tide-row td:nth-child(4)::before {
+    content: "Comportamento & pesca";
+    display: block;
+    margin-bottom: 2px;
+    font: 700 .64rem Manrope, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #8ab4c0;
+  }
+  /* Badge em pílula (nunca círculo), texto inteiro visível */
+  .seo-tide-table .seo-tide-badge {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.3;
+    font-size: .8rem;
+  }
+
+  /* --- 6. Filtros de Espécies: cada grupo em UMA linha com scroll horizontal --- */
+  .species-search-wrap input {
+    min-height: 46px;
+    font-size: 16px;
+    text-overflow: ellipsis;
+  }
+  .species-filters-bar {
+    gap: 10px;
+    min-width: 0;
+  }
+  .species-filters-bar .species-filter-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 8px;
+    padding: 2px 2px 4px;
+    margin-inline: -2px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 2px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+  }
+  .species-filters-bar .species-filter-group::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .species-filters-bar .species-filter-group > button,
+  .species-filters-bar .species-filter-group > span {
+    flex: 0 0 auto;
+    min-height: 40px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
+
+/* Telas muito estreitas (iPhone SE / 320-360px) */
+@media (max-width: 360px) {
+  .topbar .brand {
+    letter-spacing: .04em;
+    font-size: .74rem;
+    gap: 6px;
+  }
+  .topbar .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+  .topbar .topbar-right-actions {
+    gap: 5px;
+  }
+  .topbar .mobile-account-btn {
+    width: 44px;
+    padding: 0;
+    gap: 0;
+    position: relative;
+  }
+  .topbar .mobile-account-label {
+    display: none;
+  }
+  .topbar .mobile-account-pro-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    font-size: 0.65rem;
+  }
+  .mobile-bottom-center-orb {
+    width: 50px;
+    height: 50px;
+  }
+  .mobile-bottom-item {
+    font-size: .62rem;
+  }
+  .conditions .condition-card {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+}

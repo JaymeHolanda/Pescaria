@@ -1,7 +1,7 @@
 import { conditionsSummary, hourlyDay } from './conditions.js?v=e2046439115a';
 import { marinePoints, findTideEvents, fishingWindow, isNearCabedelo, officialTideDay } from './tides.js?v=be4efcbcd41a';
 import { renderMarinePanel, clearMarinePanel, windowMarineSummary } from './marine-b.js?v=8dd1bcc2404b';
-import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=dd8c7b6a363b';
+import { clearPreview, renderPreview, forecastDays, PRESET_SPOTS, solunarPeriods, checkSolunarSync, checkWindowThunderstorm, getLightningRiskIndex, getPreWindowCautionAlert, calculateSargassumIndex, buildHarborTideDay, fetchBrazilianHarborTides, findNearestBrazilianHarbor, setSpeciesLocation, applyAdaptiveSeo, resolveSeoLocationBySlug, resolveLocationByQuery, slugifyLocation, generateAstronomicalTideDay, generateFreshwaterDay } from './preview-b.js?v=a04bcd020afa';
 
 const DEFAULT_LOCATION = { name: "João Pessoa", admin1: "Paraíba", country_code: "BR", latitude: -7.115, longitude: -34.8631 };
 const state = { location: loadLocation(), favorites: loadFavorites(), weather: null, marine: null, brazilTides: null, selectedDay: 0, aborter: null };
@@ -926,6 +926,115 @@ function normalizeStr(s) {
   return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
+function getSearchVariants(term) {
+  const clean = String(term || '').trim();
+  const variants = [];
+  if (/^praia\s+de\s+/i.test(clean)) {
+    const rest = clean.replace(/^praia\s+de\s+/i, '').trim();
+    variants.push(`Praia do ${rest}`);
+    variants.push(clean);
+    variants.push(rest);
+  } else if (/^praia\s+do\s+/i.test(clean)) {
+    const rest = clean.replace(/^praia\s+do\s+/i, '').trim();
+    variants.push(clean);
+    variants.push(`Praia de ${rest}`);
+    variants.push(rest);
+  } else if (/^praia\s+da\s+/i.test(clean)) {
+    const rest = clean.replace(/^praia\s+da\s+/i, '').trim();
+    variants.push(clean);
+    variants.push(rest);
+  } else if (/^praia\s+/i.test(clean)) {
+    const rest = clean.replace(/^praia\s+/i, '').trim();
+    variants.push(clean);
+    variants.push(rest);
+  } else {
+    variants.push(clean);
+    variants.push(`Praia do ${clean}`);
+    variants.push(`Praia de ${clean}`);
+  }
+  return [...new Set(variants.filter(v => v && v.length >= 2))];
+}
+
+async function fetchOsmLocations(term) {
+  const variants = getSearchVariants(term);
+  const results = [];
+  const seen = new Set();
+
+  const addResult = (name, admin1, lat, lon, type = '') => {
+    const latN = parseFloat(lat);
+    const lonN = parseFloat(lon);
+    if (!Number.isFinite(latN) || !Number.isFinite(lonN)) return;
+    const key = `${name.toLowerCase()}::${(admin1 || '').toLowerCase()}`;
+    const isNearby = results.some(r => Math.abs(r.latitude - latN) < 0.03 && Math.abs(r.longitude - lonN) < 0.03);
+    if (!seen.has(key) && !isNearby) {
+      seen.add(key);
+      results.push({
+        name,
+        admin1: admin1 || 'Brasil',
+        country_code: 'BR',
+        latitude: latN,
+        longitude: lonN,
+        isBeach: type === 'beach' || type === 'natural' || type === 'cape'
+      });
+    }
+  };
+
+  // 1. Consulta OpenStreetMap (Nominatim)
+  for (const v of variants) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(v)}&format=json&countrycodes=br&limit=6&addressdetails=1`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'pt-BR,pt;q=0.9' } });
+      if (res.ok) {
+        const data = await res.json();
+        const valid = (Array.isArray(data) ? data : []).filter(i => i.class !== 'highway' && i.class !== 'amenity' && i.class !== 'shop');
+        valid.sort((a, b) => {
+          const aBeach = (a.type === 'beach' || a.class === 'natural' || a.type === 'cape') ? 1 : 0;
+          const bBeach = (b.type === 'beach' || b.class === 'natural' || b.type === 'cape') ? 1 : 0;
+          return bBeach - aBeach;
+        });
+        for (const item of valid) {
+          const addr = item.address || {};
+          const name = addr.beach || item.name || (item.display_name ? item.display_name.split(',')[0].trim() : 'Praia');
+          const city = addr.city || addr.town || addr.municipality || addr.village || addr.suburb || '';
+          const state = addr.state || '';
+          const admin1 = [city, state].filter(Boolean).join(', ') || 'Brasil';
+          addResult(name, admin1, item.lat, item.lon, item.type);
+        }
+      }
+    } catch {}
+    if (results.some(r => r.isBeach)) break;
+  }
+
+  // 2. Fallback / Complemento via Photon OSM
+  if (results.length < 2) {
+    for (const v of variants) {
+      try {
+        const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(v)}&limit=6`;
+        const pRes = await fetch(pUrl);
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          for (const f of (pData.features || [])) {
+            const p = f.properties || {};
+            if (p.countrycode === 'BR' || p.country === 'Brasil') {
+              const name = p.name;
+              const city = p.city || p.district || p.town || '';
+              const state = p.state || '';
+              const admin1 = [city, state].filter(Boolean).join(', ') || 'Brasil';
+              const coords = f.geometry?.coordinates || [];
+              if (name && coords.length >= 2) {
+                addResult(name, admin1, coords[1], coords[0], p.osm_value);
+              }
+            }
+          }
+        }
+      } catch {}
+      if (results.length >= 4) break;
+    }
+  }
+
+  return results;
+}
+
 async function searchLocations(term) {
   els.searchResults.innerHTML = `<p class="location-note search-loading"><span class="mini-spinner" aria-hidden="true"></span>Buscando locais…</p>`;
   const norm = normalizeStr(term);
@@ -934,22 +1043,34 @@ async function searchLocations(term) {
     .map(item => item.spot);
 
   try {
-    const data = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=6&language=pt&format=json`);
-    const rawResults = data.results || [];
-    const brResults = rawResults.filter(r => r.country_code === 'BR');
-    const otherResults = rawResults.filter(r => r.country_code !== 'BR');
+    // 1. Busca no OpenStreetMap (todas as praias e orlas brasileiras)
+    const osmResults = await fetchOsmLocations(term);
+
+    // 2. Se necessário, complementa com Open-Meteo para cidades gerais do interior e capitais internacionais
+    let openMeteoResults = [];
+    if (osmResults.length < 4) {
+      try {
+        const data = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=6&language=pt&format=json`);
+        const rawResults = data.results || [];
+        const brResults = rawResults.filter(r => r.country_code === 'BR');
+        const otherResults = rawResults.filter(r => r.country_code !== 'BR');
+        for (const r of [...brResults, ...otherResults]) {
+          const isCountry = r.feature_code === 'PCLI';
+          openMeteoResults.push({
+            name: r.name + (isCountry ? ' (Região Continental / Interior)' : ''),
+            admin1: [r.admin1, r.country, isCountry ? 'Interior' : null].filter(Boolean).join(', '),
+            country_code: r.country_code || 'BR',
+            latitude: r.latitude,
+            longitude: r.longitude
+          });
+        }
+      } catch {}
+    }
 
     const combined = [...aliasMatches];
-    for (const r of [...brResults, ...otherResults]) {
-      if (!combined.some(c => Math.abs(c.latitude - r.latitude) < 0.05 && Math.abs(c.longitude - r.longitude) < 0.05)) {
-        const isCountry = r.feature_code === 'PCLI';
-        combined.push({
-          name: r.name + (isCountry ? ' (Região Continental / Interior)' : ''),
-          admin1: [r.admin1, r.country, isCountry ? 'Interior' : null].filter(Boolean).join(', '),
-          country_code: r.country_code || 'BR',
-          latitude: r.latitude,
-          longitude: r.longitude
-        });
+    for (const item of [...osmResults, ...openMeteoResults]) {
+      if (!combined.some(c => Math.abs(c.latitude - item.latitude) < 0.03 && Math.abs(c.longitude - item.longitude) < 0.03)) {
+        combined.push(item);
       }
     }
 

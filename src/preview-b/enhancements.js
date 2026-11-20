@@ -897,6 +897,7 @@ if (typeof document !== 'undefined') {
   initSinkersCarousel();
   initHooksCarousel();
   initLinesCarousel();
+  initMobileBottomNav();
 }
 
 
@@ -1277,5 +1278,130 @@ export function initLinesCarousel() {
   const prevBtn = document.getElementById('linesPrevBtn');
   const nextBtn = document.getElementById('linesNextBtn');
   setupAccessibleCarousel(track, prevBtn, nextBtn, 'Guia técnico de linhas e chicotes');
+}
+
+export function initMobileBottomNav() {
+  if (typeof document === 'undefined') return;
+  const bottomNav = document.getElementById('mobileBottomNav');
+  const navButtons = bottomNav ? Array.from(bottomNav.querySelectorAll('[data-bottom-tab]')) : [];
+
+  if (bottomNav && navButtons.length) {
+    const tabMap = new Map();
+    for (const btn of navButtons) {
+      const name = btn.dataset.bottomTab;
+      const sourceTab = document.getElementById(`${name}Tab`);
+      if (!sourceTab) {
+        btn.hidden = true;
+        continue;
+      }
+      tabMap.set(name, { btn, sourceTab });
+      btn.addEventListener('click', () => {
+        sourceTab.click();
+        if (typeof window !== 'undefined' && window.scrollY > 40) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    const syncActiveTab = () => {
+      let activeName = 'forecast';
+      for (const [name, { sourceTab }] of tabMap) {
+        if (sourceTab.getAttribute('aria-selected') === 'true') {
+          activeName = name;
+          break;
+        }
+      }
+      for (const [name, { btn }] of tabMap) {
+        const isActive = name === activeName;
+        btn.classList.toggle('is-active', isActive);
+        if (isActive) {
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    syncActiveTab();
+
+    if (typeof MutationObserver !== 'undefined') {
+      const tabObserver = new MutationObserver(syncActiveTab);
+      for (const { sourceTab } of tabMap.values()) {
+        tabObserver.observe(sourceTab, { attributes: true, attributeFilter: ['aria-selected'] });
+      }
+    }
+
+    // Espelha o contador de notificações da aba Ranking no botão central
+    const rankingTabBadge = document.getElementById('rankingTabBadge');
+    const mobileRankingBadge = document.getElementById('mobileRankingBadge');
+    if (rankingTabBadge && mobileRankingBadge) {
+      const syncRankingBadge = () => {
+        const count = (rankingTabBadge.textContent || '').trim();
+        const visible = !rankingTabBadge.hidden && count !== '' && count !== '0';
+        mobileRankingBadge.textContent = count || '0';
+        mobileRankingBadge.hidden = !visible;
+      };
+      syncRankingBadge();
+      if (typeof MutationObserver !== 'undefined') {
+        const badgeObserver = new MutationObserver(syncRankingBadge);
+        badgeObserver.observe(rankingTabBadge, {
+          attributes: true,
+          attributeFilter: ['hidden'],
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
+    }
+  }
+
+  // Sincroniza botão compacto de Conta / Perfil no header mobile com o #accountButton oficial
+  const mobileAccBtn = document.getElementById('mobileAccountBtn');
+  const mobileAccLabel = document.getElementById('mobileAccountLabel');
+  const mobileAccProDot = document.getElementById('mobileAccountProDot');
+  const sourceAccBtn = document.getElementById('accountButton');
+
+  if (mobileAccBtn && sourceAccBtn) {
+    mobileAccBtn.addEventListener('click', () => {
+      sourceAccBtn.click();
+    });
+
+    const syncAccountButton = () => {
+      const rawText = (sourceAccBtn.textContent || '').trim();
+      const loggedOut = !rawText || /^entrar\s*\/?\s*cadastrar$/i.test(rawText);
+      const isPro = !loggedOut && typeof window !== 'undefined' && typeof window.isUserPro === 'function' && Boolean(window.isUserPro());
+
+      mobileAccBtn.classList.toggle('is-logged-in', !loggedOut);
+      mobileAccBtn.classList.toggle('is-pro', isPro);
+
+      if (mobileAccLabel) {
+        if (loggedOut) {
+          mobileAccLabel.textContent = 'Entrar';
+        } else {
+          const firstName = rawText.split(/\s+/)[0] || 'Perfil';
+          mobileAccLabel.textContent = firstName;
+        }
+      }
+      if (mobileAccProDot) {
+        mobileAccProDot.hidden = !isPro;
+      }
+      mobileAccBtn.setAttribute(
+        'aria-label',
+        loggedOut ? 'Entrar ou cadastrar conta' : `Perfil de ${rawText}${isPro ? ' (Clube PRO)' : ''}`
+      );
+      mobileAccBtn.title = loggedOut ? 'Entrar / cadastrar' : `${rawText}${isPro ? ' · PRO' : ''}`;
+    };
+
+    syncAccountButton();
+
+    if (typeof MutationObserver !== 'undefined') {
+      const accObserver = new MutationObserver(syncAccountButton);
+      accObserver.observe(sourceAccBtn, { childList: true, characterData: true, subtree: true });
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('mare-certa:pro-changed', syncAccountButton);
+      window.addEventListener('storage', syncAccountButton);
+    }
+  }
 }
 

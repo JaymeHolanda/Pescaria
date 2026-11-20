@@ -2703,24 +2703,64 @@ export async function searchCoastalLocations(term = '') {
     }
   }
 
-  // 4. Se tiver pelo menos 3 caracteres e estiver online, consulta Geocoding Open-Meteo
+  // 4. Se tiver pelo menos 3 caracteres e estiver online, consulta OpenStreetMap (praias e orlas) com fallback para Open-Meteo
   if (clean.length >= 3 && typeof fetch !== 'undefined') {
     try {
-      const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=6&language=pt&format=json`);
-      if (resp.ok) {
-        const data = await resp.json();
-        const rawResults = data.results || [];
-        for (const r of rawResults) {
-          addSpot({
-            name: r.name,
-            admin1: [r.admin1, r.country_code === 'BR' ? (r.admin1 ? '' : 'Brasil') : r.country].filter(Boolean).join(', ') || 'Brasil',
-            country_code: r.country_code || 'BR',
-            latitude: r.latitude,
-            longitude: r.longitude
-          });
+      const variants = [clean];
+      if (/^praia\s+de\s+/i.test(clean)) {
+        const rest = clean.replace(/^praia\s+de\s+/i, '').trim();
+        variants.push(`Praia do ${rest}`);
+        variants.push(rest);
+      } else if (/^praia\s+do\s+/i.test(clean)) {
+        const rest = clean.replace(/^praia\s+do\s+/i, '').trim();
+        variants.push(`Praia de ${rest}`);
+        variants.push(rest);
+      } else if (/^praia\s+/i.test(clean)) {
+        variants.push(clean.replace(/^praia\s+/i, '').trim());
+      }
+
+      for (const v of [...new Set(variants.filter(Boolean))]) {
+        const osmUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(v)}&format=json&countrycodes=br&limit=6&addressdetails=1`;
+        const res = await fetch(osmUrl, { headers: { 'Accept-Language': 'pt-BR,pt;q=0.9' } });
+        if (res.ok) {
+          const data = await res.json();
+          const valid = (Array.isArray(data) ? data : []).filter(i => i.class !== 'highway' && i.class !== 'amenity' && i.class !== 'shop');
+          for (const item of valid) {
+            const addr = item.address || {};
+            const name = addr.beach || item.name || (item.display_name ? item.display_name.split(',')[0].trim() : 'Praia');
+            const city = addr.city || addr.town || addr.municipality || addr.village || addr.suburb || '';
+            const state = addr.state || '';
+            addSpot({
+              name,
+              admin1: [city, state].filter(Boolean).join(', ') || 'Brasil',
+              country_code: 'BR',
+              latitude: parseFloat(item.lat),
+              longitude: parseFloat(item.lon)
+            });
+          }
+          if (valid.some(i => i.type === 'beach')) break;
         }
       }
     } catch {}
+
+    if (results.length < 4) {
+      try {
+        const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(clean)}&count=6&language=pt&format=json`);
+        if (resp.ok) {
+          const data = await resp.json();
+          const rawResults = data.results || [];
+          for (const r of rawResults) {
+            addSpot({
+              name: r.name,
+              admin1: [r.admin1, r.country_code === 'BR' ? (r.admin1 ? '' : 'Brasil') : r.country].filter(Boolean).join(', ') || 'Brasil',
+              country_code: r.country_code || 'BR',
+              latitude: r.latitude,
+              longitude: r.longitude
+            });
+          }
+        }
+      } catch {}
+    }
   }
 
   return results.slice(0, 8);
