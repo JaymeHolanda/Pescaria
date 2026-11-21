@@ -94,9 +94,46 @@ function loadLocation() {
   catch { return DEFAULT_LOCATION; }
 }
 
-function loadFavorites() {
-  try { return JSON.parse(localStorage.getItem("mare-certa-favorites")) || []; }
-  catch { return []; }
+function getActiveUid() {
+  try {
+    return localStorage.getItem('mare-certa-last-active-uid') || null;
+  } catch {
+    return null;
+  }
+}
+
+function loadFavorites(uid = getActiveUid()) {
+  try {
+    if (uid) {
+      // 1. Tenta cache isolado por usuário
+      const userFavs = localStorage.getItem(`mare-certa-favorites-${uid}`);
+      if (userFavs) return JSON.parse(userFavs) || [];
+
+      // 2. Tenta perfil estendido salvo localmente
+      const profiles = JSON.parse(localStorage.getItem('mare-certa-fisher-profiles-v1') || '{}');
+      if (Array.isArray(profiles[uid]?.favoriteSpots)) {
+        return profiles[uid].favoriteSpots;
+      }
+
+      // 3. Migração transparente da chave legada se o usuário logou pela primeira vez
+      const legacy = localStorage.getItem('mare-certa-favorites');
+      if (legacy) {
+        const parsed = JSON.parse(legacy) || [];
+        localStorage.setItem(`mare-certa-favorites-${uid}`, JSON.stringify(parsed));
+        localStorage.removeItem('mare-certa-favorites');
+        return parsed;
+      }
+      return [];
+    } else {
+      // Visitante deslogado: NUNCA lê dados de contas de usuários!
+      // Limpa chave legada global para eliminar vazamento histórico
+      localStorage.removeItem('mare-certa-favorites');
+      const guestFavs = localStorage.getItem('mare-certa-favorites-guest');
+      return guestFavs ? (JSON.parse(guestFavs) || []) : [];
+    }
+  } catch {
+    return [];
+  }
 }
 
 function isSameSpot(a, b) {
@@ -112,7 +149,31 @@ function toggleFavoriteCurrentLocation() {
   } else {
     state.favorites = [{ name: current.name, admin1: current.admin1 || "", country_code: current.country_code || "BR", latitude: current.latitude, longitude: current.longitude }, ...state.favorites].slice(0, 6);
   }
-  try { localStorage.setItem("mare-certa-favorites", JSON.stringify(state.favorites)); } catch {}
+
+  const uid = getActiveUid();
+  try {
+    if (uid) {
+      localStorage.setItem(`mare-certa-favorites-${uid}`, JSON.stringify(state.favorites));
+      try {
+        const profiles = JSON.parse(localStorage.getItem('mare-certa-fisher-profiles-v1') || '{}');
+        if (profiles[uid]) {
+          profiles[uid].favoriteSpots = state.favorites;
+          profiles[uid].updatedAt = Date.now();
+          localStorage.setItem('mare-certa-fisher-profiles-v1', JSON.stringify(profiles));
+        }
+      } catch {}
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('mare-certa:save-favorites', {
+          detail: { uid, favorites: state.favorites }
+        }));
+      }
+    } else {
+      localStorage.setItem('mare-certa-favorites-guest', JSON.stringify(state.favorites));
+    }
+    localStorage.removeItem('mare-certa-favorites');
+  } catch {}
+
   renderSpotQuickBar();
 }
 
@@ -1176,6 +1237,40 @@ window.addEventListener('mare-certa:set-location', event => {
   const loc = event.detail;
   if (loc && Number.isFinite(Number(loc.latitude)) && Number.isFinite(Number(loc.longitude))) {
     selectLocation(loc);
+  }
+});
+
+window.addEventListener('mare-certa:auth-changed', event => {
+  const user = event.detail?.user;
+  const uid = user?.uid || null;
+  state.favorites = loadFavorites(uid);
+  renderSpotQuickBar();
+});
+
+window.addEventListener('mare-certa:favorites-synced', event => {
+  const { uid, favorites } = event.detail || {};
+  const activeUid = getActiveUid();
+  if (uid && uid === activeUid && Array.isArray(favorites)) {
+    state.favorites = favorites;
+    try {
+      localStorage.setItem(`mare-certa-favorites-${uid}`, JSON.stringify(favorites));
+    } catch {}
+    renderSpotQuickBar();
+  } else if (!uid && !activeUid) {
+    state.favorites = Array.isArray(favorites) ? favorites : [];
+    renderSpotQuickBar();
+  }
+});
+
+window.addEventListener('mare-certa:profile-updated', event => {
+  const { uid, profile } = event.detail || {};
+  const activeUid = getActiveUid();
+  if (uid && uid === activeUid && Array.isArray(profile?.favoriteSpots)) {
+    state.favorites = profile.favoriteSpots;
+    try {
+      localStorage.setItem(`mare-certa-favorites-${uid}`, JSON.stringify(profile.favoriteSpots));
+    } catch {}
+    renderSpotQuickBar();
   }
 });
 

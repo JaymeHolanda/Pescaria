@@ -628,6 +628,7 @@ export function getFisherExtendedProfile(uid, baseProfile = {}) {
     displayName: ext.displayName || baseProfile?.displayName || 'Pescador Costeiro',
     location: locVal,
     preferredLocation: ext.preferredLocation || null,
+    favoriteSpots: Array.isArray(ext.favoriteSpots) ? ext.favoriteSpots : [],
     bio: ext.bio || '',
     instagram: ext.instagram || '',
     social2: ext.social2 || '',
@@ -5321,6 +5322,14 @@ export function initFirebaseRealtimeSync() {
         updateProStatusUI();
         window.dispatchEvent(new CustomEvent('mare-certa:pro-changed', { detail: getProSubscription() }));
         renderAdminProPanel();
+        try {
+          const activeUid = localStorage.getItem('mare-certa-last-active-uid');
+          if (activeUid && Array.isArray(merged[activeUid]?.favoriteSpots)) {
+            window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', {
+              detail: { uid: activeUid, favorites: merged[activeUid].favoriteSpots }
+            }));
+          }
+        } catch {}
       }
     }, () => {});
 

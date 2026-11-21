@@ -2783,12 +2783,114 @@ ranking = replace(
     updateEmailVerificationUI(user);
     if (document.activeElement !== $('profileForm').elements.displayName) $('profileForm').elements.displayName.value = user.displayName || '';
     if (!profileReady) message('profileStatus', 'Seu cadastro está conectado; falta salvar o perfil no ranking.');
+    try {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('mare-certa:auth-changed', {
+          detail: { user: { uid: user.uid, displayName: user.displayName, email: user.email } }
+        }));
+      }
+    } catch {}
   } else {
-    try { localStorage.removeItem('mare-certa-last-active-uid'); } catch {}
+    try {
+      localStorage.removeItem('mare-certa-last-active-uid');
+      localStorage.removeItem('mare-certa-favorites');
+    } catch {}
     updateEmailVerificationUI(null);
     if ($('authPasswordResetView')) $('authPasswordResetView').hidden = true;
     if ($('authFormsMain')) $('authFormsMain').hidden = false;
+    try {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('mare-certa:auth-changed', { detail: { user: null } }));
+        window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', { detail: { uid: null, favorites: [] } }));
+      }
+    } catch {}
   }`
+);
+ranking = replace(
+  ranking,
+  `$('logoutButton').addEventListener('click', async () => {
+  try { await signOut(auth); $('accountDialog').close(); }
+  catch (error) { message('authMessage', explain(error), true); }
+});`,
+  `$('logoutButton').addEventListener('click', async () => {
+  try {
+    await signOut(auth);
+    $('accountDialog').close();
+    try {
+      localStorage.removeItem('mare-certa-last-active-uid');
+      localStorage.removeItem('mare-certa-favorites');
+    } catch {}
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('mare-certa:auth-changed', { detail: { user: null } }));
+      window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', { detail: { uid: null, favorites: [] } }));
+    }
+  } catch (error) {
+    message('authMessage', explain(error), true);
+  }
+});`
+);
+ranking = replace(
+  ranking,
+  `onAuthStateChanged(auth, async user => {
+  profileReady = false; renderAccount(user);
+  if (!user || signupInProgress) return;
+  try { await ensureProfile(user); }
+  catch (error) { message('captureMessage', explain(error), true); message('profileStatus', explain(error), true); }
+});`,
+  `onAuthStateChanged(auth, async user => {
+  profileReady = false; renderAccount(user);
+  if (user) {
+    try {
+      const snap = await get(ref(database, \`mareCerta/extendedProfiles/\${user.uid}/favoriteSpots\`));
+      const dbFavs = snap.val();
+      if (Array.isArray(dbFavs)) {
+        window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', {
+          detail: { uid: user.uid, favorites: dbFavs }
+        }));
+      } else {
+        const cached = JSON.parse(localStorage.getItem(\`mare-certa-favorites-\${user.uid}\`) || 'null');
+        if (Array.isArray(cached) && cached.length > 0) {
+          await update(ref(database, \`mareCerta/extendedProfiles/\${user.uid}\`), {
+            favoriteSpots: cached,
+            updatedAt: Date.now()
+          });
+        }
+      }
+    } catch {}
+  } else {
+    try {
+      localStorage.removeItem('mare-certa-last-active-uid');
+      localStorage.removeItem('mare-certa-favorites');
+    } catch {}
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('mare-certa:auth-changed', { detail: { user: null } }));
+      window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', { detail: { uid: null, favorites: [] } }));
+    }
+  }
+  if (!user || signupInProgress) return;
+  try { await ensureProfile(user); }
+  catch (error) { message('captureMessage', explain(error), true); message('profileStatus', explain(error), true); }
+});
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('mare-certa:save-favorites', async event => {
+    const u = auth.currentUser;
+    const { uid, favorites } = event.detail || {};
+    if (u && u.uid === uid && Array.isArray(favorites)) {
+      try {
+        await update(ref(database, \`mareCerta/extendedProfiles/\${uid}\`), {
+          favoriteSpots: favorites,
+          updatedAt: Date.now()
+        });
+        if (typeof saveFisherExtendedProfile === 'function') {
+          saveFisherExtendedProfile(uid, { favoriteSpots: favorites });
+        }
+      } catch (err) {
+        console.warn('[Favoritos] Falha ao sincronizar com Firebase:', err);
+      }
+    }
+  });
+}`
 );
 ranking = replace(
   ranking,

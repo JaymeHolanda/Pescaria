@@ -3344,6 +3344,31 @@ test('Perfil & Galeria de Troféus: Bloqueio estrito de upload para usuários gr
   assert.ok(css.includes('.btn-unlock-pro-inline'));
 });
 
+test('Persistência e Isolamento de Praias Favoritas por Conta e Visitante Deslogado', async () => {
+  const { readFileSync } = await import('node:fs');
+  const appCode = readFileSync('src/preview-b/app.js', 'utf8');
+  const buildCode = readFileSync('scripts/build-preview-b.mjs', 'utf8');
+  const enhancementsCode = readFileSync('src/preview-b/community-enhancements.js', 'utf8');
+
+  // 1. Verifica presença das funções de isolamento em app.js
+  assert.ok(appCode.includes('function getActiveUid()'), 'app.js deve ter getActiveUid');
+  assert.ok(appCode.includes('mare-certa-favorites-${uid}'), 'app.js deve salvar favoritos por UID');
+  assert.ok(appCode.includes('mare-certa-favorites-guest'), 'app.js deve ter cache isolado para visitante');
+  assert.ok(appCode.includes("window.addEventListener('mare-certa:auth-changed'"), 'app.js deve escutar auth-changed');
+  assert.ok(appCode.includes("window.addEventListener('mare-certa:favorites-synced'"), 'app.js deve escutar favorites-synced');
+
+  // 2. Verifica que ao deslogar a chave legada global é expurgada e nunca lida
+  assert.ok(appCode.includes("localStorage.removeItem('mare-certa-favorites')"), 'Deve limpar chave legada para evitar vazamento');
+
+  // 3. Verifica que community-enhancements suporta favoriteSpots no extendedProfile
+  assert.ok(enhancementsCode.includes('favoriteSpots: Array.isArray(ext.favoriteSpots) ? ext.favoriteSpots : []'), 'extendedProfile deve suportar favoriteSpots');
+
+  // 4. Verifica que build-preview-b.mjs sincroniza favoritos com o Firebase RTDB e limpa no logout
+  assert.ok(buildCode.includes('mareCerta/extendedProfiles') && buildCode.includes('favoriteSpots'), 'build deve consultar favoriteSpots no Firebase');
+  assert.ok(buildCode.includes("window.addEventListener('mare-certa:save-favorites'"), 'build deve escutar save-favorites para salvar no RTDB');
+  assert.ok(buildCode.includes("window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', { detail: { uid: null, favorites: [] } }))"), 'Logout deve resetar favoritos para lista vazia');
+});
+
 
 
 
