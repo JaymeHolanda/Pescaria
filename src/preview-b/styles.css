@@ -12751,7 +12751,81 @@ a.profile-social-pill:hover {
     font-size: .8rem;
   }
 
-  /* --- 6. Filtros de Espécies: cada grupo em UMA linha com scroll horizontal --- */
+  /* --- 6. Cabeçalho & Filtros de Espécies no Mobile --- */
+  .species-intro {
+    padding-top: 24px;
+    padding-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 0;
+  }
+  .species-catalog-section {
+    margin: 8px 0 50px;
+  }
+  .species-catalog-header {
+    padding: 16px 14px;
+    margin-bottom: 16px;
+    border-radius: 18px;
+  }
+  .species-header-top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+    width: 100%;
+    min-width: 0;
+  }
+  .species-header-top > div {
+    width: 100%;
+    min-width: 0;
+  }
+  .species-header-top .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+    color: var(--aqua, #4de1c1);
+    margin-bottom: 6px;
+  }
+  .species-header-top h2 {
+    font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+    margin: 0 0 10px;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+    color: var(--ink, #ffffff);
+  }
+  .species-header-top p,
+  .species-header-top .species-region-note {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
+    color: #9fc4cc;
+  }
+  #speciesCatalogCount,
+  .species-header-top .ranking-count {
+    white-space: normal !important;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: auto;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(77, 225, 193, 0.08);
+    border: 1px solid rgba(77, 225, 193, 0.22);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--aqua, #4de1c1);
+    margin-top: 2px;
+  }
   .species-search-wrap input {
     min-height: 46px;
     font-size: 16px;
@@ -12793,6 +12867,547 @@ a.profile-social-pill:hover {
     align-items: center;
     justify-content: center;
     margin-left: 0;
+  }
+
+  /* --- 7. Ranking, Temporada Náutica, Regra Mensal, Achievements e Feed de Capturas Mobile --- */
+
+  /* Reposicionamento geral: Ranking e Posts vêm primeiro, com enquadramento perfeito (sem overflow horizontal) */
+  #rankingPanel {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Oculta texto introdutório no mobile para liberar o topo imediatamente */
+  #rankingPanel > .ranking-intro {
+    display: none !important;
+  }
+
+  #rankingPanel > #communityMessage {
+    order: 1 !important;
+    margin: 4px 0 10px !important;
+    padding: 0 4px !important;
+    font-size: 0.8rem !important;
+    color: #8da4ac !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 1º BLOCO: Ranking Completo (Temporada Náutica, Regra Mensal, Pódio Top 3 e Tabela) */
+  #rankingPanel > .ranking-layout {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Leaderboard com padding enxuto para não roubar largura interna em celulares estreitos */
+  .leaderboard {
+    padding: 12px 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  /* Banner da Temporada Náutica perfeitamente enquadrado */
+  .ranking-season-banner {
+    padding: 12px 12px !important;
+    border-radius: 14px !important;
+    margin-bottom: 8px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ranking-season-banner-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px 10px !important;
+    flex-wrap: wrap !important;
+  }
+  .ranking-season-left {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 2px !important;
+  }
+  .ranking-season-eyebrow {
+    gap: 5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  .ranking-season-anchor {
+    font-size: 1.05rem !important;
+  }
+  .ranking-season-tag {
+    font-size: 0.64rem !important;
+    letter-spacing: 0.07em !important;
+    white-space: normal !important;
+  }
+  .ranking-season-title {
+    font-size: clamp(1rem, 4vw, 1.18rem) !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 0 !important;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  .ranking-season-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+  }
+  .ranking-season-countdown-wrap {
+    text-align: right !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+  }
+  .ranking-season-closing-label {
+    font-size: 0.62rem !important;
+    color: #8da4ac !important;
+    white-space: nowrap !important;
+  }
+  .ranking-season-days-left {
+    font-size: clamp(0.8rem, 3vw, 0.92rem) !important;
+    color: var(--lime) !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+  .ranking-season-trophy-box {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1.1rem !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Regra de Ranking Exclusivamente Mensal (Compacta e sem corte lateral) */
+  .ranking-season-rule-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    margin-bottom: 12px !important;
+    border-radius: 10px !important;
+    background: rgba(4, 19, 29, 0.72) !important;
+    border: 1px solid rgba(21, 62, 80, 0.7) !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .ranking-season-rule-text {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .ranking-season-rule-text > span:first-child {
+    font-size: 0.92rem !important;
+    flex-shrink: 0 !important;
+    line-height: 1.2 !important;
+  }
+  .ranking-season-rule-text > span:last-child {
+    color: #a4c8cf !important;
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  .ranking-season-slots-tag {
+    font-size: 0.65rem !important;
+    padding: 2px 8px !important;
+    align-self: flex-start !important;
+    margin-left: 18px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Pódio dos Campeões: 3 colunas 100% enquadradas e simétricas */
+  .podium-container {
+    padding: 14px 8px 12px !important;
+    border-radius: 16px !important;
+    margin-bottom: 14px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  .podium-header {
+    margin-bottom: 10px !important;
+    text-align: center !important;
+  }
+  .podium-header .eyebrow {
+    font-size: 0.62rem !important;
+  }
+  .podium-header h3 {
+    font-size: 1.05rem !important;
+    margin: 2px 0 0 !important;
+  }
+  .podium-stages-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) !important;
+    gap: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    align-items: flex-end !important;
+  }
+  .podium-col {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+  }
+  .podium-avatar-wrap {
+    margin-bottom: 6px !important;
+  }
+  .podium-avatar-ring {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .podium-col.is-gold .podium-avatar-ring {
+    width: 68px !important;
+    height: 68px !important;
+  }
+  .podium-crown {
+    font-size: 1.2rem !important;
+    margin-bottom: -5px !important;
+  }
+  .podium-place-tag {
+    font-size: 0.62rem !important;
+    padding: 2px 6px !important;
+    margin-top: -8px !important;
+  }
+  .podium-details {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-bottom: 4px !important;
+  }
+  .podium-name {
+    font-size: 0.72rem !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+  }
+  .podium-fish-badge {
+    font-size: 0.64rem !important;
+    padding: 2px 6px !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-block !important;
+  }
+  .podium-pedestal {
+    padding: 8px 2px !important;
+    border-radius: 10px 10px 0 0 !important;
+  }
+  .podium-pedestal.is-gold {
+    min-height: 85px !important;
+  }
+  .podium-pedestal.is-silver {
+    min-height: 70px !important;
+  }
+  .podium-pedestal.is-bronze {
+    min-height: 58px !important;
+  }
+  .podium-pedestal-num {
+    font-size: 1.4rem !important;
+  }
+  .podium-pedestal-label {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  /* Tabela de Ranking com scroll touch seguro */
+  .table-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .table-scroll table {
+    width: 100% !important;
+    min-width: 280px !important;
+  }
+
+  /* 2º BLOCO: Feed Social de Capturas & Troféus da Comunidade (Visível sem rolar) */
+  #rankingPanel > .b-capture-filters {
+    order: 3 !important;
+    margin: 8px 0 12px !important;
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #rankingPanel > .catches-card:has(#recentCatches),
+  #rankingPanel > .catches-card[aria-labelledby="catchesTitle"],
+  #rankingPanel > .catches-card:last-of-type {
+    order: 4 !important;
+    margin: 8px 0 16px !important;
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .catches-card .card-heading {
+    margin-bottom: 12px !important;
+  }
+  #catchesTitle {
+    font-size: 1.15rem !important;
+  }
+  #myCaptures,
+  #recentCatches {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    margin-top: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .social-post-card {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .social-post-header {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .social-fisher-ident {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .social-avatar {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 0.9rem !important;
+    border-radius: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  .social-fisher-meta {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    display: grid !important;
+    gap: 3px !important;
+  }
+  .social-name-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .social-fisher-name {
+    font-size: 0.92rem !important;
+  }
+  .social-trophy-figure {
+    width: 100% !important;
+    aspect-ratio: 16 / 10 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Comentário/relato do post: posicionado abaixo da foto, ocupando 100% da largura útil */
+  .social-post-caption {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 4px 0 2px !important;
+    padding: 10px 14px !important;
+    border-left: 3px solid var(--aqua) !important;
+    border-radius: 0 12px 12px 0 !important;
+    background: rgba(77, 225, 193, 0.08) !important;
+    color: #e2f7f3 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.5 !important;
+    font-style: italic !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    hyphens: auto !important;
+  }
+
+  /* 3º BLOCO: Achievements & Medalhas em CARROSSEL HORIZONTAL (como na aba de Dicas) */
+  #rankingPanel > #achievementsSection {
+    order: 5 !important;
+    margin: 12px 0 16px !important;
+  }
+  .b-achievements-section {
+    gap: 10px !important;
+  }
+  /* Carrossel 1: Estatísticas da Comunidade em 1 linha deslizável */
+  .b-stats-strip {
+    display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x proximity !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    gap: 8px !important;
+    padding: 2px 2px 6px !important;
+    margin-inline: -2px !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%) !important;
+  }
+  .b-stats-strip::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .b-stat-card {
+    flex: 0 0 145px !important;
+    min-width: 145px !important;
+    scroll-snap-align: start !important;
+    padding: 10px 12px !important;
+    gap: 3px !important;
+    border-radius: 12px !important;
+  }
+  .b-stat-card .eyebrow {
+    font-size: 0.58rem !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .b-stat-card strong {
+    font-size: 1.25rem !important;
+    line-height: 1.2 !important;
+  }
+  .b-stat-card small {
+    font-size: 0.66rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Carrossel 2: Painel de Medalhas e Achievements em 1 linha deslizável */
+  .b-badges-panel {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    margin-top: 8px !important;
+  }
+  .b-badges-panel .card-heading {
+    margin-bottom: 6px !important;
+    gap: 2px !important;
+  }
+  .b-badges-panel .eyebrow {
+    font-size: 0.62rem !important;
+  }
+  .b-badges-panel h2 {
+    font-size: 1.05rem !important;
+    margin: 2px 0 0 !important;
+  }
+  .b-badges-panel #badgesSubtitle {
+    font-size: 0.72rem !important;
+    margin: 3px 0 0 !important;
+  }
+  .b-badges-grid {
+    display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x proximity !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    gap: 10px !important;
+    margin-top: 10px !important;
+    padding: 2px 2px 6px !important;
+    margin-inline: -2px !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%) !important;
+  }
+  .b-badges-grid::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .badge-card {
+    flex: 0 0 215px !important;
+    min-width: 215px !important;
+    max-width: 230px !important;
+    scroll-snap-align: start !important;
+    padding: 10px 12px !important;
+    gap: 10px !important;
+    border-radius: 12px !important;
+  }
+  .badge-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1.15rem !important;
+    border-radius: 9px !important;
+  }
+  .badge-top-row h3 {
+    font-size: 0.8rem !important;
+  }
+  .badge-status {
+    font-size: 0.62rem !important;
+    padding: 2px 6px !important;
+  }
+  .badge-copy p {
+    font-size: 0.68rem !important;
+    line-height: 1.35 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  /* 4º BLOCO: Minhas Capturas e Clube PRO no final */
+  #rankingPanel > #myCapturesSection {
+    order: 6 !important;
+    margin: 8px 0 14px !important;
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+  }
+  #rankingPanel > #proClubBar {
+    order: 7 !important;
+    margin: 12px 0 20px !important;
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+  .pro-club-bar h2 {
+    font-size: 1.05rem !important;
+    line-height: 1.3 !important;
+  }
+  .pro-club-bar p {
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+  }
+  .pro-club-actions .pro-cta-btn {
+    width: 100% !important;
   }
 }
 

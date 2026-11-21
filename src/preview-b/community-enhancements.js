@@ -4732,12 +4732,15 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
     }
   });
 
-  // Rebuild card structure in social order
+  // Rebuild card structure in social order:
+  // 1. Header (Fisher Info)
+  // 2. Trophy Photo
+  // 3. Caption / Story (Placed directly below photoFigure with 100% full width)
+  // 4. Catch Details
+  // 5. Engagement Bar & Comments Section
   card.prepend(header, photoFigure);
   if (captionEl) {
-    const detailsEl = card.querySelector('small');
-    if (detailsEl) detailsEl.after(captionEl);
-    else card.append(captionEl);
+    photoFigure.after(captionEl);
   }
   card.append(engagementBar, commentsSection);
   return card;
