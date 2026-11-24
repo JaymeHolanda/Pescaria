@@ -1263,7 +1263,39 @@ const trophyPhotoUploadFieldHtml = `<label>Comentário / relato da captura (opci
 html = replace(html, '<button class="primary-button" type="submit">Salvar captura</button>', trophyPhotoUploadFieldHtml);
 html = replace(html, '<button id="cancelCaptureEdit" class="text-button" type="button" hidden>Cancelar edição</button>', '<button id="cancelCaptureEdit" class="text-button" type="button" hidden>Cancelar edição</button>');
 
+// Mobile-only trigger buttons for Capture Form & Personal Diary (hidden on desktop via CSS)
+html = replace(
+  html,
+  '<section class="card capture-card" aria-labelledby="captureTitle">',
+  `<section class="card capture-card" aria-labelledby="captureTitle">
+            <button id="mobileOpenCaptureBtn" class="mobile-only-capture-trigger" type="button" aria-expanded="false" aria-controls="captureForm">
+              <span class="mobile-capture-trigger-icon" aria-hidden="true">📸</span>
+              <span class="mobile-capture-trigger-copy">
+                <strong>Enviar foto</strong>
+                <small id="mobileCaptureProHint">🔒 Foto no Feed · Recurso Clube PRO</small>
+              </span>
+              <span class="mobile-capture-trigger-arrow" aria-hidden="true">＋</span>
+            </button>
+            <button id="mobileCloseCaptureBtn" class="mobile-only-capture-close" type="button" aria-label="Fechar registro de captura">✕ Ocultar</button>`
+);
+
 html = replace(html, '<section id="myCapturesSection"', `<section class="b-capture-filters card" aria-labelledby="captureFiltersTitle"><div><p class="eyebrow">SEU DIÁRIO, MAIS PERTO</p><h2 id="captureFiltersTitle">Procure amigos de pesca e veja troféus</h2></div><form id="captureFilterForm"><label>Espécie<input id="filterSpecies" type="search" placeholder="Ex.: pampo" autocomplete="off"></label><label>Local<div class="autocomplete-wrapper"><input id="filterLocation" type="search" placeholder="Ex.: Intermares, Santos..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" /><div id="filterLocationResults" class="ext-loc-dropdown" hidden role="listbox"></div></div></label><label>De<input id="filterFrom" type="date"></label><label>Até<input id="filterTo" type="date"></label><button id="clearCaptureFilters" type="button">Limpar filtros</button></form><p id="captureFilterResult" role="status">Carregando o feed social…</p></section>\n        <section id="myCapturesSection"`);
+
+html = replace(
+  html,
+  '<div class="card-heading"><div><p class="eyebrow">SEU DIÁRIO</p><h2 id="myCapturesTitle">Minhas capturas</h2></div></div>',
+  `<button id="mobileToggleDiaryBtn" class="mobile-only-diary-trigger" type="button" aria-expanded="false" aria-controls="myCaptures">
+            <span class="mobile-diary-trigger-left">
+              <span class="mobile-diary-trigger-icon" aria-hidden="true">📓</span>
+              <span class="mobile-diary-trigger-copy">
+                <span class="eyebrow">SEU DIÁRIO</span>
+                <strong id="mobileDiaryBtnLabel">Visualizar minhas capturas</strong>
+              </span>
+            </span>
+            <span class="mobile-diary-trigger-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-heading"><div><p class="eyebrow">SEU DIÁRIO</p><h2 id="myCapturesTitle">Minhas capturas</h2></div></div>`
+);
 
 html = replace(html, '<p class="eyebrow">DIÁRIO DA COMUNIDADE</p><h2 id="catchesTitle">Capturas recentes</h2>', '<p class="eyebrow">FEED SOCIAL DA COMUNIDADE · TROFÉUS, RESPOSTAS & SEGUIDORES</p><h2 id="catchesTitle">Feed de capturas & troféus</h2>');
 
@@ -3351,9 +3383,37 @@ ranking = replace(
   blurredFeedSnippet
 );
 ranking += `\nlet filterTimer;
+const runFilteredCommunityRender = () => {
+  const savedY = typeof window !== 'undefined' ? window.scrollY : 0;
+  renderCommunity();
+  if (typeof window !== 'undefined' && typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      if (Math.abs(window.scrollY - savedY) > 24) {
+        window.scrollTo({ top: savedY, behavior: 'instant' });
+      }
+    });
+  }
+};
 $('captureFilterForm').addEventListener('submit', event => event.preventDefault());
-$('captureFilterForm').addEventListener('input', () => { clearTimeout(filterTimer); filterTimer = setTimeout(renderCommunity, 150); });
-$('clearCaptureFilters').addEventListener('click', () => { clearTimeout(filterTimer); $('captureFilterForm').reset(); renderCommunity(); });
+$('captureFilterForm').addEventListener('input', () => { clearTimeout(filterTimer); filterTimer = setTimeout(runFilteredCommunityRender, 150); });
+$('captureFilterForm').addEventListener('change', () => { clearTimeout(filterTimer); filterTimer = setTimeout(runFilteredCommunityRender, 80); });
+$('clearCaptureFilters').addEventListener('click', () => { clearTimeout(filterTimer); $('captureFilterForm').reset(); runFilteredCommunityRender(); });
+// Previne salto de scroll no mobile ao tocar/focar nos inputs de data (De / Até)
+['filterFrom', 'filterTo'].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  let lastTouchY = null;
+  el.addEventListener('touchstart', () => { lastTouchY = window.scrollY; }, { passive: true });
+  el.addEventListener('pointerdown', () => { lastTouchY = window.scrollY; }, { passive: true });
+  el.addEventListener('focus', () => {
+    const keepY = lastTouchY !== null ? lastTouchY : window.scrollY;
+    requestAnimationFrame(() => {
+      if (window.scrollY < 40 && keepY > 120) {
+        window.scrollTo({ top: keepY, behavior: 'instant' });
+      }
+    });
+  });
+});
 window.addEventListener('mare-certa:pro-changed', () => renderCommunity());
 window.addEventListener('mare-certa:moderation-changed', () => renderCommunity());
 

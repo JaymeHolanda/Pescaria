@@ -63,7 +63,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Hora da Maré" />
     <link rel="stylesheet" href="../../styles.css?v=150638ac77fa" />
-    <link rel="stylesheet" href="../../versao-b.css?v=21530aeccd33" />
+    <link rel="stylesheet" href="../../versao-b.css?v=a0c35ee1866c" />
     <title>Tábua da Maré em Florianópolis Hoje e Amanhã (Santa Catarina, SC) | Hora da Maré</title>
   </head>
   <body class="preview-b">
@@ -1104,6 +1104,15 @@
             <p class="chart-note">Capturas informadas pelos participantes. Empates compartilham a mesma posição.</p>
           </section>
           <section class="card capture-card" aria-labelledby="captureTitle">
+            <button id="mobileOpenCaptureBtn" class="mobile-only-capture-trigger" type="button" aria-expanded="false" aria-controls="captureForm">
+              <span class="mobile-capture-trigger-icon" aria-hidden="true">📸</span>
+              <span class="mobile-capture-trigger-copy">
+                <strong>Enviar foto</strong>
+                <small id="mobileCaptureProHint">🔒 Foto no Feed · Recurso Clube PRO</small>
+              </span>
+              <span class="mobile-capture-trigger-arrow" aria-hidden="true">＋</span>
+            </button>
+            <button id="mobileCloseCaptureBtn" class="mobile-only-capture-close" type="button" aria-label="Fechar registro de captura">✕ Ocultar</button>
             <p class="eyebrow">SEU DIÁRIO DE PESCA</p><h2 id="captureTitle">Registrar captura</h2>
             <div id="captureLogin"><p>Entre ou crie uma conta para salvar suas capturas e participar do ranking.</p><button class="primary-button" id="captureLoginButton" type="button">Entrar / cadastrar</button></div>
             <form id="captureForm" hidden>
@@ -1182,7 +1191,17 @@
           </section>
         </div>
         <section class="b-capture-filters card" aria-labelledby="captureFiltersTitle"><div><p class="eyebrow">SEU DIÁRIO, MAIS PERTO</p><h2 id="captureFiltersTitle">Procure amigos de pesca e veja troféus</h2></div><form id="captureFilterForm"><label>Espécie<input id="filterSpecies" type="search" placeholder="Ex.: pampo" autocomplete="off"></label><label>Local<div class="autocomplete-wrapper"><input id="filterLocation" type="search" placeholder="Ex.: Intermares, Santos..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" /><div id="filterLocationResults" class="ext-loc-dropdown" hidden role="listbox"></div></div></label><label>De<input id="filterFrom" type="date"></label><label>Até<input id="filterTo" type="date"></label><button id="clearCaptureFilters" type="button">Limpar filtros</button></form><p id="captureFilterResult" role="status">Carregando o feed social…</p></section>
-        <section id="myCapturesSection" class="card catches-card" aria-labelledby="myCapturesTitle" hidden><div class="card-heading"><div><p class="eyebrow">SEU DIÁRIO</p><h2 id="myCapturesTitle">Minhas capturas</h2></div></div><div id="myCaptures" class="recent-catches"></div></section>
+        <section id="myCapturesSection" class="card catches-card" aria-labelledby="myCapturesTitle" hidden><button id="mobileToggleDiaryBtn" class="mobile-only-diary-trigger" type="button" aria-expanded="false" aria-controls="myCaptures">
+            <span class="mobile-diary-trigger-left">
+              <span class="mobile-diary-trigger-icon" aria-hidden="true">📓</span>
+              <span class="mobile-diary-trigger-copy">
+                <span class="eyebrow">SEU DIÁRIO</span>
+                <strong id="mobileDiaryBtnLabel">Visualizar minhas capturas</strong>
+              </span>
+            </span>
+            <span class="mobile-diary-trigger-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="card-heading"><div><p class="eyebrow">SEU DIÁRIO</p><h2 id="myCapturesTitle">Minhas capturas</h2></div></div><div id="myCaptures" class="recent-catches"></div></section>
         <section class="card catches-card" aria-labelledby="catchesTitle"><div class="card-heading"><div><p class="eyebrow">FEED SOCIAL DA COMUNIDADE · TROFÉUS, RESPOSTAS & SEGUIDORES</p><h2 id="catchesTitle">Feed de capturas & troféus</h2></div></div><div id="recentCatches" class="recent-catches"></div></section>
       </main>
 
@@ -2680,7 +2699,7 @@
     </div>
     <script type="module" src="../../app-b.js?v=5f40dd7553ba"></script>
     <script type="module" src="../../tabs.js?v=5268afb96f5a"></script>
-    <script type="module" src="../../ranking-b.js?v=742da0354274"></script>
+    <script type="module" src="../../ranking-b.js?v=951fcbeb55b8"></script>
 
     <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação principal mobile">
       <button type="button" class="mobile-bottom-item is-active" data-bottom-tab="forecast" aria-controls="forecastPanel" aria-current="page">

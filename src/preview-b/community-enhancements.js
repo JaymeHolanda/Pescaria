@@ -3748,6 +3748,13 @@ function updateProStatusUI() {
     photoLockBadge.className = `photo-pro-badge ${pro ? 'unlocked' : 'locked'}`;
   }
 
+  const mobileCaptureProHint = $('mobileCaptureProHint');
+  if (mobileCaptureProHint) {
+    mobileCaptureProHint.textContent = pro
+      ? '👑 Membro PRO · Envie a foto do seu troféu'
+      : '🔒 Foto no Feed · Recurso Clube PRO';
+  }
+
   const heroProPill = $('heroProPill');
   if (heroProPill) {
     if (pro) {
@@ -4756,6 +4763,48 @@ export function enhanceSocialCaptureCard(card, id, capture, profiles = {}, allCa
 
 export function initProSocialFeatures() {
   if (typeof document === 'undefined') return;
+
+  // Mobile-only collapsible Capture Form & Personal Diary controls
+  const mobileOpenCaptureBtn = $('mobileOpenCaptureBtn');
+  const mobileCloseCaptureBtn = $('mobileCloseCaptureBtn');
+  const captureCardEl = mobileOpenCaptureBtn?.closest('.capture-card');
+  if (mobileOpenCaptureBtn && captureCardEl) {
+    mobileOpenCaptureBtn.addEventListener('click', () => {
+      captureCardEl.classList.add('is-mobile-expanded');
+      mobileOpenCaptureBtn.setAttribute('aria-expanded', 'true');
+    });
+    if (mobileCloseCaptureBtn) {
+      mobileCloseCaptureBtn.addEventListener('click', () => {
+        captureCardEl.classList.remove('is-mobile-expanded');
+        mobileOpenCaptureBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+    const myCapturesListEl = $('myCaptures');
+    if (myCapturesListEl) {
+      myCapturesListEl.addEventListener('click', ev => {
+        const btn = ev.target?.closest?.('button');
+        if (btn && /editar/i.test(btn.textContent || '')) {
+          captureCardEl.classList.add('is-mobile-expanded');
+          mobileOpenCaptureBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    }
+  }
+
+  const mobileToggleDiaryBtn = $('mobileToggleDiaryBtn');
+  const myCapturesSectionEl = $('myCapturesSection');
+  const mobileDiaryBtnLabel = $('mobileDiaryBtnLabel');
+  if (mobileToggleDiaryBtn && myCapturesSectionEl) {
+    mobileToggleDiaryBtn.addEventListener('click', () => {
+      const isOpen = myCapturesSectionEl.classList.toggle('is-mobile-diary-open');
+      mobileToggleDiaryBtn.setAttribute('aria-expanded', String(isOpen));
+      if (mobileDiaryBtnLabel) {
+        mobileDiaryBtnLabel.textContent = isOpen
+          ? 'Ocultar minhas capturas'
+          : 'Visualizar minhas capturas';
+      }
+    });
+  }
 
   // Photo input & compression inside #captureForm
   const photoInput = $('capturePhotoInput');

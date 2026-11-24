@@ -12259,7 +12259,10 @@ a.profile-social-pill:hover {
 /* ===== MOBILE POLISH ===== */
 /* Oculta componentes exclusivos de mobile no Desktop (> 640px) */
 .mobile-bottom-nav,
-.mobile-account-btn {
+.mobile-account-btn,
+.mobile-only-capture-trigger,
+.mobile-only-capture-close,
+.mobile-only-diary-trigger {
   display: none;
 }
 
@@ -12871,14 +12874,18 @@ a.profile-social-pill:hover {
 
   /* --- 7. Ranking, Temporada Náutica, Regra Mensal, Achievements e Feed de Capturas Mobile --- */
 
-  /* Reposicionamento geral: Ranking e Posts vêm primeiro, com enquadramento perfeito (sem overflow horizontal) */
-  #rankingPanel {
+  /* Reposicionamento geral: Ranking e Posts vêm primeiro, com enquadramento perfeito (sem vazar quando hidden) */
+  #rankingPanel[hidden] {
+    display: none !important;
+  }
+  #rankingPanel:not([hidden]) {
     display: flex !important;
     flex-direction: column !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
+    overflow-anchor: none !important;
   }
 
   /* Oculta texto introdutório no mobile para liberar o topo imediatamente */
@@ -13149,7 +13156,110 @@ a.profile-social-pill:hover {
     min-width: 280px !important;
   }
 
-  /* 2º BLOCO: Feed Social de Capturas & Troféus da Comunidade (Visível sem rolar) */
+  /* 1.5 BLOCO (dentro de .ranking-layout logo abaixo do Top 3): Botão "Enviar foto" -> abre Registro de Captura */
+  #rankingPanel .capture-card {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #rankingPanel .capture-card:not(.is-mobile-expanded) {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #rankingPanel .capture-card:not(.is-mobile-expanded) > *:not(.mobile-only-capture-trigger) {
+    display: none !important;
+  }
+  #rankingPanel .capture-card.is-mobile-expanded {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+  #rankingPanel .capture-card.is-mobile-expanded > .mobile-only-capture-trigger {
+    display: none !important;
+  }
+  .mobile-only-capture-trigger {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(77, 225, 193, 0.45) !important;
+    background: linear-gradient(135deg, rgba(16, 62, 74, 0.94), rgba(9, 36, 48, 0.96)) !important;
+    color: #e9fbf8 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28) !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-only-capture-trigger:active {
+    transform: scale(0.985);
+  }
+  .mobile-capture-trigger-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(77, 225, 193, 0.16);
+    border: 1px solid rgba(77, 225, 193, 0.35);
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+  .mobile-capture-trigger-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .mobile-capture-trigger-copy strong {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .mobile-capture-trigger-copy small {
+    font-size: 0.72rem;
+    color: #9be8d9;
+    line-height: 1.25;
+  }
+  .mobile-capture-trigger-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: #4de1c1;
+    color: #05202b;
+    font-weight: 800;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+  #rankingPanel .capture-card.is-mobile-expanded > .mobile-only-capture-close {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(153, 180, 189, 0.35);
+    background: rgba(8, 33, 45, 0.9);
+    color: #cfe8ee;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  /* 2º BLOCO: Procure amigos de pesca e veja troféus (sem salto de scroll nos inputs de data) */
   #rankingPanel > .b-capture-filters {
     order: 3 !important;
     margin: 8px 0 12px !important;
@@ -13158,11 +13268,19 @@ a.profile-social-pill:hover {
     box-sizing: border-box !important;
     width: 100% !important;
     max-width: 100% !important;
+    overflow-anchor: none !important;
   }
+  #captureFilterForm input,
+  #captureFilterForm input[type="date"] {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    scroll-margin-top: 90px !important;
+  }
+  /* 4º BLOCO: Feed Social de Capturas & Troféus dos Seguidores (logo abaixo de Seu Diário) */
   #rankingPanel > .catches-card:has(#recentCatches),
   #rankingPanel > .catches-card[aria-labelledby="catchesTitle"],
   #rankingPanel > .catches-card:last-of-type {
-    order: 4 !important;
+    order: 5 !important;
     margin: 8px 0 16px !important;
     padding: 14px 12px !important;
     border-radius: 16px !important;
@@ -13257,9 +13375,9 @@ a.profile-social-pill:hover {
     hyphens: auto !important;
   }
 
-  /* 3º BLOCO: Achievements & Medalhas em CARROSSEL HORIZONTAL (como na aba de Dicas) */
+  /* 5º BLOCO: Achievements & Medalhas em CARROSSEL HORIZONTAL (como na aba de Dicas) */
   #rankingPanel > #achievementsSection {
-    order: 5 !important;
+    order: 6 !important;
     margin: 12px 0 16px !important;
   }
   .b-achievements-section {
@@ -13385,12 +13503,85 @@ a.profile-social-pill:hover {
     overflow: hidden !important;
   }
 
-  /* 4º BLOCO: Minhas Capturas e Clube PRO no final */
-  #rankingPanel > #myCapturesSection {
-    order: 6 !important;
-    margin: 8px 0 14px !important;
-    padding: 14px 12px !important;
+  /* 3º BLOCO: Seu Diário (logo abaixo de Procure amigos e acima do Feed) como botão expansível no mobile */
+  #rankingPanel > #myCapturesSection[hidden] {
+    display: none !important;
+  }
+  #rankingPanel > #myCapturesSection:not([hidden]) {
+    order: 4 !important;
+    margin: 6px 0 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #rankingPanel > #myCapturesSection:not(.is-mobile-diary-open) {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #rankingPanel > #myCapturesSection > .card-heading {
+    display: none !important;
+  }
+  #rankingPanel > #myCapturesSection:not(.is-mobile-diary-open) > #myCaptures {
+    display: none !important;
+  }
+  #rankingPanel > #myCapturesSection.is-mobile-diary-open {
+    padding: 12px !important;
     border-radius: 16px !important;
+  }
+  .mobile-only-diary-trigger {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 13px 16px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(77, 225, 193, 0.34) !important;
+    background: rgba(11, 41, 54, 0.92) !important;
+    color: #e6f8f5 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-diary-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .mobile-diary-trigger-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .mobile-diary-trigger-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mobile-diary-trigger-copy .eyebrow {
+    font-size: 0.6rem !important;
+    color: #4de1c1 !important;
+    margin: 0 !important;
+  }
+  .mobile-diary-trigger-copy strong {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+  }
+  .mobile-diary-trigger-chevron {
+    font-size: 1rem;
+    color: #4de1c1;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+  #rankingPanel > #myCapturesSection.is-mobile-diary-open .mobile-diary-trigger-chevron {
+    transform: rotate(180deg);
+  }
+  #rankingPanel > #myCapturesSection.is-mobile-diary-open > #myCaptures {
+    margin-top: 12px !important;
   }
   #rankingPanel > #proClubBar {
     order: 7 !important;

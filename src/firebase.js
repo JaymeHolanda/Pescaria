@@ -6,7 +6,7 @@ import { getStorage } from 'firebase/storage';
 // Firebase web configuration is public. Access is enforced by Authentication and database.rules.json.
 const firebaseConfig = {
   apiKey: 'AIzaSyDP993Ise4vippiF2RYTJIdEvMuDTcW0Aw',
-  authDomain: 'teste-b81e2.firebaseapp.com',
+  authDomain: 'auth.horadamare.com.br',
   databaseURL: 'https://teste-b81e2-default-rtdb.firebaseio.com',
   projectId: 'teste-b81e2',
   storageBucket: 'teste-b81e2.firebasestorage.app',
