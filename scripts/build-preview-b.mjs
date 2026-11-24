@@ -90,6 +90,7 @@ html = replace(
   `<meta id="dynamicSeoDescription" name="description" content="${defaultSeoMeta.description}" />
     <meta id="dynamicSeoKeywords" name="keywords" content="${defaultSeoMeta.keywords}, tabua de mare recife, tabua de mare salvador, tabua de mare natal, tabua da mare porto de galinhas, tabua da mare fortaleza, tabua da mare santos, tabua da mare rio de janeiro, tabua da mare florianopolis" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="google-site-verification" content="EZgQnE2Pfv6nR0NubeHIlQWPEDokXEQiPK8BbRGt5zM" />
     <meta name="author" content="Hora da Maré" />
     <link id="dynamicCanonicalLink" rel="canonical" href="https://horadamare.com.br/" />
 
