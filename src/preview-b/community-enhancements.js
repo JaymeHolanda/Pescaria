@@ -657,7 +657,10 @@ export function saveFisherExtendedProfile(uid, updates = {}) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('mare-certa:profile-updated', { detail: { uid, profile: raw[uid] } }));
       try {
-        update(ref(database, `mareCerta/extendedProfiles/${uid}`), raw[uid]).catch(() => {});
+        const safeFirebaseUpdates = { ...updates, updatedAt: raw[uid].updatedAt };
+        if (!('isPro' in updates)) delete safeFirebaseUpdates.isPro;
+        if (!('proPlan' in updates)) delete safeFirebaseUpdates.proPlan;
+        update(ref(database, `mareCerta/extendedProfiles/${uid}`), safeFirebaseUpdates).catch(() => {});
       } catch {}
     }
     return raw[uid];
@@ -695,24 +698,28 @@ export function getLocalS3Photo(captureId) {
 
 export async function uploadImageToS3(photoDataUrl, folder = 'trophies', filename = null) {
   if (!photoDataUrl || typeof photoDataUrl !== 'string' || !photoDataUrl.startsWith('data:')) return null;
-  try {
-    const res = await fetch('/api/s3/upload', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        dataUrl: photoDataUrl,
-        folder,
-        filename: filename || `${folder.replace(/\//g, '-')}-${Date.now()}.webp`
-      })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.ok && data.url) {
-        return data.url;
+  const payload = JSON.stringify({
+    dataUrl: photoDataUrl,
+    folder,
+    filename: filename || `${folder.replace(/\//g, '-')}-${Date.now()}.webp`
+  });
+  const endpoints = ['/api/s3/upload', '/api/upload_s3.php'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && data.url) {
+          return data.url;
+        }
       }
+    } catch (err) {
+      console.warn(`Upload R2 / S3 via ${endpoint} falhou, tentando fallback:`, err);
     }
-  } catch (err) {
-    console.warn('Upload R2 / S3 via backend local/Hostinger falhou, tentando fallback:', err);
   }
   return null;
 }
@@ -7204,17 +7211,21 @@ export function extractS3KeyFromUrl(url) {
 export async function deleteObjectsFromS3(keys = [], uid = null) {
   const cleanKeys = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
   if (!cleanKeys.length && !uid) return { ok: true, deleted: [] };
-  try {
-    const res = await fetch('/api/s3/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keys: cleanKeys, uid: uid || null })
-    });
-    if (res.ok) {
-      return await res.json();
+  const payload = JSON.stringify({ keys: cleanKeys, uid: uid || null });
+  const endpoints = ['/api/s3/delete', '/api/delete_s3.php'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+    } catch (err) {
+      console.warn(`Falha na chamada ${endpoint}:`, err);
     }
-  } catch (err) {
-    console.warn('Falha na chamada /api/s3/delete:', err);
   }
   return { ok: false, keys: cleanKeys };
 }

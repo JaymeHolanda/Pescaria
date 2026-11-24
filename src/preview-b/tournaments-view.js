@@ -764,11 +764,11 @@ export function renderCreateTournamentModal() {
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="inputStartDate">Data de Início *</label>
-                <input type="datetime-local" id="inputStartDate" name="startDate" required class="diary-input" />
+                <input type="datetime-local" id="inputStartDate" name="startDate" required class="diary-input diary-date-picker-input" onclick="try { this.showPicker && this.showPicker(); } catch {}" />
               </div>
               <div class="form-group flex-1">
                 <label for="inputEndDate">Data de Término *</label>
-                <input type="datetime-local" id="inputEndDate" name="endDate" required class="diary-input" />
+                <input type="datetime-local" id="inputEndDate" name="endDate" required class="diary-input diary-date-picker-input" onclick="try { this.showPicker && this.showPicker(); } catch {}" />
               </div>
             </div>
 
@@ -1324,21 +1324,8 @@ export function renderTournamentsMainView(props = {}) {
     </div>
   `;
 
-  // Banner PRO para usuários gratuitos
-  const proBannerHtml = !isPro ? `
-    <div class="tournaments-pro-banner" role="banner">
-      <div class="pro-banner-left">
-        <span class="pro-banner-crown">👑</span>
-        <div>
-          <strong>Torneios Privados é um recurso do Clube Maré Certa PRO</strong>
-          <p>Assine para criar disputas com sua turma, entrar no grupo de WhatsApp, ver o pódio com fotos de troféus e auditar o ranking.</p>
-        </div>
-      </div>
-      <button type="button" class="btn-pro-unlock-tourn" data-pro-action="torneios">
-        Desbloquear com o PRO
-      </button>
-    </div>
-  ` : '';
+  // Cabeçalho unificado: mantém somente "Torneios Privados entre Amigos" (sem banner PRO duplicado)
+  const proBannerHtml = '';
 
   // Mensagens contextuais para feed vazio
   let emptyTitle = 'Nenhum Torneio Ativo nesta Região';

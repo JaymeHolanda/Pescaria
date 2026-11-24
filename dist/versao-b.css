@@ -13453,3 +13453,49 @@ a.profile-social-pill:hover {
     padding: 12px 14px;
   }
 }
+
+/* ============================================================
+   CALENDÁRIO / DATE PICKER (ESTILO iOS · CONTRASTE BRANCO)
+   ============================================================ */
+input[type="datetime-local"],
+input[type="date"],
+.diary-date-picker-input {
+  color-scheme: dark;
+  cursor: pointer;
+  color: #f0f9ff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.diary-date-picker-input:hover,
+input[type="datetime-local"]:hover,
+input[type="date"]:hover {
+  border-color: rgba(77, 225, 193, 0.72);
+  background-color: rgba(13, 45, 58, 0.85);
+}
+
+.diary-date-picker-input:focus,
+input[type="datetime-local"]:focus,
+input[type="date"]:focus {
+  border-color: #4de1c1;
+  box-shadow: 0 0 0 3px rgba(77, 225, 193, 0.22);
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+.diary-date-picker-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+  filter: brightness(0) invert(1);
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 6px;
+  margin-left: 6px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover,
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.diary-date-picker-input::-webkit-calendar-picker-indicator:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+  transform: scale(1.06);
+}

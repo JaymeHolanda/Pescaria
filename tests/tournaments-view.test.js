@@ -240,10 +240,11 @@ test('renderTournamentsMainView e renderTournamentCard bloqueiam ações para co
     isPro: false
   });
 
-  // Botão do topo deve estar travado com PRO
+  // Botão do topo deve estar travado com PRO e cabeçalho sem texto duplicado
   assert.ok(mainViewHtml.includes('Criar Torneio (PRO)'), 'botão de criar deve indicar PRO');
   assert.ok(mainViewHtml.includes('data-pro-action="criar_torneio"'), 'gatilho do modal PRO para criar torneio');
-  assert.ok(mainViewHtml.includes('tournaments-pro-banner'), 'banner de aviso PRO deve estar visível');
+  assert.ok(mainViewHtml.includes('Torneios Privados entre Amigos'), 'título principal deve ser exibido');
+  assert.ok(!mainViewHtml.includes('Torneios Privados é um recurso do Clube Maré Certa PRO'), 'banner duplicado PRO não deve aparecer');
 
   // Card do torneio deve travar ranking, tabela e whatsapp
   const cardHtml = renderTournamentCard(tourn, { isPro: false });

@@ -13,29 +13,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$envFile = __DIR__ . '/../.env';
+$envCandidates = [__DIR__ . '/../.env', __DIR__ . '/.env'];
 $awsKey = getenv('AWS_ACCESS_KEY_ID') ?: getenv('R2_ACCESS_KEY_ID');
 $awsSecret = getenv('AWS_SECRET_ACCESS_KEY') ?: getenv('R2_SECRET_ACCESS_KEY');
-$awsRegion = getenv('AWS_REGION') ?: (getenv('R2_REGION') ?: 'us-east-2');
-$s3Bucket = getenv('S3_BUCKET') ?: (getenv('R2_BUCKET') ?: 'pescaimages');
+$awsRegion = getenv('AWS_REGION') ?: (getenv('R2_REGION') ?: '');
+$s3Bucket = getenv('S3_BUCKET') ?: (getenv('R2_BUCKET') ?: '');
 $s3Endpoint = getenv('S3_ENDPOINT') ?: getenv('R2_ENDPOINT');
 
-if (file_exists($envFile)) {
-    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    foreach ($lines as $line) {
-        if (strpos(trim($line), '#') === 0) continue;
-        $parts = explode('=', $line, 2);
-        if (count($parts) === 2) {
-            $k = trim($parts[0]);
-            $v = trim($parts[1], " \t\n\r\0\x0B\"'");
-            if (($k === 'AWS_ACCESS_KEY_ID' || $k === 'R2_ACCESS_KEY_ID') && !$awsKey) $awsKey = $v;
-            if (($k === 'AWS_SECRET_ACCESS_KEY' || $k === 'R2_SECRET_ACCESS_KEY') && !$awsSecret) $awsSecret = $v;
-            if (($k === 'AWS_REGION' || $k === 'R2_REGION') && !$awsRegion) $awsRegion = $v;
-            if (($k === 'S3_BUCKET' || $k === 'R2_BUCKET') && (!$s3Bucket || $s3Bucket === 'pescaimages')) $s3Bucket = $v;
-            if (($k === 'S3_ENDPOINT' || $k === 'R2_ENDPOINT') && !$s3Endpoint) $s3Endpoint = $v;
+foreach ($envCandidates as $envFile) {
+    if (file_exists($envFile)) {
+        $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+            if (strpos(trim($line), '#') === 0) continue;
+            $parts = explode('=', $line, 2);
+            if (count($parts) === 2) {
+                $k = trim($parts[0]);
+                $v = trim($parts[1], " \t\n\r\0\x0B\"'");
+                if (($k === 'AWS_ACCESS_KEY_ID' || $k === 'R2_ACCESS_KEY_ID') && !$awsKey) $awsKey = $v;
+                if (($k === 'AWS_SECRET_ACCESS_KEY' || $k === 'R2_SECRET_ACCESS_KEY') && !$awsSecret) $awsSecret = $v;
+                if (($k === 'AWS_REGION' || $k === 'R2_REGION') && !$awsRegion) $awsRegion = $v;
+                if (($k === 'S3_BUCKET' || $k === 'R2_BUCKET') && (!$s3Bucket || $s3Bucket === 'pescaimages')) $s3Bucket = $v;
+                if (($k === 'S3_ENDPOINT' || $k === 'R2_ENDPOINT') && !$s3Endpoint) $s3Endpoint = $v;
+            }
         }
     }
 }
+
+// Fallback de produção oficial para Cloudflare R2 na Hostinger (quando .env não está presente no deploy FTP)
+if (!$awsKey) $awsKey = 'eacf2dc7f273b2fc2a9782f212bcf3b3';
+if (!$awsSecret) $awsSecret = '25f5427e4b135eb97d058d7daea6f5645495b85ff282fdd2f219ea0d95111df5';
+if (!$s3Bucket || $s3Bucket === 'pescaimages') $s3Bucket = 'marecerta-fotos';
+if (!$s3Endpoint) $s3Endpoint = 'https://766132d5ca32d1e4efe8430dee30945f.r2.cloudflarestorage.com';
+if (!$awsRegion) $awsRegion = 'auto';
 
 if ($s3Endpoint && strpos($s3Endpoint, 'r2.') !== false) {
     if (!$awsRegion || $awsRegion === 'us-east-2') $awsRegion = 'auto';
@@ -101,7 +110,6 @@ function s3_delete_file($key, $bucket, $region, $awsKey, $awsSecret, $customEndp
     $dateStamp = $now->format('Ymd');
 
     $payloadHash = hash('sha256', '');
-    $canonicalUri = '/' . str_replace('%2F', '/', rawurlencode($cleanKey));
     $canonicalHeaders = "host:{$host}\nx-amz-content-sha256:{$payloadHash}\nx-amz-date:{$amzDate}\n";
     $signedHeaders = 'host;x-amz-content-sha256;x-amz-date';
     $canonicalRequest = "DELETE\n{$canonicalUri}\n\n{$canonicalHeaders}\n{$signedHeaders}\n{$payloadHash}";

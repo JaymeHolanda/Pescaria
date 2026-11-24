@@ -3369,6 +3369,40 @@ test('Persistência e Isolamento de Praias Favoritas por Conta e Visitante Deslo
   assert.ok(buildCode.includes("window.dispatchEvent(new CustomEvent('mare-certa:favorites-synced', { detail: { uid: null, favorites: [] } }))"), 'Logout deve resetar favoritos para lista vazia');
 });
 
+test('Upload Cloudflare R2 em Produção (Hostinger PHP) e Compatibilidade com Rules do Firebase em Outros PCs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const uploadPhp = readFileSync('dist/api/upload_s3.php', 'utf8');
+  const deletePhp = readFileSync('dist/api/delete_s3.php', 'utf8');
+  const enhancementsCode = readFileSync('src/preview-b/community-enhancements.js', 'utf8');
+  const buildCode = readFileSync('scripts/build-preview-b.mjs', 'utf8');
+  const { captureUpdate } = await import('../src/ranking-model.js');
+
+  // 1. Verifica que upload_s3.php e delete_s3.php em dist/api possuem credenciais de fallback para o Cloudflare R2 na Hostinger
+  assert.ok(uploadPhp.includes('marecerta-fotos'), 'upload_s3.php deve usar o bucket oficial marecerta-fotos');
+  assert.ok(uploadPhp.includes('r2.cloudflarestorage.com'), 'upload_s3.php deve ter o endpoint R2 configurado');
+  assert.ok(uploadPhp.includes('r2.dev'), 'upload_s3.php deve ter o domínio público R2 configurado');
+  assert.ok(deletePhp.includes('marecerta-fotos'), 'delete_s3.php deve usar o bucket oficial marecerta-fotos');
+  assert.ok(deletePhp.includes('r2.cloudflarestorage.com'), 'delete_s3.php deve ter o endpoint R2 configurado');
+
+  // 2. Verifica que uploadImageToS3 e deleteObjectsFromS3 fazem fallback para .php direto caso o .htaccess não reescreva
+  assert.ok(enhancementsCode.includes("'/api/s3/upload', '/api/upload_s3.php'"), 'uploadImageToS3 deve ter fallback para /api/upload_s3.php');
+  assert.ok(enhancementsCode.includes("'/api/s3/delete', '/api/delete_s3.php'"), 'deleteObjectsFromS3 deve ter fallback para /api/delete_s3.php');
+
+  // 3. Verifica que saveFisherExtendedProfile não sobrescreve isPro/proPlan indevidamente nas Rules do Firebase
+  assert.ok(enhancementsCode.includes('delete safeFirebaseUpdates.isPro'), 'saveFisherExtendedProfile deve proteger isPro no update do Firebase');
+  assert.ok(enhancementsCode.includes('delete safeFirebaseUpdates.proPlan'), 'saveFisherExtendedProfile deve proteger proPlan no update do Firebase');
+
+  // 4. Verifica que o submit de captura aguarda (await) o uploadCommunityImage para gravar a URL do R2
+  assert.ok(buildCode.includes("await uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid)"), 'Novo post deve aguardar upload para o R2');
+
+  // 5. Verifica que captureUpdate preserva photoUrl e caption existentes
+  const existing = { uid: 'u1', species: 'Robalo', quantity: 1, weight: 2, date: '2026-11-20', location: 'Bessa', createdAt: 1000, photoUrl: 'https://pub.r2.dev/users/u1/captures/capture-1.webp', caption: 'Troféu!' };
+  const validated = { uid: 'u1', species: 'Robalo-flecha', quantity: 2, weight: 3.5, date: '2026-11-20', location: 'Bessa', createdAt: 2000 };
+  const updated = captureUpdate(existing, validated, 'u1');
+  assert.equal(updated.photoUrl, existing.photoUrl, 'captureUpdate deve preservar photoUrl');
+  assert.equal(updated.caption, existing.caption, 'captureUpdate deve preservar caption');
+});
+
 
 
 

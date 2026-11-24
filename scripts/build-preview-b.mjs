@@ -3130,11 +3130,15 @@ ranking = replace(
       const editCaptionVal = $('captureCommentInput') ? $('captureCommentInput').value.trim().slice(0, 300) : '';
       if ($('captureCommentInput')) {
         saveCaptureCaption(edit.id, editCaptionVal);
-        update(ref(database, 'mareCerta/captures/' + edit.id), { caption: editCaptionVal }).catch(() => {});
+        await update(ref(database, 'mareCerta/captures/' + edit.id), { caption: editCaptionVal }).catch(() => {});
       }
       if (isPendingTrophyPhotoRemoved()) {
         removeLocalS3Photo(edit.id);
-        update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: null }).catch(() => {});
+        const editUid = edit?.uid || auth.currentUser?.uid || null;
+        if (editUid) {
+          deleteObjectsFromS3([\`users/\${editUid}/captures/capture-\${edit.id}.webp\`], editUid).catch(() => {});
+        }
+        await update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: null }).catch(() => {});
         setPendingTrophyPhotoRemoved(false);
       } else {
         const pendingPhotoEdit = getPendingTrophyPhoto();
@@ -3144,12 +3148,15 @@ ranking = replace(
           } else {
             saveLocalS3Photo(edit.id, pendingPhotoEdit);
             const editUid = edit?.uid || auth.currentUser?.uid || null;
-            uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id, editUid).then(url => {
-              const finalPhotoUrl = url || pendingPhotoEdit.dataUrl;
-              if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: finalPhotoUrl }).catch(() => {});
-            }).catch(() => {
-              if (pendingPhotoEdit.dataUrl) update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: pendingPhotoEdit.dataUrl }).catch(() => {});
-            });
+            message('captureMessage', 'Enviando foto do troféu para a nuvem...');
+            let finalPhotoUrl = pendingPhotoEdit.dataUrl;
+            try {
+              const r2Url = await uploadCommunityImage(pendingPhotoEdit.dataUrl, 'trophies', edit.id, editUid);
+              if (r2Url) finalPhotoUrl = r2Url;
+            } catch {}
+            if (finalPhotoUrl) {
+              await update(ref(database, 'mareCerta/captures/' + edit.id), { photoUrl: finalPhotoUrl }).catch(() => {});
+            }
             clearPendingTrophyPhoto();
           }
         }
@@ -3163,6 +3170,7 @@ if (delEditBtn) {
   delEditBtn.addEventListener('click', async () => {
     if (!editingCapture || savingCapture) return;
     const captureIdToDelete = editingCapture.id;
+    const delUid = editingCapture.uid || auth.currentUser?.uid || null;
     const confirmed = typeof window !== 'undefined' && typeof window.confirm === 'function'
       ? window.confirm('⚠️ Tem certeza que deseja apagar esta publicação do seu diário e do ranking?\\n\\nEsta ação excluirá o registro e a foto permanentemente.')
       : true;
@@ -3172,6 +3180,9 @@ if (delEditBtn) {
     try {
       await remove(ref(database, 'mareCerta/captures/' + captureIdToDelete));
       removeLocalS3Photo(captureIdToDelete);
+      if (delUid) {
+        deleteObjectsFromS3([\`users/\${delUid}/captures/capture-\${captureIdToDelete}.webp\`], delUid).catch(() => {});
+      }
       resetCaptureEditor();
       message('captureMessage', 'Publicação apagada com sucesso.');
     } catch (err) {
@@ -3194,7 +3205,7 @@ ranking = replace(
       const newCaptionVal = $('captureCommentInput') ? $('captureCommentInput').value.trim().slice(0, 300) : '';
       if ($('captureCommentInput') && pushedRef?.key) {
         saveCaptureCaption(pushedRef.key, newCaptionVal);
-        if (newCaptionVal) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { caption: newCaptionVal }).catch(() => {});
+        if (newCaptionVal) await update(ref(database, 'mareCerta/captures/' + pushedRef.key), { caption: newCaptionVal }).catch(() => {});
       }
       const pendingPhoto = getPendingTrophyPhoto();
       if (pendingPhoto && pushedRef?.key) {
@@ -3203,12 +3214,15 @@ ranking = replace(
         } else {
           saveLocalS3Photo(pushedRef.key, pendingPhoto);
           const curUid = auth.currentUser?.uid || capture?.uid || null;
-          uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid).then(url => {
-            const finalPhotoUrl = url || pendingPhoto.dataUrl;
-            if (finalPhotoUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: finalPhotoUrl }).catch(() => {});
-          }).catch(() => {
-            if (pendingPhoto.dataUrl) update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: pendingPhoto.dataUrl }).catch(() => {});
-          });
+          message('captureMessage', 'Enviando foto do troféu para a nuvem...');
+          let finalPhotoUrl = pendingPhoto.dataUrl;
+          try {
+            const r2Url = await uploadCommunityImage(pendingPhoto.dataUrl, 'trophies', pushedRef.key, curUid);
+            if (r2Url) finalPhotoUrl = r2Url;
+          } catch {}
+          if (finalPhotoUrl) {
+            await update(ref(database, 'mareCerta/captures/' + pushedRef.key), { photoUrl: finalPhotoUrl }).catch(() => {});
+          }
           clearPendingTrophyPhoto();
         }
       }`
@@ -3815,6 +3829,7 @@ const initTournamentsController = () => {
 
   const normalizeTournamentItem = (t) => {
     if (!t || typeof t !== 'object' || !t.id || !t.name) return null;
+    if (t.deleted === true || t.status === 'deleted') return null;
     const deletedIds = getDeletedTournIds();
     if (deletedIds.includes(t.id)) return null;
     const toArr = (v) => Array.isArray(v)
@@ -3878,24 +3893,41 @@ const initTournamentsController = () => {
     return defaultTournamentsData.filter(t => !deletedIds.includes(t.id));
   };
 
-  const syncCloudTournaments = async (tourns) => {
+  const syncSingleTournamentToCloud = async (t) => {
     if (typeof database === 'undefined' || !database || typeof set !== 'function' || typeof ref !== 'function') return;
-    const cleanMap = { _meta: { updatedAt: Date.now() } };
-    (Array.isArray(tourns) ? tourns : []).forEach(t => {
-      if (t && t.id && t.name) {
-        cleanMap[t.id] = JSON.parse(JSON.stringify(t));
-      }
-    });
+    if (!t || !t.id || !t.name) return;
+    const curUid = (typeof auth !== 'undefined' && auth?.currentUser?.uid) || null;
+    if (!curUid) return;
+
+    const cleanTourn = JSON.parse(JSON.stringify(t));
+    // Se quem está atualizando não é o criador (ex: participante solicitando entrada ou enviando captura),
+    // garante nó 'submissions' para satisfazer a regra de segurança do Firebase RTDB.
+    if (cleanTourn.creatorUid && cleanTourn.creatorUid !== curUid) {
+      cleanTourn.submissions = {
+        ...(cleanTourn.submissions && typeof cleanTourn.submissions === 'object' ? cleanTourn.submissions : {}),
+        _lastSync: { uid: curUid, updatedAt: Date.now() }
+      };
+    }
+
     try {
-      await set(ref(database, activeCloudPath), cleanMap);
-    } catch {
-      if (activeCloudPath === TOURN_CLOUD_PRIMARY) {
-        activeCloudPath = TOURN_CLOUD_FALLBACK;
-        cloudFallbackActivated = true;
-        try {
-          await set(ref(database, activeCloudPath), cleanMap);
-        } catch {}
-      }
+      await set(ref(database, TOURN_CLOUD_PRIMARY + '/' + cleanTourn.id), cleanTourn);
+    } catch (err) {
+      console.warn('Falha ao gravar torneio ' + cleanTourn.id + ' no Firebase:', err);
+    }
+  };
+
+  const syncCloudTournaments = async (tourns, opts = {}) => {
+    if (typeof database === 'undefined' || !database || typeof set !== 'function' || typeof ref !== 'function') return;
+    const curUid = (typeof auth !== 'undefined' && auth?.currentUser?.uid) || null;
+    if (!curUid) return;
+
+    const list = Array.isArray(tourns) ? tourns : [];
+    const targets = opts.targetTournamentId
+      ? list.filter(t => t && t.id === opts.targetTournamentId)
+      : list.filter(t => t && t.id && t.name && (t.creatorUid === curUid || Boolean(t.submissions)));
+
+    for (const t of targets) {
+      await syncSingleTournamentToCloud(t);
     }
   };
 
@@ -3908,7 +3940,7 @@ const initTournamentsController = () => {
       }
     } catch {}
     if (!opts.skipCloud) {
-      syncCloudTournaments(normalized);
+      syncCloudTournaments(normalized, opts);
     }
   };
 
@@ -4316,25 +4348,21 @@ const initTournamentsController = () => {
 
         if (!confirmed) return;
 
-        // Registra ID na lista persistente de excluídos (evita ressurgir do Firebase)
+        // Registra ID na lista persistente de excluídos (evita ressurgir do cache local)
         addDeletedTournId(tournId);
 
-        // Remove do array em memória e salva
-        tournaments = tournaments.filter(t => t.id !== tournId);
-        saveStoredTournaments(tournaments);
-
-        // Remove do nó específico no Firebase Realtime Database
+        // Remove diretamente o nó individual no Firebase Realtime Database (respeitando as Rules $tournamentId)
         if (typeof database !== 'undefined' && database && typeof remove === 'function' && typeof ref === 'function') {
           try {
-            await remove(ref(database, activeCloudPath + '/' + tournId));
-          } catch {}
-          try {
             await remove(ref(database, TOURN_CLOUD_PRIMARY + '/' + tournId));
-          } catch {}
-          try {
-            await remove(ref(database, TOURN_CLOUD_FALLBACK + '/' + tournId));
-          } catch {}
+          } catch (delErr) {
+            console.warn('Falha ao remover torneio no Firebase:', delErr);
+          }
         }
+
+        // Remove do array em memória e salva apenas localmente (sem sobrescrever o nó pai na nuvem)
+        tournaments = tournaments.filter(t => t.id !== tournId);
+        saveStoredTournaments(tournaments, { skipCloud: true });
 
         if (selectedTournId === tournId) {
           selectedTournId = null;
@@ -4712,7 +4740,7 @@ const initTournamentsController = () => {
       };
 
       tournaments.unshift(newTourn);
-      saveStoredTournaments(tournaments);
+      saveStoredTournaments(tournaments, { targetTournamentId: newTourn.id });
 
       // Fecha o modal
       const m = $('modalCreateTournament');
@@ -4906,53 +4934,42 @@ const initTournamentsController = () => {
   }
 
   // Sincronização em tempo real na nuvem (Firebase RTDB) para que todas as contas e navegadores vejam os mesmos torneios
-  const subscribeCloudTournaments = (path) => {
+  let initialCloudSyncDone = false;
+  const subscribeCloudTournaments = () => {
     if (typeof database === 'undefined' || !database || typeof onValue !== 'function' || typeof ref !== 'function') return;
     try {
-      onValue(ref(database, path), (snap) => {
+      onValue(ref(database, TOURN_CLOUD_PRIMARY), (snap) => {
         const val = snap.val();
-        if (val !== null && val !== undefined) {
-          const remoteList = normalizeCloudMapToList(val);
-          if (remoteList.length > 0) {
-            tournaments = remoteList;
-            saveStoredTournaments(remoteList, { skipCloud: true, skipBroadcast: true });
+        const remoteList = val && typeof val === 'object' ? normalizeCloudMapToList(val) : [];
+        const remoteIds = new Set(remoteList.map(t => t.id));
+        const curUid = (typeof auth !== 'undefined' && auth?.currentUser?.uid) || null;
+
+        // Na primeira carga, se este usuário criou algum torneio localmente (offline/antes da correção) que ainda não subiu para o Firebase, sobe apenas os dele individualmente
+        if (!initialCloudSyncDone && curUid) {
+          initialCloudSyncDone = true;
+          const localOnlyMine = getStoredTournaments().filter(t => t && t.creatorUid === curUid && !remoteIds.has(t.id));
+          if (localOnlyMine.length > 0) {
+            localOnlyMine.forEach(t => syncSingleTournamentToCloud(t));
+            const merged = [...localOnlyMine, ...remoteList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            tournaments = merged;
+            saveStoredTournaments(merged, { skipCloud: true, skipBroadcast: true });
             renderCurrentView();
-          } else {
-            // Nuvem vazia: se este usuário tiver torneios locais, sobe para o Firebase agora
-            const local = getStoredTournaments();
-            if (local.length > 0) {
-              tournaments = local;
-              syncCloudTournaments(local);
-              renderCurrentView();
-            }
-          }
-        } else {
-          // Nó ainda não criado no Firebase: se tivermos torneios locais, sobe para o Firebase
-          const local = getStoredTournaments();
-          if (local.length > 0) {
-            tournaments = local;
-            syncCloudTournaments(local);
-            renderCurrentView();
+            return;
           }
         }
+
+        // A nuvem (Firebase) é a fonte da verdade: torneios deletados no Firebase somem imediatamente de todas as contas/máquinas
+        tournaments = remoteList;
+        saveStoredTournaments(remoteList, { skipCloud: true, skipBroadcast: true });
+        renderCurrentView();
       }, (err) => {
-        console.warn('Leitura de torneios no Firebase (' + path + '):', err);
-        if (path === TOURN_CLOUD_PRIMARY && !cloudFallbackActivated) {
-          cloudFallbackActivated = true;
-          activeCloudPath = TOURN_CLOUD_FALLBACK;
-          subscribeCloudTournaments(TOURN_CLOUD_FALLBACK);
-        }
+        console.warn('Leitura de torneios no Firebase (' + TOURN_CLOUD_PRIMARY + '):', err);
       });
     } catch (e) {
       console.warn('Erro ao assinar torneios no Firebase:', e);
     }
   };
-  subscribeCloudTournaments(activeCloudPath);
-
-  // Se já temos torneios locais gravados (ex: criados offline ou antes da regra), tenta subir para a nuvem
-  if (tournaments.length > 0) {
-    syncCloudTournaments(tournaments);
-  }
+  subscribeCloudTournaments();
 
   if (tournBroadcast) {
     tournBroadcast.onmessage = (ev) => {

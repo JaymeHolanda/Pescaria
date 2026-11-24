@@ -54,7 +54,10 @@ export function profileRecord(existing, requestedName, authName, timestamp) {
 // Returning undefined aborts the transaction, including deleted or foreign records.
 export function captureUpdate(existing, validated, uid) {
   if (!uid || !existing || existing.uid !== uid || validated.uid !== uid) return undefined;
-  return { ...validated, uid: existing.uid, createdAt: existing.createdAt };
+  const updated = { ...validated, uid: existing.uid, createdAt: existing.createdAt };
+  if (typeof existing.photoUrl === 'string' && existing.photoUrl.length > 0) updated.photoUrl = existing.photoUrl;
+  if (typeof existing.caption === 'string' && existing.caption.length > 0) updated.caption = existing.caption;
+  return updated;
 }
 
 export function validateCapture(fields, uid, createdAt, today) {
