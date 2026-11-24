@@ -11639,13 +11639,27 @@ a.profile-social-pill:hover {
   align-items: center;
 }
 .btn-back-nav {
-  background: rgba(4, 19, 29, 0.6);
-  border: 1px solid var(--line);
-  color: #9ec3d2;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 27, 42, 0.92);
+  border: 1.5px solid rgba(77, 225, 193, 0.72);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.btn-back-nav:hover,
+.btn-back-nav:active {
+  background: rgba(13, 52, 68, 0.98);
+  border-color: #4de1c1;
+  color: #ffffff;
 }
 .hero-scoring-badge {
   background: rgba(77, 225, 193, 0.15);
@@ -13599,6 +13613,211 @@ a.profile-social-pill:hover {
   }
   .pro-club-actions .pro-cta-btn {
     width: 100% !important;
+  }
+
+  /* --- 8. Perfil do Pescador Mobile (#accountDialog): Leitura e Escrita Confortáveis --- */
+  #accountDialog.account-dialog {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    max-height: 92dvh !important;
+    padding: 14px 12px 22px !important;
+    border-radius: 18px !important;
+    margin: auto !important;
+    box-sizing: border-box !important;
+  }
+  .my-rich-profile {
+    gap: 14px !important;
+  }
+  .my-profile-header-card {
+    padding: 16px 12px !important;
+    gap: 12px !important;
+    border-radius: 14px !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .my-profile-avatar-col {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .my-profile-main-info {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .my-profile-title-row {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  .my-profile-title-row h2 {
+    font-size: 1.2rem !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .my-profile-email-row {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .my-profile-email {
+    font-size: 0.8rem !important;
+    overflow-wrap: anywhere !important;
+  }
+  .my-profile-loc-container {
+    justify-content: center !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .my-profile-loc,
+  .my-profile-bio {
+    font-size: 0.84rem !important;
+    line-height: 1.45 !important;
+    overflow-wrap: break-word !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+  .fisher-profile-stats-bar {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .profile-stat-box {
+    padding: 10px 8px !important;
+    border-radius: 12px !important;
+  }
+  .profile-stat-box strong {
+    font-size: 1.05rem !important;
+  }
+  .profile-stat-box span {
+    font-size: 0.72rem !important;
+  }
+
+  /* Formulário de Edição de Informações do Perfil (1 coluna larga, fontes 16px, sem aperto) */
+  .profile-edit-accordion {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+    text-align: left !important;
+  }
+  .profile-edit-accordion summary {
+    font-size: 0.9rem !important;
+    line-height: 1.35 !important;
+    padding: 4px 0 !important;
+  }
+  #extendedProfileForm.extended-profile-form {
+    margin-top: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  #extendedProfileForm .form-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  #extendedProfileForm .form-group-loc {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  #extendedProfileForm label:not(.ext-sync-checkbox) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    color: #cfe8ef !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+  }
+  #extendedProfileForm input:not([type="checkbox"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important;
+    min-height: 46px !important;
+    padding: 11px 13px !important;
+    border-radius: 10px !important;
+    background: #071e2a !important;
+    color: #f2fbfc !important;
+    border: 1px solid rgba(77, 225, 193, 0.34) !important;
+  }
+  #extendedProfileForm input:not([type="checkbox"]):focus {
+    border-color: #4de1c1 !important;
+    box-shadow: 0 0 0 3px rgba(77, 225, 193, 0.2) !important;
+    outline: none !important;
+  }
+  #extendedProfileForm .input-with-action-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #extendedProfileForm .autocomplete-wrapper {
+    width: 100% !important;
+  }
+  #extendedProfileForm .ext-loc-preset-btn {
+    width: 100% !important;
+    min-height: 42px !important;
+    justify-content: center !important;
+    font-size: 0.84rem !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+  }
+  #extendedProfileForm .ext-sync-checkbox {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
+    color: #b7d7e0 !important;
+    text-align: left !important;
+    padding: 4px 2px !important;
+  }
+  #extendedProfileForm .ext-sync-checkbox input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    margin-top: 2px !important;
+    flex-shrink: 0 !important;
+  }
+  #extendedProfileForm .extended-profile-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 6px !important;
+  }
+  #extendedProfileForm .extended-profile-actions .primary-button {
+    width: 100% !important;
+    min-height: 48px !important;
+    font-size: 0.94rem !important;
+  }
+  .profile-section-block {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+  }
+  .profile-section-head {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .profile-add-trophy-btn {
+    width: 100% !important;
+    min-height: 44px !important;
+    justify-content: center !important;
   }
 }
 

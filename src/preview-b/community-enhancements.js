@@ -5929,7 +5929,9 @@ export async function openShareCardModal(capture, fisherName, captureId = null) 
   }
 }
 
-export function handleSharedCaptureNavigation() {
+let lastHandledSharedNavKey = null;
+
+export function handleSharedCaptureNavigation(force = false) {
   if (typeof window === 'undefined') return;
   try {
     const params = new URLSearchParams(window.location.search || '');
@@ -5939,6 +5941,11 @@ export function handleSharedCaptureNavigation() {
 
     const isRankingTarget = tabParam === 'ranking' || hash === '#ranking' || hash === '#capturas' || hash === '#diario' || Boolean(captureId);
     if (!isRankingTarget) return;
+
+    // Evita disparar scrollIntoView novamente a cada re-render de filtros (ex.: mudar data ou Limpar filtros)
+    const navKey = `${window.location.search || ''}|${hash}`;
+    if (!force && lastHandledSharedNavKey === navKey) return;
+    lastHandledSharedNavKey = navKey;
 
     // 1. Garante a seleção da aba de Ranking e Comunidade
     const rankingTab = $('rankingTab');
@@ -5993,8 +6000,8 @@ if (typeof document !== 'undefined') {
   setupImageCropperListeners();
   handleSharedCaptureNavigation();
   if (typeof window !== 'undefined') {
-    window.addEventListener('hashchange', handleSharedCaptureNavigation);
-    window.addEventListener('popstate', handleSharedCaptureNavigation);
+    window.addEventListener('hashchange', () => handleSharedCaptureNavigation(true));
+    window.addEventListener('popstate', () => handleSharedCaptureNavigation(true));
   }
 }
 
