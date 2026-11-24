@@ -4112,7 +4112,7 @@ const initTournamentsController = () => {
             if (lb) lb.photoUrl = s3Url;
             const pc = (t.pendingCatches || []).find(e => e.id === item.catchId);
             if (pc) pc.photoUrl = s3Url;
-            saveStoredTournaments(tournaments);
+            saveStoredTournaments(tournaments, { targetTournamentId: t.id });
             renderCurrentView();
           }
         }
@@ -4178,7 +4178,7 @@ const initTournamentsController = () => {
         const myName = curUser ? (curUser.displayName || (curUser.email ? curUser.email.split('@')[0] : 'Pescador')) : 'Pescador';
         if (!targetTourn.pendingRequests.some(r => r.uid === myUid)) {
           targetTourn.pendingRequests.push({ uid: myUid, userName: myName, requestedAt: Date.now() });
-          saveStoredTournaments(tournaments);
+          saveStoredTournaments(tournaments, { targetTournamentId: targetTourn.id });
           alert('✅ Solicitação de participação enviada ao organizador com sucesso! Você será avisado assim que ele autorizar sua entrada.');
           renderCurrentView();
         }
@@ -4204,7 +4204,7 @@ const initTournamentsController = () => {
         if (!targetTourn.participants) targetTourn.participants = {};
         targetTourn.participants[myUid] = { uid: myUid, name: myName, joinedAt: Date.now() };
         targetTourn.participantsCount = Object.keys(targetTourn.participants).length;
-        saveStoredTournaments(tournaments);
+        saveStoredTournaments(tournaments, { targetTournamentId: targetTourn.id });
         alert('🎣 Você entrou no torneio ' + targetTourn.name + '! Boa sorte na disputa!');
         renderCurrentView();
       });
@@ -4225,7 +4225,7 @@ const initTournamentsController = () => {
         if (targetTourn.participants && myUid && targetTourn.participants[myUid]) {
           delete targetTourn.participants[myUid];
           targetTourn.participantsCount = Math.max(0, Object.keys(targetTourn.participants).length);
-          saveStoredTournaments(tournaments);
+          saveStoredTournaments(tournaments, { targetTournamentId: targetTourn.id });
           alert('Você saiu do torneio.');
           renderCurrentView();
         }
@@ -4397,7 +4397,7 @@ const initTournamentsController = () => {
         };
         t.pendingRequests = (t.pendingRequests || []).filter(r => r.uid !== targetUid);
         t.participantsCount = Object.keys(t.participants).length;
-        saveStoredTournaments(tournaments);
+        saveStoredTournaments(tournaments, { targetTournamentId: t.id });
         alert('✓ Pescador ' + (req?.userName || '') + ' autorizado com sucesso no torneio!');
         renderCurrentView();
       });
@@ -4414,7 +4414,7 @@ const initTournamentsController = () => {
         const t = tournaments.find(x => x.id === tournId);
         if (!t) return;
         t.pendingRequests = (t.pendingRequests || []).filter(r => r.uid !== targetUid);
-        saveStoredTournaments(tournaments);
+        saveStoredTournaments(tournaments, { targetTournamentId: t.id });
         renderCurrentView();
       });
     });
@@ -4447,7 +4447,7 @@ const initTournamentsController = () => {
           t.leaderboard.push(newEntry);
           t.leaderboard.sort((a, b) => b.score - a.score);
           t.catchesCount = (t.catchesCount || 0) + 1;
-          saveStoredTournaments(tournaments);
+          saveStoredTournaments(tournaments, { targetTournamentId: t.id });
 
           // Se a foto aprovada ainda estiver em base64, sobe para o Cloudflare R2 em background
           if (approvedCatch.photoUrl && approvedCatch.photoUrl.startsWith('data:')) {
@@ -4458,7 +4458,7 @@ const initTournamentsController = () => {
                   if (refreshed) {
                     const lbItem = (refreshed.leaderboard || []).find(e => e.id === newEntry.id);
                     if (lbItem) lbItem.photoUrl = r2Url;
-                    saveStoredTournaments(tournaments);
+                    saveStoredTournaments(tournaments, { targetTournamentId: refreshed.id });
                     renderCurrentView();
                   }
                 }
@@ -4482,7 +4482,7 @@ const initTournamentsController = () => {
         const t = tournaments.find(x => x.id === tournId);
         if (!t) return;
         t.pendingCatches = (t.pendingCatches || []).filter(c => c.id !== catchId);
-        saveStoredTournaments(tournaments);
+        saveStoredTournaments(tournaments, { targetTournamentId: t.id });
         alert('✕ Foto recusada por inconformidade com as regras.');
         renderCurrentView();
       });
@@ -4578,7 +4578,7 @@ const initTournamentsController = () => {
           } catch {}
         }
 
-        saveStoredTournaments(tournaments);
+        saveStoredTournaments(tournaments, { targetTournamentId: t.id });
         renderCurrentView();
         alert('✓ Envio excluído com sucesso da disputa.');
       });
@@ -4849,7 +4849,7 @@ const initTournamentsController = () => {
           bait
         });
       }
-      saveStoredTournaments(tournaments);
+      saveStoredTournaments(tournaments, { targetTournamentId: currentTourn.id });
 
       // 2. Upload Assíncrono para o Cloudflare R2 com separação em pasta por usuário (users/{uid}/tournament/)
       if (rawPhoto && rawPhoto.startsWith('data:')) {
@@ -4870,7 +4870,7 @@ const initTournamentsController = () => {
                 if (lb) lb.photoUrl = s3Url;
                 const pc = (t.pendingCatches || []).find(e => e.id === catchId);
                 if (pc) pc.photoUrl = s3Url;
-                saveStoredTournaments(tournaments);
+                saveStoredTournaments(tournaments, { targetTournamentId: t.id });
                 renderCurrentView();
                 console.log('✓ Foto do torneio enviada ao Cloudflare R2:', s3Url);
               }
