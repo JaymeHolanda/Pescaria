@@ -119,11 +119,20 @@ html = replace(
     <meta id="geoIcbm" name="ICBM" content="${defaultSeoMeta.geoIcbm}" />
 
     <!-- Schema.org JSON-LD Dinâmico (WebApplication + Place + BreadcrumbList + Dataset + FAQPage) -->
-    <script id="dynamicJsonLd" type="application/ld+json">${JSON.stringify(defaultSeoMeta.jsonLd)}</script>`
+    <script id="dynamicJsonLd" type="application/ld+json">${JSON.stringify(defaultSeoMeta.jsonLd)}</script>
+
+    <!-- Google Analytics 4 (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QKQQT82VJ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-1QKQQT82VJ');
+    </script>`
 );
 html = replace(html, '<title>Maré Certa — planeje sua pescaria</title>', `<title>${defaultSeoMeta.title}</title>`);
 html = replace(html, '<body>', '<body class="preview-b">');
-html = replace(html, '<link rel="preconnect" href="https://geocoding-api.open-meteo.com" />', '<link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link rel="preconnect" href="https://geocoding-api.open-meteo.com" />\n    <link rel="preconnect" href="https://api.inaturalist.org" />\n    <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />');
+html = replace(html, '<link rel="preconnect" href="https://geocoding-api.open-meteo.com" />', '<link rel="preconnect" href="https://www.googletagmanager.com" />\n    <link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link rel="preconnect" href="https://geocoding-api.open-meteo.com" />\n    <link rel="preconnect" href="https://api.inaturalist.org" />\n    <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />');
 
 // Aba própria para espécies, entre "Dicas de pesca" e "Ranking"
 html = replace(html, '<button id="tipsTab" role="tab" aria-controls="tipsPanel" aria-selected="false" tabindex="-1" type="button">Dicas de pesca</button>', '<button id="tipsTab" role="tab" aria-controls="tipsPanel" aria-selected="false" tabindex="-1" type="button">Dicas de pesca</button>\n        <button id="speciesTab" role="tab" aria-controls="speciesPanel" aria-selected="false" tabindex="-1" type="button">Espécies</button>');
