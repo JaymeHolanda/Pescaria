@@ -1,41 +1,61 @@
-# .htaccess — Hora da Maré (horadamare.com.br) · SEO & Core Web Vitals
+# .htaccess — Loja Hora da Maré (loja.horadamare.com.br)
+# Configuração Apache / Hostinger: performance, cache, segurança básica e fallback limpo
+
+Options -Indexes
+DirectoryIndex index.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Rotas da API Backend (PHP)
-  RewriteRule ^api/mp/create_preference/?$ api/create_preference.php [L,QSA]
-  RewriteRule ^api/mp/webhook/?$ api/webhook.php [L,QSA]
-  RewriteRule ^api/mp/check_subscription/?$ api/check_subscription.php [L,QSA]
-  RewriteRule ^api/mp/revoke_subscription/?$ api/revoke_subscription.php [L,QSA]
-  RewriteRule ^api/mp/vip_grants/?$ api/vip_grants.php [L,QSA]
-  RewriteRule ^api/mp/simulate_approval/?$ api/simulate_approval.php [L,QSA]
-  RewriteRule ^api/s3/upload/?$ api/upload_s3.php [L,QSA]
-  RewriteRule ^api/s3/delete/?$ api/delete_s3.php [L,QSA]
-  RewriteRule ^api/s3/image/?$ api/upload_s3.php [L,QSA]
-
-  # Rota do Painel Admin (/admin ou /admin/)
-  RewriteRule ^admin/?$ admin/index.html [L]
-
-  # Servir páginas pré-renderizadas por cidade (/tabua-da-mare/[slug]/)
+  # Servir normalmente arquivos e diretórios reais (CSS, JS, imagens, robots.txt, sitemap.xml)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  RewriteRule ^tabua-da-mare/([a-z0-9-]+)/?$ tabua-da-mare/$1/index.html [L]
+  # Fallback limpo para a landing page da loja
+  RewriteRule ^ index.html [L]
 </IfModule>
 
+# Compressão GZIP / Deflate
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html
+  AddOutputFilterByType DEFLATE text/plain
+  AddOutputFilterByType DEFLATE text/xml
+  AddOutputFilterByType DEFLATE text/css
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/xml
+  AddOutputFilterByType DEFLATE image/svg+xml
 </IfModule>
 
+# Cache de assets estáticos (CSS/JS usam hash ?v=... no build)
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 1 year"
-  ExpiresByType text/html "access plus 15 minutes"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType text/html "access plus 10 minutes"
+</IfModule>
+
+# Cabeçalhos HTTP de segurança básica e controle de cache
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  <FilesMatch "\.(css|js|svg|webp|jpe?g|png|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "public, max-age=600, must-revalidate"
+  </FilesMatch>
 </IfModule>

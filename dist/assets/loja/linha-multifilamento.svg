@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Linha Multifilamento 8X 300m para Surfcasting">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061b2a" />
+      <stop offset="55%" stop-color="#0b2836" />
+      <stop offset="100%" stop-color="#051724" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#dff76d" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#4de1c1" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#061b2a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="braid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4de1c1" />
+      <stop offset="50%" stop-color="#dff76d" />
+      <stop offset="100%" stop-color="#4de1c1" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)" />
+  <rect width="800" height="600" fill="url(#glow)" />
+
+  <!-- Trama de fios ao fundo -->
+  <g fill="none" stroke="url(#braid)" stroke-opacity="0.22" stroke-width="3">
+    <path d="M 0 185 C 220 110, 580 265, 800 180" />
+    <path d="M 0 205 C 220 130, 580 285, 800 200" stroke-dasharray="10 8" />
+    <path d="M 0 420 C 260 495, 540 345, 800 425" />
+  </g>
+
+  <!-- Fio saindo do carretel com nó de líder -->
+  <path d="M 520 315 C 620 315, 650 220, 748 210" fill="none" stroke="#dff76d" stroke-width="4" stroke-linecap="round" />
+  <path d="M 622 256 L 642 246" stroke="#f7c96d" stroke-width="9" stroke-linecap="round" />
+
+  <!-- Carretel principal -->
+  <g transform="translate(400, 300)">
+    <!-- Anel externo -->
+    <circle cx="0" cy="0" r="172" fill="#0a2433" stroke="#4de1c1" stroke-width="5" />
+    <!-- Camadas de linha multifilamento -->
+    <circle cx="0" cy="0" r="146" fill="none" stroke="#4de1c1" stroke-opacity="0.8" stroke-width="18" />
+    <circle cx="0" cy="0" r="146" fill="none" stroke="#dff76d" stroke-opacity="0.65" stroke-width="14" stroke-dasharray="12 10" />
+    <circle cx="0" cy="0" r="126" fill="none" stroke="#2cb89c" stroke-width="14" />
+    <circle cx="0" cy="0" r="126" fill="none" stroke="#f7c96d" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="6 10" />
+
+    <!-- Miolo da bobina -->
+    <circle cx="0" cy="0" r="106" fill="#061b2a" stroke="#f7c96d" stroke-width="3" />
+    <circle cx="0" cy="0" r="36" fill="#0b2836" stroke="#4de1c1" stroke-width="3" />
+
+    <!-- Detalhes de marcação -->
+    <text x="0" y="-58" text-anchor="middle" fill="#dff76d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="800" letter-spacing="2">8X PE BRAID</text>
+    <text x="0" y="68" text-anchor="middle" fill="#e6f7f4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="700" letter-spacing="1.4">0.18MM · 300M</text>
+    <text x="0" y="88" text-anchor="middle" fill="#4de1c1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600">ALTA SENSIBILIDADE</text>
+  </g>
+
+  <!-- Selo superior -->
+  <g transform="translate(44, 42)">
+    <rect width="224" height="36" rx="18" fill="#061b2a" fill-opacity="0.82" stroke="#dff76d" stroke-opacity="0.45" />
+    <circle cx="20" cy="18" r="5" fill="#dff76d" />
+    <text x="36" y="23" fill="#e6f7f4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">MULTIFILAMENTO 8X</text>
+  </g>
+
+  <!-- Especificações -->
+  <g transform="translate(546, 514)">
+    <rect width="210" height="44" rx="12" fill="#061b2a" fill-opacity="0.82" stroke="#4de1c1" stroke-opacity="0.35" />
+    <text x="16" y="20" fill="#4de1c1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1">ZERO MEMÓRIA · ARREMESSO</text>
+    <text x="16" y="36" fill="#9cc3d4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">Resistência 28 lb (12,7 kg)</text>
+  </g>
+</svg>

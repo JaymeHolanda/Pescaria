@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Camisa de Pesca Manga Longa com Proteção UV50+">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061b2a" />
+      <stop offset="55%" stop-color="#0b2836" />
+      <stop offset="100%" stop-color="#051622" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="76%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#f7c96d" stop-opacity="0.26" />
+      <stop offset="55%" stop-color="#dff76d" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#061b2a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="shirtGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#143a4d" />
+      <stop offset="55%" stop-color="#0c2838" />
+      <stop offset="100%" stop-color="#081e2c" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)" />
+  <rect width="800" height="600" fill="url(#sunGlow)" />
+
+  <!-- Sol estilizado indicando proteção UV -->
+  <g transform="translate(625, 130)">
+    <circle cx="0" cy="0" r="42" fill="#f7c96d" fill-opacity="0.18" stroke="#f7c96d" stroke-width="2.5" />
+    <circle cx="0" cy="0" r="24" fill="#f7c96d" fill-opacity="0.32" />
+    <text x="0" y="6" text-anchor="middle" fill="#dff76d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="800">UV50+</text>
+  </g>
+
+  <!-- Camisa de pesca manga longa com capuz -->
+  <g transform="translate(155, 88)">
+    <!-- Capuz -->
+    <path d="M 192 52 C 192 8, 298 8, 298 52 L 284 86 L 206 86 Z" fill="#0f3142" stroke="#4de1c1" stroke-width="3" stroke-linejoin="round" />
+    <!-- Corpo e mangas -->
+    <path d="M 206 78 L 128 106 L 34 295 L 86 322 L 154 202 L 154 416 L 336 416 L 336 202 L 404 322 L 456 295 L 362 106 L 284 78 Q 245 112 206 78 Z" fill="url(#shirtGrad)" stroke="#4de1c1" stroke-width="3.5" stroke-linejoin="round" />
+
+    <!-- Grafismo oceânico no peito -->
+    <path d="M 156 250 Q 200 220 245 248 T 334 242 L 334 295 Q 290 315 245 292 T 156 300 Z" fill="#4de1c1" fill-opacity="0.18" />
+    <path d="M 156 278 Q 205 252 245 276 T 334 270" fill="none" stroke="#4de1c1" stroke-width="3" />
+    <path d="M 156 302 Q 205 280 245 300 T 334 296" fill="none" stroke="#dff76d" stroke-opacity="0.7" stroke-width="2.5" />
+
+    <!-- Zíper frontal e gola -->
+    <line x1="245" y1="98" x2="245" y2="178" stroke="#dff76d" stroke-width="3" stroke-linecap="round" />
+    <circle cx="245" cy="178" r="5" fill="#f7c96d" />
+
+    <!-- Punhos com detalhe aqua -->
+    <path d="M 38 286 L 90 313" stroke="#dff76d" stroke-width="6" stroke-linecap="round" />
+    <path d="M 452 286 L 400 313" stroke="#dff76d" stroke-width="6" stroke-linecap="round" />
+
+    <!-- Emblema no peito -->
+    <circle cx="294" cy="154" r="18" fill="#061b2a" stroke="#4de1c1" stroke-width="2" />
+    <path d="M 284 156 Q 294 146 304 156" fill="none" stroke="#dff76d" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Selo superior -->
+  <g transform="translate(44, 42)">
+    <rect width="218" height="36" rx="18" fill="#061b2a" fill-opacity="0.82" stroke="#4de1c1" stroke-opacity="0.45" />
+    <circle cx="20" cy="18" r="5" fill="#4de1c1" />
+    <text x="36" y="23" fill="#e6f7f4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">PROTEÇÃO UV50+ DRY</text>
+  </g>
+
+  <!-- Especificações -->
+  <g transform="translate(542, 514)">
+    <rect width="214" height="44" rx="12" fill="#061b2a" fill-opacity="0.82" stroke="#f7c96d" stroke-opacity="0.35" />
+    <text x="16" y="20" fill="#f7c96d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1">SECAGEM RÁPIDA · CAPUZ</text>
+    <text x="16" y="36" fill="#9cc3d4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">Conforto térmico no sol forte</text>
+  </g>
+</svg>

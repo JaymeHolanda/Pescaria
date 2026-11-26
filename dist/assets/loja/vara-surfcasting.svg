@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Vara Surfcasting de Carbono 4,20m">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#061b2a" />
+      <stop offset="55%" stop-color="#0b2836" />
+      <stop offset="100%" stop-color="#071f2e" />
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#4de1c1" stop-opacity="0.22" />
+      <stop offset="60%" stop-color="#4de1c1" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#061b2a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rodBlank" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#17384a" />
+      <stop offset="50%" stop-color="#2b5a70" />
+      <stop offset="86%" stop-color="#4de1c1" />
+      <stop offset="100%" stop-color="#dff76d" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4de1c1" stop-opacity="0.05" />
+      <stop offset="50%" stop-color="#4de1c1" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#dff76d" stop-opacity="0.12" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg)" />
+  <rect width="800" height="600" fill="url(#glow)" />
+
+  <!-- Grade náutica sutil -->
+  <g stroke="#4de1c1" stroke-opacity="0.07" stroke-width="1">
+    <line x1="0" y1="120" x2="800" y2="120" />
+    <line x1="0" y1="240" x2="800" y2="240" />
+    <line x1="0" y1="360" x2="800" y2="360" />
+    <line x1="0" y1="480" x2="800" y2="480" />
+    <line x1="160" y1="0" x2="160" y2="600" />
+    <line x1="320" y1="0" x2="320" y2="600" />
+    <line x1="480" y1="0" x2="480" y2="600" />
+    <line x1="640" y1="0" x2="640" y2="600" />
+  </g>
+
+  <!-- Ondas costeiras -->
+  <path d="M0 455 Q 130 415 260 448 T 520 442 T 800 430 L 800 600 L 0 600 Z" fill="#061b2a" opacity="0.65" />
+  <path d="M0 485 Q 160 445 320 478 T 640 470 T 800 458" fill="none" stroke="url(#waveGrad)" stroke-width="3" />
+  <path d="M0 518 Q 200 488 400 512 T 800 496" fill="none" stroke="#4de1c1" stroke-opacity="0.16" stroke-width="2" />
+
+  <!-- Arco de arremesso longo -->
+  <path d="M 140 465 C 240 240, 480 120, 685 112" fill="none" stroke="#dff76d" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="8 8" />
+  <circle cx="685" cy="112" r="6" fill="#dff76d" opacity="0.9" />
+  <circle cx="685" cy="112" r="15" fill="none" stroke="#dff76d" stroke-opacity="0.35" stroke-width="2" />
+
+  <!-- Vara de surfcasting em diagonal -->
+  <g stroke-linecap="round">
+    <!-- Sombra suave -->
+    <line x1="115" y1="505" x2="655" y2="118" stroke="#031018" stroke-width="20" opacity="0.55" />
+
+    <!-- Blank principal em carbono -->
+    <path d="M 105 495 L 555 170" stroke="url(#rodBlank)" stroke-width="14" />
+    <path d="M 555 170 L 660 95" stroke="#dff76d" stroke-width="6" />
+
+    <!-- Cabo ergonômico e reel seat -->
+    <path d="M 105 495 L 185 437" stroke="#0d2534" stroke-width="18" />
+    <path d="M 105 495 L 185 437" stroke="#4de1c1" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 8" />
+    <path d="M 215 415 L 258 384" stroke="#f7c96d" stroke-width="18" />
+    <path d="M 224 409 L 249 390" stroke="#061b2a" stroke-width="11" />
+
+    <!-- Emendas reforçadas (3 partes) -->
+    <path d="M 332 331 L 346 321" stroke="#f7c96d" stroke-width="13" />
+    <path d="M 488 218 L 500 209" stroke="#f7c96d" stroke-width="10" />
+
+    <!-- Passadores Low Rider -->
+    <g fill="none" stroke="#4de1c1" stroke-width="3">
+      <circle cx="315" cy="318" r="12" />
+      <line x1="305" y1="326" x2="320" y2="338" />
+      <circle cx="420" cy="246" r="10" />
+      <line x1="412" y1="252" x2="424" y2="262" />
+      <circle cx="510" cy="184" r="8" />
+      <line x1="504" y1="189" x2="514" y2="197" />
+      <circle cx="585" cy="133" r="6" />
+      <line x1="581" y1="137" x2="589" y2="143" />
+    </g>
+    <!-- Ponteira -->
+    <circle cx="662" cy="93" r="5" fill="none" stroke="#dff76d" stroke-width="2.5" />
+  </g>
+
+  <!-- Etiqueta técnica -->
+  <g transform="translate(44, 42)">
+    <rect width="212" height="36" rx="18" fill="#061b2a" fill-opacity="0.82" stroke="#4de1c1" stroke-opacity="0.45" />
+    <circle cx="20" cy="18" r="5" fill="#dff76d" />
+    <text x="36" y="23" fill="#e6f7f4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">SURFCASTING 4,20M</text>
+  </g>
+
+  <!-- Especificações discretas -->
+  <g transform="translate(558, 514)">
+    <rect width="198" height="44" rx="12" fill="#061b2a" fill-opacity="0.8" stroke="#f7c96d" stroke-opacity="0.35" />
+    <text x="16" y="20" fill="#f7c96d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1">CARBONO IM8 · HÍBRIDA</text>
+    <text x="16" y="36" fill="#9cc3d4" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11">Casting 100g – 250g</text>
+  </g>
+</svg>

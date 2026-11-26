@@ -4,13 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/ranking.js --bundle --format=esm --minify --outfile=dist/ranking.js && esbuild src/conditions-model.js --bundle --format=esm --minify --outfile=dist/conditions.js && esbuild src/tide-model.js --bundle --format=esm --minify --outfile=dist/tides.js && esbuild src/tabs.js --bundle --format=esm --minify --outfile=dist/tabs.js && esbuild src/marine-view.js --bundle --format=esm --minify --outfile=dist/marine.js && node scripts/build-preview-b.mjs",
+    "build": "node scripts/build-loja.mjs",
+    "build:loja": "node scripts/build-loja.mjs",
     "dev": "npm run build && vite dist --config vite.config.js --host localhost --port 4173 --strictPort",
-    "backend": "node backend-hostinger/local-server.js",
-    "test": "node --test tests/ranking.test.js tests/conditions.test.js tests/tides.test.js tests/tabs.test.js tests/marine.test.js tests/preview-b.test.js tests/guardrails.test.js tests/secret-diary.test.js tests/secret-diary-rules.test.js tests/secret-diary-view.test.js tests/tournaments-model.test.js tests/tournaments-rules.test.js tests/tournaments-view.test.js",
-    "test:load": "node scripts/test-load.mjs",
-    "deploy:rules": "firebase deploy --only database --project teste-b81e2",
-    "consolidate:sargassum": "node scripts/consolidate-sargassum-votes.mjs"
+    "test": "node --test tests/loja-model.test.js tests/loja-view.test.js tests/guardrails.test.js",
+    "test:loja": "node --test tests/loja-model.test.js tests/loja-view.test.js"
   },
   "dependencies": {
     "firebase": "^12.0.0"

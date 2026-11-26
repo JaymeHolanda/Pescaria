@@ -1,0 +1,71 @@
+name: Deploy Automático · Loja Hora da Maré
+
+# ==============================================================================
+# COMO ATIVAR O DEPLOY AUTOMÁTICO DA BRANCH `loja` PARA `loja.horadamare.com.br`
+# ==============================================================================
+# No GitHub, acesse: Settings -> Secrets and variables -> Actions -> New repository secret
+#
+# Secrets recomendados (dedicados para o subdomínio da loja):
+#   - HOSTINGER_LOJA_FTP_SERVER      (opcional; fallback: HOSTINGER_FTP_SERVER)
+#   - HOSTINGER_LOJA_FTP_USERNAME    (recomendado; fallback: HOSTINGER_FTP_USERNAME)
+#   - HOSTINGER_LOJA_FTP_PASSWORD    (recomendado; fallback: HOSTINGER_FTP_PASSWORD)
+#   - HOSTINGER_LOJA_FTP_SERVER_DIR  (opcional; padrão: ./public_html/loja/)
+#
+# Dica Hostinger:
+#   - Se você criar uma conta FTP dedicada cujo diretório raiz já é a pasta do
+#     subdomínio `loja.horadamare.com.br`, configure `HOSTINGER_LOJA_FTP_SERVER_DIR`
+#     como `./`.
+#   - Se usar o mesmo usuário FTP da hospedagem principal, configure como
+#     `./public_html/loja/` (ou o caminho exato da pasta do subdomínio na Hostinger).
+# ==============================================================================
+
+on:
+  push:
+    branches:
+      - loja
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy-loja:
+    name: Build & Deploy da Loja para Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Clonar repositório
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 📦 Instalar dependências
+        run: npm ci
+
+      - name: 🧪 Executar testes da loja e guardrails
+        run: npm test
+        env:
+          CI: true
+
+      - name: 🏗️ Compilar landing page da loja (dist)
+        run: npm run build
+
+      - name: 🎯 Definir pasta de destino FTP do subdomínio
+        id: ftp-target
+        run: |
+          if [[ -n "${{ secrets.HOSTINGER_LOJA_FTP_SERVER_DIR }}" ]]; then
+            echo "dir=${{ secrets.HOSTINGER_LOJA_FTP_SERVER_DIR }}" >> $GITHUB_OUTPUT
+          else
+            echo "dir=./public_html/loja/" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 🚀 Enviar ./dist/ para loja.horadamare.com.br via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_LOJA_FTP_SERVER || secrets.HOSTINGER_FTP_SERVER }}
+          username: ${{ secrets.HOSTINGER_LOJA_FTP_USERNAME || secrets.HOSTINGER_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_LOJA_FTP_PASSWORD || secrets.HOSTINGER_FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ steps.ftp-target.outputs.dir }}
+          dangerous-clean-slate: false
