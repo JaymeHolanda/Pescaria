@@ -96,8 +96,6 @@ export function renderTournamentCard(tournament = {}, options = {}) {
     finished: { label: 'ENCERRADO', class: 'status-finished' }
   };
 
-  const statusBadge = statusMap[status] || statusMap.active;
-
   const scoringLabels = {
     weight: '⚖️ Maior Peso (kg)',
     length: '📏 Maior Comprimento (cm na régua)',
@@ -113,19 +111,31 @@ export function renderTournamentCard(tournament = {}, options = {}) {
       : (scoringType === 'quantity' ? '🔢 Quantidade' : '🎯 Espécie-Alvo'));
   const periodText = formatTournamentDates(startDate, endDate);
 
-  // Cálculo da contagem regressiva para Arena Esportiva
+  // Cálculo da contagem regressiva e status real (evita mostrar ENCERRADO + AO VIVO juntos)
   let countdownText = 'Ao Vivo';
+  let effectiveStatus = status || 'active';
   try {
-    const diffMs = new Date(endDate).getTime() - Date.now();
-    if (diffMs > 0) {
+    const endTs = typeof tournament.endTimestamp === 'number'
+      ? tournament.endTimestamp
+      : (endDate && /^\d{4}-\d{2}-\d{2}$/.test(String(endDate).trim())
+        ? new Date(`${String(endDate).trim()}T23:59:59.999`).getTime()
+        : new Date(endDate).getTime());
+    const diffMs = endTs - Date.now();
+    if (effectiveStatus === 'finished' || (Number.isFinite(diffMs) && diffMs <= 0)) {
+      effectiveStatus = 'finished';
+      const purgeDaysLeft = Number.isFinite(diffMs)
+        ? Math.max(0, Math.ceil((endTs + (7 * 86400000) - Date.now()) / 86400000))
+        : 7;
+      countdownText = purgeDaysLeft > 0 ? `Remove em ${purgeDaysLeft}d` : 'Expirando';
+    } else if (Number.isFinite(diffMs) && diffMs > 0) {
       const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
       countdownText = days === 1 ? 'Último Dia!' : `Faltam ${days} Dias`;
-    } else {
-      countdownText = 'Encerrado';
     }
   } catch {
-    countdownText = 'Ao Vivo';
+    countdownText = effectiveStatus === 'finished' ? 'Encerrado' : 'Ao Vivo';
   }
+
+  const statusBadge = statusMap[effectiveStatus] || statusMap.active;
 
   // Identificação do Líder Atual da Disputa
   const leader = (Array.isArray(leaderboard) && leaderboard.length > 0)
@@ -815,6 +825,9 @@ export function renderCreateTournamentModal() {
                 class="diary-textarea"
               ></textarea>
             </div>
+            <p class="form-hint" style="font-size:0.78rem;color:#9cc2cf;margin-top:4px;">
+              ⏳ <b>Retenção de dados (LGPD):</b> Após o encerramento, o torneio fica disponível por <b>7 dias</b> para conferência do pódio e depois é removido automaticamente junto com as fotos vinculadas a ele.
+            </p>
           </div>
 
           <footer class="diary-modal-actions">

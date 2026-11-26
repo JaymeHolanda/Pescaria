@@ -1783,6 +1783,7 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
           <section>
             <h3>4. Propriedade Intelectual e Licença de Imagens</h3>
             <p>Todo o design, algoritmo das janelas de pesca, marcas e identidade visual pertencem ao Maré Certa. O pescador mantém todos os direitos autorais sobre as fotografias de capturas que enviar, concedendo à plataforma uma licença não exclusiva, gratuita e mundial para exibi-las no Feed da Comunidade, na Galeria de Troféus e nos Cards de Histórias gerados para redes sociais.</p>
+            <p><strong>Torneios Privados (Retenção de 7 dias):</strong> Em conformidade com o princípio da minimização de dados da LGPD, torneios privados encerrados permanecem disponíveis por <strong>7 (sete) dias</strong> após a data de término para conferência do pódio; após esse prazo, o registro do torneio e as fotos enviadas exclusivamente para aquela disputa são excluídos automaticamente do banco de dados e do armazenamento em nuvem, preservando-se apenas registros mínimos de auditoria e acesso previstos em lei (Marco Civil da Internet, Art. 15).</p>
           </section>
 
           <section>
@@ -1821,6 +1822,7 @@ const shareAndPaywallDialogsHtml = `\n      <dialog id="fisherProfileDialog" cla
               <li><strong>Dados de Autenticação:</strong> E-mail, nome público de pescador e credencial criptografada para acesso à conta (via Firebase Auth);</li>
               <li><strong>Dados do Perfil do Pescador:</strong> Localidade preferida (cidade/praia), biografia curta, foto de perfil, redes sociais e telefone/WhatsApp (opcionais, configurados livremente pelo titular);</li>
               <li><strong>Dados de Pescarias e Capturas:</strong> Espécie capturada, quantidade, peso estimado, data, praia/ponto de pesca, relato da pescaria e fotografia do troféu;</li>
+              <li><strong>Torneios Privados entre Amigos:</strong> Dados da disputa e fotografias submetidas exclusivamente a um torneio ficam retidos por até <strong>7 dias após o encerramento</strong> do torneio, sendo eliminados automaticamente em seguida (sem afetar seu diário pessoal, perfil ou ranking mensal);</li>
               <li><strong>Dados Técnicos e Preferências Locais:</strong> Endereço IP anonimizado, dados analíticos de desempenho e ponto de pesca selecionado para salvar em seu navegador via <code>localStorage</code>.</li>
             </ul>
           </section>
@@ -2651,6 +2653,7 @@ import {
   uploadImageToS3,
   uploadCommunityImage,
   deleteObjectsFromS3,
+  extractS3KeyFromUrl,
   resolveS3DisplayUrl,
   getLocalS3Photo,
   loadLocalS3Photos,
@@ -2680,7 +2683,12 @@ import {
   stampCatchTelemetry,
   DiaryStorage,
   analyzePersonalPatterns
-} from './secret-diary-model.js';`
+} from './secret-diary-model.js';
+import {
+  filterVisibleTournaments,
+  extractTournamentMediaUrls,
+  getTournamentEndTimestamp
+} from './tournaments-model.js';`
 );
 ranking = replace(
   ranking,
@@ -3942,6 +3950,67 @@ const initTournamentsController = () => {
     } catch {}
   };
 
+  const purgedTournIdsInSession = new Set();
+
+  const deleteTournamentR2Media = async (t) => {
+    try {
+      const rawUrls = extractTournamentMediaUrls(t);
+      const keys = rawUrls.map(u => extractS3KeyFromUrl(u)).filter(Boolean);
+      if (keys.length > 0 && typeof deleteObjectsFromS3 === 'function') {
+        await deleteObjectsFromS3(keys);
+      }
+      return keys.length;
+    } catch (err) {
+      console.warn('Falha ao excluir fotos do torneio no R2:', err);
+      return 0;
+    }
+  };
+
+  const purgeExpiredTournaments = async (expiredList = []) => {
+    if (!Array.isArray(expiredList) || expiredList.length === 0) return;
+    const curUser = (typeof auth !== 'undefined' && auth?.currentUser) || null;
+    const curUid = curUser?.uid || null;
+    const curEmail = (curUser?.email || '').toLowerCase();
+    const isAdminUser = Boolean(curEmail && (curEmail === 'jaymeholanda.dev@gmail.com' || curEmail === 'admin@horadamare.com.br'));
+
+    for (const t of expiredList) {
+      if (!t || !t.id) continue;
+      addDeletedTournId(t.id);
+      if (purgedTournIdsInSession.has(t.id)) continue;
+
+      // Respeita as Rules do Firebase: apenas o criador do torneio ou o Admin apaga o nó na nuvem
+      const canPurgeCloud = Boolean(curUid && ((t.creatorUid && t.creatorUid === curUid) || isAdminUser));
+      if (!canPurgeCloud) continue;
+
+      purgedTournIdsInSession.add(t.id);
+      const deletedMediaCount = await deleteTournamentR2Media(t);
+
+      // Log leve de auditoria (LGPD / Marco Civil Art. 15) sem fotos nem dados sensíveis
+      if (typeof database !== 'undefined' && database && typeof push === 'function' && typeof ref === 'function') {
+        try {
+          await push(ref(database, 'mareCerta/audit'), {
+            type: 'tournament_auto_purge',
+            uid: curUid,
+            tournamentId: t.id,
+            tournamentName: String(t.name || '').slice(0, 80),
+            creatorUid: t.creatorUid || null,
+            endedAt: getTournamentEndTimestamp(t) || null,
+            purgedAt: Date.now(),
+            deletedMediaCount
+          });
+        } catch {}
+      }
+
+      if (typeof database !== 'undefined' && database && typeof remove === 'function' && typeof ref === 'function') {
+        try {
+          await remove(ref(database, TOURN_CLOUD_PRIMARY + '/' + t.id));
+        } catch (delErr) {
+          console.warn('Falha ao purgar torneio expirado ' + t.id + ' no Firebase:', delErr);
+        }
+      }
+    }
+  };
+
   const getStoredTournaments = () => {
     try {
       ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'].forEach(v => {
@@ -3952,10 +4021,15 @@ const initTournamentsController = () => {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          return parsed
+          const normalized = parsed
             .map(normalizeTournamentItem)
             .filter(Boolean)
             .filter(t => !deletedIds.includes(t.id));
+          const { visible, expired } = filterVisibleTournaments(normalized);
+          if (expired.length > 0) {
+            purgeExpiredTournaments(expired);
+          }
+          return visible;
         }
       }
     } catch {}
@@ -4420,6 +4494,9 @@ const initTournamentsController = () => {
 
         // Registra ID na lista persistente de excluídos (evita ressurgir do cache local)
         addDeletedTournId(tournId);
+
+        // Remove fotos vinculadas exclusivamente a este torneio no Cloudflare R2
+        await deleteTournamentR2Media(targetTourn);
 
         // Remove diretamente o nó individual no Firebase Realtime Database (respeitando as Rules $tournamentId)
         if (typeof database !== 'undefined' && database && typeof remove === 'function' && typeof ref === 'function') {
@@ -5010,7 +5087,11 @@ const initTournamentsController = () => {
     try {
       onValue(ref(database, TOURN_CLOUD_PRIMARY), (snap) => {
         const val = snap.val();
-        const remoteList = val && typeof val === 'object' ? normalizeCloudMapToList(val) : [];
+        const rawRemoteList = val && typeof val === 'object' ? normalizeCloudMapToList(val) : [];
+        const { visible: remoteList, expired: expiredRemote } = filterVisibleTournaments(rawRemoteList);
+        if (expiredRemote.length > 0) {
+          purgeExpiredTournaments(expiredRemote);
+        }
         const remoteIds = new Set(remoteList.map(t => t.id));
         const curUid = (typeof auth !== 'undefined' && auth?.currentUser?.uid) || null;
 

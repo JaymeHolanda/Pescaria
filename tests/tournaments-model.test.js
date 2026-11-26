@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import {
   SCORING_TYPES,
   TOURNAMENT_STATUS,
+  TOURNAMENT_RETENTION_DAYS,
   validateWhatsAppLink,
   generateEntryCode,
   createTournamentRecord,
   validateTournamentCatch,
   calculateTournamentLeaderboard,
+  isTournamentExpiredForPurge,
+  extractTournamentMediaUrls,
+  filterVisibleTournaments,
   TournamentsStorage
 } from '../src/tournaments-model.js';
 
@@ -174,5 +178,45 @@ describe('Tournaments Model & Guardrail Jurídico (Sem Chat Interno)', () => {
     const myList = await storage.listTournaments('amigo_pescador');
     assert.equal(myList.length, 1);
     assert.equal(myList[0].name, 'Torneio Noturno de Corvina');
+  });
+
+  it('expira torneios encerrados após 7 dias e extrai exclusivamente fotos vinculadas ao torneio no R2', () => {
+    const DAY = 86400000;
+    const now = new Date('2026-12-10T12:00:00Z').getTime();
+
+    const activeTourn = { id: 't-ativo', name: 'Ativo', endTimestamp: now + 2 * DAY };
+    const ended6DaysAgo = { id: 't-6d', name: 'Encerrado 6d', endTimestamp: now - 6 * DAY };
+    const ended8DaysAgo = {
+      id: 't-8d',
+      name: 'Encerrado 8d',
+      endTimestamp: now - 8 * DAY,
+      coverPhotoUrl: 'https://r2.horadamare.com.br/tournaments/cover-8d.webp',
+      leaderboard: [{ photoUrl: 'tournaments/catch-1.webp' }],
+      pendingCatches: [{ photoUrl: 'https://horadamare.com.br/api/s3/image?key=tournaments/catch-2.webp' }]
+    };
+    const defaultCoverTourn = {
+      id: 't-default',
+      name: 'Capa Padrão',
+      endTimestamp: now - 9 * DAY,
+      coverPhotoUrl: './assets/tournament-default-cover.jpg',
+      leaderboard: [{ photoUrl: 'data:image/png;base64,AAA' }]
+    };
+
+    assert.equal(TOURNAMENT_RETENTION_DAYS, 7);
+    assert.equal(isTournamentExpiredForPurge(activeTourn, now), false);
+    assert.equal(isTournamentExpiredForPurge(ended6DaysAgo, now), false);
+    assert.equal(isTournamentExpiredForPurge(ended8DaysAgo, now), true);
+
+    const { visible, expired } = filterVisibleTournaments([activeTourn, ended6DaysAgo, ended8DaysAgo, defaultCoverTourn], now);
+    assert.deepEqual(visible.map(t => t.id), ['t-ativo', 't-6d']);
+    assert.deepEqual(expired.map(t => t.id), ['t-8d', 't-default']);
+
+    const media8d = extractTournamentMediaUrls(ended8DaysAgo);
+    assert.equal(media8d.length, 3);
+    assert.ok(media8d.includes('https://r2.horadamare.com.br/tournaments/cover-8d.webp'));
+    assert.ok(media8d.includes('tournaments/catch-1.webp'));
+
+    const mediaDefault = extractTournamentMediaUrls(defaultCoverTourn);
+    assert.deepEqual(mediaDefault, []);
   });
 });

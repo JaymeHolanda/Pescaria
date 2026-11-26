@@ -15,6 +15,7 @@ import {
 } from '../src/preview-b/tournaments-view.js';
 
 test('renderTournamentCard renderiza card com foto, badge ao vivo e botão de WhatsApp', () => {
+  const futureEnd = new Date(Date.now() + 3 * 86400000).toISOString();
   const tournament = {
     id: 'tourn-robalo-01',
     name: '1º Desafio de Robalo de Cabedelo',
@@ -23,7 +24,7 @@ test('renderTournamentCard renderiza card com foto, badge ao vivo e botão de Wh
     scoringType: 'length',
     targetSpecies: 'Robalo Flecha',
     startDate: '2026-11-15T06:00:00Z',
-    endDate: '2026-11-17T18:00:00Z',
+    endDate: futureEnd,
     participantsCount: 24,
     catchesCount: 18,
     status: 'active',
@@ -437,6 +438,22 @@ test('renderUserTournamentSubmissions lista capturas aprovadas e pendentes com b
   assert.ok(html.includes('data-catch-id="catch-appr-1"'), 'id da captura aprovada');
   assert.ok(html.includes('data-catch-id="catch-pend-2"'), 'id da captura pendente');
   assert.ok(html.includes('Deletar Envio'), 'texto do botão de deletar');
+});
+
+test('renderTournamentCard não exibe badge AO VIVO quando a data do torneio já encerrou', () => {
+  const pastEnd = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  const html = renderTournamentCard({
+    id: 't-encerrado-1',
+    name: 'Desafio Cabedelo Encerrado',
+    status: 'active', // mesmo se salvo como active no banco, endDate vencida força ENCERRADO
+    endDate: pastEnd,
+    scoringType: 'weight',
+    participants: { u1: { uid: 'u1' } }
+  }, { currentUid: 'u1', isPro: true });
+
+  assert.ok(html.includes('ENCERRADO'), 'deve exibir selo ENCERRADO');
+  assert.ok(!html.includes('AO VIVO'), 'NÃO deve exibir selo AO VIVO quando encerrado');
+  assert.ok(html.includes('Remove em'), 'deve informar contagem para remoção automática de 7 dias');
 });
 
 

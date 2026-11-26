@@ -20,6 +20,118 @@ export const TOURNAMENT_STATUS = {
   FINISHED: 'finished'
 };
 
+export const TOURNAMENT_RETENTION_DAYS = 7;
+const DAY_MS = 86400000;
+
+/**
+ * Calcula o timestamp de encerramento de um torneio.
+ * Se endDate for apenas YYYY-MM-DD (sem hora), considera o fim do dia (23:59:59.999) local/UTC.
+ */
+export function getTournamentEndTimestamp(tournament) {
+  if (!tournament || typeof tournament !== 'object') return null;
+  if (typeof tournament.endTimestamp === 'number' && Number.isFinite(tournament.endTimestamp)) {
+    return tournament.endTimestamp;
+  }
+  if (tournament.endDate) {
+    const raw = String(tournament.endDate).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const ts = new Date(`${raw}T23:59:59.999`).getTime();
+      if (Number.isFinite(ts)) return ts;
+    }
+    const ts = new Date(raw).getTime();
+    if (Number.isFinite(ts)) return ts;
+  }
+  return null;
+}
+
+/**
+ * Verifica se o torneio já encerrou (status finished ou data de término ultrapassada).
+ */
+export function isTournamentFinished(tournament, now = Date.now()) {
+  if (!tournament || typeof tournament !== 'object') return false;
+  if (tournament.status === TOURNAMENT_STATUS.FINISHED) return true;
+  const endTs = getTournamentEndTimestamp(tournament);
+  return endTs !== null && now > endTs;
+}
+
+/**
+ * Verifica se o torneio já passou do prazo de retenção (padrão: 7 dias após o encerramento)
+ * e deve ser ocultado imediatamente e purgado do banco e do R2.
+ */
+export function isTournamentExpiredForPurge(tournament, now = Date.now(), retentionDays = TOURNAMENT_RETENTION_DAYS) {
+  const endTs = getTournamentEndTimestamp(tournament);
+  if (endTs === null) return false;
+  const purgeAfterTs = endTs + (retentionDays * DAY_MS);
+  return now >= purgeAfterTs;
+}
+
+/**
+ * Retorna quantos dias restam (1..7) antes da exclusão automática de um torneio encerrado.
+ */
+export function getTournamentRemainingRetentionDays(tournament, now = Date.now(), retentionDays = TOURNAMENT_RETENTION_DAYS) {
+  const endTs = getTournamentEndTimestamp(tournament);
+  if (endTs === null || now <= endTs) return null;
+  const remainingMs = (endTs + (retentionDays * DAY_MS)) - now;
+  if (remainingMs <= 0) return 0;
+  return Math.ceil(remainingMs / DAY_MS);
+}
+
+/**
+ * Extrai exclusivamente as URLs/chaves de mídia (Cloudflare R2) vinculadas ao torneio:
+ * foto de capa customizada + fotos de capturas submetidas/aprovadas nesse torneio.
+ * Ignora assets estáticos do app (/assets/...) e data URIs.
+ */
+export function extractTournamentMediaUrls(tournament) {
+  if (!tournament || typeof tournament !== 'object') return [];
+  const urls = new Set();
+  const isRemovableCloudMedia = (val) => {
+    if (!val || typeof val !== 'string') return false;
+    const s = val.trim();
+    if (!s || s.startsWith('data:') || s.startsWith('./assets/') || s.startsWith('/assets/') || s.startsWith('assets/')) {
+      return false;
+    }
+    return s.startsWith('http://') || s.startsWith('https://') ||
+      s.startsWith('tournaments/') || s.startsWith('users/') || s.startsWith('trophies/') || s.startsWith('captures/');
+  };
+
+  if (isRemovableCloudMedia(tournament.coverPhotoUrl)) {
+    urls.add(tournament.coverPhotoUrl.trim());
+  }
+
+  const collectFromList = (list) => {
+    const arr = Array.isArray(list) ? list : (list && typeof list === 'object' ? Object.values(list) : []);
+    for (const item of arr) {
+      if (item && isRemovableCloudMedia(item.photoUrl)) {
+        urls.add(item.photoUrl.trim());
+      }
+    }
+  };
+
+  collectFromList(tournament.leaderboard);
+  collectFromList(tournament.pendingCatches);
+  collectFromList(tournament.catches);
+  collectFromList(tournament.submissions);
+
+  return Array.from(urls);
+}
+
+/**
+ * Separa torneios visíveis no site dos torneios expirados (> 7 dias após encerramento).
+ */
+export function filterVisibleTournaments(tournaments = [], now = Date.now(), retentionDays = TOURNAMENT_RETENTION_DAYS) {
+  const visible = [];
+  const expired = [];
+  for (const t of (Array.isArray(tournaments) ? tournaments : [])) {
+    if (!t || typeof t !== 'object') continue;
+    if (isTournamentExpiredForPurge(t, now, retentionDays)) {
+      expired.push(t);
+    } else {
+      visible.push(t);
+    }
+  }
+  return { visible, expired };
+}
+
 /**
  * Validação rigorosa do link de convite do grupo de WhatsApp.
  */

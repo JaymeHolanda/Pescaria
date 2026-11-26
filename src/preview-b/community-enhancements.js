@@ -7258,7 +7258,7 @@ export function extractS3KeyFromUrl(url) {
     }
   }
   const clean = url.replace(/^\/+/, '');
-  if (clean.startsWith('users/') || clean.startsWith('captures/') || clean.startsWith('trophies/') || clean.startsWith('avatars/') || clean.startsWith('gallery/')) {
+  if (clean.startsWith('users/') || clean.startsWith('captures/') || clean.startsWith('trophies/') || clean.startsWith('avatars/') || clean.startsWith('gallery/') || clean.startsWith('tournaments/')) {
     return clean;
   }
   return clean || null;
